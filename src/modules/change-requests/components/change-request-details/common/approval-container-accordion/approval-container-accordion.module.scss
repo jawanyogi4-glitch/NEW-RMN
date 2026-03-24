@@ -1,0 +1,82 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .left_container {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    .expand_icon {
+      all: unset;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: $carter-brand-100;
+      border-radius: 6px;
+      svg {
+        transition: all 0.3s ease-in-out;
+        color: $carter-brand-600;
+        width: 24px;
+        height: 24px;
+      }
+      &[data-expanded='true'] {
+        svg {
+          transform: rotate(180deg);
+        }
+      }
+    }
+  }
+
+  .action_container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    .approve_button,
+    .reject_button {
+      all: unset;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      min-width: 77px;
+      background-color: $white-100;
+      border-radius: 6px;
+      border: 1px solid;
+    }
+
+    .approve_button {
+      border-color: $carter-green-700;
+      span {
+        color: $carter-green-700;
+      }
+      &:hover {
+        background-color: $carter-green-200;
+      }
+      &[data-selected='true'] {
+        background-color: $carter-green-700;
+        span {
+          color: $white-100;
+        }
+      }
+    }
+
+    .reject_button {
+      border-color: $carter-red-700;
+      span {
+        color: $carter-red-700;
+      }
+      &:hover {
+        background-color: $carter-red-200;
+      }
+      &[data-selected='true'] {
+        background-color: $carter-red-700;
+        span {
+          color: $white-100;
+        }
+      }
+    }
+  }
+}

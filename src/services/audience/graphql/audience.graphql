@@ -1,0 +1,344 @@
+query AudienceTargetKeywords($page: Int, $pageSize: Int, $filters: AudienceTargetKeywordFilters) {
+  audienceTargetKeywords(page: $page, pageSize: $pageSize, filters: $filters) {
+    totalCount
+    content {
+      id
+      accountId
+      keyword
+      createdAt
+    }
+  }
+}
+
+query AudienceTargetKeyValues($page: Int, $pageSize: Int, $sort: String, $filters: AudienceTargetKeyValuesFilters) {
+  audienceTargetKeyValues(page: $page, pageSize: $pageSize, sort: $sort, filters: $filters) {
+    totalCount
+    content {
+      id
+      accountId
+      name
+      targetingKey
+      type
+      status
+      values
+      createdAt
+    }
+  }
+}
+
+query AudienceTargetKeyValuesById($id: ID!) {
+  audienceTargetKeyValuesById(id: $id) {
+    id
+    accountId
+    name
+    targetingKey
+    type
+    status
+    values
+    createdAt
+    updatedAt
+  }
+}
+
+#Cohort tab
+mutation CreateCohort($cohort: CohortInput!) {
+  createCohort(cohort: $cohort) {
+    id
+    name
+    accountId
+    description
+    isOpenToAll
+    advertiserList {
+      id
+      advertiserName
+    }
+    uploadedFileUrl
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+query CohortById($id: ID!) {
+  cohortById(id: $id) {
+    id
+    name
+    accountId
+    description
+    isOpenToAll
+    advertiserList {
+      id
+      advertiserName
+    }
+    uploadedFileUrl
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+query Cohorts($page: Int, $pageSize: Int, $filters: CohortFilters!, $sort: String) {
+  cohorts(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      name
+      isOpenToAll
+      advertiserList {
+        advertiserName
+      }
+      isActive
+      createdAt
+      backgroundJob {
+        status
+        message
+      }
+    }
+  }
+}
+
+mutation UpdateCohort($id: ID!, $cohort: CohortInput!) {
+  updateCohort(id: $id, cohort: $cohort) {
+    id
+    name
+    accountId
+    description
+    isOpenToAll
+    advertiserList {
+      id
+      advertiserName
+    }
+    uploadedFileUrl
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+mutation DeleteCohortById($id: ID!) {
+  deleteCohortById(id: $id)
+}
+
+mutation UpdateCohortStatus($id: ID!, $isActive: Boolean!) {
+  updateCohortStatus(id: $id, isActive: $isActive) {
+    id
+    name
+    accountId
+    description
+    isOpenToAll
+    advertiserList {
+      id
+      advertiserName
+    }
+    uploadedFileUrl
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+query CohortsByAdvertiser($accountId: ID!, $advertiserId: ID!) {
+  cohortsByAdvertiser(accountId: $accountId, advertiserId: $advertiserId) {
+    id
+    name
+    accountId
+    description
+    isOpenToAll
+    advertiserList {
+      id
+      advertiserName
+    }
+    uploadedFileUrl
+    isActive
+    createdAt
+    updatedAt
+  }
+}
+
+mutation CreateAudienceTargetKeyValues($audienceTargetKeyValuesInput: AudienceTargetKeyValuesInput!) {
+  createAudienceTargetKeyValues(audienceTargetKeyValues: $audienceTargetKeyValuesInput) {
+    id
+    accountId
+    name
+    targetingKey
+    type
+    status
+    values
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateAudienceTargetKeyValues($id: ID!, $audienceTargetKeyValuesInput: AudienceTargetKeyValuesInput!) {
+  updateAudienceTargetKeyValues(id: $id, audienceTargetKeyValues: $audienceTargetKeyValuesInput) {
+    id
+    accountId
+    name
+    targetingKey
+    type
+    status
+    values
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateAudienceTargetKeyValuesStatus($id: ID!, $status: String!) {
+  updateAudienceTargetKeyValuesStatus(id: $id, status: $status) {
+    id
+    accountId
+    name
+    targetingKey
+    type
+    status
+    values
+    createdAt
+    updatedAt
+  }
+}
+
+mutation DeleteAudienceTargetKeyValuesById($id: ID!) {
+  deleteAudienceTargetKeyValuesById(id: $id)
+}
+
+mutation DeleteUploadedCohortFile($fileId: String!) {
+  deleteUploadedCohortFile(fileId: $fileId)
+}
+
+mutation GenerateCohortFilePreSignedUrl($fileId: String!) {
+  generateCohortFilePreSignedUrl(fileId: $fileId)
+}
+
+query GetCohortFileMetadata($fileId: String!) {
+  getCohortFileMetadata(fileId: $fileId) {
+    fileName
+    fileSize
+    contentType
+    rowCount
+    downloadUrl
+    signedUrl
+  }
+}
+
+query OffsiteCohorts($page: Int, $pageSize: Int, $filters: OffsiteCohortFilters, $sort: String) {
+  offsiteCohorts(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      name
+      accountId
+      description
+      isOpenToAll
+      uploadedFileUrl
+      identityType
+      isActive
+      channels {
+        code
+        name
+        id
+        logoUrl
+        seatIds
+      }
+      advertiserList {
+        id
+        advertiserName
+      }
+      createdAt
+      updatedAt
+      deletedAt
+      backgroundJob {
+        id
+        status
+        message
+      }
+    }
+  }
+}
+
+mutation UpdateOffsiteCohort($id: ID!, $offsiteCohort: OffsiteCohortInput!) {
+  updateOffsiteCohort(id: $id, offsiteCohort: $offsiteCohort) {
+    id
+    name
+    accountId
+    description
+    isOpenToAll
+    uploadedFileUrl
+    isActive
+    channels {
+      id
+      name
+      logoUrl
+      code
+    }
+    createdAt
+    updatedAt
+    deletedAt
+    backgroundJob {
+      status
+    }
+  }
+}
+
+mutation CreateOffsiteCohort($offsiteCohort: OffsiteCohortInput!) {
+  createOffsiteCohort(offsiteCohort: $offsiteCohort) {
+    id
+    backgroundJob {
+      status
+    }
+  }
+}
+
+query OffsiteCohortById($id: ID!) {
+  offsiteCohortById(id: $id) {
+    id
+    name
+    accountId
+    description
+    isOpenToAll
+    uploadedFileUrl
+    isActive
+    identityType
+    channels {
+      id
+      name
+      logoUrl
+      code
+      seatIds
+    }
+    createdAt
+    updatedAt
+    deletedAt
+    advertiserList {
+      id
+      advertiserName
+    }
+  }
+}
+
+mutation UpdateOffsiteCohortStatus($id: ID!, $isActive: Boolean!) {
+  updateOffsiteCohortStatus(id: $id, isActive: $isActive) {
+    id
+    name
+    isActive
+    updatedAt
+  }
+}
+
+query GetFileMetadata($fileId: String!) {
+  getOffsiteCohortFileMetadata(fileId: $fileId) {
+    fileName
+    fileSize
+    contentType
+    rowCount
+    downloadUrl
+    signedUrl
+  }
+}
+
+mutation GenerateUrl($fileId: String!) {
+  generateOffsiteCohortFilePreSignedUrl(fileId: $fileId)
+}
+
+mutation DeleteOffsiteCohort($id: ID!) {
+  deleteOffsiteCohortById(id: $id)
+}

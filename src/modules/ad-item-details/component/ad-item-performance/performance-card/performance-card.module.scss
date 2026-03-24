@@ -1,0 +1,44 @@
+.container {
+  all: unset;
+  padding: 16px;
+  border-radius: 6px;
+  border: 1px solid $white-100;
+  background-color: $carter-grey-200;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 172px;
+
+  .text_container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .trend_container {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    svg {
+      width: 16px;
+      height: 16px;
+      color: $carter-green-700;
+    }
+    &[data-negative='true'] {
+      svg {
+        transform: rotateZ(180deg);
+        color: $carter-red-700;
+      }
+    }
+  }
+
+  &[data-clickable='true'] {
+    cursor: pointer;
+  }
+
+  &[data-active='true'] {
+    border-color: $carter-brand-300;
+    background: linear-gradient(353deg, rgba(255, 194, 133, 0.12) 5.29%, rgba(98, 122, 228, 0.12) 94.2%);
+  }
+}

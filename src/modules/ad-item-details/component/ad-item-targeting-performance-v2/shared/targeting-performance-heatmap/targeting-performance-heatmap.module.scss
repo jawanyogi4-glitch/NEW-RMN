@@ -1,0 +1,71 @@
+.heatmap_container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: $carter-grey-100;
+  border: 1.5px solid $carter-grey-200;
+  border-radius: 8px;
+  @include cardLikeShadow();
+}
+
+.header {
+  padding: 12px 16px;
+  border-bottom: 1.5px solid $carter-grey-200;
+}
+
+.chart_container {
+  padding: 12px;
+  width: 100%;
+  min-height: 460px;
+
+  .recharts-wrapper {
+    overflow: visible;
+  }
+}
+.progress_container {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  .progress_wrapper {
+    display: flex;
+    align-items: center;
+    .title_wrapper {
+      min-width: 30%;
+      display: flex;
+      gap: 5px;
+    }
+    .bar_wrapper {
+      width: 100%;
+      background-color: $carter-grey-200;
+      height: 24px;
+      margin-left: 8px;
+      margin-right: 14px;
+      border-radius: 8px;
+      .bar_container {
+        height: 100%;
+        border-radius: 8px;
+        background-color: $carter-green-500;
+      }
+    }
+    .value_wrapper {
+      min-width: 10%;
+    }
+  }
+}
+
+.chart_tooltip_container {
+  background-color: $white-100;
+  padding: 12px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.no_data_container {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}

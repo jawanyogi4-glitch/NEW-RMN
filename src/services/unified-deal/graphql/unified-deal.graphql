@@ -1,0 +1,8 @@
+query SearchDeals($page: Int, $pageSize: Int, $search: String) {
+  searchDeals(page: $page, pageSize: $pageSize, search: $search) {
+    totalCount
+    content {
+      dealId
+    }
+  }
+}

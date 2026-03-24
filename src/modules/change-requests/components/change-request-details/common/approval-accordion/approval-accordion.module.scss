@@ -1,0 +1,95 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  .header_container {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px;
+    flex: 1;
+    background-color: $carter-grey-200;
+
+    .info_container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      .expand_button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        svg {
+          width: 24px;
+          height: 24px;
+          color: $carter-brand-600;
+          transition: all 0.3s ease-in-out;
+        }
+        &[data-expanded='true'] {
+          svg {
+            transform: rotate(180deg);
+          }
+        }
+      }
+      .title_wrapper {
+        user-select: text;
+        cursor: text;
+      }
+    }
+
+    .action_container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      .approve_button,
+      .reject_button {
+        all: unset;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 10px;
+        background-color: $white-100;
+        border-radius: 6px;
+        border: 1px solid;
+        svg {
+          width: 21px;
+          height: 21px;
+        }
+      }
+
+      .approve_button {
+        border-color: $carter-green-700;
+        svg {
+          color: $carter-green-700;
+        }
+        &:hover {
+          background-color: $carter-green-200;
+        }
+        &[data-selected='true'] {
+          background-color: $carter-green-700;
+          svg {
+            color: $white-100;
+          }
+        }
+      }
+
+      .reject_button {
+        border-color: $carter-red-700;
+        svg {
+          color: $carter-red-700;
+        }
+        &:hover {
+          background-color: $carter-red-200;
+        }
+        &[data-selected='true'] {
+          background-color: $carter-red-700;
+          svg {
+            color: $white-100;
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,497 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 6px;
+  border: 1px solid $carter-grey-300;
+  background: $carter-grey-200;
+  min-width: 486px;
+  overflow: hidden;
+
+  .no_data_container {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    color: $carter-grey-600;
+  }
+}
+
+.preview_header {
+  padding: 16px;
+  border-bottom: 1px solid $carter-grey-200;
+
+  h3 {
+    margin-bottom: 16px;
+  }
+}
+
+.aspect_ratio_section {
+  margin-bottom: 16px;
+}
+
+.aspect_ratio_label {
+  display: block;
+  margin-bottom: 8px;
+  color: $carter-grey-700;
+  font-weight: 500;
+}
+
+.aspect_ratio_buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.aspect_ratio_btn {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid $carter-grey-300;
+  background: $white-100;
+  color: $carter-grey-700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+
+  &:hover {
+    background: $carter-grey-400;
+    transform: scale(1.2);
+  }
+
+  &.active {
+    background: $carter-brand-500;
+    transform: scale(1.3);
+  }
+}
+
+.carousel_controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.autoplay_btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid $carter-grey-300;
+  border-radius: 6px;
+  background: $white-100;
+  color: $carter-grey-700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+
+  &:hover {
+    background: $carter-grey-200;
+    border-color: $carter-grey-400;
+  }
+
+  &.active {
+    background: $carter-brand-500;
+    color: $white-100;
+    border-color: $carter-brand-500;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .container {
+    min-width: 320px;
+    min-height: 400px;
+  }
+
+  .aspect_ratio_buttons {
+    gap: 4px;
+  }
+
+  .aspect_ratio_btn {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .placement_tags {
+    gap: 2px;
+  }
+
+  .placement_tag {
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+
+  .carousel_container {
+    padding: 12px;
+  }
+
+  .carousel_nav_btn {
+    padding: 6px;
+
+    &.prev {
+      left: 4px;
+    }
+
+    &.next {
+      right: 4px;
+    }
+  }
+}
+
+// Animation for smooth transitions
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.carousel_wrapper {
+  animation: fadeIn 0.3s ease-out;
+}
+
+// Aspect ratio specific adjustments
+.carousel_wrapper[style*='aspect-ratio: 9/16'] {
+  // Story format - taller and narrower
+  .carousel_nav_btn {
+    &.prev {
+      left: 4px;
+    }
+
+    &.next {
+      right: 4px;
+    }
+  }
+}
+
+.carousel_wrapper[style*='aspect-ratio: 16/9'] {
+  // Landscape format - wider
+  .carousel_counter {
+    top: 12px;
+    right: 12px;
+  }
+}
+
+// Loading state
+.carousel_image {
+  &[src=''],
+  &:not([src]) {
+    background: $carter-grey-200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &::before {
+      content: 'Loading...';
+      color: $carter-grey-200;
+      font-size: 14px;
+    }
+  }
+}
+
+// Error state
+.carousel_image[alt*='error'],
+.carousel_image[alt*='Error'] {
+  background: $carter-red-500;
+  border: 2px dashed $carter-red-700;
+
+  &::before {
+    content: 'Failed to load image';
+    color: $white-100;
+    font-size: 14px;
+  }
+}
+
+.aspect_ratio_icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
+
+.placement_info {
+  font-size: 14px;
+  color: $carter-grey-600;
+}
+
+.placement_info_label {
+  font-weight: 500;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.placement_tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.placement_tag {
+  background: $carter-brand-500;
+  color: $white-100;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.resolution_info {
+  font-size: 12px;
+  color: $carter-grey-200;
+}
+
+.carousel_container {
+  padding: 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tag {
+  position: absolute;
+  top: 0px;
+  left: 42%;
+  color: $white-100;
+  padding: 6px 16px;
+  border-radius: 0px 0px 6px 6px;
+  z-index: 10;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  background-color: $carter-brand-600;
+
+  // Responsive adjustments
+  @media (max-width: 768px) {
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+}
+
+.carousel_wrapper {
+  position: relative;
+  border-radius: 8px;
+  background: $carter-grey-100;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.carousel_image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+  display: block;
+
+  &.no_aspect_ratio {
+    max-height: 700px;
+    object-fit: contain;
+  }
+}
+
+.carousel_nav_btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  color: $white-100;
+  border: none;
+  padding: 8px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.8);
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  &.prev {
+    left: 8px;
+  }
+
+  &.next {
+    right: 8px;
+  }
+}
+
+.carousel_counter {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: $white-100;
+  color: $carter-text-800;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  z-index: 2;
+}
+
+.carousel_controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.carousel_indicators {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.indicator_dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $carter-grey-300;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &.active {
+    background: $carter-brand-500;
+    transform: scale(1.3);
+  }
+
+  &:hover {
+    background: $carter-grey-200;
+    border-color: $carter-grey-300;
+  }
+}
+
+.placement_container {
+  margin-top: 16px;
+  border: 1px solid $carter-grey-300;
+  border-radius: 10px;
+  padding: 16px;
+  .placement_list {
+    margin-top: 16px;
+    margin-bottom: 16px;
+  }
+}
+
+.aspect_ratios_container {
+  margin-top: 16px;
+  padding: 16px;
+  text-align: center;
+  .aspect_ratio_list {
+    display: flex;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+.carousel_video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+  display: block;
+  border-radius: 8px;
+  background: $carter-grey-100;
+
+  // Remove default video controls styling
+  &::-webkit-media-controls-panel {
+    background-color: rgba(0, 0, 0, 0.8);
+  }
+
+  &::-webkit-media-controls-play-button {
+    color: $white-100;
+  }
+
+  &::-webkit-media-controls-timeline {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+
+  &::-webkit-media-controls-current-time-display,
+  &::-webkit-media-controls-time-remaining-display {
+    color: $white-100;
+  }
+
+  &::-webkit-media-controls-volume-slider {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+
+  &::-webkit-media-controls-mute-button {
+    color: $white-100;
+  }
+
+  &::-webkit-media-controls-fullscreen-button {
+    color: $white-100;
+  }
+}
+
+// Ensure video maintains aspect ratio in different containers
+.carousel_wrapper[style*='aspect-ratio: 1/1'] .carousel_video {
+  object-fit: cover;
+}
+
+.carousel_wrapper[style*='aspect-ratio: 4/5'] .carousel_video {
+  object-fit: cover;
+}
+
+.carousel_wrapper[style*='aspect-ratio: 9/16'] .carousel_video {
+  object-fit: cover;
+}
+
+.carousel_wrapper[style*='aspect-ratio: 16/9'] .carousel_video {
+  object-fit: cover;
+}
+
+// Loading state for video
+.carousel_video[src=''],
+.carousel_video:not([src]) {
+  background: $carter-grey-200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &::before {
+    content: 'Loading video...';
+    color: $carter-grey-600;
+    font-size: 14px;
+  }
+}
+
+// Error state for video
+.carousel_video[alt*='error'],
+.carousel_video[alt*='Error'] {
+  background: $carter-red-200;
+  border: 2px dashed $carter-red-500;
+
+  &::before {
+    content: 'Failed to load video';
+    color: $carter-red-700;
+    font-size: 14px;
+  }
+}
+
+// Responsive adjustments for video
+@media (max-width: 768px) {
+  .carousel_video {
+    border-radius: 6px;
+  }
+}
+
+// Ensure video controls are accessible
+.carousel_video:focus {
+  outline: 2px solid $carter-brand-500;
+  outline-offset: 2px;
+}

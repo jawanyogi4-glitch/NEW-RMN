@@ -1,0 +1,21 @@
+.container {
+  padding: var(--lg);
+  border-radius: 6px;
+  border: 1px solid var(--Grey-200, #f2f5f7);
+  background: var(--Grey-100, #fff);
+  text-align: center;
+  min-width: 260px;
+  .header {
+    display: flex;
+    margin-bottom: 1rem;
+    justify-content: space-between;
+  }
+  .actionButtons {
+    margin-top: 1rem;
+    display: block;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+  }
+}

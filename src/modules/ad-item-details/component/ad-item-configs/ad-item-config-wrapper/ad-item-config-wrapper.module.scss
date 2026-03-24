@@ -1,0 +1,17 @@
+.container {
+  border: 1px solid $carter-grey-200;
+  border-radius: 8px;
+  .section_header {
+    display: flex;
+    padding: 8px 16px;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid $carter-grey-200;
+    .edit_icon {
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+  }
+}

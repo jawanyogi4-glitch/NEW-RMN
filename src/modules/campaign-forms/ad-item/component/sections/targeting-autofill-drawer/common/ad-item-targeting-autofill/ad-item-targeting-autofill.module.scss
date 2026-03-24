@@ -1,0 +1,15 @@
+.container {
+  border: none;
+}
+
+.region {
+  padding: 8px 0;
+  background-color: $carter-layout-background;
+}
+
+.body_container {
+  background-color: $carter-layout-background;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

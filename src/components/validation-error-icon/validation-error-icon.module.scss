@@ -1,0 +1,16 @@
+.error_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-left: 4px;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.error_list {
+  max-width: 250px;
+  padding: 4px 0;
+}

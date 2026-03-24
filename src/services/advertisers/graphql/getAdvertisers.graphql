@@ -1,0 +1,153 @@
+query Advertisers($pageSize: Int, $page: Int, $filters: AdvertiserFilters, $sort: String) {
+  advertisers(pageSize: $pageSize, page: $page, filters: $filters, sort: $sort) {
+    content {
+      id
+      name
+      type
+      parentCompanyId
+      parentCompanyCustomId
+      parentCompanyName
+      customId
+      publisherSharePerc
+      accountId
+      domains
+      metadata
+      createdAt
+      updatedAt
+      status
+    }
+    totalCount
+  }
+}
+
+query AdvertiserName($pageSize: Int, $page: Int, $filters: AdvertiserFilters, $sort: String) {
+  advertisers(pageSize: $pageSize, page: $page, filters: $filters, sort: $sort) {
+    content {
+      id
+      name
+      isLive
+    }
+    totalCount
+  }
+}
+
+query AdvertiserList($pageSize: Int, $page: Int, $filters: AdvertiserFilters, $sort: String) {
+  advertisers(pageSize: $pageSize, page: $page, filters: $filters, sort: $sort) {
+    content {
+      id
+      name
+      type
+      domains
+      parentCompanyId
+      parentCompanyName
+      publisherSharePerc
+      createdAt
+      status
+    }
+    totalCount
+  }
+}
+
+query AdvertiserById($id: ID!) {
+  advertiserById(id: $id) {
+    id
+    name
+    type
+    parentCompanyId
+    parentCompanyName
+    customId
+    publisherSharePerc
+    domains
+    accountId
+    metadata
+    createdAt
+    updatedAt
+    status
+  }
+}
+
+query AdvertiserByIds($ids: [ID!]!) {
+  advertisersByIds(ids: $ids) {
+    id
+    name
+    type
+    parentCompanyId
+    customId
+    publisherSharePerc
+    accountId
+    metadata
+    createdAt
+    updatedAt
+  }
+}
+
+mutation CreateAdvertiser($advertiser: AdvertiserInput!) {
+  createAdvertiser(advertiser: $advertiser) {
+    id
+    name
+    type
+    parentCompanyId
+    customId
+    publisherSharePerc
+    accountId
+    metadata
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateAdvertiser($id: ID!, $advertiser: AdvertiserInput!) {
+  updateAdvertiser(id: $id, advertiser: $advertiser) {
+    id
+    name
+    type
+    parentCompanyId
+    customId
+    publisherSharePerc
+    accountId
+    metadata
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateAdvertiserStatus($id: ID!, $status: String!) {
+  updateAdvertiserStatus(id: $id, status: $status) {
+    id
+    name
+    type
+    parentCompanyId
+    customId
+    status
+    publisherSharePerc
+    accountId
+    metadata
+    createdAt
+    updatedAt
+  }
+}
+
+mutation DeleteAdvertiserById($id: ID!) {
+  deleteAdvertiserById(id: $id)
+}
+
+query AdvertisersForDspAccounts($page: Int, $pageSize: Int, $sort: String, $filters: AdvertiserFilters) {
+  advertisersForDspAccounts(page: $page, pageSize: $pageSize, sort: $sort, filters: $filters) {
+    content {
+      id
+      name
+      parentCompanyId
+      parentCompanyName
+      customId
+      type
+      publisherSharePerc
+      accountId
+      metadata
+      status
+      createdAt
+      updatedAt
+      domains
+    }
+    totalCount
+  }
+}

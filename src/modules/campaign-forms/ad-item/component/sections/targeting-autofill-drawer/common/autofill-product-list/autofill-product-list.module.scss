@@ -1,0 +1,48 @@
+$row-height: 96px;
+$header-height: 42px;
+
+.container {
+  
+  .header_title_container {
+    background-color: $carter-grey-200;
+    padding: 10px 12px;
+  }
+
+  .table_container {
+    border: 1px solid $carter-grey-300;
+    border-collapse: collapse;
+    max-height: calc($row-height * 5) + $header-height;
+    overflow-y: auto;
+    @include themeScrollbar();
+    .header_container {
+      position: sticky;
+      top: 0;
+      background-color: $white-100;
+    }
+    .row_container {
+      display: flex;
+      .cell {
+        width: 128px;
+        padding: 12px 24px;
+        border: 1px solid $carter-grey-300;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        &:first-of-type {
+          flex: 1;
+          justify-content: flex-start;
+        }
+        .price {
+          color: $carter-brand-700;
+          font-weight: 500;
+        }
+      }
+    }
+    .loader_container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px;
+    }
+  }
+}

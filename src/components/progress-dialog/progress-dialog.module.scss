@@ -1,0 +1,54 @@
+$dot-size: 10px;
+$dot-color: $carter-brand-700;
+$dot-spacing: 6px;
+$duration: 1s;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 8px;
+  .header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+  }
+  .ellipsis_icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: $dot-spacing;
+    margin: 32px auto;
+
+    span {
+      width: $dot-size;
+      height: $dot-size;
+      border-radius: 50%;
+      background: $dot-color;
+      animation: ellipsis-pulse $duration infinite ease-in-out;
+
+      &:nth-child(2) {
+        animation-delay: $duration / 3;
+      }
+      &:nth-child(3) {
+        animation-delay: $duration * 2 / 3;
+      }
+    }
+  }
+}
+
+@keyframes ellipsis-pulse {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

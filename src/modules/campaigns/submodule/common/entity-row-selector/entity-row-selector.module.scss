@@ -1,0 +1,82 @@
+.container {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  flex: 1;
+  padding: 12px 24px;
+  .info_container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    .checkbox_style {
+      padding: 0px;
+      .checkbox {
+        margin-left: 0px;
+        color: $carter-brand-600;
+      }
+    }
+  }
+
+  .expand_button {
+    all: unset;
+    background-color: $carter-brand-100;
+    border-radius: 4.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    svg {
+      color: $carter-text-700;
+    }
+  }
+
+  &:hover {
+    background-color: $carter-brand-100;
+    .info_container {
+      span {
+        color: $carter-brand-600;
+      }
+    }
+    .expand_button {
+      cursor: pointer;
+      background-color: $white-100;
+      svg {
+        color: $carter-brand-600;
+      }
+    }
+  }
+
+  &[data-active='true'] {
+    background-color: $carter-brand-100;
+    .info_container {
+      span {
+        color: $carter-brand-600;
+      }
+    }
+    .expand_button {
+      cursor: pointer;
+      background-color: $white-100;
+      svg {
+        color: $carter-brand-600;
+      }
+    }
+  }
+
+  &[data-disabled='true'] {
+    .info_container {
+      .checkbox_style {
+        .checkbox {
+          color: $carter-text-200;
+        }
+      }
+      span {
+        color: $carter-text-200;
+      }
+    }
+  }
+}

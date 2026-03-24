@@ -1,0 +1,15 @@
+.container {
+  all: unset;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  img {
+    object-fit: contain;
+  }
+
+  &[data-clickable='true'] {
+    &:hover {
+      cursor: pointer;
+    }
+  }
+}

@@ -1,0 +1,25 @@
+.container {
+  padding: 18px 24px;
+  display: flex;
+  gap: 32px;
+  .preview_container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    .preview_wrapper {
+      margin-top: 16px;
+      padding: 0px;
+      border-color: $carter-grey-200;
+      height:100%;
+      width: 100%;
+      min-height: 180px;
+    }
+  }
+  .info_wrapper {
+    flex: 2;
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}

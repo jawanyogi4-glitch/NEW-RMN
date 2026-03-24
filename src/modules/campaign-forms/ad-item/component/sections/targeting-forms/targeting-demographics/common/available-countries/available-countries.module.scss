@@ -1,0 +1,43 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  .country {
+    all: unset;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 9px;
+
+    .info_container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      .flag_wrapper {
+        font-size: 24px;
+      }
+    }
+
+    .icon_container {
+      padding: 4px;
+      border-radius: 6px;
+      background-color: $carter-brand-100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      svg {
+        color: $carter-brand-600;
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    &:hover {
+      cursor: pointer;
+      background-color: $carter-brand-100;
+      .icon_container {
+        background-color: $white-100;
+      }
+    }
+  }
+}

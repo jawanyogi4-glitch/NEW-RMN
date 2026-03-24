@@ -1,0 +1,45 @@
+.container {
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  .body_container {
+    display: flex;
+    gap: 32px;
+
+    .preview_container {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      .preview_wrapper {
+        margin-top: 16px;
+        padding: 0px;
+        border-color: $carter-grey-200;
+        height: auto;
+      }
+    }
+    .info_wrapper {
+      flex: 2;
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+  }
+
+  .linked_products_container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    .products_layout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 8px;
+      row-gap: 8px;
+
+      @include tablet {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  }
+}

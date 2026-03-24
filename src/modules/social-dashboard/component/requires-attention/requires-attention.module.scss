@@ -1,0 +1,50 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--Grey-100, #fff);
+  border-radius: 8px;
+  padding: 16px 24px;
+  box-shadow: 14px 17px 6px 0 rgba(174, 187, 193, 0.00), 9px 11px 6px 0 rgba(174, 187, 193, 0.01), 5px 6px 5px 0 rgba(174, 187, 193, 0.05), 2px 3px 4px 0 rgba(174, 187, 193, 0.09), 1px 1px 2px 0 rgba(174, 187, 193, 0.10);
+
+  .header_container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .status_container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex: 1 0 0;
+    background: #f9fafb;
+    align-self: stretch;
+    min-height: 80px;
+
+    .status_content {
+      text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+
+      .icon_container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        flex-shrink: 0;
+      }
+
+      .status_message {
+        font-weight: 500;
+        line-height: 1.4;
+      }
+    }
+  }
+}

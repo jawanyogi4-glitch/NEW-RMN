@@ -1,0 +1,14 @@
+.container {
+  padding: 12px;
+  background-color: $white-100;
+  .header {
+    padding-bottom: 12px;
+    border-bottom: 1px solid $carter-grey-200;
+  }
+  .body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+}

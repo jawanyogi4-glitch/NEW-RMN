@@ -1,0 +1,102 @@
+.wrapper {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.barContainer {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  border-radius: 8px;
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  position: relative;
+
+  // Add dashed line at the end of each segment (except the last one)
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -18px;
+    height: 84px; // Extends above and below the bar
+    width: 1px;
+    border-left: 1px dashed #9ca3af;
+    z-index: 10;
+  }
+
+  .content {
+    padding: 0 8px;
+    white-space: nowrap;
+    text-align: center;
+    width: 100%;
+    position: relative;
+  }
+
+  .label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .labelTag {
+    position: absolute;
+    top: -32px;
+    background: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e0e0e0;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 4px solid white;
+    }
+  }
+}
+
+.totalBudget {
+  position: absolute;
+  top: -24px;
+  right: 0;
+  background: white;
+  padding: 2px 8px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e0e0e0;
+}
+
+.legend {
+  display: flex;
+  padding-top: 24px;
+  gap: 24px;
+  align-items: center;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legendColor {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}

@@ -1,0 +1,473 @@
+.message {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 24px;
+  max-width: 100%;
+  word-wrap: break-word;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+
+  &.user_message {
+    align-items: flex-end;
+    padding-left: 24px;
+
+    .message_content {
+      background-color: $carter-brand-100;
+      color: $carter-brand-700;
+      border-radius: 8px 8px 8px 8px;
+      max-width: 100%;
+      white-space: pre-wrap;
+    }
+  }
+
+  &.assistant_message {
+    align-items: flex-start;
+    padding-right: 24px;
+
+    .message_content {
+      background-color: transparent;
+      border-radius: 0;
+      max-width: 100%;
+      padding: 0;
+
+      // Better handling for markdown content in assistant messages
+      :global(.markdown-root) {
+        color: inherit;
+
+        // Ensure code blocks and tables don't overflow
+        :global(.markdown-table-wrapper) {
+          max-width: 100%;
+          overflow-x: auto;
+        }
+
+        :global(pre) {
+          max-width: 100%;
+          overflow-x: auto;
+        }
+      }
+    }
+  }
+
+  &.last_message {
+    margin-bottom: 0;
+  }
+}
+
+.message_content {
+  position: relative;
+  overflow-wrap: break-word;
+  word-break: break-word;
+
+  // Ensure markdown content doesn't overflow
+  :global(.markdown-root) {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  // User message specific padding
+  .user_message & {
+    padding: 8px 12px;
+  }
+
+  // Assistant message specific padding
+  .assistant_message & {
+    padding: 0;
+  }
+}
+
+.message_text {
+  margin-bottom: 4px;
+  line-height: 1.4;
+
+  // Ensure smooth text rendering without layout shifts
+  will-change: auto;
+  contain: layout;
+
+  // Markdown content styling
+  :global(.markdown-root) {
+    width: 100%;
+
+    // Ensure proper spacing for markdown elements
+    > *:first-child {
+      margin-top: 0;
+    }
+
+    > *:last-child {
+      margin-bottom: 0;
+    }
+
+    // Override markdown component styles for chat context
+    :global(.markdown-h1),
+    :global(.markdown-h2),
+    :global(.markdown-h3),
+    :global(.markdown-h4),
+    :global(.markdown-h5) {
+      margin: 8px 0 4px 0;
+      font-weight: 600;
+    }
+
+    :global(.markdown-p) {
+      margin: 4px 0;
+      line-height: 1.5;
+    }
+
+    :global(.markdown-ul),
+    :global(.markdown-ol) {
+      margin: 4px 0;
+      padding-left: 20px;
+    }
+
+    :global(.markdown-li) {
+      margin: 2px 0;
+    }
+
+    :global(.markdown-blockquote) {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-left: 3px solid #0066cc;
+      background-color: rgba(0, 102, 204, 0.05);
+      border-radius: 0 4px 4px 0;
+    }
+
+    :global(.markdown-table-wrapper) {
+      margin: 8px 0;
+      overflow-x: auto;
+    }
+
+    :global(.markdown-table) {
+      font-size: 0.9em;
+    }
+
+    :global(.markdown-a) {
+      color: #0066cc;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  // Content container for mixed content types
+  .content_container {
+    width: 100%;
+
+    > * + * {
+      margin-top: 8px;
+    }
+  }
+
+  // Placeholder text with inline loader
+  .placeholder_with_loader {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  // Chart container styling
+  .chartContainer {
+    margin: 8px 0;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #f8f9fa;
+    max-width: 100%;
+    max-height: 400px;
+  }
+
+  .chartContent {
+    padding: 8px;
+    background-color: white;
+    max-width: 100%;
+    max-height: 400px;
+    overflow: hidden;
+
+    // Constrain chart components
+    :global(.chart-container),
+    :global(.chart-wrapper),
+    :global(.recharts-wrapper),
+    :global(.recharts-surface) {
+      max-width: 100% !important;
+      max-height: 400px !important;
+      width: 100% !important;
+      height: auto !important;
+    }
+
+    // Ensure chart doesn't expand beyond container
+    :global(svg) {
+      max-width: 100% !important;
+      max-height: 400px !important;
+      width: 100% !important;
+      height: auto !important;
+    }
+  }
+
+  .chartWrapper {
+    width: 100%;
+    max-width: 100%;
+    max-height: 400px;
+    overflow: hidden;
+    position: relative;
+
+    // Override ChartRendererComponent's default styles
+    :global(.chartContainer) {
+      width: 100% !important;
+      min-height: 300px !important;
+      max-height: 400px !important;
+      margin: 0 !important;
+      padding: 8px !important;
+      border-radius: 6px !important;
+      background: white !important;
+      border: 1px solid #e0e0e0 !important;
+      outline: none !important;
+
+      canvas {
+        width: 100% !important;
+        height: 100% !important;
+        max-height: 400px !important;
+      }
+    }
+
+    // Additional constraints for chart components
+    > * {
+      max-width: 100% !important;
+      max-height: 400px !important;
+      width: 100% !important;
+      height: auto !important;
+    }
+
+    // Force Chart.js container constraints
+    :global(.chartjs-render-monitor) {
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 400px !important;
+      height: auto !important;
+    }
+
+    // Override any Chart.js responsive behavior
+    :global(.chartjs-chart) {
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 400px !important;
+      height: auto !important;
+    }
+  }
+
+  .chartCanvasContainer {
+    width: 100%;
+    height: 300px;
+    max-height: 400px;
+    position: relative;
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: 400px !important;
+    }
+  }
+
+  .chartLoading {
+    padding: 16px;
+    text-align: center;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    border: 1px dashed #ccc;
+  }
+
+  .chartError {
+    padding: 16px;
+    text-align: center;
+    background-color: #fff5f5;
+    border: 1px solid #fed7d7;
+    border-radius: 6px;
+    color: #c53030;
+  }
+
+  // Table container styling
+  .tableContainer {
+    margin: 8px 0;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #f8f9fa;
+  }
+
+  .tableContent {
+    padding: 8px;
+    background-color: white;
+  }
+
+  .tableError {
+    padding: 16px;
+    text-align: center;
+    background-color: #fff5f5;
+    border: 1px solid #fed7d7;
+    border-radius: 6px;
+    color: #c53030;
+  }
+
+  // DataGrid custom styles for chat context
+  .dataGridRoot {
+    :global(.MuiTableContainer-root) {
+      max-height: 400px !important;
+      border-radius: 4px;
+    }
+
+    :global(.MuiTable-root) {
+      font-size: 0.875rem;
+    }
+
+    :global(.MuiTableHead-root) {
+      background-color: #f8f9fa;
+    }
+
+    :global(.MuiTableCell-head) {
+      font-weight: 600;
+      color: #374151;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    :global(.MuiTableCell-body) {
+      border-bottom: 1px solid #f3f4f6;
+      padding: 8px 16px;
+    }
+
+    :global(.MuiTableRow-root:hover) {
+      background-color: #f9fafb;
+    }
+  }
+
+  .dataGridHeader {
+    background-color: #f8f9fa;
+  }
+
+  .dataGridRow {
+    &:hover {
+      background-color: #f9fafb;
+    }
+  }
+
+  .dataGridHeaderCell {
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .dataGridCell {
+    padding: 8px 16px;
+    font-size: 0.875rem;
+  }
+
+  // Image container styling
+  .imageContainer {
+    margin: 8px 0;
+
+    // Override ImageGrid styles for chat context
+    :global(.imageGrid) {
+      margin: 0;
+      max-width: 100%;
+    }
+
+    :global(.gridSingle) {
+      max-width: 400px;
+    }
+  }
+}
+
+.message_header {
+  display: none; // Hide timestamp for now to match Figma
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  opacity: 0.7;
+}
+
+.cursor {
+  display: inline-block;
+  margin-left: 1px;
+  animation: blink 1s infinite;
+  color: inherit;
+  font-weight: normal;
+
+  @keyframes blink {
+    0%,
+    50% {
+      opacity: 1;
+    }
+
+    51%,
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+.streaming_indicator {
+  margin-left: 8px;
+  display: inline-flex;
+  align-items: center;
+
+  // Subtle pulsing animation for the typing indicator
+  animation: pulse 1.5s ease-in-out infinite;
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 0.7;
+    }
+
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+// Entrance animation for new messages
+.message:last-child {
+  animation: slideIn 0.3s ease-out;
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+// Optimize for performance
+.message {
+  // Use transform for better performance
+  transform: translateZ(0);
+  // Contain layout changes to prevent reflows
+  contain: layout style;
+  // Optimize repaints
+  will-change: contents;
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .message {
+    &.user_message {
+      padding-left: 16px;
+
+      .message_content {
+        max-width: 90%;
+        padding: 8px 12px;
+      }
+    }
+
+    &.assistant_message {
+      padding-right: 16px;
+
+      .message_content {
+        max-width: 90%;
+      }
+    }
+  }
+}

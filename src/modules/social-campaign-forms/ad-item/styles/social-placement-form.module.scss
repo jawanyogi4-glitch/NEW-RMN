@@ -1,0 +1,59 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .close_icon {
+    background: $carter-red-200;
+    color: $carter-red-500;
+    border-radius: 10%;
+    padding: 7px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .placement_container,
+  .inventory_container {
+    background-color: $carter-layout-background;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .placement_container {
+    .placement_body_container {
+      padding: 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+  }
+
+  .inventory_container {
+    .inventory_body_container {
+      padding: 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background-color: $white-100;
+      .inventory_fields_wrapper {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+      }
+    }
+    .chips_wrapper {
+      max-height: 110px;
+      overflow-y: auto;
+    }
+  }
+
+  .navigate_to_next {
+    padding: 16px 24px;
+    border-top: 1px solid $carter-grey-300;
+    display: flex;
+    background-color: $white-100;
+    justify-content: end;
+    border-radius: 0px 0px 8px 8px;
+  }
+}

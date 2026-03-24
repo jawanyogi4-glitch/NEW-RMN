@@ -1,0 +1,152 @@
+.section_title {
+  margin-bottom: 16px;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.channel_row {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 8px;
+  justify-content: flex-start;
+  background-color: $carter-brand-100;
+  border: 1px solid $carter-grey-300;
+  min-height: 150px;
+
+  // When inputs or supported ad types are shown, allow more height
+  &:has(.input_section),
+  &:has(.supported_ad_types) {
+    min-height: 150px;
+    height: auto;
+  }
+
+  // Safari fallback - explicit height for cards without inputs or ad types
+  &:not(:has(.input_section)):not(:has(.supported_ad_types)) {
+    height: 150px;
+  }
+
+  .channel_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    width: 100%;
+    min-height: 28px;
+    align-items: center;
+  }
+
+  .channel_info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+
+    .channel_icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+
+      img {
+        max-height: 28px;
+        max-width: 28px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+      }
+    }
+
+    .channel_details {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+  }
+
+  .switch {
+    flex-shrink: 0;
+  }
+
+  .input_section {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    width: 100%;
+
+    > * {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 0;
+    }
+  }
+
+  .supported_ad_types {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-top: 10px;
+    margin-top: auto;
+    border-top: 1px solid $carter-grey-200;
+  }
+
+  .ad_type_icons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .ad_type_icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid $carter-grey-200;
+    background-color: $white-100;
+    overflow: hidden;
+    padding: 4px;
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &[data-selected='true'] {
+    background-color: $carter-brand-100;
+  }
+
+  &[data-disabled='true'] {
+    opacity: 0.5;
+    background-color: $carter-grey-200;
+    cursor: not-allowed;
+  }
+}
+
+// Responsive design for smaller screens
+@media (max-width: 768px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.content_body {
+  background-color: $white-100;
+  padding: 8px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

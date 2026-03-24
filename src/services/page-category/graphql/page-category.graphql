@@ -1,0 +1,17 @@
+query PageCategories($page: Int, $pageSize: Int, $filters: PageCategoryFilters, $sort: String) {
+  pageCategories(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      accountId
+      sourceId
+      sourceName
+      parentId
+      name
+      level
+      hierarchy
+      createdAt
+      hasSubCategory
+    }
+  }
+}

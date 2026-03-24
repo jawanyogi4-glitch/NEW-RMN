@@ -1,0 +1,31 @@
+.container {
+  background-color: $white-100;
+  .header_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 8px;
+    background-color: $white-100;
+    .filters_container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+}
+
+.description_container {
+  max-width: 200px;
+  ul {
+    li {
+      display: flex;
+      align-items: flex-start;
+      margin-top: 2px;
+      &::before {
+        content: '•';
+        margin-right: 8px;
+      }
+    }
+  }
+}

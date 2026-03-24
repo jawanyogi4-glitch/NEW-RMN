@@ -1,0 +1,32 @@
+.container {
+  background-color: $carter-layout-background;
+  @include containerBoxShadow();
+  height: 100%;
+  .header_actions {
+    display: flex;
+    gap: 16px;
+  }
+  .body_container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 24px;
+
+    .sections_container {
+      @include containerBoxShadow();
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      background-color: $white-100;
+      .notes_container {
+        padding: 16px;
+        width: 100%;
+        background-color: $carter-layout-background;
+        border-radius: 8px;
+      }
+    }
+  }
+}

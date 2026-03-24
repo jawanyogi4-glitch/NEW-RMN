@@ -1,0 +1,45 @@
+.headCreateForm {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.formContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 24px;
+  gap: 17px;
+  .detailsContainer {
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+    padding: 24px;
+    gap: 24px;
+    border-radius: 6px;
+    @include containerBoxShadow();
+  }
+
+  .adUnitsContainer {
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+    padding: 24px;
+    gap: 24px;
+    border-radius: 6px;
+    @include containerBoxShadow();
+    .filterGroup {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .selectedAdUnits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  }
+}

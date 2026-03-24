@@ -1,0 +1,203 @@
+.container {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  .options_wrapper {
+    display: flex;
+    padding: 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    align-self: stretch;
+    border-radius: 6px;
+    border: 1px solid $carter-grey-100;
+    background: $white-100;
+    .card_container {
+      display: flex;
+      gap: 24px;
+      cursor: pointer;
+      justify-content: flex-start;
+    }
+    .channel_card {
+      display: flex;
+      width: 259px;
+      padding: 24px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+      border-radius: 6px;
+      border: 1px solid $carter-grey-300;
+      .card_captions {
+        display: flex;
+        gap: 6px;
+        flex-direction: column;
+      }
+    }
+  }
+  .accounts_listing {
+    .title {
+      background-color: $white-100;
+      padding: 24px;
+    }
+  }
+}
+
+.dsp_container {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border: 1px solid $carter-grey-100;
+  border-radius: 6px;
+  background-color: $white-100;
+
+  .dsp_cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .dsp_card {
+    display: flex;
+    gap: 16px;
+    padding: 24px;
+    // min-height: 140px;
+    flex: 1;
+    justify-content: space-between;
+    border-radius: 8px;
+    border: 1px solid $carter-grey-200;
+    background-color: $white-100;
+    transition: border-color 0.2s ease;
+
+    &:hover {
+      border-color: $carter-grey-300;
+    }
+
+    .card_header {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      width: 100%;
+
+      .logo_section {
+        display: flex;
+        // flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        max-height: 42px;
+        img {
+          height: 100%;
+          max-width: 100px;
+          object-fit: fill;
+        }
+
+        .platform_info {
+          display: flex;
+          gap: 4px;
+          align-items: baseline;
+          flex: 1;
+          flex-direction: column;
+          .account_id {
+            color: $carter-grey-600;
+            font-size: 12px;
+          }
+        }
+      }
+
+      .status_badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        align-self: flex-start;
+        background-color: $carter-green-200;
+        padding: 0px 8px;
+        border-radius: 12px;
+        color: $carter-green-700;
+
+        .status_dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background-color: $carter-green-500;
+        }
+      }
+    }
+
+    .connect_button {
+      align-self: flex-start;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    // Configuration section styles
+    .config_grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      width: 100%;
+      background-color: $carter-grey-200;
+      padding: 0px 16px 16px;
+
+      @media (max-width: 768px) {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    .info_section {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 0px;
+      border-right: 1px solid $carter-grey-300;
+
+      // Style for the label
+      > :first-child {
+        margin-bottom: 4px;
+      }
+
+      // Style for the value
+      > :last-child {
+        word-break: break-word;
+        line-height: 1.4;
+      }
+    }
+  }
+
+  // Responsive adjustments
+  @media (max-width: 768px) {
+    .dsp_cards {
+      flex-direction: column;
+    }
+
+    .dsp_card {
+      min-width: unset;
+    }
+  }
+}
+
+.action_container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pause_container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: $carter-green-200;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+
+  &[data-selected='true'] {
+    background-color: $carter-orange-200;
+  }
+}

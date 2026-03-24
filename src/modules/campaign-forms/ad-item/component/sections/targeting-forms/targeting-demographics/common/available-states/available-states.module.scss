@@ -1,0 +1,16 @@
+.container {
+  .row_wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .city_wrapper {
+    margin-left: 38px;
+    .city_name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+    }
+  }
+}

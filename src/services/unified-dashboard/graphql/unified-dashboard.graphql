@@ -1,0 +1,79 @@
+query RevenueGeneratedForEachChannel($campaignIds: [ID], $channelType: String, $startDate: String!, $endDate: String!) {
+  revenueGeneratedForEachChannel(
+    campaignIds: $campaignIds
+    channelType: $channelType
+    startDate: $startDate
+    endDate: $endDate
+  ) {
+    channelRevenue {
+      summary {
+        name
+        weight
+        totalRevenue
+      }
+      weeklyTrend {
+        name
+        channels
+      }
+    }
+  }
+}
+
+query CrossPlatformChannelPerformance(
+  $campaignIds: [ID]
+  $channelType: String
+  $startDate: String!
+  $endDate: String!
+) {
+  crossPlatformChannelPerformance(
+    campaignIds: $campaignIds
+    channelType: $channelType
+    startDate: $startDate
+    endDate: $endDate
+  ) {
+    name
+    metrics
+  }
+}
+
+query CrossPlatformAdTypePerformance($campaignIds: [ID], $channelType: String, $startDate: String!, $endDate: String!) {
+  crossPlatformAdTypePerformance(
+    campaignIds: $campaignIds
+    channelType: $channelType
+    startDate: $startDate
+    endDate: $endDate
+  ) {
+    budgetUtilized
+    adTypes {
+      adType
+      budgetSpend
+      totalBudget
+      spendPerc
+    }
+  }
+}
+
+query TopPerformingCampaigns(
+  $startDate: String!
+  $endDate: String!
+  $channelCode: String
+  $sortBy: String
+  $limit: Int
+) {
+  topPerformingCampaigns(
+    startDate: $startDate
+    endDate: $endDate
+    channelCode: $channelCode
+    sortBy: $sortBy
+    limit: $limit
+  ) {
+    campaignName
+    channelLogoUrls
+    impressions
+    clicks
+    ctr
+    spend
+    revenue
+    roas
+  }
+}

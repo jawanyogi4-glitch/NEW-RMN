@@ -1,0 +1,174 @@
+.container {
+  padding: 24px;
+}
+
+// Credit card flow css
+.header_container {
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid $grey-700;
+  background: $white-100;
+}
+.loader_container {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9;
+}
+.status_loader {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+}
+.credit_card_container {
+  display: flex;
+  margin-top: 50px;
+}
+.left_section {
+  padding: 0px 80px;
+  width: 60%;
+  border-right: 1px solid $grey-700;
+  h1 {
+    margin: 0px 30px 40px;
+  }
+  p {
+    margin: 10px 30px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .script_loader {
+    transform: translate(5%, 50%);
+    margin: auto;
+    padding: 10px;
+    text-align: center;
+    span {
+      margin-bottom: 40px;
+    }
+  }
+}
+.right_section {
+  margin: 0px 80px;
+  .fund_amount {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid $grey-700;
+    padding: 20px 0px;
+  }
+  .total_amount {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0px;
+  }
+  .msg {
+    color: $text-color-inactive;
+  }
+}
+
+.spinner {
+  margin: auto;
+  width: 50%;
+  padding: 10px;
+  text-align: center;
+  position: relative;
+  z-index: 99999;
+  background: $white-100;
+  span {
+    margin-bottom: 40px;
+  }
+}
+
+.successContainer,
+.failureContainer {
+  margin: auto;
+  width: 50%;
+  padding: 10px;
+  text-align: center;
+  position: relative;
+  svg {
+    fill: $green-500;
+    color: $white-100;
+    margin-bottom: 8px;
+  }
+  .message {
+    margin: 20px 0px;
+  }
+  .actionButton {
+    margin: 0 auto;
+  }
+}
+
+.failureContainer {
+  svg {
+    fill: $red-400;
+  }
+  .actions {
+    display: flex;
+    justify-content: center;
+    button {
+      margin: 10px;
+    }
+
+    .cancelButton {
+      color: $blue-400;
+    }
+  }
+}
+
+// Stripe specific styles
+.stripe_form {
+  width: 100%;
+  padding: 20px 30px;
+}
+
+.stripe_element {
+  border: 1px solid $grey-700;
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background-color: white;
+}
+
+.stripe_error {
+  color: $red-400;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.stripe_error_container {
+  padding: 30px;
+  text-align: center;
+}
+
+.stripe_error_message {
+  color: $red-400;
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid $red-400;
+  border-radius: 4px;
+  background-color: rgba($red-400, 0.05);
+}
+
+.stripe_submit {
+  background-color: $blue-400;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: $blue-400;
+  }
+}

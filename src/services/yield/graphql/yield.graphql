@@ -1,0 +1,150 @@
+mutation CreateYieldGroup($input: YieldGroupInput!) {
+  createYieldGroup(yieldGroupInput: $input) {
+    id
+  }
+}
+
+mutation UpdateYieldGroup($id: Long!, $input: YieldGroupInput!) {
+  updateYieldGroup(id: $id, yieldGroupInput: $input) {
+    id
+  }
+}
+
+query YieldGroups($sort: String, $pageSize: Int, $page: Int, $filters: YieldGroupFilters) {
+  yieldGroups(sort: $sort, pageSize: $pageSize, page: $page, filters: $filters) {
+    totalCount
+    content {
+      id
+      name
+      status
+      dealType
+      adType
+      linkedAdSlots
+      bidType
+      linkedSSPs
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+mutation UpdateYieldGroupStatus($id: Long!, $status: String!) {
+  updateYieldGroupStatus(id: $id, status: $status) {
+    id
+  }
+}
+mutation UpdateSupplySidePlatformStatus($id: Long!, $status: String!) {
+  updateSupplySidePlatformStatus(id: $id, status: $status) {
+    id
+  }
+}
+
+query YieldGroupById($id: Long!) {
+  yieldGroupById(id: $id) {
+    id
+    name
+    status
+    accountId
+    dealType
+    adType
+    linkedAdSlots
+    bidType
+    priority
+    linkedSSPs
+    floorPrice
+    iframeBusterLinks
+    pmpDealId
+    pdDealId
+    pageCategoryMapping
+    keywordType
+    excludedKeywordType
+    keywords
+    excludedKeywords
+    keyValues {
+      name
+      targetingKey
+      type
+      values
+    }
+    cohortMapping
+    totalAdSpend
+    numImpressions
+    numClicks
+    cpm
+    ctr
+    ownerName
+    numAdsRequested
+    numAdsReturned
+    createdAt
+    updatedAt
+    deletedAt
+    floorPriceCurrency
+  }
+}
+
+fragment PeriodMetrics on PeriodMetrics {
+  currentTotalValue
+  previousTotalValue
+  trend
+  currentPeriodValues {
+    value
+    timestamp
+  }
+  previousPeriodValues {
+    value
+    timestamp
+  }
+}
+
+query YieldGroupPerformanceById($id: ID!, $filters: YieldGroupDashboardFilters) {
+  yieldGroupPerformanceById(id: $id, filters: $filters) {
+    totalRequests {
+      ...PeriodMetrics
+    }
+    totalResponses {
+      ...PeriodMetrics
+    }
+    fillRate {
+      ...PeriodMetrics
+    }
+    ctr {
+      ...PeriodMetrics
+    }
+    totalImpressions {
+      ...PeriodMetrics
+    }
+    overallAdSpend {
+      ...PeriodMetrics
+    }
+    totalClicks {
+      ...PeriodMetrics
+    }
+    eCPM {
+      ...PeriodMetrics
+    }
+  }
+}
+
+query YieldGroupAdTagsById($id: ID!, $page: Int, $pageSize: Int, $filters: YieldGroupAdTagFilters, $sort: String) {
+  yieldGroupAdTagsById(id: $id, page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      adTag
+      totalRequests
+      totalResponses
+      totalImpressions
+      totalClicks
+      ctr
+      totalAdSpend
+      eCPM
+      isLinked
+    }
+  }
+}
+
+mutation UnlinkAdTagFromYieldGroup($yieldGroupId: Long!, $adTagId: Long!) {
+  unlinkAdTagFromYieldGroup(yieldGroupId: $yieldGroupId, adTagId: $adTagId) {
+    id
+  }
+}

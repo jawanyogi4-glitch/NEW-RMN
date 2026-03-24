@@ -1,0 +1,68 @@
+$header-height: 48px;
+$drawer-max-height: calc(100dvh - ($header-height + 16px));
+
+.container {
+  margin-top: calc($header-height + 8px);
+  margin-right: 8px;
+  margin-bottom: 8px;
+  margin-left: auto;
+  border-radius: 12px;
+  height: $drawer-max-height;
+  width: var(--drawer-width, 25dvw);
+  display: flex;
+  position: relative;
+  transition: width 0.1s ease-out;
+  right: 0;
+}
+
+.resize_handle_container {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  z-index: 11002;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.resize_handle {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ew-resize;
+  position: relative;
+  padding: 0 4px;
+  background: none;
+  border: none;
+  outline: none;
+
+  &:hover .resize_indicator {
+    background-color: $carter-brand-300;
+    opacity: 1;
+  }
+
+  &:focus-visible .resize_indicator {
+    background-color: $carter-brand-400;
+    opacity: 1;
+  }
+
+  &[data-resizing='true'] .resize_indicator {
+    background-color: $carter-brand-500;
+    opacity: 1;
+  }
+}
+
+.resize_indicator {
+  width: 2px;
+  height: 100px;
+  background-color: $carter-brand-300;
+  border-radius: 999px;
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+  pointer-events: none;
+}

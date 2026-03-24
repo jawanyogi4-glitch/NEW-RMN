@@ -1,0 +1,56 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: $carter-layout-background;
+
+  .banner_wrapper {
+    background-color: $white-100;
+    padding: 8px 24px;
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: $carter-yellow-200;
+      border-radius: 8px;
+      padding: 14px 16px;
+      .targeting_type_container {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+
+        .dual_switch {
+          border-radius: 6px;
+          background-color: $white-100;
+          border: 1px solid $carter-grey-200;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          padding: 4px 10px;
+        }
+
+        .generate_btn {
+          background-color: #efedfc;
+        }
+      }
+    }
+  }
+
+  .error_banner {
+    margin-top: 12px;
+  }
+
+  .snackbar {
+    background-color: $carter-red-200 !important;
+    color: #000 !important;
+    display: flex !important;
+    flex-direction: column;
+    .snackbar_actions {
+      display: flex;
+      align-items: center;
+      button {
+        color: $carter-red-700;
+      }
+    }
+  }
+}

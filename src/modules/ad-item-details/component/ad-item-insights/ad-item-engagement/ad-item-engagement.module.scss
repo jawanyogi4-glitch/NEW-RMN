@@ -1,0 +1,37 @@
+.container {
+  background-color: $white-100;
+  border: 1px solid $carter-grey-300;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  @include boxShadow();
+  .header_container {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 24px;
+    @include mobile {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .title_wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+  }
+  .body_container {
+    flex: 1;
+    display: flex;
+    padding: 16px 0px;
+    .no_data {
+      align-items: center;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      span {
+        text-align: center;
+      }
+    }
+  }
+}

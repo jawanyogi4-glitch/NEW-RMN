@@ -1,0 +1,48 @@
+import { PlaceFeature } from './types';
+import { PLACE_ICONS, DEFAULT_PLACE_ICON } from './constants';
+
+export const formatAddress = (properties: PlaceFeature['properties']): string => {
+  return (
+    [properties.city, properties.state, properties.country].filter(Boolean).join(', ') ||
+    properties.osm_value ||
+    ''
+  );
+};
+
+export const getPlaceIcon = (type: string): string => {
+  return PLACE_ICONS[type] || DEFAULT_PLACE_ICON;
+};
+
+export const generateLocationId = (): string => {
+  return `${Date.now()}-${Math.random()}`;
+};
+
+export const buildLocationPopupContent = (location: {
+  city?: string;
+  state?: string;
+  country?: string;
+}): string => {
+  return `
+    <div>
+      <strong>${location.city || 'Unknown'}</strong><br>
+      ${location.state ? `${location.state}, ` : ''}${location.country || ''}
+    </div>
+  `;
+};
+
+export const buildTerritorySearchQuery = (properties: PlaceFeature['properties']): string => {
+  return (
+    properties.name ||
+    [properties.city, properties.state, properties.country]
+      .filter(Boolean)
+      .join(', ')
+  );
+};
+
+export const createBounds = (leaflet: any, locations: Array<{ lat: number; lng: number }>) => {
+  return leaflet.latLngBounds(locations.map(loc => [loc.lat, loc.lng]));
+};
+
+export const validateGeometry = (geometry: any): boolean => {
+  return geometry && (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon');
+};

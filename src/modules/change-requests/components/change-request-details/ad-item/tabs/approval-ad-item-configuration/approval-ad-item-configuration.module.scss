@@ -1,0 +1,13 @@
+.container {
+  margin: 16px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background-color: $white-100;
+  gap: 24px;
+  border-radius: 6px;
+
+  .chip_item {
+    word-break: break-word;
+  }
+}

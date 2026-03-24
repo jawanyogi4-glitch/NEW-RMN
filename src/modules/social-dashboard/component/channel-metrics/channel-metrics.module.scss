@@ -1,0 +1,60 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  background: var(--Grey-100, #fff);
+  border-radius: 8px;
+  box-shadow: 14px 17px 6px 0 rgba(174, 187, 193, 0.00), 9px 11px 6px 0 rgba(174, 187, 193, 0.01), 5px 6px 5px 0 rgba(174, 187, 193, 0.05), 2px 3px 4px 0 rgba(174, 187, 193, 0.09), 1px 1px 2px 0 rgba(174, 187, 193, 0.10);
+  padding-bottom: 16px;
+  .header_container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 16px 24px 0px;
+  }
+  .filter_wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chart_container {
+    width: 100%;
+  }
+}
+
+.custom_tooltip {
+  background: white;
+  border: 1px solid #cedadf;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  .tooltip_header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+
+    .channel_name {
+      font-weight: 600;
+      color: #333;
+      text-transform: capitalize;
+    }
+  }
+
+  .tooltip_metric {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #666;
+  }
+}
+.no_data {
+  text-align: center;
+  padding: 100px;
+  width: 100%;
+  span {
+    text-align: center;
+  }
+}

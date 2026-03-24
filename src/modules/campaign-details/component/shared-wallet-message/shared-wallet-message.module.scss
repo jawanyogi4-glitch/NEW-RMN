@@ -1,0 +1,73 @@
+.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px;
+  width: 100%;
+}
+
+.message_card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  width: 100%;
+  background: $grey-500;
+  border-radius: 6px;
+}
+
+.content {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: 100%;
+  position: relative;
+}
+
+.text_content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: calc(100% - 40px); // Account for close button
+}
+
+.create_button {
+  text-decoration: underline;
+  color: $carter-brand-600;
+  text-align: left;
+  width: fit-content;
+  padding: 0px;
+  margin-top: 4px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.close_button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 19.8px;
+  height: 19.8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+
+  &:hover {
+    background: rgba(18, 41, 125, 0.1);
+  }
+
+  &:focus {
+    outline: 2px solid $carter-brand-600;
+    outline-offset: 1px;
+  }
+}

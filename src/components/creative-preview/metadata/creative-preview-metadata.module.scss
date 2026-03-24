@@ -1,0 +1,53 @@
+.container {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .meta_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .meta_info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      svg {
+        color: $text-color-secondary;
+        cursor: pointer;
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    .meta_result {
+      display: flex;
+      align-items: center;
+      flex-direction: row-reverse;
+      gap: 6px;
+      svg,
+      span {
+        color: $carter-red-500;
+      }
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      &[data-dimensions='true'] {
+        svg,
+        span {
+          color: $carter-orange-700;
+        }
+      }
+
+      &[data-matched='true'] {
+        svg,
+        span {
+          color: $carter-green-500;
+        }
+      }
+    }
+  }
+}

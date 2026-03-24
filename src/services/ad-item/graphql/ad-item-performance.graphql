@@ -1,0 +1,71 @@
+query AdItemPageCategoryPerformanceById($id: ID!, $type: PageCategoryType!, $page: Int, $pageSize: Int, $sort: String) {
+  adItemPageCategoryPerformanceById(id: $id, type: $type, page: $page, pageSize: $pageSize, sort: $sort) {
+    totalCount
+    content {
+      id
+      name
+      totalImpressions
+      totalClicks
+      totalAdSpent
+      ctr
+      sharePercentageTotalImpressions
+      avgBid
+      avgPosition
+    }
+  }
+}
+
+query AdItemKeywordPerformanceById($id: ID!, $page: Int, $pageSize: Int, $sort: String, $type: KeywordType!) {
+  adItemKeywordPerformanceById(id: $id, page: $page, pageSize: $pageSize, sort: $sort, type: $type) {
+    totalCount
+    content {
+      name
+      totalImpressions
+      totalClicks
+      totalAdSpent
+      ctr
+      sharePercentageTotalImpressions
+      avgBid
+      avgPosition
+    }
+  }
+}
+
+query AdItemTargetingPerformanceOverviewById($id: ID, $targetingPerfDimension: TargetingPerfDimension) {
+  adItemTargetingPerformanceOverviewById(id: $id, targetingPerfDimension: $targetingPerfDimension) {
+    adItemTargetingDimensionCount
+    creativeTargetingDimensionCount
+    totalImpressions
+    adRevenue
+    totalAdSpent
+    totalClicks
+    avgCtr
+    roas
+  }
+}
+
+query AdItemTargetingPerformanceById(
+  $pageNumber: Int
+  $pageSize: Int
+  $sort: String
+  $filters: AdItemPerformanceFilter
+) {
+  adItemTargetingPerformanceById(pageNumber: $pageNumber, pageSize: $pageSize, sort: $sort, filters: $filters) {
+    totalCount
+    content {
+      name
+      creativeIds
+      creativeNames
+      totalImpressions
+      totalClicks
+      totalAdSpent
+      ctr
+      sharePercentageTotalImpressions
+      avgBid
+      avgPosition
+      matchingType
+      adRevenue
+      roas
+    }
+  }
+}

@@ -1,0 +1,79 @@
+.container {
+  .page_title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header_actions_container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .body_container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 24px;
+
+    .overview_container {
+      display: flex;
+      gap: 24px;
+      flex: 4 1;
+    }
+
+    .warnings_container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      .bar_container {
+        padding: 8px 12px;
+        @include cardLikeShadow();
+      }
+    }
+  }
+
+  // .dialog_container {
+  //   padding: 16px;
+  //   display: flex;
+  //   flex-direction: column;
+  //   gap: 16px;
+  // }
+
+  .modal_actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .icon_container_draft {
+    background-color: $carter-green-200;
+  }
+
+  @include mobile {
+    .body_container {
+      .overview_container {
+        flex-wrap: wrap;
+      }
+    }
+  }
+}
+.container_wrap {
+  .body_container {
+    padding: 24px;
+    .warning_bar {
+      padding: 8px 16px;
+      border-radius: 6px;
+      background-color: $carter-orange-200;
+    }
+    .row {
+      margin-top: 32px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+  }
+}

@@ -1,0 +1,45 @@
+.container {
+  width: 960px;
+  background-color: $carter-layout-background;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  .info_container {
+    display: flex;
+    background-color: $white-100;
+    margin: 0 24px;
+    border-radius: 6px;
+    .left_section,
+    .right_section {
+      display: grid;
+      gap: 12px;
+      margin: 24px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .left_section {
+      flex: 1;
+      border-right: 1px solid $grey-700;
+    }
+
+    .right_section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: $carter-brand-100;
+      padding: 0 24px;
+      margin-left: 0px;
+    }
+  }
+
+  .parent_wallet_btn {
+    span {
+      white-space: nowrap;
+    }
+  }
+
+  .body_container {
+    margin: 0 24px;
+  }
+}

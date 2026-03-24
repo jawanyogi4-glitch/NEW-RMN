@@ -1,0 +1,47 @@
+.container {
+  background-color: $white-100;
+
+  .result_container {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    .selected_container {
+      border-spacing: 0 10px;
+      border: 1px solid $carter-grey-300;
+      border-collapse: collapse;
+      tr td {
+        border: 1px solid $carter-grey-300;
+        padding: 12px;
+      }
+
+      thead {
+        tr {
+          td {
+            padding: 12px 24px;
+          }
+        }
+      }
+      tbody {
+        max-height: 200px;
+        overflow-y: auto;
+        td > * {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+        .price {
+          color: $carter-brand-700;
+          font-weight: 500;
+        }
+      }
+    }
+
+    .generate_button_container {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+  }
+}

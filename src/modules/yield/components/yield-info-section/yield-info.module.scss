@@ -1,0 +1,31 @@
+.info_section_wrap {
+  border-radius: 8px;
+  width: 100%;
+  .cards_container {
+    background: $white-100;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    .active_card {
+      border-radius: 6px;
+      border: 1px solid $carter-grey-200;
+      background: linear-gradient(109deg, rgba(210, 202, 255, 0.3) 12.06%, rgba(255, 206, 197, 0.3) 97.01%);
+    }
+    .title_container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    @include desktop {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      width: 100%;
+    }
+  }
+  .chart_container {
+    margin-top: 16px;
+    padding: 16px;
+  }
+}

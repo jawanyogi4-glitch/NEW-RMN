@@ -1,0 +1,41 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  gap: 30px;
+  .header_container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    .check_wrapper {
+      background-color: $green-400;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    span {
+      color: $text-color-primary;
+      @include typography('sm', 'medium');
+    }
+  }
+
+  .body_container {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .footer_container {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+
+    button {
+      flex: 1;
+    }
+  }
+}

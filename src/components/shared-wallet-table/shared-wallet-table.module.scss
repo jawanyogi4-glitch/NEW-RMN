@@ -1,0 +1,25 @@
+.shared_wallet_table {
+  background-color: $carter-grey-100;
+
+  &_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--white-100);
+    padding: 0px 8px;
+    border-bottom: 0px;
+  }
+
+  &_filters {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 8px 0;
+  }
+
+  &_actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+}

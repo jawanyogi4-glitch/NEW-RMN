@@ -1,0 +1,33 @@
+.container {
+  width: 75vw;
+  display: flex;
+  flex-direction: column;
+  background: $grey-100;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px;
+  margin-bottom: 32px;
+  background-color: $white-100;
+  color: $carter-text-800;
+
+  svg:hover {
+    cursor: pointer;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background-color: $white-100;
+
+  .filters {
+    display: flex;
+    justify-content: space-between;
+  }
+}

@@ -1,0 +1,51 @@
+.container {
+  border-radius: 6px;
+  background-color: $white-100;
+  padding: 16px;
+  width: 330px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  @include containerBoxShadow();
+
+  .header_container {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .estimates_container {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    .estimates_data {
+      display: flex;
+      padding-bottom: 8px;
+      .entity {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        gap: 8px;
+        .range_value {
+          display: flex;
+          .numeric_value {
+            color: $carter-text-900;
+            font-weight: 600;
+            font-size: 14px;
+          }
+        }
+      }
+    }
+  }
+
+  .empty_estimates_container {
+    display: flex;
+    min-height: 100px;
+    align-items: center;
+    justify-content: center;
+  }
+}

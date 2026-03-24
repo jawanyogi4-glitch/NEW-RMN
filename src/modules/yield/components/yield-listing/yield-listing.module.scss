@@ -1,0 +1,15 @@
+.container {
+  @include linearGradientBackground();
+  min-height: calc(100dvh - 48px);
+  .header_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .body_container {
+    padding: 24px;
+    @include containerBoxShadow();
+  }
+}

@@ -1,0 +1,54 @@
+.dialogMapContainer {
+  width: 100%;
+  min-width: 800px;
+  max-width: 1200px;
+  height: 600px;
+  
+  // Override the enhanced map container styles for dialog mode
+  :global(.enhancedMapContainer) {
+    height: 100%;
+    gap: 16px;
+  }
+  
+  // Adjust sidebar for dialog mode
+  :global(.sidebarSection) {
+    min-width: 300px;
+    max-width: 350px;
+  }
+  
+  // Ensure map section takes remaining space
+  :global(.mapSection) {
+    flex: 1;
+    min-width: 450px;
+  }
+  
+  @media (max-width: 1024px) {
+    min-width: 700px;
+    
+    :global(.enhancedMapContainer) {
+      flex-direction: column;
+      height: auto;
+    }
+    
+    :global(.sidebarSection) {
+      min-width: 100%;
+      max-width: 100%;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    :global(.mapSection) {
+      min-width: 100%;
+      height: 400px;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    min-width: 600px;
+    height: 500px;
+    
+    :global(.mapSection) {
+      height: 350px;
+    }
+  }
+}

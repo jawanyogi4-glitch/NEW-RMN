@@ -1,0 +1,38 @@
+.version_selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .label {
+    white-space: nowrap;
+  }
+}
+// to hide selected value, so that we show custom css
+.version_selector input {
+  display: none;
+}
+.version_option {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  .version_info {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .check_icon {
+    align-self: flex-end;
+  }
+}
+
+.info_option {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  :disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}

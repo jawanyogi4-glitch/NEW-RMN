@@ -1,0 +1,23 @@
+.container {
+  border-radius: 6px;
+  @include boxShadow();
+  .header_container {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 8px;
+    background-color: $white-100;
+    .filters_container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .tools_container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+}

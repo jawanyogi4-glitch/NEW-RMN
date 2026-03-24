@@ -1,0 +1,21 @@
+.container {
+  width: 100%;
+  background-color: $white-100;
+  padding: 16px;
+  .overall_performance_container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 16px;
+    .date_picker_container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+  .info_section_wrap {
+    width: 100%;
+  }
+}

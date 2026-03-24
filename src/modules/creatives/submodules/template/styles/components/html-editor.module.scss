@@ -1,0 +1,18 @@
+.container {
+  border: 1px solid $grey-300;
+  border-radius: 6px;
+  .buttons_container {
+    display: flex;
+    button {
+      flex: 1;
+      color: $carter-text-600;
+      font-weight: 400;
+      border-radius: 0px;
+      border-bottom: 1px solid $grey-300;
+      &[data-active='true'] {
+        color: $carter-brand-800;
+        border-bottom-color: $carter-brand-800;
+      }
+    }
+  }
+}

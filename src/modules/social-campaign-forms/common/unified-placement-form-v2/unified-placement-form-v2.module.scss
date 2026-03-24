@@ -1,0 +1,259 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  @include themeScrollbar();
+}
+
+.search_input {
+  width: 100%;
+}
+
+.channels_container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  .channel_header_content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+
+    .channel_info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+
+      .channel_icon {
+        font-size: 18px;
+        width: 20px;
+        text-align: center;
+      }
+
+      .logo_container {
+        position: relative;
+        display: inline-block;
+
+        .channel_logo {
+          width: 20px;
+          height: 20px;
+          object-fit: contain;
+          border-radius: 4px;
+        }
+      }
+
+      .channel_name {
+        font-weight: 500;
+        color: $carter-text-900;
+      }
+    }
+  }
+
+  .placements_list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    .placement_item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover {
+        background: $grey-100;
+      }
+
+      &.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+
+        &:hover {
+          background: transparent;
+        }
+      }
+
+      &.clickable {
+        cursor: pointer;
+
+        &:hover {
+          background: $carter-brand-100;
+        }
+      }
+
+      .placement_preview {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: $grey-100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+
+        .preview_image {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+        }
+
+        // Scale wrapper for template iframe to fit content
+        .template_wrapper {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          overflow: hidden;
+          transform-origin: center center;
+          
+          .preview_template {
+            border: none;
+            background: $white-100;
+            display: block;
+            pointer-events: none;
+            overflow: hidden;
+          }
+        }
+
+        .no_image_placeholder {
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: $grey-100;
+          color: $grey-400;
+          font-size: 10px;
+          text-align: center;
+        }
+      }
+
+      .placement_info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+
+        .placement_name {
+          font-weight: 500;
+          color: $text-color-primary;
+          margin: 0;
+        }
+
+        .placement_details {
+          display: flex;
+          gap: 12px;
+          align-items: center;
+
+          .aspect_ratio {
+            color: $grey-400;
+            font-weight: 500;
+          }
+
+          .min_size {
+            color: $grey-400;
+          }
+        }
+      }
+
+      .placement_actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .aspect_ratio_warning {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .edit_button {
+          border: 1px solid $border-color-secondary;
+          background-color: $white-100;
+          cursor: pointer;
+          border-radius: 4px;
+          padding: 4px;
+          height: 24px;
+          width: 24px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: $grey-100;
+          }
+        }  
+      }
+    }
+  }
+
+  .empty_state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+
+    .empty_text {
+      color: $grey-400;
+      font-style: italic;
+    }
+  }
+}
+
+.aspect_ratio_tooltip {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+
+  .aspect_ratio_tooltip_content {
+    gap: 4px;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.accordion_container {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.hidden {
+  display: none;
+}
+
+// Responsive adjustments
+@include mobile {
+  .channels_container {
+    .placements_list {
+      .placement_item {
+        padding: 8px 12px;
+        gap: 8px;
+
+        .placement_preview {
+          width: 32px;
+          height: 32px;
+        }
+
+        .placement_info {
+          .placement_details {
+            flex-direction: column;
+            gap: 2px;
+            align-items: flex-start;
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+query MediaCatalog($page: Int, $pageSize: Int, $filters: MediaCatalogFilters!, $sort: String) {
+  mediaCatalog(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    content {
+      id
+      name
+      accountId
+      advertiserId
+      advertiserName
+      ownerId
+      ownerName
+      dimension
+      contentUrl
+      signedContentUrl
+      fileSize
+      fileType
+      sizeType
+      createdAt
+      updatedAt
+    }
+    totalCount
+  }
+}
+
+query MediaCatalogById($id: ID!) {
+  mediaCatalogById(id: $id) {
+    id
+    name
+    accountId
+    advertiserId
+    advertiserName
+    ownerId
+    ownerName
+    dimension
+    contentUrl
+    signedContentUrl
+    fileSize
+    fileType
+    sizeType
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateMediaCatalogNameById($id: ID!, $name: String!) {
+  updateMediaCatalogNameById(id: $id, name: $name) {
+    id
+    name
+    accountId
+    advertiserId
+    advertiserName
+    ownerId
+    ownerName
+    dimension
+    contentUrl
+    signedContentUrl
+    fileSize
+    fileType
+    sizeType
+    createdAt
+  }
+}
+
+mutation DeleteMediaCatalogById($id: ID!) {
+  deleteMediaCatalogById(id: $id)
+}

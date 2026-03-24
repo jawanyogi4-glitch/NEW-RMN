@@ -1,0 +1,39 @@
+.container {
+  padding: 28px;
+  .header_container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    .alert_icon {
+      color: $white-100;
+      fill: $carter-yellow-700;
+    }
+  }
+
+  .body_container {
+    margin: 30px 0;
+  }
+
+  .footer_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    button {
+      flex: 1;
+    }
+    .cancel_action {
+      border: 1px solid $carter-yellow-700;
+      &:hover {
+        border-color: $carter-yellow-500;
+      }
+    }
+    .primary_action {
+      background-color: $carter-yellow-700;
+
+      &:hover {
+        background-color: $carter-yellow-500;
+      }
+    }
+  }
+}

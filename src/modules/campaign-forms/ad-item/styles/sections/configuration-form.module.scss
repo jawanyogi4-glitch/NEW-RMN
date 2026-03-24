@@ -1,0 +1,70 @@
+.container {
+  background-color: $carter-layout-background;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  .sub_container {
+    background-color: $white-100;
+
+    .details_wrapper {
+      display: flex;
+      padding: 24px;
+      gap: 24px;
+      .field_item {
+        flex: 1;
+        min-height: 68px;
+      }
+      .date_range {
+        display: flex;
+        gap: 12px;
+      }
+      .immediate_wrapper {
+        // TODO: Fix Positioning to horizontally align fields
+        margin-top: -24px;
+        height: 0px;
+      }
+    }
+
+    .type_wrapper {
+      padding: 24px;
+    }
+
+    .placement_wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      padding: 24px;
+
+      .fields_wrapper {
+        display: flex;
+        gap: 24px;
+        .field_item {
+          flex: 1;
+          min-height: 68px;
+        }
+        .radio_wrapper {
+          flex-wrap: nowrap;
+          min-width: 30%;
+          min-height: 40px;
+        }
+      }
+    }
+  }
+  .error_banner {
+    background-color: $carter-red-200;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    border-left: 4px solid $carter-red-500;
+  }
+  .button_wrapper {
+    background-color: $white-100;
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 24px;
+
+    button {
+      min-width: 100px;
+    }
+  }
+}

@@ -1,0 +1,275 @@
+@import '@/styles/variables';
+
+.drawer_container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1022px;
+  background: white;
+  border-radius: 12px 0 0 12px;
+  box-shadow: 0px 0px 12px 0px rgba(10, 44, 69, 0.18);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--grey-200, #f2f5f7);
+  border-radius: 12px 0 0 0;
+}
+
+.header_left {
+  display: flex;
+  align-items: center;
+}
+
+.close_button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: var(--grey-200, #f2f5f7);
+  }
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ad_item_info {
+  display: flex;
+  flex-direction: column;
+  background: var(--grey-100, white);
+  border-bottom: 1.5px solid var(--grey-300, #e6ecef);
+  box-shadow: 0px 4px 8px 3px rgba(0, 0, 0, 0.02), 0px 1px 3px 0px rgba(0, 0, 0, 0.02);
+}
+
+.ad_item_name_section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: $white-100;
+}
+
+.action_buttons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.info_grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding: 16px 24px 24px 24px;
+  background: $white-100;
+}
+
+.info_item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: flex-start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tabs_section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background: $white-100;
+}
+
+.tabs_container {
+  padding: 0px;
+  background: $white-100;
+  border-bottom: 1px solid var(--grey-200, #f2f5f7);
+}
+
+.tab_content {
+  flex: 1;
+  // padding: 24px;
+  background: $white-100;
+  overflow-y: auto;
+}
+
+.targeting_chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--grey-100, #f2f4f7);
+  border: 1px solid var(--grey-200, #e4e7ec);
+  border-radius: 6px;
+}
+
+.table_container {
+  flex: 1;
+  background: var(--grey-100, white);
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+  padding: 0 24px 24px 24px;
+}
+
+.creative_tab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .heading {
+    padding: 16px 24px 0 24px;
+  }
+
+  .filters {
+    display: flex;
+    gap: 12px;
+    padding: 16px 24px;
+    flex-wrap: wrap;
+  }
+}
+
+.section_header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 24px;
+  border-bottom: 1px solid $carter-grey-200;
+}
+
+.creative_details_section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-radius: 12px;
+}
+
+.creative_content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.creative_info_grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 16px;
+  background: $white-100;
+  padding: 16px 24px 24px 24px;
+  border-right: 1px solid var(--grey-200, #f2f5f7);
+}
+
+.loading_container,
+.error_container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.budget_tab {
+  .heading {
+    padding: 16px 24px 0 24px;
+  }
+}
+
+.ad_targeting_tab_content {
+  flex: 1;
+  padding: 24px 24px 24px 24px;
+  background: $white-100;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.targeting_sections_wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.targeting_card {
+  display: flex;
+  flex-direction: column;
+  background: $carter-grey-300;
+  border-radius: 8px;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+}
+
+.targeting_card_header {
+  padding: 12px 16px;
+}
+
+.targeting_card_body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px 16px 16px;
+  background: $white-100;
+  border: 2px solid $carter-grey-300;
+  border-radius: 8px;
+}
+
+.targeting_chip_item {
+  span {
+    font-family: Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: $carter-brand-600;
+    background-color: $carter-grey-200;
+  }
+}
+
+.targeting_bottom_row {
+  display: flex;
+  gap: 16px;
+
+  .targeting_card {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.ad_item_name {
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.clickable_campaign_name {
+  cursor: pointer;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  width: 100%;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  &:focus {
+    outline: 2px solid var(--brand-500, #1570ef);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}

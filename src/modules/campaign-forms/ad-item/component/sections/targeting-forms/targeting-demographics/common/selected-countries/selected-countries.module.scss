@@ -1,0 +1,34 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  .country {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid $white-100;
+
+    .country_name_wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .state {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      .city {
+        background-color: $white-100;
+        padding: 10px;
+        display: flex;
+        justify-content: space-between;
+      }
+    }
+
+    &:last-of-type {
+      border-bottom: none;
+    }
+  }
+}

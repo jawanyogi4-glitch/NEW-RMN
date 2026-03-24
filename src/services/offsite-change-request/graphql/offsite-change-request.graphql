@@ -1,0 +1,54 @@
+mutation CreateOffsiteChangeRequest($changeRequest: ChangeRequestInput!) {
+  createOffsiteChangeRequest(changeRequest: $changeRequest) {
+    id
+    requesterId
+    requesterName
+    approverId
+    approverName
+    advertiserId
+    advertiserName
+    approved
+    accountId
+    createdAt
+    updatedAt
+    campaignStatus
+    campaignId
+    campaignName
+    adItemMapping
+    campaignStartDate
+    archived
+    comment
+  }
+}
+
+query GetUnifiedCampaignHierarchy($id: ID!) {
+  getUnifiedCampaignHierarchy(id: $id) {
+    id
+    name
+    status
+    adItems
+  }
+}
+
+mutation ApproveOffsiteChangeRequest($id: String!, $changeRequest: ChangeRequestInput!) {
+  approveOffsiteChangeRequest(id: $id, changeRequest: $changeRequest) {
+    id
+    requesterId
+    requesterName
+    approverId
+    approverName
+    advertiserId
+    advertiserName
+    approved
+    accountId
+    createdAt
+    updatedAt
+    campaignStatus
+    campaignId
+    campaignName
+    adItemMapping
+    campaignStartDate
+    archived
+    comment
+  }
+}

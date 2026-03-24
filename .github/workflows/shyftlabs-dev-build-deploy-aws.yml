@@ -1,0 +1,51 @@
+name: ShyftLabs DEV Build & Deploy on AWS
+
+on:
+  workflow_dispatch:
+    inputs:
+      APP_VERSION:
+        description: "Version of the application"
+        type: string
+        required: true
+      WORK_TYPE:
+        description: "Work type to be executed"
+        type: choice
+        required: true
+        default: Full
+        options:
+          - Full
+          - Build
+          - Deploy
+
+jobs:
+  build_deploy:
+    uses: carter-rmn/GLB-DVP-GitHub-Runner-Template/.github/workflows/rmn_shyftlabs_dev_build_deploy_aws.yml@main
+    with:
+      NAME: "ad-platform-dashboard"
+      PROJECT_NAME: "rmn"
+      CLOUD: "AWS"
+      APP_VERSION: "${{ inputs.APP_VERSION }}"
+      WORK_TYPE: "${{ inputs.WORK_TYPE }}"
+      BUILD_VARS: "
+        --build-arg BUILD_TAG={{ gitlab.env.GITHUB_RUN_NUMBER }}
+        --build-arg IS_SENTRY_ENABLED={{ gitlab.env.IS_SENTRY_ENABLED }}
+        --build-arg NEXT_PUBLIC_SNOWPLOW_APP_ID={{ gitlab.env.NEXT_PUBLIC_SNOWPLOW_APP_ID }}
+        --build-arg NEXT_PUBLIC_SNOWPLOW_NAME_TRACKER={{ gitlab.env.NEXT_PUBLIC_SNOWPLOW_NAME_TRACKER }}
+        --build-arg NEXT_PUBLIC_APP_ENV={{ gitlab.env.PROJECT_ENV }}
+        --build-arg NEXT_PUBLIC_API_BASE_URL={{ gitlab.env.NEXT_PUBLIC_API_BASE_URL }}
+        --build-arg NEXT_PUBLIC_APP_BASE_URL={{ gitlab.env.NEXT_PUBLIC_APP_BASE_URL }}
+        --build-arg NEXT_PUBLIC_BASE_PATH={{ gitlab.env.NEXT_PUBLIC_BASE_PATH }}
+        --build-arg NEXT_PUBLIC_BUCKET_URL={{ gitlab.env.NEXT_PUBLIC_BUCKET_URL }}
+        --build-arg NEXT_PUBLIC_AUTH_PROVIDER={{ gitlab.env.NEXT_PUBLIC_AUTH_PROVIDER }}
+        --build-arg NEXT_PUBLIC_TRACKINGS_ENABLED={{ gitlab.env.NEXT_PUBLIC_TRACKINGS_ENABLED }}
+        --build-arg NEXT_PUBLIC_SNOWPLOW_BASE_URL={{ gitlab.env.NEXT_PUBLIC_SNOWPLOW_BASE_URL }}
+        --build-arg NEXT_PUBLIC_SNOWPLOW_COLLECTOR_URL={{ gitlab.env.NEXT_PUBLIC_SNOWPLOW_COLLECTOR_URL }}
+        --build-arg NEXT_PUBLIC_CARTER_AI_API_KEY={{ gitlab.env.NEXT_PUBLIC_CARTER_AI_API_KEY }}
+        --build-arg NEXT_PUBLIC_CARTER_CLIENT_ID={{ gitlab.env.NEXT_PUBLIC_CARTER_CLIENT_ID }}
+        --build-arg NEXT_PUBLIC_CARTER_TRACKER_URL={{ gitlab.env.NEXT_PUBLIC_CARTER_TRACKER_URL }}
+        --build-arg NAVIOS_BASE_URL={{ gitlab.env.NAVIOS_BASE_URL }}
+        --build-arg NAVIOS_EMAIL={{ gitlab.env.NAVIOS_EMAIL }}
+        --build-arg NAVIOS_PASSWORD={{ gitlab.env.NAVIOS_PASSWORD }}
+        "
+      POST_DEPLOY: kubectl create job rmn-automation-playwright-${{ github.run_id }} --from=cronjob/rmn-automation-playwright -n dev
+      ACTORS: "xavier-shyftlabs,pulkit-shyftlabs,clarissa-shyftlabs,sandeepchandrashekhar,abhishek-shyftlabs,sagar-shyftlabs"

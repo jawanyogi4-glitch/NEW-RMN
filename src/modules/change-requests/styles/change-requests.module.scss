@@ -1,0 +1,12 @@
+.tabs_container {
+  padding: 24px;
+}
+
+.campaign_name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  svg {
+    cursor: pointer;
+  }
+}

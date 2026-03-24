@@ -1,0 +1,310 @@
+import React, { useCallback, useMemo, useState } from 'react';
+import {
+  Button,
+  Typography,
+  carterColors,
+  DataTable,
+  SearchInput,
+  PriorityFilters,
+  StatusChip,
+  ColumnDef,
+} from 'shyftlabs-dsl';
+import { X } from 'lucide-react';
+import useSWR from 'swr';
+import { useRouter } from 'next/router';
+import { OffsiteAdItem } from 'types';
+import { Drawer } from '@/lib/material-ui';
+import SocialChannel from '@/components/social-channel/social-channel.component';
+import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
+import DateTime from '@/components/data-grid/date-time/date-time.component';
+
+import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
+import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
+import { DATE_FORMAT } from '@/common/constants';
+import { budgetDivideByHundred } from '@/common/social.helper';
+import { SOCIAL_AD_ITEM_STATUS } from '@/common/picker-options';
+import { getUnifiedFieldsAndValues } from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form.helper';
+import ROUTES from '@/common/routes';
+import { LabelToolTip } from '@/components/tooltip';
+import { getCampaignAdItemsColumns } from '../helpers/campaign-overview.helper';
+import styles from '../styles/campaign-overview-drawer.module.scss';
+import AdItemDrawer from './ad-item-drawer.component';
+
+interface ICampaignOverviewDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  campaignId: string;
+  configData?: any;
+  isActionable?: boolean;
+  onAdItemClick?: (id: string, campaignId?: string, campaignName?: string) => void;
+}
+
+const campaignService = new UnifiedCampaignService();
+const adItemService = new UnifiedAdItemService();
+
+const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
+  open,
+  onClose,
+  isActionable,
+  campaignId,
+  configData,
+  onAdItemClick
+}) => {
+  const router = useRouter();
+  const [selectedAdItemId, setSelectedAdItemId] = useState<string>('');
+  const [adItemDrawerOpen, setAdItemDrawerOpen] = useState(false);
+
+  const [tableState, setTableState] = useState({
+    pageNo: 1,
+    pageSize: 10,
+    sortBy: 'dspChannel',
+    sortType: '-' as '+' | '-',
+    search: '',
+    filters: {} as Record<string, any>,
+  });
+
+  const { data: campaignData } = useSWR(open && campaignId ? ['campaign', campaignId] : null, () =>
+    campaignService.getOffsiteCampaignById({ id: parseInt(campaignId, 10) }),
+  );
+
+  const {
+    data: adItemsResponse,
+    isLoading: isLoadingAdItems,
+    isValidating: isAdItemsValidating,
+  } = useSWR(open && campaignId ? ['ad-items', campaignId, tableState] : null, async () => {
+    const filters = {
+      campaignLinkId: campaignId,
+      statusId: tableState.filters.status?.value,
+      adType: tableState.filters.adType?.value,
+      search: tableState.search || undefined,
+    };
+
+    return adItemService.getOffsiteAdItems({
+      page: tableState.pageNo,
+      pageSize: tableState.pageSize,
+      filters,
+      sort: `${tableState.sortType}${tableState.sortBy}`,
+    });
+  });
+
+  const handleTableChange = useCallback((pageNo: number, pageSize: number, sort: any) => {
+    setTableState(prev => ({
+      ...prev,
+      pageNo,
+      pageSize,
+      sortBy: sort?.[0]?.id || prev.sortBy,
+      sortType: sort?.[0]?.desc ? '-' : '+',
+    }));
+  }, []);
+
+  const handleSearch = useCallback((search: string) => {
+    setTableState(prev => ({ ...prev, search, pageNo: 1 }));
+  }, []);
+
+  const handleFilterChange = useCallback((key: string, value: any) => {
+    setTableState(prev => ({
+      ...prev,
+      filters: { ...prev.filters, [key]: value || undefined },
+      pageNo: 1,
+    }));
+  }, []);
+
+  const handleAdItemClick = useCallback((id: string) => {
+    if (onAdItemClick) {
+      onAdItemClick(id, campaignId, campaignData?.name ?? undefined);
+    } else {
+      setSelectedAdItemId(id);
+      setAdItemDrawerOpen(true);
+    }
+  }, [onAdItemClick, campaignId, campaignData?.name]);
+
+  const handleEditCampaign = useCallback(() => {
+    router.push({
+      pathname: ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_OFFSITE_EDIT,
+      query: { id: router?.query?.id, campaignId },
+    });
+  }, [router, campaignId]);
+
+  const columns = useMemo(() => getCampaignAdItemsColumns(handleAdItemClick), [handleAdItemClick]) as ColumnDef<
+    OffsiteAdItem | null,
+    any
+  >[];
+
+  const infoFields = useMemo(
+    () => [
+      // { label: 'Advertiser', value: 'Default Advertiser', isBold: true },
+      { label: 'Total budget:', value: campaignData?.totalBudget, isNumeric: true },
+      { label: 'Remaining budget:', value: campaignData?.remainingBudget, isNumeric: true },
+      { label: 'Status', value: campaignData?.status, isStatus: true },
+      { label: 'Start Date', value: campaignData?.startDate, isDate: true },
+      { label: 'End Date', value: campaignData?.endDate, isDate: true },
+    ],
+    [campaignData],
+  );
+
+  const filterConfigs = useMemo(
+    () => [
+      {
+        key: 'status',
+        options: SOCIAL_AD_ITEM_STATUS,
+        placeholder: 'Status',
+      },
+      {
+        key: 'adType',
+        options: getUnifiedFieldsAndValues(configData, 'ad_type').map(i => ({
+          label: i.label,
+          value: typeof i.value === 'string' ? i.value.toUpperCase() : i.value,
+        })),
+        placeholder: 'Ad Type',
+      },
+    ],
+    [configData],
+  );
+
+  return (
+    <>
+      <Drawer anchor="right" onClose={onClose} open={open} sx={{ '& .MuiDrawer-paper': drawerStyle }}>
+        <div className={styles.drawer_container}>
+          <header className={styles.header}>
+            <div className={styles.header_left}>
+              <SocialChannel logoUrl={campaignData?.dspLogoUrl as string} />
+              <Typography variant="body-semibold" color={carterColors['text-900']}>
+                {campaignData?.dspChannelName || 'Campaign'} Overview
+              </Typography>
+            </div>
+            <button className={styles.close_button} onClick={onClose}>
+              <X size={20} color={carterColors['brand-600']} />
+            </button>
+          </header>
+
+          <main className={styles.body}>
+            <section className={styles.campaign_info}>
+              <div className={styles.campaign_name_section}>
+                <LabelToolTip
+                  label={campaignData?.name || 'DSP Campaign name'}
+                  labelClassName={styles.campaign_name_label}
+                  trimLength={60}
+                />
+                <div className={styles.action_buttons}>
+                  {campaignData?._links?.self?.href && (
+                    <Button
+                      label="Open in Channel"
+                      variant="secondary"
+                      size="small"
+                      onClick={() => window.open(campaignData?._links?.self?.href || '', '_blank')}
+                    />
+                  )}
+                  {isActionable && (
+                    <Button label="Edit Campaign" variant="tertiary" size="small" onClick={handleEditCampaign} />
+                  )}
+                </div>
+              </div>
+
+              <div className={styles.info_grid}>
+                {infoFields.map(field => (
+                  <div key={field.label} className={styles.info_item}>
+                    <Typography variant="body-medium" color={carterColors['text-600']} fontSize="sm">
+                      {field.label}
+                    </Typography>
+                    <InfoValue item={field} />
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Table Section */}
+            <section className={styles.ad_items_section}>
+              <Typography
+                variant="subtitle-bold"
+                color={carterColors['text-900']}
+                fontSize="lg"
+                verticalPadding="16px"
+                horizontalPadding="24px"
+              >
+                Ad Items
+              </Typography>
+
+              <div className={styles.filters_container}>
+                <SearchInput placeholder="Search ad items" initialValue={tableState.search} onSearch={handleSearch} />
+                {filterConfigs.map(cfg => (
+                  <PriorityFilters
+                    key={cfg.key}
+                    mode="single"
+                    options={cfg.options}
+                    placeholder={cfg.placeholder}
+                    initialValue={tableState.filters[cfg.key]}
+                    onChange={(val: any) => handleFilterChange(cfg.key, val)}
+                  />
+                ))}
+              </div>
+
+              <div className={styles.table_wrapper}>
+                <DataTable
+                  columns={columns}
+                  data={adItemsResponse?.content?.filter(Boolean) ?? []}
+                  loading={isLoadingAdItems || isAdItemsValidating}
+                  pagination={{
+                    pageNo: tableState.pageNo,
+                    pageSize: tableState.pageSize,
+                    totalCount: adItemsResponse?.totalCount || 0,
+                    sort: [{ id: tableState.sortBy, desc: tableState.sortType === '-' }],
+                  }}
+                  onPaginationChange={handleTableChange}
+                />
+              </div>
+            </section>
+          </main>
+        </div>
+      </Drawer>
+
+      <AdItemDrawer
+        open={adItemDrawerOpen}
+        onClose={() => setAdItemDrawerOpen(false)}
+        adItemId={selectedAdItemId}
+        campaignId={campaignId}
+        campaignName={campaignData?.name || '--'}
+        onCampaignClick={() => setAdItemDrawerOpen(false)}
+        isActionable={isActionable}
+      />
+    </>
+  );
+};
+
+const InfoValue = ({ item }: { item: any }) => {
+  if (item.isStatus) return <StatusChip label={item.value || ''} />;
+
+  if (item.isNumeric)
+    return (
+      <Typography variant="body-semibold" color={carterColors['text-900']}>
+        <NumericHelper value={budgetDivideByHundred(item.value || 0)} config={{ trimTo: 2 }} />
+      </Typography>
+    );
+
+  if (item.isDate)
+    return (
+      <DateTime
+        date={item.value}
+        dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
+        hideTime
+        dateStyle={{ variant: 'body-semibold', color: carterColors['text-900'] }}
+      />
+    );
+
+  return (
+    <Typography variant="body-semibold" color={carterColors['text-900']}>
+      {item.value}
+    </Typography>
+  );
+};
+
+const drawerStyle = {
+  zIndex: 1300,
+  borderRadius: 2,
+  mx: 2,
+  mt: 2,
+  mb: 2,
+  maxHeight: 'calc(100vh - 32px)',
+  boxSizing: 'border-box' as const,
+};
+
+export default CampaignOverviewDrawer;

@@ -1,0 +1,743 @@
+mutation CreateUnifiedAdItem($adItem: UnifiedAdItemInput!) {
+  createUnifiedAdItem(adItem: $adItem) {
+    id
+    name
+    campaignId
+    campaignName
+    adAccounts {
+      adAccount
+      dspCode
+      seatId
+    }
+    startDate
+    endDate
+    dealType
+    dealDetail {
+      dealIds
+      price
+      exchange
+    }
+    frequencyCap
+    frequencyCapDurationDays
+    platforms
+    dailyBudget
+    lifetimeBudget
+    budgetPacing
+    bidStrategy
+    maxBid
+    goalBid
+    currency
+    maxAge
+    minAge
+    genders
+    interests
+    languages
+    geographies {
+      city
+      country
+      rangeInKms
+      state
+    }
+    inventory {
+      sellerTypes
+      placements {
+        groupId
+        groupName
+        name
+      }
+      sourceApps
+      sourceDomains
+      adPositions
+    }
+    blockedCategories
+    blockedApps
+    blockedPublishers
+    blockedDomains
+    devices
+    operatingSystems
+    context {
+      matchType
+      keywords
+      negativeMatchType
+      negativeKeywords
+      categories
+    }
+
+    status
+    effectiveStatus
+    createdAt
+    updatedAt
+    cohortMapping {
+      id
+      name
+    }
+    requiresPreciseGeo
+    respectsUsPrivacyOptout
+  }
+}
+
+query GetUnifiedAdItem($id: ID!) {
+  getUnifiedAdItem(id: $id) {
+    id
+    name
+    campaignId
+    campaignName
+    adAccounts {
+      adAccount
+      dspCode
+      seatId
+      logoUrl
+    }
+    startDate
+    endDate
+    dealType
+    dealDetail {
+      dealIds
+      price
+      exchange
+    }
+    frequencyCap
+    frequencyCapDurationDays
+    platforms
+    dailyBudget
+    adType
+    adTypes
+    advertiserName
+    ownerName
+    spend
+    remainingBudget
+    lifetimeBudget
+    budgetPacing
+    bidStrategy
+    maxBid
+    goalBid
+    currency
+    maxAge
+    minAge
+    genders
+    interests
+    languages
+    geographies {
+      city
+      country
+      rangeInKms
+      state
+      lat
+      lng
+    }
+    inventory {
+      sellerTypes
+      placements {
+        groupId
+        groupName
+        name
+      }
+      sourceApps
+      sourceDomains
+      adPositions
+    }
+    blockedCategories
+    blockedApps
+    blockedPublishers
+    blockedDomains
+    devices
+    operatingSystems
+    context {
+      matchType
+      keywords
+      negativeMatchType
+      negativeKeywords
+      categories
+      categoryMappings {
+        id
+        name
+      }
+    }
+    status
+    secondaryStatus
+    effectiveStatus
+    createdAt
+    updatedAt
+    cohortMapping {
+      id
+      name
+    }
+    requiresPreciseGeo
+    respectsUsPrivacyOptout
+    startImmediately
+  }
+}
+
+mutation UpdateUnifiedAdItem($id: ID!, $adItem: UnifiedAdItemInput!) {
+  updateUnifiedAdItem(id: $id, adItem: $adItem) {
+    id
+    name
+    campaignId
+    campaignName
+    adAccounts {
+      adAccount
+      seatId
+      dspCode
+    }
+    startDate
+    endDate
+    dealType
+    dealDetail {
+      dealIds
+      price
+      exchange
+    }
+    frequencyCap
+    frequencyCapDurationDays
+    platforms
+    dailyBudget
+    lifetimeBudget
+    budgetPacing
+    bidStrategy
+    maxBid
+    goalBid
+    currency
+    maxAge
+    minAge
+    genders
+    interests
+    languages
+    geographies {
+      city
+      country
+      rangeInKms
+      state
+    }
+    inventory {
+      sellerTypes
+      placements {
+        groupId
+        groupName
+        name
+      }
+      sourceApps
+      adPositions
+    }
+    categories
+    blockedCategories
+    blockedApps
+    blockedPublishers
+    blockedDomains
+    devices
+    operatingSystems
+    context {
+      keywords
+      negativeKeywords
+    }
+    status
+    effectiveStatus
+    createdAt
+    updatedAt
+    cohortMapping {
+      id
+      name
+    }
+    requiresPreciseGeo
+    respectsUsPrivacyOptout
+  }
+}
+
+mutation UpdateUnifiedAdItemStatus($id: ID!, $status: String!) {
+  updateUnifiedAdItemStatus(id: $id, status: $status) {
+    id
+    name
+    campaignId
+    campaignName
+    adAccounts {
+      adAccount
+      dspCode
+      seatId
+    }
+    startDate
+    endDate
+    dealType
+    dealDetail {
+      dealIds
+      price
+      exchange
+    }
+    frequencyCap
+    frequencyCapDurationDays
+    platforms
+    dailyBudget
+    lifetimeBudget
+    budgetPacing
+    bidStrategy
+    maxBid
+    goalBid
+    currency
+    maxAge
+    minAge
+    genders
+    interests
+    languages
+    geographies {
+      city
+      country
+      rangeInKms
+      state
+    }
+    inventory {
+      sellerTypes
+      placements {
+        groupId
+        groupName
+        name
+      }
+      sourceApps
+      adPositions
+    }
+    categories
+    blockedCategories
+    blockedApps
+    blockedPublishers
+    blockedDomains
+    devices
+    operatingSystems
+    context {
+      keywords
+      negativeKeywords
+    }
+    status
+    effectiveStatus
+    createdAt
+    updatedAt
+    cohortMapping {
+      id
+      name
+    }
+    requiresPreciseGeo
+    respectsUsPrivacyOptout
+  }
+}
+
+mutation ArchiveUnifiedAdItem($id: ID!) {
+  archiveUnifiedAdItem(id: $id) {
+    id
+    name
+    campaignId
+    campaignName
+    adAccounts {
+      adAccount
+      seatId
+      dspCode
+    }
+    startDate
+    endDate
+    dealType
+    dealDetail {
+      dealIds
+      price
+      exchange
+    }
+    frequencyCap
+    frequencyCapDurationDays
+    platforms
+    dailyBudget
+    lifetimeBudget
+    budgetPacing
+    bidStrategy
+    maxBid
+    goalBid
+    currency
+    maxAge
+    minAge
+    genders
+    interests
+    languages
+    geographies {
+      city
+      country
+      rangeInKms
+      state
+    }
+    inventory {
+      sellerTypes
+      placements {
+        groupId
+        groupName
+        name
+      }
+      sourceApps
+      adPositions
+    }
+    categories
+    blockedCategories
+    blockedApps
+    blockedPublishers
+    blockedDomains
+    devices
+    operatingSystems
+    context {
+      keywords
+      negativeKeywords
+    }
+    status
+    effectiveStatus
+    createdAt
+    updatedAt
+    cohortMapping {
+      id
+      name
+    }
+    requiresPreciseGeo
+    respectsUsPrivacyOptout
+  }
+}
+
+query GetUnifiedAdItems($page: Int!, $pageSize: Int!, $filters: UnifiedAdItemCriteria!, $sort: String!) {
+  getUnifiedAdItems(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      name
+      campaignId
+      campaignName
+      adType
+      adTypes
+      adAccounts {
+        adAccount
+        dspCode
+        logoUrl
+        seatId
+      }
+      startDate
+      endDate
+      dealType
+      dealDetail {
+        dealIds
+        price
+        exchange
+      }
+      frequencyCap
+      frequencyCapDurationDays
+      platforms
+      dailyBudget
+      remainingBudget
+      lifetimeBudget
+      spend
+      budgetPacing
+      bidStrategy
+      maxBid
+      goalBid
+      currency
+      maxAge
+      minAge
+      genders
+      interests
+      languages
+      impressions
+      clicks
+      ctr
+      cpc
+      roas
+      geographies {
+        city
+        country
+        rangeInKms
+        state
+      }
+      inventory {
+        sellerTypes
+        placements {
+          groupId
+          groupName
+          name
+        }
+        sourceApps
+        adPositions
+      }
+      categories
+      blockedCategories
+      blockedApps
+      blockedPublishers
+      blockedDomains
+      devices
+      operatingSystems
+      context {
+        keywords
+        negativeKeywords
+      }
+      status
+      secondaryStatus
+      effectiveStatus
+      createdAt
+      updatedAt
+      cohortMapping {
+        id
+        name
+      }
+    }
+  }
+}
+
+query OffsiteCategories($page: Int!, $pageSize: Int!, $filters: OffsiteCategoryFilters!, $sort: String!) {
+  offsiteCategories(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      accountId
+      sourceId
+      sourceName
+      parentId
+      name
+      level
+      hierarchy
+      hasSubCategory
+      createdAt
+    }
+  }
+}
+
+query GetFilteredPlacements($filter: PlacementFilterDto!) {
+  getUnifiedPlacements(filter: $filter) {
+    channels {
+      channelName
+      data {
+        adTypeName
+        data {
+          platformName
+          data {
+            placementGroupName
+            data {
+              placementId
+              placementName
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+query OffsiteAdSetInsights($adItemId: ID!, $channelType: String, $startDate: String!, $endDate: String!) {
+  offsiteAdSetInsights(adItemId: $adItemId, channelType: $channelType, startDate: $startDate, endDate: $endDate) {
+    adRevenue {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    overallAdSpend {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    totalImpressions {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    totalClicks {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    ctr {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    roas {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    cpm {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    cpc {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+  }
+}
+
+query OffsiteAdSetTargetingPerformance($adItemId: ID!, $startDate: String!, $endDate: String!) {
+  offsiteAdSetTargetingPerformance(adItemId: $adItemId, startDate: $startDate, endDate: $endDate) {
+    geoLocations {
+      geography {
+        city
+        state
+        country
+        rangeInKms
+        zipcode
+      }
+      weight
+    }
+    devices {
+      name
+      weight
+    }
+    genders {
+      name
+      weight
+    }
+  }
+}
+
+query GetOffsiteAdItems($page: Int, $pageSize: Int, $filters: OffsiteAdItemFilters!, $sort: String) {
+  getOffsiteAdItems(page: $page, pageSize: $pageSize, sort: $sort, filters: $filters) {
+    totalCount
+    content {
+      id
+      name
+      status
+      dspId
+      dspChannel
+      dspChannelName
+      startDate
+      endDate
+      lifetimeBudget
+      remainingBudget
+      impressions
+      dspLogoUrl
+      clicks
+      spend
+      ctr
+      ecpm
+      roas
+      mediaCost
+      platformCost
+      totalCost
+      nextAction
+      canRetry
+      adType
+      lastSyncedAt
+      _links {
+        self {
+          href
+        }
+      }
+    }
+  }
+}
+
+query GetOffsiteAdItemById($id: Long!) {
+  getOffsiteAdItemById(id: $id) {
+    id
+    dspTranslations
+    name
+    status
+    dspId
+    unifiedAdItemId
+    dspChannel
+    dspChannelName
+    dspLogoUrl
+    startDate
+    endDate
+    goalBid
+    bidStrategy
+    adType
+    lifetimeBudget
+    brandName
+    geoLocation {
+      city
+      country
+      rangeInKms
+      state
+    }
+    remainingBudget
+    impressions
+    clicks
+    spend
+    ctr
+    ecpm
+    roas
+    mediaCost
+    platformCost
+    totalCost
+    nextAction
+    canRetry
+    lastSyncedAt
+    _links {
+      self {
+        href
+      }
+    }
+  }
+}
+
+mutation UpdateOffsiteAdItemById($id: Long!, $updateInput: [JSON!]!) {
+  updateOffsiteAdItemById(id: $id, updateInput: $updateInput) {
+    success
+    failure
+    message
+  }
+}
+
+query SearchUnifiedAdItems($page: Int, $pageSize: Int, $filters: UnifiedAdItemCriteria, $sort: String) {
+  searchUnifiedAdItems(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      campaignId
+      campaignName
+      name
+    }
+  }
+}
+
+mutation UpdateOffsiteAdItemStatus($input: OffsiteCampaignStatusInput!) {
+  updateOffSiteAdItemStatus(input: $input)
+}
+
+query GetUnifiedAdSlotsAdvanced($filter: AdSlotFilterDto!) {
+  getUnifiedAdSlotsAdvanced(filter: $filter) {
+    channels {
+      channelName
+      nodes {
+        adTypeName
+        nodes {
+          deviceTypeName
+          nodes {
+            adSlotId
+            placementId
+            placementName
+            aspectRatios
+            sizes
+          }
+        }
+      }
+    }
+  }
+}

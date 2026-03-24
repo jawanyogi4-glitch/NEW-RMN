@@ -1,0 +1,67 @@
+.container {
+  margin-top: 8px;
+
+  .horizontal_container {
+    display: flex;
+    gap: 24px;
+    margin: 16px 24px;
+    border-radius: 6px;
+    .available_container,
+    .selected_container {
+      flex: 1;
+    }
+
+    .hierarchy_container {
+      flex: 2;
+      white-space: nowrap;
+      overflow-x: auto;
+      @include themeScrollbar();
+      .header {
+        padding: 10px 16px;
+        background-color: $carter-grey-200;
+        margin-bottom: 8px;
+        position: sticky;
+        top: 0;
+        left: 0;
+      }
+      .hierarchy_list {
+        display: flex;
+        gap: 24px;
+      }
+    }
+
+    .available_container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+
+      .available_list {
+        min-height: 370px;
+
+        .category_item {
+          display: flex;
+          justify-content: space-between;
+          padding: 8px;
+          .category_info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+          &:hover {
+            background-color: $carter-brand-100;
+            button {
+              background-color: $white-100;
+            }
+          }
+
+          &[data-active='true'] {
+            background-color: $carter-brand-100;
+            button {
+              background-color: $white-100;
+            }
+          }
+        }
+      }
+    }
+  }
+}

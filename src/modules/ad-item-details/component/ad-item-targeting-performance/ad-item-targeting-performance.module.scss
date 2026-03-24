@@ -1,0 +1,39 @@
+.container {
+  padding: 24px;
+  background-color: $white-100;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .header_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .performance_note {
+    background-color: $carter-layout-background;
+    padding: 16px 24px;
+  }
+  .radio_group {
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    padding: 16px;
+    gap: 16px;
+    background: $carter-grey-200;
+
+    :global(.carter-radio-group-item) {
+      display: flex;
+      height: 32px;
+      padding: 0px 8px;
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 8px;
+
+      :global(.carter-radio) {
+        order: -1;
+      }
+    }
+  }
+}

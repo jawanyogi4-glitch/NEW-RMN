@@ -1,0 +1,14 @@
+.container {
+  flex: 3;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 16px 24px;
+  gap: 12px;
+  border-radius: 8px;
+  background-color: $white-100;
+  @include containerBoxShadow();
+
+  @include tablet-and-mobile {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

@@ -1,0 +1,125 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  border-radius: 8px;
+
+  background: radial-gradient(372.64% 133.03% at 100% 7.3%, rgba(203, 211, 246, 0.5) 0%, rgba(255, 194, 133, 0.5) 100%),
+    #edf0fc;
+
+  padding: 2px;
+  transition: background 0.3s ease-in-out;
+
+  &[data-loading='true'] {
+    background: radial-gradient(
+        372.64% 133.03% at 100% 7.3%,
+        rgba(203, 211, 246, 0.2) 0%,
+        rgba(255, 194, 133, 0.2) 100%
+      ),
+      $carter-grey-400;
+  }
+
+  .context_chip {
+    width: fit-content;
+    background-color: rgba(255, 255, 255, 0.54);
+    transition: background-color 0.3s ease-in-out;
+
+    &[data-loading='true'] {
+      background-color: transparent;
+    }
+  }
+
+  .attachments_container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .input_wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background-color: $white-100;
+    border-radius: 8px;
+  }
+
+  .input {
+    all: unset;
+    display: block;
+    resize: none;
+    width: 100%;
+    min-height: 20px;
+    max-height: 110px;
+    padding: 8px 80px 8px 8px;
+    border-radius: 8px;
+    background-color: transparent;
+    word-break: break-word;
+    overflow-y: auto;
+    line-height: 20px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+
+    @include hideScrollbar();
+  }
+
+  .actions {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .attachment_button {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 4px;
+    color: $carter-grey-600;
+    transition: all 0.2s ease-in-out;
+
+    &:hover:not(:disabled) {
+      background-color: $carter-grey-100;
+      color: $carter-grey-900;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .button {
+    all: unset;
+    cursor: pointer;
+    background-color: $carter-grey-400;
+    border-radius: 50%;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.6s ease-in-out;
+
+    &.icon &:hover {
+      background-color: $carter-grey-200;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &[data-valid='true'] {
+      background-color: $carter-brand-600;
+      transform: rotate(-90deg);
+      &:hover {
+        background-color: $carter-brand-400;
+      }
+    }
+  }
+}

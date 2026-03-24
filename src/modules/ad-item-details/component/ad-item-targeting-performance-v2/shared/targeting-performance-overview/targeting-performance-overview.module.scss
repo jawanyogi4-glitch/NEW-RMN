@@ -1,0 +1,86 @@
+.overview_container {
+  background-color: $carter-grey-100;
+  border: 1.5px solid $carter-grey-200;
+  border-radius: 8px;
+  @include cardLikeShadow();
+}
+
+.header {
+  padding: 12px 16px;
+  border-bottom: 1.5px solid $carter-grey-200;
+}
+
+.metrics_container {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+
+  .count_bar_container {
+    margin-top: 12px;
+    .bar_wrapper {
+      display: flex;
+      gap: 4px;
+      .bar {
+        border-radius: 2px;
+        height: 8px;
+      }
+    }
+    .legends_container {
+      display: flex;
+      justify-content: flex-end;
+      gap: 24px;
+      margin-top: 16px;
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        .icon {
+          width: 12px;
+          height: 12px;
+          border-radius: 2px;
+        }
+      }
+    }
+  }
+}
+
+.metrics_row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.metric_card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+
+  &:only-child {
+    flex: initial;
+    width: auto;
+  }
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  background-color: $carter-grey-400;
+  margin: 4px 0;
+}
+
+.vertical_divider {
+  width: 1px;
+  height: 100%;
+  background-color: $carter-grey-400;
+  margin: 0 4px;
+}
+
+.value {
+  font-size: 32px;
+  font-weight: 600;
+  color: $carter-text-900;
+  width: fit-content;
+}

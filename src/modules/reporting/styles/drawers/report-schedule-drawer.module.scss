@@ -1,0 +1,13 @@
+.container {
+  min-width: 732px;
+  background-color: $carter-layout-background;
+  height: 100%;
+
+  svg {
+    cursor: pointer;
+  }
+
+  .body_container {
+    margin: 24px;
+  }
+}

@@ -1,0 +1,173 @@
+.body_container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 24px 24px 8px 24px;
+}
+.tab_section {
+  margin: 8px 24px 24px 24px;
+}
+
+.info_section,
+.performance_section,
+.creatives_container,
+.video_performance_section {
+  border-radius: 6px;
+  padding: 16px 24px;
+  background-color: $white-100;
+}
+
+.warnings_container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 24px;
+}
+
+.horizontal_row {
+  display: flex;
+  gap: 9px;
+  .left_section {
+    flex: 4;
+  }
+  @include tablet {
+    flex-direction: column;
+  }
+}
+
+.filter_row {
+  display: flex;
+  padding: 8px 24px;
+  align-items: center;
+  gap: 16px;
+  border-radius: 8px;
+  background-color: $white-100;
+  margin-top: 8px;
+  .filter_section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+.info_section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  flex: 3;
+  @include desktop {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.performance_section {
+  .performance_items {
+    display: flex;
+    flex-wrap: wrap;
+    @include desktop {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    gap: 24px;
+    margin-top: 8px;
+    .performance_item {
+      border-right: 1px solid $grey-200;
+      &:last-of-type {
+        border-right: none;
+      }
+    }
+  }
+}
+
+.warnings_container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.video_performance_section {
+  padding: 0px 18px;
+}
+
+.creatives_container {
+  padding: 0px;
+  .creatives_header {
+    padding: 16px 24px;
+    border-bottom: 1px solid $grey-300;
+  }
+  .top_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px;
+    .filters_container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .tools_container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+}
+
+.circular_halo {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4.8px;
+  &[data-active='true'] {
+    border-radius: 999px;
+    border: 1.5px solid $green-500;
+    &:hover {
+      border: 1.5px solid $green-200;
+    }
+  }
+  &[data-active='neutral'] {
+    border-radius: 999px;
+    border: 1.5px solid $carter-text-700;
+  }
+  border-radius: 999px;
+  border: 1.5px solid $grey-500;
+}
+
+.icons_stack {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  width: max-content;
+}
+
+.channel_logo_wrapper {
+  position: relative;
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 2px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.indicator_dot {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  &[data-active='true'] {
+    background-color: $green-500;
+    &:hover {
+      background-color: $green-100;
+    }
+  }
+  background-color: $grey-500;
+  border-radius: 50%;
+  border: 1.5px solid $white-100;
+}

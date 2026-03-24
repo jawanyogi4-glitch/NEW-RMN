@@ -1,0 +1,19 @@
+.container {
+  @include boxShadow();
+  .header_container {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    background-color: $white-100;
+    padding: 8px;
+    .filters_container {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+  }
+  .table_actions {
+    display: flex;
+    gap: 8px;
+  }
+}

@@ -1,0 +1,99 @@
+@mixin flex-column($gap: 0) {
+  display: flex;
+  flex-direction: column;
+  @if $gap != 0 {
+    gap: $gap;
+  }
+}
+
+@mixin section-padding($padding: 24px) {
+  padding-bottom: $padding;
+}
+
+@mixin border-bottom {
+  border-bottom: 1px solid $carter-grey-200;
+}
+
+.container {
+  background-color: $white-100;
+  .details_container {
+    padding: 24px;
+
+    .header_section_wrapper {
+      @include flex-column(24px);
+      @include section-padding;
+    }
+
+    .header_section_wrapper_ad_format {
+      @include flex-column(24px);
+      @include section-padding;
+      @include border-bottom;
+    }
+
+    .header_section_wrapper_ad_configs {
+      padding-top: 24px;
+      @include flex-column(24px);
+      @include section-padding;
+      @include border-bottom;
+    }
+
+    .ssp_wrapper {
+      margin-top: 24px;
+      background-color: $carter-brand-100;
+      padding: 24px;
+      border-radius: 6px;
+      margin-bottom: 24px;
+    }
+
+    .additional_fields {
+      border-top: 1px solid $carter-grey-200;
+      padding-top: 24px;
+      display: flex;
+      flex-direction: row;
+      column-gap: 24px;
+      row-gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .additional_fields > * {
+      flex: 0 0 calc(50% - 12px); /* 50% width minus half of the gap */
+      max-width: calc(50% - 12px);
+    }
+
+    .fields_wrapper,
+    .priority_wrapper,
+    .conquest_wrapper {
+      display: flex;
+      margin-top: 24px;
+      gap: 24px;
+      .field_item {
+        flex: 1;
+        min-height: 68px;
+      }
+    }
+
+    .fields_wrapper {
+      .date_range {
+        display: flex;
+        gap: 12px;
+      }
+    }
+
+    .priority_wrapper {
+      margin-top: 48px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid $carter-grey-200;
+    }
+
+    .conquest_wrapper {
+      .conquest_label {
+        flex: 1;
+      }
+      .conquest_picker {
+        display: flex;
+        flex: 1;
+        align-items: flex-end;
+      }
+    }
+  }
+}

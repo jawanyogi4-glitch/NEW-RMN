@@ -1,0 +1,34 @@
+.container {
+  min-width: 570px;
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .header_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    span {
+      color: $text-color-primary;
+      @include typography('sm');
+    }
+
+    svg {
+      cursor: pointer;
+    }
+  }
+
+  .text_input {
+    &:disabled {
+      color: $text-color-primary;
+    }
+  }
+
+  .footer_container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+}

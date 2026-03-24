@@ -1,0 +1,61 @@
+.container {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  flex-direction: column;
+  gap: 16px;
+
+  .header_container {
+    display: flex;
+    align-items: center;
+    background-color: $carter-grey-200;
+    padding: 8px;
+    min-height: 40px;
+  }
+
+  .body_container {
+    background-color: $carter-grey-200;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    max-height: 430px;
+    overflow-y: auto;
+    .list_container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      .list_item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: $white-100;
+        padding: 10px;
+        .list_name {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          .activity_dot {
+            width: 8px;
+            height: 8px;
+            background-color: $carter-grey-300;
+            border-radius: 50%;
+            &:hover {
+              cursor: pointer;
+            }
+            &[data-live='true'] {
+              background-color: $carter-green-700;
+            }
+          }
+        }
+        svg {
+          cursor: pointer;
+        }
+      }
+    }
+  }
+  .no_data_container {
+    height: 100%;
+  }
+}

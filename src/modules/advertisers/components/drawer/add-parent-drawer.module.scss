@@ -1,0 +1,49 @@
+.container {
+  min-width: 635px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  min-height: 100%;
+  background-color: $carter-layout-background;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: $white-100;
+  padding: 24px;
+
+  svg {
+    &:hover {
+      cursor: pointer;
+    }
+  }
+}
+.form {
+  margin: 0 24px;
+  .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px;
+    background-color: $white-100;
+    border-radius: 8px;
+    .input_field {
+      width: 100%;
+      margin-bottom: 25px;
+    }
+  }
+
+  .button_container {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+  }
+}
+
+.optional_id {
+  background-color: $grey-100;
+}

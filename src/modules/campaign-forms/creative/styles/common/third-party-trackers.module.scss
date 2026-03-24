@@ -1,0 +1,30 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .content_wrapper {
+    border: 1px solid $carter-grey-200;
+    border-radius: 6px;
+    padding: 16px;
+
+    .header_wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fields_container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 28px;
+    }
+  }
+
+  .action_wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+}

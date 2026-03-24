@@ -1,0 +1,9 @@
+.container {
+  background-color: $white-100;
+  .filter_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px;
+  }
+}

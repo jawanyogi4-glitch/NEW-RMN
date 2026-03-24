@@ -1,0 +1,252 @@
+.list_container {
+  width: 520px;
+  .import_item {
+    list-style: none;
+    border-bottom: 1px solid $carter-grey-300;
+  }
+
+  .import_item_header {
+    display: flex;
+    padding: 10px;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    .upload_icon {
+      border-radius: 35%;
+      padding: 5px;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+    .import_icon_green {
+      background: $carter-green-200;
+    }
+    .import_icon_orange {
+      background: $carter-orange-200;
+    }
+    .heading_text_wrapper {
+      flex: 1;
+      min-width: 0;
+    }
+    .chevron {
+      margin-left: auto;
+      flex-shrink: 0;
+      color: $carter-text-700;
+    }
+
+    &:hover {
+      background: $carter-grey-100;
+      border-color: $carter-grey-400;
+    }
+  }
+
+  .import_item_header_expanded {
+    background: $carter-grey-100;
+    border-color: $carter-light-blue;
+  }
+
+  .expanded_content {
+    padding: 12 16px 12px 52px;
+    border-top: none;
+  }
+
+  .export,
+  .download {
+    display: flex;
+    padding: 10px;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .export {
+    background: $carter-grey-400;
+    border-bottom: 1px solid $carter-grey-300;
+    svg {
+      border-radius: 35%;
+      background: $carter-grey-200;
+      padding: 5px;
+      margin-right: 5px;
+    }
+  }
+
+  .download {
+    background: $carter-grey-400;
+    svg {
+      border-radius: 35%;
+      background: $carter-grey-200;
+      padding: 5px;
+      margin-right: 5px;
+    }
+  }
+}
+.container {
+  .body_container {
+    display: flex;
+    padding: 12px 16px;
+    flex-direction: column;
+    gap: 16px;
+    align-self: stretch;
+    .upload_box {
+      cursor: pointer;
+      display: flex;
+      padding: 32px 105px;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      align-self: stretch;
+      border-radius: 8px;
+      border: 1px dashed $carter-grey-600;
+      @include uploadBoxBackground();
+      .hidden_input {
+        display: none;
+      }
+    }
+    .uploaded_section {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      align-self: stretch;
+    }
+
+    .msgBox {
+      padding: 0px;
+      margin: 0px;
+      background: transparent;
+    }
+  }
+  .footer_container {
+    display: flex;
+    padding: 16px;
+    align-items: center;
+    gap: 7px;
+    align-self: stretch;
+    background: $carter-grey-400;
+    .download_icon {
+      border-radius: 908.182px;
+      background: $carter-grey-100;
+      padding: 5px;
+    }
+  }
+}
+
+.uploading_container {
+  display: flex;
+  padding: 12px;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-600;
+  background: $carter-grey-100;
+  .file_icon {
+    position: relative;
+    color: $carter-grey-400;
+    font-size: 20px;
+  }
+  .file_icon .file_label {
+    position: absolute;
+    bottom: 25px;
+    left: 0%;
+    background: $carter-green-700;
+    color: #fff;
+    font-weight: 600;
+    font-size: 12px;
+    height: 16px;
+    padding: 2px 3px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .uploading_wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 8px;
+    flex: 1 0 0;
+    .uploading_row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      align-self: stretch;
+      .uploading_text_wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        flex: 1 0 0;
+        .dot {
+          height: 5px;
+          width: 5px;
+          background-color: $carter-text-700;
+          border-radius: 50%;
+          display: none;
+          &[data-indicator='true'] {
+            display: inline-block;
+          }
+        }
+      }
+    }
+  }
+}
+.uploaded_file {
+  margin: 8px;
+  cursor: pointer;
+}
+.uploading_wrapper {
+  position: relative;
+  .uploading_action {
+    position: absolute;
+    top: 20px;
+    right: 22px;
+  }
+}
+.uploading_action {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  .progress_icon {
+    border-radius: 6px;
+    background: $carter-orange-200;
+    color: $carter-orange-700;
+    padding: 4px;
+  }
+  .completed_icon {
+    border-radius: 6px;
+    background: $carter-green-200;
+    color: $carter-green-700;
+    padding: 4px;
+  }
+  .error_icon,
+  .cancel_icon {
+    border-radius: 6px;
+    background: $carter-red-200;
+    color: $carter-red-700;
+    padding: 5px;
+  }
+  .cancel_icon {
+    cursor: pointer;
+  }
+  .downloadIcon {
+    cursor: pointer;
+  }
+}
+
+.sheet_chip {
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 4px;
+  &[data-variant='CAMPAIGN'] {
+    background-color: $carter-green-200;
+  }
+  &[data-variant='AD_ITEM'] {
+    background-color: $carter-red-200;
+  }
+  &[data-variant='CREATIVE'] {
+    background-color: $carter-orange-200;
+  }
+}

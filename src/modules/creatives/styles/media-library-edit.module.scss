@@ -1,0 +1,26 @@
+.container {
+  width: 40dvw;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  .body_container {
+    flex: 1;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .card_layout {
+      border-radius: 6px;
+      background-color: $white-100;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      @include containerBoxShadow();
+    }
+  }
+}

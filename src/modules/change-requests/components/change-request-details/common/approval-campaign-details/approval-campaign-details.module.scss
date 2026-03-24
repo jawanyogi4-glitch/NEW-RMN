@@ -1,0 +1,12 @@
+.container {
+  padding: 24px;
+  border-radius: 8px;
+  background-color: $white-100;
+  @include containerBoxShadow();
+  .details_container {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+}

@@ -1,0 +1,162 @@
+import { carterColors, ColumnToggle, DataTable, PriorityFilters, SearchInput, Typography } from 'shyftlabs-dsl';
+import { useMemo, useState } from 'react';
+import { Creative } from 'types';
+import useSWR from 'swr';
+import { AD_TYPE_OPTIONS, STATUS_OPTIONS_WITH_LIVE_AND_UNDER_REVIEW } from '@/common/picker-options';
+import DateRangeFilter from '@/components/date-range-filter/DateRangeFilter.component';
+import useDataTableVisibilityHelper from '@/common/data-table.helper';
+import useConfigs from '@/contexts/app-configs/app-configs.hooks';
+import { getStatusWithLiveFilter, useCreativeHelper } from '@/modules/campaign/helpers/campaign-navigation.helper';
+import useUser from '@/contexts/user-data/user-data.hook';
+import useCampaignPermission from '@/contexts/campaign-permission/campaign-permission.hook';
+import CreativeService from '@/services/creative/creative.service';
+import { useQueryHelper } from '@/common/query-helper.hook';
+import { DateTimeType } from '@/lib/date-time-parser';
+import { DATE_FORMAT } from '@/common/constants';
+import { useAdItemDetailsView } from '../../context/ad-item-details-view.context';
+import { getCreativeColumnsForAdItemDetails } from '../../helper/ad-item-creatives.helper';
+import styles from './ad-item-creatives.module.scss';
+
+const AdItemCreatives = () => {
+  const creativeService = useMemo(() => new CreativeService(), []);
+  const { isAdvertiser } = useUser();
+  const { getQueriesForAPI, updateRegularQuery, getRegularQuery, getFilterQuery, updateFilterQuery } = useQueryHelper();
+  const { hasFullAccess } = useCampaignPermission();
+  const { adItem, refetchAdItemDetails, showCreativeDetails } = useAdItemDetailsView();
+  const { handleCreativeEdit, onDuplicateClick, onStatusClick, onSuspendClick, onViewClick } = useCreativeHelper();
+  const { columnVisibility, handleColumnVisibilityChange } = useDataTableVisibilityHelper();
+  const { enableColumnHiding } = useConfigs();
+  const [selectedDate, setSelectedDate] = useState<{
+    startDate: DateTimeType | null;
+    endDate: DateTimeType | null;
+  }>({ startDate: null, endDate: null });
+
+  const filters = getQueriesForAPI([
+    { key: 'pageNo', defaultValue: 1 },
+    { key: 'pageSize', defaultValue: 10 },
+    { key: 'search' },
+    { key: 'statusId' },
+    { key: 'adTypeId' },
+    { key: 'sortType', defaultValue: '+' },
+    { key: 'sortBy', defaultValue: 'updatedAt' },
+  ] as const);
+
+  const {
+    isLoading: isFetchingList,
+    isValidating: isValidatingList,
+    data: creative,
+    mutate: getAllCreatives,
+  } = useSWR({ key: 'ad-item-list', filters, adItemId: adItem?.id, selectedDate }, payload => {
+    const { pageNo, pageSize, statusId, search, adTypeId, sortType, sortBy } = payload.filters;
+    const startDateFilter = selectedDate.startDate
+      ? selectedDate.startDate.clone().startOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+      : undefined;
+    const endDateFilter = selectedDate.endDate
+      ? selectedDate.endDate.clone().endOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+      : undefined;
+    return creativeService.getCreatives(
+      {
+        page: Number(pageNo),
+        pageSize: Number(pageSize),
+        sort: `${sortType}${sortBy}`,
+        filters: {
+          search,
+          ...getStatusWithLiveFilter(statusId as any),
+          ...(adTypeId && { sizeTypes: adTypeId.split(',') }),
+          startDateFilter,
+          endDateFilter,
+          ...(!!payload.adItemId && { adItemIds: [payload.adItemId] }),
+        },
+      },
+      { silent: true },
+    );
+  });
+
+  const handleRefreshAll = () => {
+    refetchAdItemDetails();
+    getAllCreatives();
+  };
+
+  const handleViewDetailsClick = (row: Creative) => {
+    showCreativeDetails(row.id as string);
+  };
+
+  const columns = getCreativeColumnsForAdItemDetails({
+    onEditClick: creative => handleCreativeEdit(creative, adItem?.campaignId as string),
+    onDuplicateClick: creative => onDuplicateClick(creative, handleRefreshAll),
+    onStatusClick: creative => onStatusClick(creative, handleRefreshAll),
+    onSuspendClick: creative => onSuspendClick(creative, handleRefreshAll),
+    onViewClick: creative => onViewClick(creative, adItem?.campaignId as string),
+    handleViewDetailsClick,
+    hasEditAccess: hasFullAccess,
+    isAdvertiser,
+  });
+
+  return (
+    <div className={styles.container}>
+      <Typography variant="h3-semibold" color={carterColors['text-900']}>
+        Ad Item Creatives
+      </Typography>
+      <div className={styles.filters_container}>
+        <div className={styles.filter_group}>
+          <SearchInput
+            placeholder="Search for Creatives"
+            initialValue={getRegularQuery('search')}
+            onSearch={search => updateRegularQuery({ search })}
+          />
+          <PriorityFilters
+            mode="multiple"
+            placeholder="Ad Types"
+            options={AD_TYPE_OPTIONS}
+            initialValue={getFilterQuery('adType', 'multiple')}
+            onChange={selected => updateFilterQuery('adType', selected)}
+          />
+          <PriorityFilters
+            mode="single"
+            placeholder="Status"
+            options={STATUS_OPTIONS_WITH_LIVE_AND_UNDER_REVIEW.filter(item => item.value !== 'all')}
+            initialValue={getFilterQuery('status')}
+            onChange={selected => updateFilterQuery('status', selected)}
+          />
+        </div>
+        <div className={styles.filter_group}>
+          <DateRangeFilter onDateChange={setSelectedDate} withoutUTCConversion />
+
+          <ColumnToggle
+            enableColumnHiding={enableColumnHiding}
+            columns={columns}
+            columnVisibility={columnVisibility}
+            onColumnVisibilityChange={handleColumnVisibilityChange}
+          />
+        </div>
+      </div>
+      <DataTable
+        columns={columns}
+        loading={isFetchingList || isValidatingList}
+        enableColumnHiding={enableColumnHiding}
+        data={(creative?.content as Creative[]) ?? []}
+        columnVisibility={columnVisibility}
+        onColumnVisibilityChange={handleColumnVisibilityChange}
+        pagination={{
+          pageNo: Number(filters.pageNo),
+          pageSize: Number(filters.pageSize),
+          totalCount: Number(creative?.totalCount),
+          sort: [{ id: filters.sortBy ?? 'createdAt', desc: filters.sortType === '-' }],
+        }}
+        onPaginationChange={(pageNo, pageSize, sort) => {
+          updateRegularQuery(
+            {
+              pageNo,
+              pageSize,
+              sortBy: sort?.[0]?.id,
+              sortType: sort?.[0]?.desc ? '-' : '+',
+            },
+            { resetPage: false },
+          );
+        }}
+      />
+    </div>
+  );
+};
+
+export default AdItemCreatives;

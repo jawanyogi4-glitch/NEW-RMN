@@ -1,0 +1,7 @@
+query PermissionsByUserId($userId: ID!) {
+  permissionsByUserId(userId: $userId) {
+    id
+    accessLevel
+    permissionType
+  }
+}

@@ -1,0 +1,74 @@
+@import '@/styles/colors';
+
+// Base loading dots animation
+.loading_dots {
+  display: flex;
+  gap: 4px;
+
+  span {
+    width: 6px;
+    height: 6px;
+    background-color: var(--carter-brand-500);
+    border-radius: 50%;
+    animation: loadingDots 1.4s ease-in-out infinite both;
+
+    &:nth-child(1) {
+      animation-delay: -0.32s;
+    }
+
+    &:nth-child(2) {
+      animation-delay: -0.16s;
+    }
+  }
+}
+
+@keyframes loadingDots {
+  0%, 80%, 100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+.loading_text {
+  color: var(--carter-text-600);
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+// Inline variant (for home page)
+.inline_container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background-color: var(--carter-grey-100);
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+// Message variant (for chat details, looks like a message bubble)
+.message_container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  margin-bottom: 12px;
+
+  // Inner content wrapper
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--carter-grey-100);
+    border-radius: 16px 16px 16px 4px;
+    padding: 12px 16px;
+    max-width: 80%;
+  }
+
+  .loading_text {
+    margin-left: 0;
+  }
+}

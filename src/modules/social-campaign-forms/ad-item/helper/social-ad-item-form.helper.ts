@@ -1,0 +1,811 @@
+import {
+  Maybe,
+  UnifiedAdItem,
+  UnifiedAdItemInput,
+  UnifiedCampaign,
+  BillingStrategy,
+  UniversalFieldConfig,
+  UnifiedPlacement,
+  AudienceTargetIncludeKeywordType,
+  AudienceTargetExcludeKeywordType,
+  OffsiteCohortsQueryVariables,
+  OffsiteCohort,
+  EnumDealType,
+  AdAccountInput,
+} from 'types';
+import { useCallback, useMemo, useState } from 'react';
+import useSWR from 'swr';
+import { unionBy } from 'lodash';
+import { DateUtils } from '@/components/date-picker/helper/date-utils';
+import DateTimeParser from '@/lib/date-time-parser';
+import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
+import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
+import { budgetDivideByHundred, budgetMultiplyByHundred } from '@/common/social.helper';
+import useSocialChannels from '@/contexts/social-channels/social-channels.hook';
+import { fetchTerritoryPolygon } from '@/components/geolocation-map/utils/territoryUtils';
+import AudienceService from '@/services/audience/audience.service';
+import { ALL_OFFSITE_AD_TYPES } from '@/common/constants';
+import { ChannelData, PlacementWithSelected } from './placement.types';
+import { UnifiedAdItemFormInput } from './social-ad-item-form-types';
+
+type TInitialValueConfigs = {
+  timeZone?: string;
+  campaign?: UnifiedCampaign;
+  placementMappings?: Array<any>;
+};
+
+/**
+ * Flattens getUnifiedAdSlotsAdvanced response (channels -> nodes -> nodes -> nodes).
+ * Structure: channel.nodes[] (adType) -> adType.nodes[] (deviceType) -> deviceType.nodes[] (placement).
+ * Placement has: placementId, placementName, adSlotId, aspectRatios[], sizes[].
+ */
+const flattenApiPlacements = (apiResponse: any) => {
+  const flattened: any[] = [];
+
+  apiResponse.channels?.forEach((channel: any) => {
+    channel.nodes?.forEach((adTypeNode: any) => {
+      adTypeNode.nodes?.forEach((deviceTypeNode: any) => {
+        deviceTypeNode.nodes?.forEach((placement: any) => {
+          const aspectRatio = Array.isArray(placement.aspectRatios)
+            ? placement.aspectRatios?.filter(Boolean)[0] ?? null
+            : placement.aspectRatio;
+          const dimensions = Array.isArray(placement.sizes)
+            ? placement.sizes?.filter(Boolean).join(', ') || null
+            : placement.dimensions;
+
+          flattened.push({
+            groupId: placement.placementId,
+            groupName: placement.placementName,
+            name: placement.placementName,
+            __typename: 'UnifiedPlacement',
+            channelName: channel.channelName,
+            adTypeName: adTypeNode.adTypeName,
+            adSlotId: placement.adSlotId,
+            dimensions,
+            aspectRatio,
+          });
+        });
+      });
+    });
+  });
+
+  return flattened;
+};
+
+export const getSocialAdItemPayload = (
+  values: UnifiedAdItemInput,
+  campaign?: UnifiedCampaign,
+  configs: { timeZone?: string } = {},
+): UnifiedAdItemInput => {
+  const { timeZone } = configs;
+  let startDate = values.startDate;
+  if (values.startImmediately) {
+    startDate = DateTimeParser.tz(timeZone as string) as any;
+  }
+  startDate = DateUtils.getStartDateInUTC(startDate, timeZone);
+
+  const payload: UnifiedAdItemInput = {
+    campaignId: campaign?.id as string,
+    name: values.name as string,
+    startImmediately: values.startImmediately,
+    startDate,
+    endDate: DateUtils.getEndDateInUTC(values.endDate, timeZone),
+    adTypes: values.adTypes,
+    adAccounts: values.adAccounts,
+    blockedDomains: values.blockedDomains,
+    blockedApps: values.blockedApps,
+    blockedCategories: values.blockedCategories,
+    budgetPacing: values.budgetPacing,
+    categories: values.categories,
+    context: values.context,
+    currency: values.currency,
+    dailyBudget: budgetMultiplyByHundred(values.dailyBudget),
+    dealType: values.dealType,
+    dealDetail: {
+      dealIds: values.dealDetail?.dealIds,
+      price: budgetMultiplyByHundred(values.dealDetail?.price),
+      exchange: values.dealDetail?.exchange,
+    },
+    devices: values.devices,
+    frequencyCap: values.frequencyCap || null,
+    frequencyCapDurationDays: values.frequencyCapDurationDays || 1,
+    genders: values.genders,
+    platforms: values.platforms,
+    geographies: (() => {
+      const mappedGeographies = values.geographies?.map(geo => ({
+        locationId: (geo as any)?.id || (geo as any)?.locationId,
+        lat: geo.lat,
+        lng: geo.lng,
+        country: geo.country ?? null,
+        state: geo?.state || null,
+        city: geo?.city || null,
+        rangeInKms: (geo as any)?.geometryData ? null : geo.rangeInKms,
+      }));
+      return mappedGeographies;
+    })(),
+    goalBid: budgetMultiplyByHundred(values.goalBid),
+    interests: values.interests,
+    bidStrategy: values.bidStrategy,
+    inventory: values.inventory,
+    languages: values.languages,
+    lifetimeBudget: budgetMultiplyByHundred(values.lifetimeBudget),
+    maxAge: values.maxAge,
+    maxBid: budgetMultiplyByHundred(values.maxBid),
+    minAge: values.minAge,
+    cohorts: values?.cohorts || [],
+    requiresPreciseGeo: values.requiresPreciseGeo,
+    respectsUsPrivacyOptout: values.respectsUsPrivacyOptout,
+  };
+  return payload;
+};
+
+export const getSocialAdItemInitialValues = async (
+  prevData?: Maybe<UnifiedAdItem>,
+  configs: TInitialValueConfigs = {
+    timeZone: '',
+    campaign: undefined,
+  },
+) => {
+  const { timeZone = '', campaign } = configs;
+  const startDate =
+    campaign?.startDate ||
+    DateTimeParser.tz(timeZone).add(1, 'hour').set('minute', 0).set('seconds', 0).set('milliseconds', 0).utc();
+  const endDate =
+    campaign?.endDate || DateTimeParser.tz(timeZone).add(1, 'hour').endOf('day').set('milliseconds', 0).utc();
+
+  const socialChannelService = new DSPChannelsService();
+  const channelResponse = await socialChannelService.getSeats(
+    { filters: {} },
+    {
+      silent: true,
+    },
+  );
+
+  const uniqueChannels = new Map<string, { adAccount: string; dspCode: string; seatId: string }>();
+  channelResponse?.forEach((channel: any) => {
+    if (channel.channelCode && !uniqueChannels.has(channel.channelCode)) {
+      const firstSeatId = channel.seats?.[0]?.id || '';
+      uniqueChannels.set(channel.channelCode, {
+        adAccount: firstSeatId,
+        dspCode: channel.channelCode,
+        seatId: firstSeatId,
+      });
+    }
+  });
+
+  // Determine if startImmediately should be checked by default
+  // Only check it if campaign start date is not in the future
+  const isCampaignStartDateInFuture = campaign?.startDate
+    ? DateTimeParser().isBefore(DateTimeParser(campaign.startDate))
+    : false;
+  const defaultStartImmediately = !isCampaignStartDateInFuture;
+
+  const InitialValues = {
+    campaignId: campaign?.id,
+    name: '',
+    startImmediately: defaultStartImmediately,
+    startDate,
+    endDate,
+    adTypes: [],
+    // adAccounts: Array.from(uniqueChannels.values()),
+    adAccounts: [],
+    budgetPacing: 'UNIFORM',
+    context: {
+      categories: [],
+      matchType: AudienceTargetIncludeKeywordType.BroadMatch,
+      negativeMatchType: AudienceTargetExcludeKeywordType.ExactMatch,
+      keywords: [],
+      negativeKeywords: [],
+    },
+    currency: 'USD',
+    dealType: EnumDealType.OpenAuction,
+    dealDetail: {
+      dealIds: [],
+      price: 0,
+      exchange: [],
+    },
+    devices: [],
+    frequencyCap: 7,
+    frequencyCapDurationDays: 1,
+    genders: [],
+    geographies: [],
+    goalBid: 0,
+    platforms: [],
+    dailyBudget: 0,
+    lifetimeBudget: campaign?.totalBudget ? budgetDivideByHundred(campaign.totalBudget) : 0,
+    maxBid: 0,
+    inventory: {
+      sellerTypes: 'DIRECT',
+      sourceDomains: [],
+      sourceApps: [],
+      adPositions: [],
+      placements: [],
+    },
+    // blockedPublishers: [],
+    blockedDomains: [],
+    blockedApps: [],
+    blockedCategories: [],
+    interests: [],
+    languages: ['EN_US'],
+    maxAge: null,
+    minAge: null,
+    bidStrategy: BillingStrategy.Cpm,
+    cohorts: [],
+    requiresPreciseGeo: false,
+    respectsUsPrivacyOptout: true,
+  };
+
+  const transformedAdAccounts = prevData?.adAccounts?.map((account: any) => {
+    const channelData = channelResponse?.find((ch: any) => ch.channelCode === account.dspCode);
+
+    let seatId = account.seatId || account.adAccount || '';
+
+    if (channelData?.seats) {
+      const matchingSeat = channelData.seats.find((seat: any) => (seat?.id ?? '') === (seatId ?? ''));
+      if (!matchingSeat) {
+        seatId = channelData.seats[0]?.id ?? '';
+      }
+    }
+
+    return {
+      adAccount: seatId,
+      dspCode: account.dspCode,
+      seatId,
+    };
+  });
+
+  const basePayload = {
+    ...InitialValues,
+    id: prevData?.id as string,
+    startImmediately: prevData?.startImmediately ?? InitialValues.startImmediately,
+    campaignId: prevData?.campaignId || InitialValues.campaignId,
+    startDate: prevData?.startDate || InitialValues.startDate,
+    endDate:
+      prevData?.id && !DateUtils.isEOD(prevData.endDate || InitialValues.endDate, timeZone)
+        ? DateTimeParser.utc(prevData?.endDate).add(1, 'second')
+        : prevData?.endDate || InitialValues.endDate,
+    name: prevData?.name,
+    adAccounts: transformedAdAccounts || InitialValues.adAccounts,
+    adTypes: prevData?.adTypes || InitialValues.adTypes,
+    // blockedPublishers: prevData?.blockedPublishers || InitialValues.blockedPublishers,
+    blockedDomains: prevData?.blockedDomains || InitialValues.blockedDomains,
+    blockedApps: prevData?.blockedApps || InitialValues.blockedApps,
+    blockedCategories: prevData?.blockedCategories || InitialValues.blockedCategories,
+    budgetPacing: prevData?.budgetPacing || InitialValues.budgetPacing,
+    context: {
+      categories: prevData?.context?.categories || InitialValues.context?.categories,
+      matchType: prevData?.context?.matchType || InitialValues.context?.matchType,
+      negativeMatchType: prevData?.context?.negativeMatchType || InitialValues.context?.negativeMatchType,
+      keywords: prevData?.context?.keywords || InitialValues.context?.keywords,
+      negativeKeywords: prevData?.context?.negativeKeywords || InitialValues.context?.negativeKeywords,
+    },
+    currency: prevData?.currency || InitialValues.currency,
+    dailyBudget:
+      prevData?.dailyBudget != null ? budgetDivideByHundred(prevData.dailyBudget) : InitialValues.dailyBudget,
+    dealType: prevData?.dealType || InitialValues?.dealType,
+    dealDetail: {
+      dealIds: prevData?.dealDetail?.dealIds || InitialValues.dealDetail?.dealIds,
+      price:
+        prevData?.dealDetail?.price != null
+          ? budgetDivideByHundred(prevData.dealDetail.price)
+          : InitialValues.dealDetail?.price,
+      exchange: prevData?.dealDetail?.exchange || InitialValues.dealDetail?.exchange,
+    },
+    devices: prevData?.devices && prevData.devices.length > 0 ? prevData.devices : InitialValues.devices, // null becomes empty array
+    platforms: prevData?.platforms?.[0] === undefined ? 'ALL' : prevData?.platforms?.[0] || InitialValues.platforms,
+    frequencyCap: prevData?.frequencyCap || InitialValues.frequencyCap,
+    frequencyCapDurationDays: prevData?.frequencyCapDurationDays || InitialValues.frequencyCapDurationDays,
+    genders: prevData?.genders && prevData.genders.length > 0 ? prevData.genders : InitialValues.genders, // null becomes empty array
+    geographies: prevData?.geographies || InitialValues.geographies,
+    goalBid: prevData?.goalBid != null ? budgetDivideByHundred(prevData.goalBid) : InitialValues.goalBid,
+    interests: prevData?.interests || InitialValues.interests,
+    inventory: prevData?.inventory
+      ? {
+          sellerTypes: prevData.inventory.sellerTypes?.[0] || InitialValues.inventory?.sellerTypes,
+          sourceDomains: prevData.inventory.sourceDomains || InitialValues.inventory?.sourceDomains,
+          sourceApps: prevData.inventory.sourceApps || InitialValues.inventory?.sourceApps,
+          placements: prevData.inventory.placements || InitialValues.inventory?.placements,
+          adPositions: prevData.inventory.adPositions || InitialValues.inventory?.adPositions,
+        }
+      : InitialValues.inventory,
+    bidStrategy: prevData?.bidStrategy || InitialValues.bidStrategy,
+    languages: prevData?.languages || InitialValues.languages,
+    lifetimeBudget:
+      prevData?.lifetimeBudget != null ? budgetDivideByHundred(prevData.lifetimeBudget) : InitialValues.lifetimeBudget,
+    maxAge: prevData?.maxAge != null ? prevData.maxAge : InitialValues.maxAge,
+    maxBid: prevData?.maxBid != null ? budgetDivideByHundred(prevData.maxBid) : InitialValues.maxBid,
+    minAge: prevData?.minAge != null ? prevData.minAge : InitialValues.minAge,
+    cohorts: prevData?.cohortMapping?.map((item: any) => ({ ...item, id: Number(item.id) })) || InitialValues.cohorts,
+    requiresPreciseGeo: prevData?.requiresPreciseGeo ?? InitialValues.requiresPreciseGeo,
+    respectsUsPrivacyOptout: prevData?.respectsUsPrivacyOptout ?? InitialValues.respectsUsPrivacyOptout,
+  };
+
+  if (prevData?.context?.categories?.length) {
+    const pageCategoryService = new UnifiedAdItemService();
+    if (Number(prevData?.context?.categories?.length) > 0) {
+      const pageCategoriesResponse = await pageCategoryService.getOffsiteCategories({
+        page: 1,
+        pageSize: prevData?.context?.categories?.length,
+        filters: {
+          sourceIds: prevData?.context?.categories,
+        },
+        sort: '',
+      });
+      basePayload.context.categories = (pageCategoriesResponse?.content as unknown as string[]) ?? [];
+    }
+  }
+
+  if (Array.isArray(prevData?.inventory?.placements) && (prevData?.inventory?.placements as any)?.length > 0) {
+    const placementService = new UnifiedAdItemService();
+
+    try {
+      const channels = prevData?.adAccounts?.map(adAccount => adAccount?.dspCode).filter(Boolean) as string[];
+      const adTypes =
+        Number(prevData?.adTypes?.length) > 0
+          ? (prevData?.adTypes as Array<string>)
+          : prevData?.adType
+          ? [prevData?.adType]
+          : ['DEFAULT_AD_TYPE'];
+
+      const apiPlacements = await placementService.getUnifiedAdSlotsAdvanced({
+        filter: {
+          channels,
+          adTypes,
+          deviceTypes: prevData?.devices,
+          placementIds:
+            (prevData?.inventory?.placements
+              ?.map((placement: UnifiedPlacement & { placementId?: string | number }) =>
+                String((placement as any).placementId ?? placement.groupId ?? ''),
+              )
+              ?.filter(Boolean) as string[]) || [],
+          dealType: prevData?.dealType as string,
+        },
+      });
+
+      const flattenedApiPlacements = flattenApiPlacements(apiPlacements);
+
+      const updatedPlacements = (prevData?.inventory?.placements ?? [])
+        .map(placement => {
+          const placementKey = placement.groupId ?? (placement as any).placementId;
+          return flattenedApiPlacements.find(
+            api => api.groupId === placementKey || String(api.groupId) === String(placementKey),
+          );
+        })
+        .filter(Boolean);
+
+      basePayload.inventory.placements = updatedPlacements.map((placement: any) => ({
+        placementId: placement.groupId,
+        placementName: placement.name,
+        channelName: placement.channelName,
+        campaignObjectiveName: placement.campaignObjectiveName,
+        adTypeName: placement.adTypeName,
+        adSlotId: placement.adSlotId,
+        dimensions: placement.dimensions,
+        aspectRatio: placement.aspectRatio,
+      })) as UnifiedPlacement[];
+    } catch (error) {
+      console.error('Error fetching placement data:', error);
+      basePayload.inventory.placements = prevData?.inventory?.placements as any;
+    }
+  } else {
+    basePayload.inventory.placements = [];
+  }
+
+  // Fetch territory boundaries for locations with rangeInKms: null
+  if (prevData?.geographies && prevData.geographies.length > 0) {
+    const geographiesWithTerritories = await Promise.all(
+      prevData.geographies.map(async (item: any) => {
+        const geography = {
+          country: item.country,
+          state: item.state,
+          city: item.city,
+          zipCode: item.zipCode,
+          id: item.locationId,
+          lat: item.lat,
+          lng: item.lng,
+          rangeInKms: item.rangeInKms,
+        };
+
+        // If rangeInKms is null, fetch territory geometry
+        if (item.rangeInKms === null && item.city) {
+          try {
+            const territoryGeometry = await fetchTerritoryPolygon(item.city, item.state, item.country);
+            if (territoryGeometry) {
+              return {
+                ...geography,
+                geometryData: territoryGeometry,
+              };
+            }
+          } catch (error) {
+            console.error('Error fetching territory for', item.city, error);
+          }
+        }
+
+        return geography;
+      }),
+    );
+    basePayload.geographies = geographiesWithTerritories;
+  }
+
+  return { ...prevData, ...basePayload };
+};
+
+interface CleanValue {
+  value: string;
+  label: string;
+}
+
+export const getUnifiedFieldsAndValues = (
+  configData: UniversalFieldConfig[] | undefined,
+  targetFieldName: string,
+): CleanValue[] => {
+  if (!configData) {
+    return [];
+  }
+
+  const fieldConfig = configData.find(config => config.field === targetFieldName);
+
+  if (!fieldConfig) {
+    return [];
+  }
+
+  const cleanValues: CleanValue[] =
+    fieldConfig.values?.map(valueItem => {
+      const { dspMappings: __dspMappings, __typename, ...cleanValue } = valueItem;
+      return {
+        value: cleanValue.value,
+        label: cleanValue.name,
+      };
+    }) || [];
+
+  return cleanValues;
+};
+
+export const chipInputFields = [
+  // {
+  //   id: 'interests',
+  //   label: 'Interests',
+  //   placeholder: 'Write interest name',
+  //   valueKey: 'interests',
+  // },
+  {
+    id: 'blocked-apps',
+    label: 'Blocked Apps',
+    placeholder: 'Write blocked app name',
+    valueKey: 'blockedApps',
+  },
+  {
+    id: 'blocked-categories',
+    label: 'Blocked Categories',
+    placeholder: 'Write blocked category name',
+    valueKey: 'blockedCategories',
+  },
+  {
+    id: 'blocked-domains',
+    label: 'Blocked Publisher Domains',
+    placeholder: 'Write blocked publisher name',
+    valueKey: 'blockedDomains',
+  },
+];
+
+/**
+ * Flattens placement data from either getUnifiedAdSlots (channel.data) or
+ * getUnifiedAdSlotsAdvanced (channel.nodes -> adType.nodes -> deviceType.nodes).
+ */
+export const flattenPlacementData = (channels: ChannelData[]): PlacementWithSelected[] => {
+  const flattened: PlacementWithSelected[] = [];
+
+  channels?.forEach(channel => {
+    // New structure: getUnifiedAdSlotsAdvanced (channels[].nodes -> nodes -> nodes)
+    const nodes = (channel as any).nodes;
+    if (nodes && Array.isArray(nodes)) {
+      nodes.forEach((adTypeNode: any) => {
+        adTypeNode.nodes?.forEach((deviceTypeNode: any) => {
+          deviceTypeNode.nodes?.forEach((placement: any) => {
+            const aspectRatio =
+              placement?.aspectRatio ||
+              placement?.metadata?.aspect_ratio ||
+              (Array.isArray(placement.aspectRatios) ? placement.aspectRatios?.filter(Boolean)[0] : undefined);
+            const dimensions =
+              placement?.dimensions ??
+              (Array.isArray(placement.sizes) ? placement.sizes?.filter(Boolean).join(', ') : undefined);
+
+            flattened.push({
+              placementId: placement.placementId,
+              placementName: placement.placementName,
+              adSlotId: placement.adSlotId,
+              dimensions,
+              aspectRatio: aspectRatio ? String(aspectRatio) : undefined,
+              channelName: channel.channelName || undefined,
+              adTypeName: adTypeNode.adTypeName || undefined,
+              isSelected: false,
+            });
+          });
+        });
+      });
+      return;
+    }
+
+    // Legacy structure: getUnifiedAdSlots (channel.data -> data -> data)
+    channel.data?.forEach((campaignObjective: any) => {
+      campaignObjective.data?.forEach((adType: any) => {
+        adType.data?.forEach((placement: any) => {
+          flattened.push({
+            ...placement,
+            channelName: channel.channelName || undefined,
+            campaignObjectiveName: campaignObjective.campaignObjectiveName || undefined,
+            adTypeName: adType.adTypeName || undefined,
+            aspectRatio:
+              placement?.aspectRatio || placement?.metadata?.aspect_ratio
+                ? String(placement?.aspectRatio || placement?.metadata?.aspect_ratio)
+                : undefined,
+            isSelected: false,
+          });
+        });
+      });
+    });
+  });
+
+  return flattened;
+};
+
+export const getBreadCrumbForPlacement = (placement: PlacementWithSelected): string[] => {
+  const breadcrumbs: string[] = [];
+
+  if (placement.channelName) breadcrumbs.push(placement.channelName);
+  if (placement.campaignObjectiveName) breadcrumbs.push(placement.campaignObjectiveName);
+  if (placement.adTypeName) breadcrumbs.push(placement.adTypeName);
+  if (placement.platformName) breadcrumbs.push(placement.platformName);
+  // if (placement.placementGroupName) breadcrumbs.push(placement.placementGroupName);
+
+  return breadcrumbs;
+};
+
+export const groupPlacementsByHierarchy = (placements: PlacementWithSelected[]) => {
+  const grouped = new Map();
+
+  placements?.forEach(placement => {
+    const hierarchyKey = `${placement.channelName}-${placement.campaignObjectiveName}-${placement.adTypeName}`;
+
+    if (!grouped.has(hierarchyKey)) {
+      grouped.set(hierarchyKey, {
+        hierarchy: getBreadCrumbForPlacement(placement),
+        placements: [],
+      });
+    }
+
+    grouped.get(hierarchyKey).placements.push(placement);
+  });
+
+  return Array.from(grouped.values());
+};
+
+export const useAdTypePickerForSocialAd = (
+  config: Partial<{ data: any; adItem: UnifiedAdItem; values: UnifiedAdItemFormInput }>,
+) => {
+  const { data, adItem, values } = config;
+
+  // Get supported ad types from the API config (based on selected channels)
+  const supportedAdTypes = useMemo(() => {
+    return new Set(getUnifiedFieldsAndValues(data, 'ad_type').map(item => item.value.toUpperCase()));
+  }, [data]);
+
+  const adTypeOptions = useMemo(() => {
+    // Always show all ad types from the constant, disable unsupported ones
+    const allAdTypes = ALL_OFFSITE_AD_TYPES.map(item => {
+      const isSupported = supportedAdTypes.has(item.value);
+      // Locked if already selected in edit mode (cannot be deselected)
+      const isLockedByEditMode = Number(adItem?.adTypes?.length) > 0 && adItem?.adTypes.includes(item.value);
+      return {
+        label: item.label,
+        value: item.value,
+        disabled: !isSupported || isLockedByEditMode,
+      };
+    });
+
+    return allAdTypes;
+  }, [supportedAdTypes, adItem]);
+
+  // Get only enabled ad types for "All Ad Types" toggle (supported and not locked)
+  const enabledAdTypeOptions = useMemo(() => {
+    return adTypeOptions.filter(item => !item.disabled);
+  }, [adTypeOptions]);
+
+  // Filter current selection to only include valid (supported) ad types + locked ones from edit mode
+  const getValidAdTypesFromSelection = useCallback(
+    (currentSelection: Array<string> | undefined) => {
+      if (!currentSelection) return [];
+      const lockedTypes = (adItem?.adTypes as Array<string>) ?? [];
+      // Keep ad types that are either supported OR locked from edit mode
+      return currentSelection.filter(adType => supportedAdTypes.has(adType) || lockedTypes.includes(adType));
+    },
+    [supportedAdTypes, adItem],
+  );
+
+  // Get valid ad types from current selection for toggle state calculation
+  const validSelectedAdTypes = useMemo(() => {
+    return getValidAdTypesFromSelection(values?.adTypes);
+  }, [values?.adTypes, getValidAdTypesFromSelection]);
+
+  // Check if all enabled ad types are selected (using only valid selections)
+  const isAllAdTypesChecked =
+    enabledAdTypeOptions.length > 0 && enabledAdTypeOptions.every(opt => validSelectedAdTypes.includes(opt.value));
+
+  const isAllAdTypeToggleDisabled = enabledAdTypeOptions.length === 0;
+
+  const getAdTypesForAllToggle = (checked: boolean) => {
+    const lockedTypes = (adItem?.adTypes as Array<string>) ?? [];
+    const enabledValues = enabledAdTypeOptions.map(item => item.value);
+
+    if (checked) {
+      const combined = [...lockedTypes, ...enabledValues];
+      return Array.from(new Set(combined));
+    }
+
+    return lockedTypes;
+  };
+
+  const lockedAdTypes = useMemo(() => {
+    return (adItem?.adTypes as Array<string>) ?? [];
+  }, [adItem]);
+
+  const isChannelCompatibleWithLockedAdTypes = useCallback(
+    (channelAdTypes: Array<string> | undefined) => {
+      if (lockedAdTypes.length === 0) return true;
+      if (!channelAdTypes || channelAdTypes.length === 0) return true;
+      return lockedAdTypes.every(lockedType => channelAdTypes.includes(lockedType));
+    },
+    [lockedAdTypes],
+  );
+
+  const getCommonSupportedAdTypes = useCallback((channels: Array<{ adTypes?: Array<string> }>) => {
+    if (channels.length === 0) return new Set<string>();
+    const firstChannelTypes = new Set(channels[0]?.adTypes ?? []);
+    for (let i = 1; i < channels.length; i++) {
+      const channelTypes = new Set(channels[i]?.adTypes ?? []);
+      Array.from(firstChannelTypes).forEach(type => {
+        if (!channelTypes.has(type)) {
+          firstChannelTypes.delete(type);
+        }
+      });
+    }
+    return firstChannelTypes;
+  }, []);
+
+  return {
+    adTypeOptions,
+    supportedAdTypes,
+    lockedAdTypes,
+    isAllAdTypesChecked,
+    isAllAdTypeToggleDisabled,
+    getAdTypesForAllToggle,
+    getValidAdTypesFromSelection,
+    isChannelCompatibleWithLockedAdTypes,
+    getCommonSupportedAdTypes,
+  };
+};
+
+export const useChannelPickerForSocialAd = (config: Partial<{ values: UnifiedAdItemFormInput }>) => {
+  const { values } = config;
+  const { activeSeats } = useSocialChannels();
+
+  // Use active seats as available channels
+  const availableChannels = activeSeats;
+
+  // Get unique channel codes for comparison
+  const uniqueChannelCodes = useMemo(() => {
+    const codes = new Set<string>();
+    activeSeats.forEach(seat => {
+      if (seat?.channelCode) {
+        codes.add(seat.channelCode);
+      }
+    });
+    return Array.from(codes);
+  }, [activeSeats]);
+
+  const selectedChannels = useMemo(() => {
+    if (!Array.isArray(values?.adAccounts)) return [];
+
+    return (
+      values?.adAccounts.map(account => ({
+        adAccount: account.adAccount,
+        dspCode: account.dspCode,
+      })) ?? []
+    );
+  }, [values?.adAccounts]);
+
+  // Check if all unique channels are selected (not all accounts)
+  const selectedChannelCodes = useMemo(() => {
+    return new Set(selectedChannels.map(sc => sc.dspCode));
+  }, [selectedChannels]);
+
+  const isAllChannelSelected =
+    uniqueChannelCodes.length > 0 && uniqueChannelCodes.every(code => selectedChannelCodes.has(code));
+
+  const getChannelsForAllToggle = (checked: boolean) => {
+    if (checked) {
+      // For each unique channel, select the first seat
+      return activeSeats.map(seat => {
+        const firstSeatId = seat.seats?.[0]?.id || '';
+        return {
+          adAccount: firstSeatId,
+          dspCode: seat.channelCode || '',
+          seatId: firstSeatId,
+        };
+      });
+    }
+    return [];
+  };
+
+  return {
+    availableChannels,
+    selectedChannels,
+    isAllChannelSelected,
+    getChannelsForAllToggle,
+  };
+};
+
+export const useOffsiteCohortForAdItem = ({
+  advertiserId,
+  channels,
+}: {
+  advertiserId?: string;
+  channels?: Array<AdAccountInput>;
+}) => {
+  const audienceService = useMemo(() => new AudienceService(), []);
+  const [cohortFilters, setCohortFilters] = useState<OffsiteCohortsQueryVariables>({
+    page: 1,
+    pageSize: 10,
+    filters: {
+      isActive: true,
+    },
+  });
+
+  const [cohortList, setCohortList] = useState<Array<OffsiteCohort>>([]);
+
+  const { data, isLoading, isValidating } = useSWR(
+    { key: 'offsite-cohort', filters: cohortFilters, advertiserId, channels },
+    payload =>
+      audienceService.getOffsiteCohorts(
+        {
+          ...payload.filters,
+          filters: {
+            ...payload.filters.filters,
+            channels: payload.channels?.map(item => item.dspCode as string),
+            advertiserIds: advertiserId ? [advertiserId] : undefined,
+          },
+        },
+        { silent: true },
+      ),
+    {
+      onSuccess: response => {
+        const responseList = (response?.content as OffsiteCohort[]) ?? [];
+        setCohortList(prev => (cohortFilters.page === 1 ? responseList : unionBy(prev, responseList, 'id')));
+      },
+    },
+  );
+
+  const handleSearch = (search?: string) => {
+    setCohortFilters(prev => ({
+      ...prev,
+      page: 1,
+      filters: {
+        ...prev.filters,
+        search,
+      },
+    }));
+  };
+
+  const handleScroll = () => {
+    if (!isLoading && !isValidating) {
+      if (Number(data?.totalCount) > cohortList.length) {
+        setCohortFilters(prev => ({
+          ...prev,
+          page: Number(prev.page) + 1,
+        }));
+      }
+    }
+  };
+
+  return { list: cohortList, isLoading: isLoading || isValidating, handleSearch, handleScroll };
+};

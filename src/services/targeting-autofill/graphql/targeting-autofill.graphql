@@ -1,0 +1,62 @@
+query ProductAutoFillByIds($ids: [ID!]!) {
+  productAutoFillByIds(ids: $ids) {
+    keywords
+    categories {
+      warnings
+      exactMatches {
+        id
+        name
+        sourceId
+        parentId
+        level
+        hierarchy
+      }
+      broadMatches {
+        id
+        name
+        sourceId
+        parentId
+        level
+        hierarchy
+      }
+    }
+  }
+}
+
+query ProductAutoFillForCreatives($ids: [ID!]!) {
+  productAutoFillForCreatives(ids: $ids) {
+    productId
+    categories {
+      warnings
+      broadMatches {
+        id
+        accountId
+        sourceId
+        parentId
+        name
+        createdAt
+        updatedAt
+        deletedAt
+        level
+        hierarchy
+      }
+      exactMatches {
+        id
+        accountId
+        sourceId
+        parentId
+        name
+        createdAt
+        updatedAt
+        deletedAt
+        level
+        hierarchy
+      }
+    }
+    keywords
+  }
+}
+
+mutation AutoFillFeedback($autoFillFeedbackInput: AutoFillFeedbackInput!) {
+  autoFillFeedback(autoFillFeedbackInput: $autoFillFeedbackInput)
+}

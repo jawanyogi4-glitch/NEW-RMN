@@ -1,0 +1,146 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  height: 100%;
+
+  .gridContainer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .galleryContainer {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+
+    .galleryThumbnail {
+      width: 79px;
+      height: 79px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid $border-color-secondary;
+      padding: 0;
+      background: $white-100;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+
+      &:hover {
+        border-color: $border-color-secondary;
+      }
+
+      &.selected {
+        border: 2px solid;
+        border-color: $carter-brand-500;
+      }
+
+      .galleryImage {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+    }
+  }
+
+  .contentContainer {
+    display: flex;
+    gap: 16px;
+    flex: 1;
+    overflow: hidden;
+
+    .placementSection {
+      flex: 1;
+      border: 1px solid $grey-500;
+      border-radius: 8px;
+      padding: 16px;
+      background: $white-100;
+
+      .sectionHeader {
+        margin-bottom: 12px;
+      }
+    }
+
+    .previewSection {
+      flex: 1;
+      border: 1px solid $grey-500;
+      border-radius: 8px;
+      padding: 16px;
+      background: $white-100;
+
+      .previewContainer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: $grey-100;
+        border-radius: 8px;
+        overflow: hidden;
+        padding: 16px;
+        height: 90%;
+      }
+    }
+  }
+
+  .bestPracticesContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: $grey-200;
+    border-radius: 8px;
+    border: 1px solid $grey-500;
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+      list-style-type: disc;
+
+      li {
+        margin-bottom: 8px;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+}
+
+/* Added for thumbnail container without inline styles */
+.thumbnailWrapper {
+  position: relative;
+  cursor: pointer;
+}
+
+/* Visible delete button for gallery thumbnail */
+.deleteThumbButton {
+  position: absolute !important;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  opacity: 0.95;
+}
+
+.deleteThumbButton:hover {
+  background: rgba(0, 0, 0, 0.75);
+}

@@ -1,0 +1,24 @@
+.container {
+  margin-top: 8px;
+  .content_container {
+    display: flex;
+    gap: 24px;
+    padding: 16px 24px;
+    .section {
+      flex: 1;
+      .chips_wrapper {
+        max-height: 110px;
+        overflow-y: auto;
+      }
+      .radio_group {
+        margin-top: 32px;
+        display: flex;
+        flex-direction: column;
+        .radio_item {
+          display: flex;
+          flex-direction: column;
+        }
+      }
+    }
+  }
+}

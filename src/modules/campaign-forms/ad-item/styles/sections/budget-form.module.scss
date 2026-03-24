@@ -1,0 +1,78 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: $carter-layout-background;
+  .body_container {
+    background-color: $white-100;
+    .error_banner {
+      background-color: $carter-red-200;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      border-left: 4px solid $carter-red-500;
+    }
+    .section_container {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+
+      .row_container {
+        display: flex;
+        gap: 32px;
+        .full_width {
+          flex: 0.5;
+          .row_item {
+            width: 100%;
+            display: flex;
+            gap: 24px;
+            justify-content: space-between;
+          }
+        }
+      }
+
+      .wallet_notes_wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      
+      .half_width {
+        width: 50%;
+        margin-top: 16px;
+        span {
+          strong {
+            font-weight: 700;
+          }
+        }
+      }
+      .radio_wrapper {
+        flex-wrap: nowrap;
+        min-height: 40px;
+      }
+
+      .goal_wrapper {
+        background-color: $carter-grey-200;
+        border-radius: 6px;
+        padding: 24px;
+        display: flex;
+        gap: 32px;
+        .goal_row {
+          flex: 0.5;
+        }
+      }
+    }
+  }
+
+  .button_wrapper {
+    background-color: $white-100;
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 24px;
+
+    button {
+      min-width: 100px;
+    }
+  }
+}

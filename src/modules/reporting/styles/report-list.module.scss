@@ -1,0 +1,66 @@
+.container {
+  .body_container {
+    padding: 24px;
+    @include boxShadow();
+
+    .tabs_container {
+      padding: 0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .tab_content {
+      .header_container {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        background-color: $white-100;
+        padding: 8px;
+        .filter_container {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+        .actions_container {
+          display: flex;
+          gap: 8px;
+        }
+      }
+      .download_header {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+      }
+
+      .download_icon {
+        display: flex;
+        justify-self: center;
+      }
+    }
+
+    // Legacy support for non-tabbed view
+    .header_container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px;
+      .filter_container,
+      .actions_container {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+    }
+    .download_header {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .download_icon {
+      display: flex;
+      justify-self: center;
+    }
+  }
+}

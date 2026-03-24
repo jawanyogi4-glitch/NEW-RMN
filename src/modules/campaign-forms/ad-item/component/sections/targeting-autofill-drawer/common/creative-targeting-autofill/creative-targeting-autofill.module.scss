@@ -1,0 +1,21 @@
+.container {
+  border: none;
+}
+
+.region {
+  padding: 8px 0;
+  background-color: $carter-layout-background;
+}
+
+.body_container {
+  background-color: $white-100;
+  display: flex;
+  flex-direction: column;
+  margin: 8px;
+  .msg_wrapper {
+    padding: 16px;
+    margin-bottom: 8px;
+    background-color: $carter-layout-background;
+    border-radius: 8px;
+  }
+}

@@ -1,0 +1,37 @@
+.container {
+  padding: 24px;
+  .tab_container {
+    @include boxShadow();
+    .header_container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background-color: #fff;
+      padding: 8px;
+      border-bottom: none;
+      .filter_container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .end_controls {
+        display: flex;
+        gap: 8px;
+      }
+    }
+    a {
+      color: $carter-links-blue;
+      font-family: 'Inter', 'Roboto', sans-serif;
+      font-weight: 400;
+      font-size: var(--xs);
+      line-height: 20px;
+      cursor: pointer;
+    }
+  }
+}
+
+.parent_name_filter {
+  width: 300px;
+}

@@ -1,0 +1,63 @@
+.container {
+  background-color: $white-100;
+  border: 1px solid $carter-grey-300;
+  padding: 16px 24px 24px;
+  border-radius: 8px;
+  width: 30%;
+  @include boxShadow();
+  @include tablet-and-mobile {
+    width: 100%;
+  }
+
+  .bid_suggestions {
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .field_item {
+      min-width: 90px;
+    }
+
+    .bid_row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .suggestion_row {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(2, 1fr);
+      background-color: $carter-green-200;
+      border-radius: 8px;
+      padding: 8px;
+      .suggestion_item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        .increase_wrapper {
+          display: flex;
+        }
+      }
+    }
+    .apply_button {
+      width: 100%;
+      background-color: $carter-green-500;
+    }
+  }
+
+  .no_bid_suggestions {
+    display: flex;
+    margin-top: 24px;
+    background-color: $carter-green-200;
+    border-radius: 8px;
+    min-height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    span {
+      text-align: center;
+      max-width: 230px;
+    }
+  }
+}

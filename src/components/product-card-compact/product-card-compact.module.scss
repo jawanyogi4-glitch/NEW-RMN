@@ -1,0 +1,57 @@
+.container {
+  display: flex;
+  align-items: center;
+  border: 1px solid $carter-grey-300;
+  padding: 8px;
+  gap: 12px;
+  border-radius: 8px;
+  .thumbnail {
+    width: 64px;
+    height: 64px;
+  }
+  .info_section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    .danger_chip {
+      background-color: $carter-red-700;
+      width: fit-content;
+      font-size: 12px;
+      margin-top: 4px;
+      span {
+        color: $white-100 !important;
+      }
+    }
+  }
+
+  &[data-variant='regular'] {
+    .info_section {
+      span {
+        &:first-of-type {
+          color: $carter-brand-600;
+        }
+      }
+    }
+  }
+
+  &[data-variant='success'] {
+    .info_section {
+      span {
+        &:first-of-type {
+          color: $carter-green-700;
+        }
+      }
+    }
+  }
+
+  &[data-variant='danger'] {
+    .info_section {
+      span {
+        text-decoration-line: line-through;
+        &:first-of-type {
+          color: $carter-red-700;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,607 @@
+mutation CreateMediaPlan($request: MediaPlanRequestInput!) {
+  createMediaPlan(request: $request) {
+    totalCampaignCount
+    totalAdItemCount
+    totalCreativeCount
+    newAdItemCount
+    newCreativeCount
+    hasError
+    mediaPlan {
+      id
+      advertiserName
+      name
+      description
+      advertiserId
+      totalBudget
+      status
+      metadata
+      createdAt
+      updatedAt
+    }
+    campaigns {
+      id
+      dspCode
+      mediaPlanId
+      campaignId
+      name
+      advertiserId
+      objective
+      timezone
+      totalBudget
+      startDate
+      endDate
+      status
+      offsiteId
+      metadata
+      createdAt
+      updatedAt
+      dspTranslations
+      logoUrl
+      adItems {
+        effectiveStatus
+        id
+        mediaPlanId
+        campaignId
+        campaignMongoId
+        adItemId
+        name
+        adType
+        lifetimeBudget
+        dailyBudget
+        bidStrategy
+        goalBid
+        platforms
+        dspCode
+        adAccountId
+        dspTranslations
+        targetingMetadata {
+          maxAge
+          minAge
+          genders
+          interests
+          languages
+          devices
+          operatingSystems
+          geographies {
+            city
+            state
+            country
+            rangeInKms
+            zipcode
+          }
+          inventory {
+            sellerTypes
+            placements {
+              groupId
+              groupName
+              name
+            }
+            sources
+            qualities
+            adPositions
+          }
+          context {
+            keywords
+            negativeKeywords
+            categories
+          }
+          safety {
+            categories
+            apps
+            publishers
+          }
+        }
+        metadata
+        startDate
+        endDate
+        minAge
+        maxAge
+        gender
+        device
+        geoLocation {
+          city
+          state
+          country
+          rangeInKms
+          zipcode
+        }
+        placement
+        keywords
+        operatingSystems
+        status
+        maxBid
+        offsiteId
+        createdAt
+        updatedAt
+        creatives {
+          id
+          effectiveStatus
+          mediaPlanId
+          campaignId
+          campaignMongoId
+          adItemId
+          adItemMongoId
+          creativeId
+          dspCode
+          name
+          type
+          assetUrl
+          assetVastUrl
+          isVastVideo
+          sizes
+          headline
+          description
+          nativeCard {
+            templateName
+            assetUrl
+            headline
+            description
+            metadata
+          }
+          productCard {
+            name
+            assetUrl
+            description
+            price
+            reviews
+            metadata
+          }
+          carouselCards {
+            headline
+            description
+            clickUrl
+            callToAction
+            destinationUrl
+            assetUrl
+            displayOrder
+          }
+          clickUrl
+          trackingUrl
+          conversionEventType
+          destinationUrl
+          callToAction
+          status
+          metadata
+          offsiteId
+          createdAt
+          updatedAt
+          dspTranslations
+        }
+      }
+    }
+  }
+}
+
+mutation UpdateMediaPlan($mediaPlanId: String!, $allocations: [MediaPlanDSPBudgetAllocationInput!]!) {
+  updateMediaPlan(mediaPlanId: $mediaPlanId, allocations: $allocations) {
+    totalCampaignCount
+    totalAdItemCount
+    totalCreativeCount
+    newAdItemCount
+    newCreativeCount
+    mediaPlan {
+      id
+      advertiserName
+      name
+      description
+      advertiserId
+      totalBudget
+      status
+      metadata
+      createdAt
+      updatedAt
+    }
+    campaigns {
+      id
+      dspCode
+      mediaPlanId
+      campaignId
+      name
+      advertiserId
+      objective
+      timezone
+      totalBudget
+      startDate
+      endDate
+      status
+      offsiteId
+      metadata
+      createdAt
+      updatedAt
+      dspTranslations
+      logoUrl
+      adItems {
+        effectiveStatus
+        id
+        mediaPlanId
+        campaignId
+        campaignMongoId
+        adItemId
+        name
+        adType
+        lifetimeBudget
+        dailyBudget
+        bidStrategy
+        goalBid
+        platforms
+        dspCode
+        adAccountId
+        dspTranslations
+        targetingMetadata {
+          maxAge
+          minAge
+          genders
+          interests
+          languages
+          devices
+          operatingSystems
+          geographies {
+            city
+            state
+            country
+            rangeInKms
+            zipcode
+          }
+          inventory {
+            sellerTypes
+            placements {
+              groupId
+              groupName
+              name
+            }
+            sources
+            qualities
+            adPositions
+          }
+          context {
+            keywords
+            negativeKeywords
+            categories
+          }
+          safety {
+            categories
+            apps
+            publishers
+          }
+        }
+        metadata
+        startDate
+        endDate
+        minAge
+        maxAge
+        gender
+        device
+        geoLocation {
+          city
+          state
+          country
+          rangeInKms
+          zipcode
+        }
+        placement
+        keywords
+        operatingSystems
+        status
+        maxBid
+        offsiteId
+        createdAt
+        updatedAt
+        creatives {
+          id
+          effectiveStatus
+          mediaPlanId
+          campaignId
+          campaignMongoId
+          adItemId
+          adItemMongoId
+          creativeId
+          dspCode
+          name
+          type
+          assetUrl
+          assetVastUrl
+          isVastVideo
+          sizes
+          headline
+          description
+          nativeCard {
+            templateName
+            assetUrl
+            headline
+            description
+            metadata
+          }
+          productCard {
+            name
+            assetUrl
+            description
+            price
+            reviews
+            metadata
+          }
+          carouselCards {
+            headline
+            description
+            clickUrl
+            callToAction
+            destinationUrl
+            assetUrl
+            displayOrder
+          }
+          clickUrl
+          trackingUrl
+          conversionEventType
+          destinationUrl
+          callToAction
+          status
+          metadata
+          offsiteId
+          createdAt
+          updatedAt
+          dspTranslations
+        }
+      }
+    }
+
+    #
+  }
+}
+
+query GetMediaPlanById($mediaPlanId: String!) {
+  getMediaPlanById(mediaPlanId: $mediaPlanId) {
+    totalCampaignCount
+    totalAdItemCount
+    totalCreativeCount
+    newAdItemCount
+    newCreativeCount
+    hasError
+    mediaPlan {
+      id
+      advertiserName
+      name
+      description
+      advertiserId
+      totalBudget
+      status
+      metadata
+      createdAt
+      updatedAt
+    }
+    campaigns {
+      id
+      dspCode
+      mediaPlanId
+      campaignId
+      name
+      advertiserId
+      objective
+      timezone
+      totalBudget
+      startDate
+      endDate
+      status
+      offsiteId
+      metadata
+      createdAt
+      updatedAt
+      dspTranslations
+      logoUrl
+      errors {
+        errorType
+        errorMessage
+      }
+      adItems {
+        effectiveStatus
+        id
+        mediaPlanId
+        campaignId
+        campaignMongoId
+        adItemId
+        name
+        adType
+        lifetimeBudget
+        dailyBudget
+        bidStrategy
+        goalBid
+        platforms
+        dspCode
+        adAccountId
+        dspTranslations
+        errors {
+          errorType
+          errorMessage
+        }
+        targetingMetadata {
+          maxAge
+          minAge
+          genders
+          interests
+          languages
+          devices
+          operatingSystems
+          geographies {
+            city
+            state
+            country
+            rangeInKms
+            zipcode
+          }
+          inventory {
+            sellerTypes
+            placements {
+              groupId
+              groupName
+              name
+            }
+            sources
+            qualities
+            adPositions
+          }
+          context {
+            keywords
+            negativeKeywords
+            categories
+          }
+          safety {
+            categories
+            apps
+            publishers
+          }
+        }
+        metadata
+        startDate
+        endDate
+        minAge
+        maxAge
+        gender
+        device
+        geoLocation {
+          city
+          state
+          country
+          rangeInKms
+          zipcode
+        }
+        placement
+        keywords
+        operatingSystems
+        status
+        maxBid
+        offsiteId
+        createdAt
+        updatedAt
+        creatives {
+          id
+          effectiveStatus
+          mediaPlanId
+          campaignId
+          campaignMongoId
+          adItemId
+          adItemMongoId
+          creativeId
+          dspCode
+          name
+          type
+          assetUrl
+          assetVastUrl
+          isVastVideo
+          sizes
+          headline
+          description
+          nativeCard {
+            templateName
+            assetUrl
+            headline
+            description
+            metadata
+          }
+          productCard {
+            name
+            assetUrl
+            description
+            price
+            reviews
+            metadata
+          }
+          carouselCards {
+            headline
+            description
+            clickUrl
+            callToAction
+            destinationUrl
+            assetUrl
+            displayOrder
+          }
+          clickUrl
+          trackingUrl
+          conversionEventType
+          destinationUrl
+          callToAction
+          status
+          metadata
+          offsiteId
+          createdAt
+          updatedAt
+          dspTranslations
+        }
+      }
+    }
+  }
+}
+
+mutation PublishMediaPlan($mediaPlanId: String!) {
+  publishMediaPlan(mediaPlanId: $mediaPlanId)
+}
+
+query UnifiedActivityLog($page: Int!, $pageSize: Int!, $mediaPlanId: String) {
+  unifiedActivityLog(page: $page, pageSize: $pageSize, mediaPlanId: $mediaPlanId) {
+    content {
+      id
+      accountId
+      activityType
+      description
+      createdBy
+      createdByName
+      userId
+      userName
+      createdAt
+      affectedEntity {
+        id
+        name
+        fieldChanges {
+          field
+          changes {
+            key
+            value
+          }
+        }
+      }
+    }
+    totalCount
+    missedCount
+  }
+}
+
+query UnifiedUserActivityLogs($page: Int, $pageSize: Int, $filters: ActivityLogFilters) {
+  unifiedUserActivityLogs(page: $page, pageSize: $pageSize, filters: $filters) {
+    totalCount
+    content {
+      id
+      userId
+      userName
+      accountId
+      activityType
+      changes
+      createdAt
+      campaignId
+      campaignName
+      adItemId
+      adItemName
+      creativeId
+      creativeName
+    }
+  }
+}
+
+query GetMediaPlanVersions($campaignId: Long!, $page: Int, $pageSize: Int) {
+  getMediaPlanVersions(unifiedCampaignId: $campaignId, page: $page, pageSize: $pageSize) {
+    totalCount
+    content {
+      majorVersion
+      versions {
+        versionString
+        mediaPlan {
+          id
+          name
+          version
+          createdAt
+          status
+        }
+      }
+    }
+  }
+}
+
+query UnifiedActivityMarkAllAsSeen {
+  unifiedActivityMarkAllAsSeen
+}

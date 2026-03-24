@@ -1,0 +1,20 @@
+.container {
+  min-height: 100%;
+  padding: 24px;
+  width: 100%;
+  .actions_container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .row_wrapper {
+    margin-top: 24px;
+  }
+  .header_container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: $white-100;
+  }
+}

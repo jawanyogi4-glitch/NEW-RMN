@@ -1,0 +1,26 @@
+.container {
+  margin: 8px 0;
+  .exportToSheetButton {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+    padding: 8px 12px;
+    background-color: $carter-grey-300;
+    border: 1px solid $carter-grey-300;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+
+    .exportToSheetButtonContent {
+      all: unset;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      &:active {
+        transform: scale(0.98);
+      }
+    }
+  }
+}

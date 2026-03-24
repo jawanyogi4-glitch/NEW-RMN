@@ -1,0 +1,78 @@
+.container {
+  .image_container {
+    min-height: 96px;
+    width: 100%;
+    display: flex;
+    border: 1px solid $carter-grey-300;
+    border-radius: 6px;
+    position: relative;
+    .media_label {
+      height: 100%;
+      width: 100%;
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .upload_creative_image {
+      display: flex;
+      padding: 8px 12px;
+      width: 100%;
+
+      .media_container {
+        display: flex;
+        position: relative;
+        flex: 1;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .image_container {
+        position: relative;
+        border: 1px solid $secondary-default;
+        min-width: 102px;
+        width: 100%;
+        border-radius: 5px;
+        .input {
+          display: none;
+        }
+      }
+
+      button {
+        align-self: flex-start;
+        color: $text-color-secondary;
+      }
+    }
+
+    &[data-noheight='true'] {
+      min-height: auto;
+    }
+  }
+  .file_meta_container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    span {
+      @include typography('xxs');
+      color: $text-color-secondary;
+    }
+
+    svg {
+      color: $text-color-secondary;
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+.meta_tooltip_container {
+  p {
+    strong {
+      margin-right: 8px;
+    }
+  }
+}

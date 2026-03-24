@@ -1,0 +1,34 @@
+.container {
+  padding: 16px;
+  background-color: $white-100;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .info_wrapper {
+    margin: 0px;
+  }
+
+  .radio_group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    .toggle_info {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      svg {
+        cursor: pointer;
+      }
+    }
+  }
+
+  .checkbox_container {
+    padding: 6px 24px;
+    background-color: $carter-layout-background;
+    border-radius: 6px;
+    .checkbox {
+      margin-right: 8px;
+    }
+  }
+}

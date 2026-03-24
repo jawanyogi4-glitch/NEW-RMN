@@ -1,0 +1,119 @@
+query Reports($page: Int, $pageSize: Int, $sort: String, $reportFilters: ReportFilters) {
+  reports(page: $page, pageSize: $pageSize, sort: $sort, filters: $reportFilters) {
+    totalCount
+    content {
+      id
+      name
+      reportPeriodStart
+      reportPeriodEnd
+      scheduleFrequency
+      scheduleTime
+      type
+      namedType
+      metrics
+      recipientEmails
+      url
+      ownerName
+      ownerRoleType
+      coverAllChannel
+      coverageChannels
+      createdAt
+      groupedFinancial
+      groupedInventoryKeywordCategory
+      groupedShareOfVoice
+      backgroundJob {
+        status
+        message
+      }
+    }
+  }
+}
+
+query ReportById($id: ID!) {
+  reportById(id: $id) {
+    id
+    accountId
+    name
+    reportPeriodStart
+    reportPeriodEnd
+    scheduleFrequency
+    scheduleTime
+    type
+    campaignType
+    metrics
+    coverAllCampaign
+    coverageCampaignIds
+    coverAllAdItem
+    coverAllChannel
+    coverageAdItemIds
+    coverageChannels
+    coverAllCreative
+    coverageCreativeIds
+    coverAllAdvertiser
+    coverageAdvertiserIds
+    coverAllInventory
+    coverageAdSlotIds
+    coverAllPlatform
+    coveragePlatformIds
+    coverAllYieldGroup
+    coverageYieldGroupIds
+    coverAllSSP
+    coverageSSPIds
+    coverageAdTypes
+    coveragePageTypes
+    groupedFinancial
+    groupedInventoryKeywordCategory
+    groupedShareOfVoice
+    coverAllWallet
+    coverageWalletIds
+    recipientIds
+    recipientEmails
+    url
+    ownerId
+    ownerName
+    createdAt
+    seats {
+      channelCode
+      seatIds
+    }
+    coverAllDeals
+    coverageDealIds
+    updatedAt
+  }
+}
+
+mutation DeleteReportById($id: ID!) {
+  deleteReportById(id: $id)
+}
+
+mutation CreateReport($input: ReportInput!) {
+  createReport(report: $input) {
+    id
+  }
+}
+
+mutation UpdateAllCampaignsAllAdvertisersReport($id: ID!, $input: ReportInput!) {
+  updateReport(id: $id, report: $input) {
+    id
+  }
+}
+
+query GenerateCsvFileUrl($id: ID!) {
+  generateCsvFileUrl(id: $id)
+}
+
+mutation CreateAdItemTargetingReport($report: ReportInput!) {
+  createAdItemTargetingReport(report: $report) {
+    id
+    name
+    url
+  }
+}
+
+mutation CreateAdItemTargetingPerformanceReport($report: ReportInput!) {
+  createAdItemTargetingPerformanceReport(report: $report) {
+    id
+    name
+    url
+  }
+}

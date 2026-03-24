@@ -1,0 +1,19 @@
+.container {
+  padding: 24px;
+  background-color: $white-100;
+  @include boxShadow();
+  border-radius: 6px;
+  .filters_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+    margin-bottom: 8px;
+    .filter_group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+}

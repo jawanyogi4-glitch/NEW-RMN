@@ -1,0 +1,334 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 14px 17px 6px 0 rgba(174, 187, 193, 0), 9px 11px 6px 0 rgba(174, 187, 193, 0.01),
+    5px 6px 5px 0 rgba(174, 187, 193, 0.05), 2px 3px 4px 0 rgba(174, 187, 193, 0.09),
+    1px 1px 2px 0 rgba(174, 187, 193, 0.1);
+  .container {
+    background-color: $carter-layout-background;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    .sub_container {
+      border-radius: 8px;
+      background-color: $white-100;
+
+      .details_wrapper {
+        display: flex;
+        padding: 24px;
+        gap: 24px;
+        .field_item {
+          flex: 1;
+          min-height: 68px;
+        }
+        .date_range {
+          display: flex;
+          gap: 12px;
+        }
+        .immediate_wrapper {
+          // TODO: Fix Positioning to horizontally align fields
+          margin-top: -24px;
+          height: 0px;
+        }
+      }
+
+      .type_wrapper {
+        padding: 24px;
+      }
+
+      .placement_wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        padding: 24px;
+
+        .date_time_parting {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          .set_container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          }
+        }
+
+        .fields_wrapper {
+          display: flex;
+          gap: 24px;
+          align-items: baseline;
+          .field_item {
+            flex: 1;
+            min-height: 68px;
+            .frequency_cap_wrapper {
+              display: flex;
+              gap: 24px;
+            }
+          }
+          .deal_type_wrapper {
+            margin-bottom: 24px;
+          }
+          .radio_wrapper {
+            flex-wrap: nowrap;
+            min-width: 30%;
+            min-height: 40px;
+          }
+
+          .age_wrapper {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            .separator {
+              width: 32px;
+              height: 1px;
+              background-color: $carter-grey-300;
+            }
+          }
+        }
+        .fields_wrapper_deal {
+          background-color: $carter-grey-200;
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          padding: 16px;
+          gap: 24px;
+          align-items: baseline;
+
+          .error_message {
+            margin-bottom: 16px;
+          }
+
+          .field_item {
+            flex: 1;
+            min-height: 68px;
+
+            .frequency_cap_wrapper {
+              display: flex;
+              gap: 24px;
+            }
+          }
+
+          .radio_wrapper {
+            flex-wrap: nowrap;
+            min-width: 30%;
+            min-height: 40px;
+          }
+          border: 1px solid $carter-grey-300;
+          border-radius: 8px;
+        }
+
+        .fields_wrapper_goal {
+          display: grid;
+          padding: 24px;
+          grid-template-columns: repeat(2, 1fr);
+          background-color: $carter-grey-200;
+          border-radius: 6px;
+          .radio_wrapper {
+            flex-wrap: nowrap;
+            min-width: 30%;
+            min-height: 40px;
+          }
+        }
+      }
+    }
+
+    .button_wrapper {
+      background-color: $white-100;
+      display: flex;
+      justify-content: flex-end;
+      padding: 8px 24px;
+
+      button {
+        min-width: 100px;
+      }
+    }
+  }
+  .navigate_to_next {
+    padding: 16px 24px;
+    border-top: 1px solid $carter-grey-300;
+    display: flex;
+    background-color: $white-100;
+    justify-content: end;
+    border-radius: 0px 0px 8px 8px;
+  }
+}
+
+.checkbox_group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.placement_wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+
+  .date_time_parting {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    .set_container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  .fields_wrapper {
+    display: flex;
+    gap: 24px;
+    align-items: baseline;
+    .field_item {
+      flex: 1;
+      min-height: 68px;
+      .frequency_cap_wrapper {
+        display: flex;
+        gap: 24px;
+      }
+    }
+    .radio_wrapper {
+      flex-wrap: nowrap;
+      min-width: 30%;
+      min-height: 40px;
+    }
+
+    .age_wrapper {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      .separator {
+        width: 32px;
+        height: 1px;
+        background-color: $carter-grey-300;
+      }
+    }
+  }
+
+  .targeting_fields_wrapper {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: baseline;
+    .field_item {
+      flex: 1;
+      min-height: 68px;
+      .frequency_cap_wrapper {
+        display: flex;
+        gap: 24px;
+      }
+    }
+    .radio_wrapper {
+      flex-wrap: nowrap;
+      min-width: 30%;
+      min-height: 40px;
+    }
+
+    .age_wrapper {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      .separator {
+        width: 32px;
+        height: 1px;
+        background-color: $carter-grey-300;
+      }
+    }
+  }
+
+  .fields_wrapper_goal {
+    display: flex;
+    gap: 24px;
+    padding: 24px;
+    align-items: baseline;
+    background-color: $carter-grey-200;
+    border-radius: 6px;
+    .field_item {
+      flex: 1;
+      min-height: 68px;
+    }
+    .radio_wrapper {
+      flex-wrap: nowrap;
+      min-width: 30%;
+      min-height: 40px;
+    }
+  }
+}
+
+.switch_container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.age_inputs_wrapper {
+  display: flex;
+  align-items: center;
+
+  .age_separator {
+    width: 100px;
+    height: 1px;
+    background-color: $carter-grey-300;
+    flex-shrink: 0; // Prevents the line from shrinking
+  }
+
+  // Ensure both selects have equal width
+  > div:first-child,
+  > div:last-child {
+    flex: 1;
+  }
+}
+
+.bid_info_container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bid_note {
+  margin-top: -16px !important;
+}
+
+.checkbox_field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox_field_with_warning {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.warning_message {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  background-color: $carter-grey-100;
+  border-radius: 6px;
+
+  .warning_icon {
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+}
+
+.iab_version {
+  margin: 16px 16px;
+}
+
+.switch_container_audience {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info_tip_wrapper {
+  margin-bottom: 12px;
+}

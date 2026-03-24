@@ -1,0 +1,33 @@
+.container {
+  border: 1px solid $white-500;
+  border-radius: 6px;
+  width: 100%;
+  padding: 16px;
+  .top_section {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 16px;
+
+    .first_section {
+      width: 70%;
+      padding: 16px;
+      background-color: $white-100;
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      @include boxShadow();
+    }
+    .second_section {
+      width: 30%;
+      padding: 16px;
+      background-color: $white-100;
+      border-radius: 8px;
+      @include boxShadow();
+      .lower_line {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  }
+}

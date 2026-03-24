@@ -1,0 +1,3 @@
+mutation MarkReleaseNotesAsRead($version: String!) {
+  markReleaseNotesAsRead(version: $version)
+}

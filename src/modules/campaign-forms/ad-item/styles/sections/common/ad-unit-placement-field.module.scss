@@ -1,0 +1,85 @@
+.container {
+  .search_end_icon {
+    border-radius: 6px;
+    background: $carter-brand-100;
+    display: flex;
+    padding: 6px;
+    align-items: center;
+    gap: 4px;
+  }
+  .field_container {
+    background-color: transparent;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid $carter-grey-300;
+    border-radius: 6px;
+    padding: 6px;
+    width: 100%;
+    svg {
+      transition: all 0.25s ease-in-out;
+    }
+    &:hover {
+      cursor: pointer;
+    }
+    &[data-open='true'] {
+      svg {
+        transform: rotate(180deg);
+      }
+    }
+    &:disabled {
+      background-color: $carter-grey-200;
+    }
+  }
+  .row_wrapper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin: 12px 0;
+    .clear_button {
+      span {
+        text-wrap-mode: nowrap;
+      }
+    }
+  }
+}
+
+.popup_container {
+  border: 1px solid $carter-grey-300;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  background-color: $white-100;
+  .view_container {
+    display: flex;
+    gap: 24px;
+    .section {
+      flex: 1;
+      max-width: 50%;
+      .selected_table_name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        .activity_dot {
+          width: 8px;
+          height: 8px;
+          background-color: $carter-grey-300;
+          border-radius: 50%;
+          &:hover {
+            cursor: pointer;
+          }
+          &[data-live='true'] {
+            background-color: $carter-green-700;
+          }
+        }
+      }
+    }
+  }
+  .action_container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 12px;
+  }
+}

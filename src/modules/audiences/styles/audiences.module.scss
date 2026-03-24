@@ -1,0 +1,46 @@
+.container {
+  padding: 24px;
+  @include boxShadow();
+  .tabsContainer {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+.tab_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.searchContainer {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 10px;
+}
+
+.searchBar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 1.5px solid $grey-700;
+  border-radius: 5px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  color: $grey-700;
+}
+
+.searchIcon {
+  margin: 0 10px;
+  width: 16px;
+  height: 16px;
+  color: $text-color-inactive;
+}
+
+.searchInput {
+  flex: 1;
+  border: none;
+  outline: none;
+}

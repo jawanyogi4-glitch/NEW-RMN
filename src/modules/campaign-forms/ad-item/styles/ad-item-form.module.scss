@@ -1,0 +1,23 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.dynamic_approval_note {
+  padding: 8px 8px;
+  background-color: $carter-grey-200;
+  border: 1px solid $carter-grey-300;
+  border-radius: 4px;
+  margin-top: 12px;
+}
+
+.submit_for_approval_btn {
+  &:disabled {
+    background-color: $carter-grey-300;
+    &:hover {
+      background-color: $carter-grey-300;
+    }
+  }
+}

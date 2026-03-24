@@ -1,0 +1,49 @@
+.container {
+  background-color: $carter-layout-background;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 520px;
+  min-width: 480px;
+
+  svg {
+    cursor: pointer;
+  }
+
+  .card_container {
+    margin: 16px;
+    background-color: $white-100;
+    padding: 16px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    .body_container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      .row {
+        display: flex;
+        gap: 12px;
+        margin-top: 12px;
+        .field {
+          flex: 1;
+        }
+      }
+      .chip_wrapper {
+        margin-top: 8px;
+      }
+    }
+
+    .actions_container {
+      display: flex;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid $grey-700;
+      button {
+        flex: 1;
+      }
+    }
+  }
+}

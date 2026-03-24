@@ -1,0 +1,55 @@
+.container {
+  height: 100vh;
+  width: 100%;
+  background-color: $carter-layout-background;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.card {
+  background-color: $white-100;
+  border-radius: 8px;
+  padding: 32px;
+  max-width: 500px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  border: 1px solid $carter-grey-300;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.illustration {
+  width: 140px;
+  height: 140px;
+  margin-bottom: 24px;
+  background-color: $carter-grey-200;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid $carter-brand-600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+  img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+    display: block;
+  }
+}
+
+.cta_button {
+  margin-top: 24px;
+}

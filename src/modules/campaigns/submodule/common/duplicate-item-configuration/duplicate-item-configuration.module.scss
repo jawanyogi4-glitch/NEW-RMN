@@ -1,0 +1,17 @@
+.container {
+  .body_container {
+    .warning_container {
+      margin: 8px 24px;
+      padding: 8px 16px;
+      background-color: $carter-red-200;
+      border-radius: 6px;
+    }
+    .overall_counter {
+      padding: 8px 24px;
+      border-top: 1px solid $carter-grey-200;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+  }
+}

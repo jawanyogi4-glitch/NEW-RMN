@@ -1,0 +1,37 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border-radius: 6px;
+  background-color: $carter-brand-100;
+  @include containerBoxShadow();
+  .switch_container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .selected_container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+    div {
+      background-color: $white-100;
+      padding: 8px;
+      border-radius: 6px;
+    }
+  }
+}
+
+.no_products_container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.price_text {
+  color: $carter-brand-700;
+  font-weight: 600;
+}

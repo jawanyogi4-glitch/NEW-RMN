@@ -1,0 +1,15 @@
+.container {
+  width: 100%;
+  background-color: $white-100;
+}
+
+.header_container {
+  background-color: $white-100;
+}
+
+.filter_container {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px;
+}

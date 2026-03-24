@@ -1,0 +1,141 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background-color: $white-100;
+  .section_wrap {
+    border-radius: 8px;
+    display: flex;
+    gap: 24px;
+    .revenue_section {
+      border-radius: 8px;
+      border: 1px solid $border-subtle;
+      box-shadow: $elevation-100;
+      padding: 20px;
+      background: var(--Grey-100, #fff);
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+
+      .header_container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding-bottom: 16px;
+      }
+
+      .cards_container {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .revenue_content_wrapper {
+          display: flex;
+          gap: 40px;
+          align-items: center;
+        }
+      }
+    }
+
+    .channel_table {
+      width: 100%;
+    }
+  }
+  .no_data {
+    text-align: center;
+    padding: 100px;
+    width: 100%;
+    span {
+      text-align: center;
+    }
+  }
+
+  .channel_cards_grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .channel_card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: $white-100;
+    border: 1px solid $border-subtle;
+    border-radius: 8px;
+    box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+    transition: all 0.2s ease;
+
+    &:hover {
+      box-shadow: 0px 4px 8px 0px rgba(16, 24, 40, 0.1);
+    }
+
+    .channel_card_left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .channel_dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+  }
+
+  .error_accordion_title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .error_table_wrapper {
+    padding: 0 16px 16px;
+  }
+
+  .table_header_row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .channel_name_cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .error_message_cell {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    padding: 12px;
+  }
+
+  .sync_time_text {
+    color: $carter-text-400;
+  }
+
+  .status_cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &.centered {
+      justify-content: center;
+    }
+  }
+}
+
+.table_header {
+  display: flex;
+  padding: 16px;
+  align-items: center;
+  gap: 8px;
+}

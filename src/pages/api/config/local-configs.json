@@ -1,0 +1,82 @@
+{
+  "paymentGateway": {
+    "paymentGatewayType": "stripe",
+    "creditCardEnabled": true,
+    "aci": {
+      "baseCSS": "https://int1-www.petco.com/assets-new/aci-payment/style.css",
+      "baseJS": "https://int1-www.petco.com/assets-new/aci-payment/petco-aci-payment.umd.cjs",
+      "overrideCSS": ""
+    }
+  },
+  "termsAndConditionCarterSeat": "https://advertising.petco.com/terms-of-use/",
+  "showLookerTab": {
+    "showPublisher": true,
+    "showAdvertiser": true,
+    "isCugRolloutAdvertisers": true
+  },
+  "dataWeaverEnabled": true,
+  "showVideoPerformance": {
+    "showPublisher": true,
+    "showAdvertiser": true
+  },
+  "isDailyUpperLimitEnabled": true,
+  "enableKeywordBroadMatch": true,
+  "client": {
+    "name": "Carter",
+    "website": "https://trycarter.com",
+    "supportEmail": "support@shyftlabs.io",
+    "termsAndCondition": "https://advertising.petco.com/terms-of-use/",
+    "privacyPolicy": "https://advertising.petco.com/privacy-policy/",
+    "tag": "Carter"
+  },
+  "enableAPIExpose": {
+    "showPublisher": true,
+    "showAdvertiser": true
+  },
+  "reportMaxDuration": 365,
+  "enableAutofillTargetingForAdItem": {
+    "showAdvertiser": false,
+    "showPublisher": true
+  },
+  "enableAutofillTargetingForCreative": {
+    "showAdvertiser": false,
+    "showPublisher": true
+  },
+  "enableCompanionAds": true,
+  "maintenance": {
+    "enabled": false
+  },
+  "enableChatAgent": {
+    "showAdvertiser": true,
+    "showPublisher": true
+  },
+  "showTargetingPerformance": {
+    "showPublisher": true,
+    "showAdvertiser": false,
+    "isv2Update": true
+  },
+  "enableReleaseNotes": {
+    "showAdvertiser": false,
+    "showPublisher": false
+  },
+  "enableSharedWallet": {
+    "showPublisher": true,
+    "showAdvertiser": true
+  },
+  "enableSharedWalletAtCampaignLevel": {
+    "showPublisher": true,
+    "showAdvertiser": true
+  },
+  "experimentalChatAPIConfigs": {
+    "agentId": "b12412b8-03e1-428b-96d6-759d4c997e13",
+    "baseUrl": "https://api.shyftos.shyftcommerce.com/api"
+  },
+  "enableAdItemEstimates": {
+    "showPublisher": true,
+    "showAdvertiser": true
+  },
+  "enableOnsiteAudience": {
+    "showPublisher": true,
+    "showAdvertiser": true
+  }
+}

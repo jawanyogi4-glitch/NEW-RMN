@@ -1,0 +1,178 @@
+.panelContainer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background-muted);
+}
+
+.locationsList {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.locationCard {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 12px;
+  background: white;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-color: var(--color-border-hover);
+  }
+}
+
+.locationInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.locationHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.locationTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.locationIcon {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.locationActions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.actionButton {
+  padding: 4px !important;
+  min-width: auto !important;
+  color: var(--color-text-muted);
+  
+  &:hover {
+    color: var(--color-primary);
+    background-color: var(--color-primary-background);
+  }
+}
+
+.deleteButton {
+  padding: 4px !important;
+  min-width: auto !important;
+  color: var(--color-text-muted);
+  
+  &:hover {
+    color: var(--color-danger);
+    background-color: var(--color-danger-background);
+  }
+}
+
+.locationDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 24px;
+}
+
+.areaType {
+  display: inline-block;
+  width: fit-content;
+}
+
+.editMode {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: var(--color-background-muted);
+  border-radius: 6px;
+  margin-top: 8px;
+}
+
+.radiusEdit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.radiusSelect {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: white;
+  font-size: 14px;
+  
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-background);
+  }
+}
+
+.editActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 20px;
+  text-align: center;
+  border: 2px dashed var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background-muted);
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .panelHeader {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  
+  .locationHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .locationActions {
+    align-self: flex-end;
+  }
+  
+  .editActions {
+    flex-direction: column;
+  }
+}

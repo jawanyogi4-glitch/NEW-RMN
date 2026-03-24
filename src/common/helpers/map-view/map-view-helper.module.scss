@@ -1,0 +1,75 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  background-color: $white-100;
+  border: 1px solid $carter-grey-300;
+  padding: 16px 24px 24px;
+  border-radius: 8px;
+  @include boxShadow();
+  .body_container {
+    padding-top: 32px;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    width: 100%;
+    gap: 4px;
+    @include tablet-and-mobile {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .stats_wrapper {
+      flex: 1;
+      padding: 0px 24px;
+      @include tablet-and-mobile {
+        padding: 0px;
+      }
+      button {
+        width: 100%;
+      }
+      .states_info {
+        padding-top: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        .bar_wrapper {
+          display: flex;
+          justify-content: space-between;
+          border-radius: 6px;
+          border: 1px solid $carter-grey-200;
+          background: #fbfcfd;
+          gap: 10px;
+          position: relative;
+          height: 50px;
+          .progress_bar {
+            background: $carter-brand-200;
+            border-top-left-radius: 6px;
+            border-bottom-left-radius: 6px;
+          }
+          .bar_info {
+            position: absolute;
+            padding: 16px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+          }
+        }
+      }
+    }
+  }
+  .no_data {
+    align-items: center;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    span {
+      text-align: center;
+    }
+  }
+}
+.mapSection {
+  display: flex;
+  height: 500px;
+  :global(.leaflet-container) {
+    background: $carter-grey-100 !important;
+  }
+}

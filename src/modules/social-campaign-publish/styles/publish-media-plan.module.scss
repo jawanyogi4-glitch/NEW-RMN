@@ -1,0 +1,470 @@
+.media_container {
+  display: flex;
+  background: linear-gradient(49deg, rgba(255, 194, 133, 0.08) 0%, rgba(98, 122, 228, 0.08) 76.41%), #fbfbfb;
+  padding: 24px;
+  gap: 16px;
+  overflow-y: auto;
+  flex: 1;
+  margin-top: 60px; // Add margin to account for fixed header
+  .content_container {
+    // background-color: $carter-brand-100;
+
+    height: 100%;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    .description_container {
+      padding: 16px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      background-color: $carter-yellow-200;
+      .close_icon {
+        cursor: pointer;
+      }
+    }
+
+    .budget_container {
+      padding: 24px;
+      border-radius: 6px;
+      background-color: $white-100;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      .budget_constraint_note {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 6px;
+        background-color: $carter-brand-100;
+        border-left: 3px solid $carter-brand-400;
+      }
+      .budget_header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        .budget_header_text {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+      }
+    }
+  }
+  .activity_logs {
+    flex: 1;
+    overflow-y: auto;
+    min-width: 300px;
+    border-radius: 6px;
+    container-type: size;
+    max-height: 80vh;
+
+    @container (height > 600px) {
+      max-height: calc(100vh - 150px);
+    }
+
+    @container (height <= 600px) {
+      max-height: calc(100vh - 120px);
+    }
+  }
+}
+
+.header_container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1101;
+  .title_container {
+    background-color: $white-100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    border-bottom: 1px solid $carter-grey-200;
+    .back_actions {
+      all: unset;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      .back_button {
+        width: 24px;
+        height: 24px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: $carter-brand-100;
+      }
+      &:hover {
+        cursor: pointer;
+      }
+    }
+    .actions_container {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .title_actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+
+  .steps_container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background-color: $white-100;
+    border-bottom: 1px solid $carter-grey-300;
+  }
+}
+
+.info_section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 24px;
+  background-color: $white-100;
+  border-radius: 6px;
+  flex: 3;
+
+  @media (min-width: 768px) {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-height: max-content;
+
+    .item:last-child {
+      grid-column: 1 / -1; // From first line to last line
+    }
+  }
+}
+
+.details_container {
+  background-color: $white-100;
+  padding-bottom: 24px;
+  .summary_head {
+    padding-top: 16px;
+    padding-left: 24px;
+  }
+  .ad_summary_head {
+    padding-left: 24px;
+    padding-bottom: 16px;
+  }
+  .dsp_details {
+    padding: 24px;
+    background-color: $white-100;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  .ad_items_container {
+    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    scroll-behavior: smooth;
+    .ad_item_details {
+      padding: 16px;
+      border-radius: 6px;
+      margin: 0px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      background: $white-100;
+      box-shadow: 0px 4px 8px 3px rgba(0, 0, 0, 0.02), 0px 1px 3px 0px rgba(0, 0, 0, 0.02);
+
+      // Default border-left color for closed accordions
+      border-left: 4px solid $carter-brand-200;
+
+      // Dynamic border-left color based on data-open attribute
+      &[data-open='true'] {
+        border-left: 4px solid $carter-brand-600;
+      }
+
+      &[data-open='false'] {
+        border-left: 4px solid $carter-brand-200;
+      }
+
+      .general_details {
+        padding: 24px;
+        background-color: $white-100;
+
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+        gap: 24px;
+      }
+      .details_wrapper {
+        display: flex;
+        .other_details {
+          display: flex;
+          gap: 8px;
+          flex: 1;
+          padding: 8px;
+          border-radius: 6px;
+          background-color: $carter-layout-background;
+          .detail_card {
+            display: flex;
+            background-color: $white-100;
+            flex-direction: column;
+            padding: 24px;
+            gap: 24px;
+            width: 300px;
+            flex: 1;
+
+            .creative_header {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 12px;
+            }
+
+            .creatives_container {
+              display: flex;
+              flex-direction: column;
+              gap: 16px;
+            }
+
+            .creatives_grid_container {
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              gap: 12px;
+              max-height: 400px;
+              overflow-y: auto;
+            }
+
+            .creative_item {
+              border: 1px solid $carter-grey-200;
+              border-radius: 6px;
+              padding: 16px;
+              background-color: $carter-grey-100;
+
+              .creative_item_header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 12px;
+                padding-bottom: 8px;
+                border-bottom: 1px solid $carter-grey-200;
+              }
+
+              .creative_fields {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+              }
+            }
+
+            .creative_grid_item {
+              border: 1px solid $carter-grey-200;
+              border-radius: 6px;
+              padding: 12px;
+              background-color: $carter-grey-100;
+              transition: all 0.2s ease;
+
+              &:hover {
+                border-color: $carter-brand-300;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+              }
+
+              .creative_grid_header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 8px;
+                padding-bottom: 6px;
+                border-bottom: 1px solid $carter-grey-200;
+
+                .mini_chip {
+                  background-color: $carter-green-200;
+                  color: $carter-green-700;
+                  font-size: 10px;
+                  font-weight: 600;
+                  padding: 2px 6px;
+                  border-radius: 8px;
+                }
+              }
+
+              .creative_grid_fields {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+              }
+            }
+
+            .lines {
+              display: flex;
+              flex-direction: column;
+              gap: 16px;
+            }
+
+            .more_fields_button {
+              all: unset;
+              cursor: pointer;
+              padding: 4px 8px;
+              border-radius: 4px;
+              background-color: transparent;
+              transition: background-color 0.2s ease;
+
+              &:hover {
+                background-color: $carter-grey-100;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Modal styles
+.modal_overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 20px;
+}
+
+.modal_content {
+  background-color: $white-100;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  max-width: 600px;
+  width: 100%;
+  max-height: 80vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid $carter-grey-200;
+  background-color: $carter-grey-100;
+
+  .modal_close {
+    all: unset;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-size: 24px;
+    font-weight: 300;
+    color: $carter-text-600;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: $carter-grey-200;
+      color: $carter-text-900;
+    }
+  }
+}
+
+.modal_body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal_fields_grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field_item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field_item_horizontal {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.duration_container {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  span {
+    white-space: nowrap;
+  }
+}
+
+.budget_section_container {
+  display: flex;
+  gap: 16px;
+  flex-direction: column;
+  .budget_section_header {
+    display: flex;
+    padding: 16px 24px;
+    justify-content: space-between;
+    align-items: flex-start;
+    align-self: stretch;
+    border-radius: 8px 8px 0 0;
+    border-top: 1px solid $carter-grey-200;
+    background: $white-100;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.03);
+  }
+}
+
+.upper_details {
+  display: flex;
+  gap: 16px;
+  // background-color: $white-100;
+  border-radius: 6px;
+  .horizontal_row {
+    display: flex;
+    flex: 2;
+    flex-direction: column;
+    gap: 16px;
+    border-bottom: 1px solid $carter-grey-200;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.field_value {
+  font-weight: 600;
+  color: $carter-text-900;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+}
+
+.accordion_title_with_chips {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  gap: 16px;
+
+  .chips_container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+}

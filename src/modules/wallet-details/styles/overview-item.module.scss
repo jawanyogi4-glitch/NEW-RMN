@@ -1,0 +1,22 @@
+.container {
+  min-width: 140px;
+  .headerWrapper {
+    display: flex;
+  }
+  .label {
+    @include typography('xxs');
+    display: flex;
+    color: $text-color-secondary;
+    margin-bottom: 10px;
+    svg {
+      margin-left: 6px;
+      &:hover {
+        cursor: pointer;
+      }
+    }
+  }
+  .value {
+    @include typography('xs');
+    color: $black-600;
+  }
+}

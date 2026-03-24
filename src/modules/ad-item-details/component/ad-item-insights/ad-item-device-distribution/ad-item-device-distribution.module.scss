@@ -1,0 +1,58 @@
+.container {
+  background-color: $white-100;
+  border: 1px solid $carter-grey-300;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  @include boxShadow();
+  .header_container {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 24px;
+    @include mobile {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .title_wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+  }
+  .body_container {
+    padding: 16px 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    .option_wrapper {
+      display: flex;
+      justify-content: space-between;
+      border-radius: 6px;
+      border: 1px solid $carter-grey-200;
+      background: $grey-100;
+      gap: 10px;
+      height: 50px;
+      .option_info {
+        padding: 16px;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        text-transform: capitalize;
+        .option_title {
+          display: flex;
+          gap: 10px;
+          align-items: center;
+          .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+          }
+        }
+      }
+    }
+    *:focus {
+      outline: none;
+      box-shadow: none;
+    }
+  }
+}

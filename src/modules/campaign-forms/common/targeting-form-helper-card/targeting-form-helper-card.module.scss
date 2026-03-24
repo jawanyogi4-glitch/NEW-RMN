@@ -1,0 +1,27 @@
+.container {
+  margin: 0px 16px 8px;
+  padding: 16px;
+  margin-bottom: 8px;
+  background-color: $carter-layout-background;
+  border-radius: 8px;
+  .info_container {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    span {
+      strong {
+        font-weight: 700;
+      }
+    }
+    .list_container {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+
+      li::marker {
+        font-size: 12px;
+        color: $carter-text-800;
+      }
+    }
+  }
+}

@@ -1,0 +1,139 @@
+.container {
+  min-height: 625px;
+  display: flex;
+  flex-direction: column;
+  background-color: $carter-layout-background;
+  .action_container {
+    display: flex;
+    gap: 24px;
+  }
+  .wallet_info_container {
+    margin: 16px 24px;
+    padding: 24px;
+    gap: 32px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 6px;
+    background-color: $white-100;
+  }
+  .error_container {
+    margin: 0 24px;
+  }
+  .ad_item_selection_container {
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+    margin: 10px 24px;
+    border-radius: 6px;
+    background-color: $white-100;
+    flex: 1;
+    .left_section,
+    .right_section {
+      flex: 1;
+    }
+
+    .left_section {
+      border-right: 1px solid $grey-700;
+      .section_title {
+        @include typography('md', 'medium');
+      }
+      .search_input {
+        margin: 12px 24px 12px 0;
+      }
+      .ad_items_wrapper {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        max-height: 270px;
+        overflow-y: auto;
+        @include themeScrollbar();
+
+        .button_item {
+          all: unset;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 0;
+          padding-right: 24px;
+          padding-left: 10px;
+          border-bottom: 1px solid $grey-700;
+          .mid_wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            height: 56px;
+            gap: 12px;
+            p {
+              text-align: left;
+            }
+            .activity_dot {
+              width: 8px;
+              height: 8px;
+              background-color: $green-300;
+              border-radius: 50%;
+              &:hover {
+                cursor: pointer;
+              }
+            }
+          }
+          &:hover {
+            background-color: $hover-brand-100;
+            cursor: pointer;
+          }
+
+          &:last-of-type {
+            border-bottom: none;
+          }
+        }
+      }
+      .progress_container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 12px 0;
+        &[data-height='true'] {
+          min-height: 200px;
+        }
+      }
+    }
+
+    .right_section {
+      .ad_item_details_container {
+        padding: 0 24px;
+        .title_label {
+          @include typography('xs');
+          color: $text-color-dark;
+        }
+        .ad_item_info {
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+          flex-wrap: wrap;
+          max-height: 300px;
+          margin: 24px 0;
+          .ad_item_row {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 4px;
+            .label {
+              flex: 1;
+              max-width: 50%;
+              @include typography('s', 'medium');
+              color: $text-color-secondary;
+            }
+            .value {
+              flex: 1;
+            }
+          }
+        }
+      }
+      .no_data_wrapper {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+.container {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.table_container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.status_cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &.centered {
+    justify-content: flex-start;
+  }
+}
+
+.channel_name_cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.error_message_cell {
+  max-width: 400px;
+  word-wrap: break-word;
+}
+
+.smart_label {
+  color: $carter-brand-600;
+}
+
+.link_field{
+  color: $carter-links-blue !important;
+    @include typography('xs');
+    line-height: 20px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+// Name column styles
+.name_cell_wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &.ad_item {
+    text-decoration: underline;
+    padding-left: 48px;
+    position: relative;
+    margin: -12px 0;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+.expand_button {
+  background: none;
+  border: none;
+  height: 20px;
+  width: 20px;
+  // padding: 4px;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: wait;
+  }
+}
+
+.expand_spacer {
+  width: 28px;
+}
+
+.ad_item_connector {
+  position: absolute;
+  left: 16px;
+  top: 0;
+  bottom: 0;
+  width: 32px;
+  display: flex;
+  pointer-events: none;
+
+  .connector_line {
+    width: 1px;
+    background-color: var(--carter-grey-600);
+  }
+
+  &.last {
+    .connector_line {
+      height: 50%;
+    }
+  }
+}
+
+// Ad ID badge
+.ad_id_badge {
+  background: $carter-grey-200;
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+// Budget column styles
+.budget_container {
+  width: 100%;
+}
+
+.budget_text_row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.progress_bar_container {
+  height: 6px;
+  background: $carter-grey-200;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress_bar_fill {
+  height: 100%;
+
+  &.high_usage {
+    background: $carter-red-500;
+  }
+
+  &.normal_usage {
+    background: $carter-green-500;
+  }
+}

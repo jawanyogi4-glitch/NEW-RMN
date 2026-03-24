@@ -1,0 +1,45 @@
+.container {
+  padding: 16px 24px;
+  border-bottom: 1px solid $carter-grey-200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .info_container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    .icon_container {
+      all: unset;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border-radius: 6px;
+      background-color: $carter-brand-100;
+      svg {
+        display: block;
+      }
+      &[data-clickable='true'] {
+        cursor: pointer;
+      }
+    }
+  }
+  .action_wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .close_button {
+      all: unset;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      &:hover {
+        background-color: $carter-grey-100;
+      }
+    }
+  }
+}

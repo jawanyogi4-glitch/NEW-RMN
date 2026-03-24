@@ -1,0 +1,20 @@
+.container {
+  @include boxShadow();
+  .header_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: $white-100;
+    border-bottom: none;
+    padding: 8px;
+    .filter_container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .actions{
+      display: flex;
+      gap: 8px;
+    }
+  }
+}

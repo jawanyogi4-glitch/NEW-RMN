@@ -1,0 +1,221 @@
+mutation CreateSupplySidePlatform($input: SupplySidePlatformInput!) {
+  createSupplySidePlatform(supplySidePlatformInput: $input) {
+    id
+  }
+}
+
+mutation UpdateSupplySidePlatform($id: Long!, $input: SupplySidePlatformInput!) {
+  updateSupplySidePlatform(id: $id, supplySidePlatformInput: $input) {
+    id
+  }
+}
+
+query SupplySidePlatforms($sort: String, $pageSize: Int, $filters: SSPFilters, $page: Int) {
+  supplySidePlatforms(sort: $sort, filters: $filters, pageSize: $pageSize, page: $page) {
+    totalCount
+    content {
+      id
+      sspName
+      accountId
+      adTagsCount
+      totalImpressions
+      totalAdSpend
+      totalClicks
+      cpm
+      cpc
+      totalRequest
+      totalResponse
+      bidsWon
+      fillRate
+      renderRate
+      status
+      sspApi
+      dealType
+      publisherId
+      adTypes
+      logoURL
+      bidRequest
+      createdAt
+      updatedAt
+      linkedYieldGroups {
+        name
+      }
+    }
+  }
+}
+
+query SupplySidePlatformById($id: Long!) {
+  supplySidePlatformById(id: $id) {
+    id
+    sspName
+    adTypes
+    status
+    sspApi
+    dealType
+    publisherId
+    siteId {
+      siteAddress
+      platform
+      assignedSiteIds
+    }
+    createdAt
+    updatedAt
+  }
+}
+
+query SspPerformanceById($id: ID, $filters: SSPFilters) {
+  sspPerformanceById(id: $id, filters: $filters) {
+    totalRequests {
+      currentTotalValue
+      previousTotalValue
+      trend
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      previousPeriodValues {
+        value
+        timestamp
+      }
+    }
+    totalResponses {
+      currentTotalValue
+      previousTotalValue
+      trend
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      previousPeriodValues {
+        value
+        timestamp
+      }
+    }
+    fillRate {
+      currentTotalValue
+      previousTotalValue
+      trend
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      previousPeriodValues {
+        value
+        timestamp
+      }
+    }
+    ctr {
+      currentTotalValue
+      previousTotalValue
+      trend
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      previousPeriodValues {
+        value
+        timestamp
+      }
+    }
+    totalImpressions {
+      currentTotalValue
+      previousTotalValue
+      trend
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      previousPeriodValues {
+        value
+        timestamp
+      }
+    }
+    overallAdSpend {
+      currentTotalValue
+      previousTotalValue
+      trend
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      previousPeriodValues {
+        value
+        timestamp
+      }
+    }
+    totalClicks {
+      currentTotalValue
+      previousTotalValue
+      trend
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      previousPeriodValues {
+        value
+        timestamp
+      }
+    }
+    eCPM {
+      currentTotalValue
+      previousTotalValue
+      trend
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      previousPeriodValues {
+        value
+        timestamp
+      }
+    }
+  }
+}
+
+query SspBidRequestSettings {
+  sspBidRequestSettings {
+    auctionType
+    biddingType
+    timeoutSec
+    allowedAdvertisers
+    blockedAdvertisers
+    currency
+    allowedLanguage
+    blockedCategories
+    blockedApps
+    createdAt
+    updatedAt
+  }
+}
+
+mutation createSSPBidRequestSettings($input: SSPBidRequestSettingsInput!) {
+  createSSPBidRequestSettings(sspBidRequestSettingsInput: $input) {
+    auctionType
+    biddingType
+    timeoutSec
+    allowedAdvertisers
+    blockedAdvertisers
+    currency
+    allowedLanguage
+    blockedCategories
+    blockedApps
+    createdAt
+    updatedAt
+  }
+}
+
+mutation updateSSPBidRequestSettings($input: SSPBidRequestSettingsInput!) {
+  updateSSPBidRequestSettings(sspBidRequestSettingsInput: $input) {
+    auctionType
+    biddingType
+    timeoutSec
+    allowedAdvertisers
+    blockedAdvertisers
+    currency
+    allowedLanguage
+    blockedCategories
+    blockedApps
+    createdAt
+    updatedAt
+  }
+}

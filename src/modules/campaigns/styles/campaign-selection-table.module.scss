@@ -1,0 +1,93 @@
+.container {
+  width: 100%;
+  background: $carter-grey-100;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px;
+    .title_section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+  .filter_container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    align-self: stretch;
+    background: #f2f5f780;
+    padding: 16px 24px;
+    .filter_wrapper {
+      display: flex;
+      gap: 24px;
+      width: 100%;
+      align-items: flex-start;
+      .option_wrapper {
+        width: 100%;
+      }
+    }
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    padding: 24px;
+    .table_wrapper {
+      border: 1px solid $carter-grey-300;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .empty_state {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      border: 1px solid $carter-grey-300;
+      border-radius: 4px;
+      background: $carter-grey-100;
+    }
+  }
+}
+
+.divider {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.06);
+  width: 100%;
+}
+
+.search_input {
+  width: 100%;
+}
+
+.no_campaigns_container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  gap: 8px;
+}
+
+.add_button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: $carter-grey-200;
+  }
+}

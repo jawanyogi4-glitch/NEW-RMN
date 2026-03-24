@@ -1,0 +1,33 @@
+.container {
+  background-color: $white-100;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  .filter_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .cards_wrapper {
+    background: $white-100;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+
+    .title_container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .active_card {
+      border-radius: 6px;
+      border: 1px solid $carter-grey-200;
+      background: linear-gradient(109deg, rgba(210, 202, 255, 0.3) 12.06%, rgba(255, 206, 197, 0.3) 97.01%);
+    }
+  }
+}

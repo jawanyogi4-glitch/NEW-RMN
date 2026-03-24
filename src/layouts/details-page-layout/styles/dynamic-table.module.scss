@@ -1,0 +1,17 @@
+.header_container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px;
+  background-color: $white-100;
+  .filters_container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .actions_container {
+      display: flex;
+      gap: 8px;
+    }
+}

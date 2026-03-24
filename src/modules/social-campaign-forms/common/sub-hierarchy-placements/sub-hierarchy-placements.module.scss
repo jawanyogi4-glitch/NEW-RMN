@@ -1,0 +1,64 @@
+.container {
+  width: 100%;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: scroll;
+  max-height: 500px;
+
+  .hierarchy {
+    background-color: $carter-grey-200;
+    padding: 8px;
+  }
+
+  .select_all_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    background-color: $carter-layout-background;
+    .checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  .available_list {
+    min-height: 230px;
+
+    .category_item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 16px;
+      .category_info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-right: 6px;
+        span {
+          word-break: break-all;
+          white-space: break-spaces;
+        }
+      }
+      &:hover {
+        background-color: $carter-brand-100;
+        button {
+          background-color: $white-100;
+        }
+      }
+
+      &[data-active='true'] {
+        background-color: $carter-brand-100;
+        button {
+          background-color: $white-100;
+        }
+      }
+    }
+  }
+  .no_min_height {
+    min-height: 230px;
+  }
+}

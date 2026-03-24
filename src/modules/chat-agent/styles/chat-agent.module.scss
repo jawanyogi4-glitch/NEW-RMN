@@ -1,0 +1,21 @@
+.overlay {
+  position: fixed;
+  top: 48px; // Height of topbar
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  z-index: 998;
+  pointer-events: none;
+
+  .overlay_container {
+    height: 100%;
+    width: 100%;
+    pointer-events: auto;
+  }
+
+  // Responsive design
+  @media (max-width: 768px) {
+    width: 100%;
+    left: 0;
+  }
+}

@@ -1,0 +1,90 @@
+.markdown-codeblock-container {
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 16px 0;
+    background: #1e1e1e;
+    border: 1px solid #2d2d2d;
+  }
+  
+  .markdown-codeblock-header {
+    background: rgb(52, 52, 52);
+    color: #ffffff;
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 40px;
+  }
+  
+  .markdown-language-label {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    font-size: 14px;
+    color: #ffffff;
+  }
+  
+  .markdown-button-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  
+  .markdown-action-button {
+    background: transparent;
+    border: 1px solid rgb(52, 52, 52);
+    color: #ffffff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    min-height: 28px;
+  
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #5a5a5a;
+    }
+  
+    &:active {
+      transform: translateY(1px);
+    }
+  
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+  
+  .markdown-pre-content {
+    background: rgb(52, 52, 52);
+    color: #d4d4d4;
+    padding: 8px 16px;
+    margin: 0;
+    overflow-x: auto;
+    box-sizing: border-box;
+    font-size: 14px;
+    line-height: 21px;
+    font-family: 'Roboto Mono', monospace;
+  
+    code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-family: 'Roboto Mono', monospace;
+      font-size: inherit;
+      white-space: inherit;
+      word-break: normal;
+    }
+  
+    &.wrapped {
+      overflow-x: visible;
+      white-space: pre-wrap;
+      code {
+        word-break: break-word;
+      }
+    }
+  }
+  

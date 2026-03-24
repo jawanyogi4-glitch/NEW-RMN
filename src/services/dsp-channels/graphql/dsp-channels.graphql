@@ -1,0 +1,252 @@
+mutation AddAdAccount($account: DspAccountInsertInput!) {
+  addAdAccounts(account: $account) {
+    id
+    orgName
+    channelCode
+    ownerId
+    isCarterAdAccount
+    brands {
+      id
+      name
+    }
+    pixelId
+    adAccountId
+    metadata {
+      yahooAdvertiserId
+      facebookPageId
+      instagramAccountId
+    }
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateAdAccount($id: Long!, $account: DspAccountUpdateInput!) {
+  updateAdAccounts(id: $id, account: $account) {
+    id
+    orgName
+    channelCode
+    ownerId
+    isCarterAdAccount
+    brands {
+      id
+      name
+    }
+    pixelId
+    adAccountId
+    metadata {
+      yahooAdvertiserId
+      facebookPageId
+      instagramAccountId
+    }
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateAdAccountStatus($id: Long!, $status: String!) {
+  updateAdAccountStatus(id: $id, status: $status) {
+    id
+    orgName
+    channelCode
+    ownerId
+    isCarterAdAccount
+    brands {
+      id
+      name
+    }
+    pixelId
+    adAccountId
+    metadata {
+      yahooAdvertiserId
+      facebookPageId
+      instagramAccountId
+    }
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+mutation DeleteAdAccount($id: Long!) {
+  deleteAdAccount(id: $id) {
+    id
+    orgName
+    channelCode
+    ownerId
+    brands {
+      id
+      name
+    }
+    pixelId
+    adAccountId
+    metadata {
+      yahooAdvertiserId
+      facebookPageId
+      instagramAccountId
+    }
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+query GetAdAccountById($id: Long!) {
+  getAdAccountById(id: $id) {
+    id
+    orgName
+    channelCode
+    channelName
+    isCarterAdAccount
+    ownerId
+    pixelId
+    adAccountId
+    status
+    logoUrl
+    createdAt
+    updatedAt
+    brands {
+      id
+      name
+    }
+    metadata {
+      yahooAdvertiserId
+      facebookPageId
+      instagramAccountId
+      snapProfileId
+      snapAdAccount
+      dv360AdvertiserId
+    }
+  }
+}
+
+query GetAllAdAccounts($filters: DspAdAccountFilters) {
+  adAccounts(filters: $filters) {
+    id
+    orgName
+    channelCode
+    channelName
+    ownerId
+    brands {
+      id
+      name
+    }
+    pixelId
+    adAccountId
+    metadata {
+      yahooAdvertiserId
+      facebookPageId
+      instagramAccountId
+    }
+    logoUrl
+    status
+    createdAt
+    updatedAt
+    seatId
+  }
+}
+
+query GetDspChannels($page: Int!, $pageSize: Int!, $filters: DspChannelFilters!, $sort: String!) {
+  dspChannels(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      adAccountId
+      metadata
+      id
+      code
+      name
+      logoUrl
+      accountId
+      information
+      isEnabled
+      isActive
+      defaultConfig {
+        revenueSharePct
+        dspCode
+        placements
+        weightedGoals
+        deals
+        minAge
+        maxAge
+        metadata {
+          floorBudgetCents
+        }
+      }
+    }
+  }
+}
+
+query Oauth2LoginProvider($provider: String!, $seatId: String) {
+  oauth2LoginProvider(provider: $provider, seatId: $seatId) {
+    provider
+    authUrl
+    callbackUrl
+    clientId
+    scope
+    state
+    completeRedirectUrl
+  }
+}
+
+mutation oAuth2Callback($oAuthData: OAuthCallbackInput!) {
+  oAuth2Callback(oAuthData: $oAuthData) {
+    provider
+    success
+  }
+}
+
+query findOffsiteSitemap($page: String!, $filter: OffsiteSitemapFilter) {
+  findOffsiteSitemap(page: $page, filter: $filter) {
+    id
+    page
+    dspCode
+    fieldName
+    fieldValue
+    possibleValues
+    defaultValue
+    fieldType
+    isRequired
+    createdAt
+    updatedAt
+  }
+}
+
+query GetAllCarterSeats($filters: DspAdAccountFilters) {
+  adAccounts(filters: $filters) {
+    id
+    orgName
+    channelCode
+    channelName
+    ownerId
+    pixelId
+    seatId
+    seatDescription
+    adAccountId
+    status
+    logoUrl
+    createdAt
+    updatedAt
+    isCarterAdAccount
+    brands {
+      id
+      name
+    }
+  }
+}
+
+query GetSeats($filters: SeatFilters) {
+  seats(filters: $filters) {
+    channelCode
+    channelName
+    logoUrl
+    hasActiveCampaigns
+    adTypes
+    seats {
+      id
+      description
+      orgName
+    }
+  }
+}

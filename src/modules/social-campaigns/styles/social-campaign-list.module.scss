@@ -1,0 +1,74 @@
+.container {
+  border-radius: 6px;
+  background-color: $white-100;
+  @include boxShadow();
+  .header_container {
+    padding: 8px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    background-color: $white-100;
+    .filters_container {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .actions_container {
+      display: flex;
+      gap: 16px;
+    }
+  }
+}
+
+.live_icon {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  cursor: pointer;
+  background-color: $carter-grey-600;
+  &[data-online='true'] {
+    background-color: $carter-green-700;
+  }
+}
+
+.seat_ids_list {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.more_badge {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: $carter-brand-100;
+  @include typography('xxs');
+  color: $carter-text-800;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.seat_ids_tooltip {
+  background-color: transparent !important;
+  max-width: none;
+  padding: 0;
+}
+
+.seat_ids_tooltip_container {
+  border-radius: 5px;
+  border: 1px solid $grey-700;
+  background: $white-100;
+  box-shadow: 2px 4px 5px 0px rgba(0, 0, 0, 0.08);
+  max-height: 340px;
+  overflow-y: auto;
+  @include themeScrollbar();
+
+  p {
+    @include typography('xs');
+    color: $black-400;
+    padding: 12px 14px;
+    min-width: 128px;
+  }
+}

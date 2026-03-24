@@ -1,0 +1,99 @@
+.container {
+  .header_actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .form_body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    .template_details,
+    .template_configurations {
+      padding: 24px;
+      background-color: $white-100;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      @include containerBoxShadow();
+    }
+
+    .template_configurations {
+      .row_wrapper {
+        display: flex;
+        gap: 24px;
+        .configurations,
+        .preview {
+          flex: 1;
+        }
+
+        .configurations {
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+        }
+
+        .preview {
+          border: 1px solid $grey-300;
+          border-radius: 6px;
+          padding: 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+
+          .content {
+            height: 100%;
+            border: 1px solid $grey-300;
+          }
+        }
+      }
+    }
+  }
+
+  .channels_grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .channel_card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid $grey-300;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    min-width: 259px;
+    height: 48px;
+    box-sizing: border-box;
+
+    &:hover {
+      border-color: $brand-600;
+    }
+
+    &.selected {
+      border-color: $brand-600;
+      background-color: $carter-brand-100;
+    }
+  }
+
+  .channel_content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .channel_logo {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+}

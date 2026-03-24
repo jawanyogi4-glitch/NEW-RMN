@@ -1,0 +1,33 @@
+.container {
+  background-color: $white-100;
+  border: 1px solid $carter-grey-300;
+  padding: 16px 24px 24px;
+  border-radius: 8px;
+  @include boxShadow();
+  .header_container {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 24px;
+    @include mobile {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .legend_wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      .legend_text {
+        display: flex;
+        gap: 10px;
+        .legend_symbol {
+          width: 16px;
+          height: 16px;
+          border-radius: 4px;
+        }
+      }
+    }
+  }
+  .body_container {
+    padding-top: 32px;
+  }
+}

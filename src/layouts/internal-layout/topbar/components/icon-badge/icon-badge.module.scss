@@ -1,0 +1,24 @@
+.container {
+  position: relative;
+  align-items: center;
+  display: inline-flex;
+
+  .button {
+    background: $carter-brand-600;
+    border-radius: 8px;
+    border: none;
+    color: $carter-brand-100;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .badge {
+    position: absolute;
+    top: -10px;
+    right: -4px;
+    z-index: 1;
+  }
+}

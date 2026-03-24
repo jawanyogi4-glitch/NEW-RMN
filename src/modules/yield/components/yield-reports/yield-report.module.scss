@@ -1,0 +1,17 @@
+.container {
+  min-height: 100%;
+  padding: var(--lg);
+  background-color: $carter-layout-background;
+  border-radius: 6px;
+  background-color: $white-100;
+  padding: 12px 16px 12px 16px;
+  width: 100%;
+  .actions_container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .row_wrapper {
+    margin-top: 24px;
+  }
+}

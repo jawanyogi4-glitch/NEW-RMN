@@ -1,0 +1,33 @@
+.container {
+  border: 1px solid $white-500;
+  border-radius: 6px;
+  .content_wrapper {
+    display: flex;
+    padding: 16px 24px;
+    gap: 40px;
+    background-color: $white-100;
+    border-radius: 6px;
+    @include containerBoxShadow();
+    @media (max-width: 768px) {
+      flex-direction: column;
+    }
+  }
+
+  .main_section {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+
+    @include mobile {
+      display: flex;
+      flex-wrap: wrap;
+    }
+  }
+}
+.fund_width {
+  div {
+    span {
+      white-space: unset !important;
+    }
+  }
+}

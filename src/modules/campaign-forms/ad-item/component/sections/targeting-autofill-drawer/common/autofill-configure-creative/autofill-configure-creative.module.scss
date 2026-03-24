@@ -1,0 +1,18 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+
+  .accordion_container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .input_container {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  }
+}

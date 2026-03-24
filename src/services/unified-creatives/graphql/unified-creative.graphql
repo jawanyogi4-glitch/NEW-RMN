@@ -1,0 +1,538 @@
+mutation CreateUnifiedCreative($creative: UnifiedCreativeInput!) {
+  createUnifiedCreative(creative: $creative) {
+    id
+    adItemId
+    name
+    type
+    size
+    destinationUrl
+    trackingUrl
+    conversionEventType
+    carouselCards {
+      headline
+      description
+      clickUrl
+      callToAction
+      destinationUrl
+      assetUrl
+      displayOrder
+    }
+    productCard {
+      id
+      name
+      assetUrl
+      description
+      price
+      reviews
+      rating
+      metadata
+    }
+    nativeCards {
+      templateId
+      templateName
+      assetUrl
+      headline
+      description
+      metadata
+    }
+    placementAssets {
+      placementId
+      assetUrl
+      aspectRatio
+      dimensions
+      templateId
+      templateVariables
+      creativeStudioTemplateId
+    }
+    destinationUrl
+    callToAction
+    status
+    coppaAllowed
+    createdAt
+    updatedAt
+  }
+}
+
+mutation CreateUnifiedCreativeCarousel($creative: UnifiedCreativeInput!) {
+  createUnifiedCreative(creative: $creative) {
+    id
+    adItemId
+    name
+    type
+    size
+    destinationUrl
+    trackingUrl
+    conversionEventType
+    carouselCards {
+      headline
+      description
+      clickUrl
+      callToAction
+      destinationUrl
+      assetUrl
+      displayOrder
+    }
+    productCard {
+      id
+      name
+      assetUrl
+      description
+      price
+      reviews
+      metadata
+    }
+    nativeCards {
+      templateId
+      templateName
+      assetUrl
+      headline
+      description
+      metadata
+    }
+    placementAssets {
+      placementId
+      assetUrl
+      aspectRatio
+      dimensions
+      templateId
+      templateVariables
+      creativeStudioTemplateId
+    }
+    destinationUrl
+    callToAction
+    status
+    coppaAllowed
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateUnifiedCreativeCarousel($id: ID!, $creative: UnifiedCreativeInput!) {
+  updateUnifiedCreative(id: $id, creative: $creative) {
+    id
+    adItemId
+    name
+    type
+    size
+    destinationUrl
+    trackingUrl
+    conversionEventType
+    carouselCards {
+      headline
+      description
+      clickUrl
+      callToAction
+      destinationUrl
+      assetUrl
+      displayOrder
+    }
+    productCard {
+      id
+      name
+      assetUrl
+      description
+      price
+      reviews
+      metadata
+    }
+    nativeCards {
+      templateId
+      templateName
+      assetUrl
+      headline
+      description
+      metadata
+    }
+    placementAssets {
+      placementId
+      assetUrl
+      aspectRatio
+      dimensions
+      templateId
+      templateVariables
+      creativeStudioTemplateId
+    }
+    destinationUrl
+    callToAction
+    status
+    coppaAllowed
+    createdAt
+    updatedAt
+  }
+}
+
+mutation ArchiveUnifiedCreativeCarousel($id: ID!) {
+  archiveUnifiedCreative(id: $id) {
+    id
+    adItemId
+    name
+    type
+    size
+    destinationUrl
+    trackingUrl
+    conversionEventType
+    carouselCards {
+      headline
+      description
+      clickUrl
+      callToAction
+      destinationUrl
+      assetUrl
+      displayOrder
+    }
+    productCard {
+      id
+      name
+      assetUrl
+      description
+      price
+      reviews
+      metadata
+    }
+    nativeCards {
+      templateId
+      templateName
+      assetUrl
+      headline
+      description
+      metadata
+    }
+    placementAssets {
+      placementId
+      assetUrl
+      aspectRatio
+      dimensions
+      templateId
+      templateVariables
+      creativeStudioTemplateId
+    }
+    destinationUrl
+    callToAction
+    status
+    coppaAllowed
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateUnifiedCreativeStatus($id: ID!, $status: String!) {
+  updateUnifiedCreativeStatus(id: $id, status: $status) {
+    id
+    adItemId
+    name
+    type
+    size
+    destinationUrl
+    trackingUrl
+    conversionEventType
+    carouselCards {
+      headline
+      description
+      clickUrl
+      callToAction
+      destinationUrl
+      assetUrl
+      displayOrder
+    }
+    productCard {
+      id
+      name
+      assetUrl
+      description
+      price
+      reviews
+      metadata
+    }
+    nativeCards {
+      templateId
+      templateName
+      assetUrl
+      headline
+      description
+      metadata
+    }
+    placementAssets {
+      placementId
+      assetUrl
+      aspectRatio
+      dimensions
+      templateId
+      templateVariables
+      creativeStudioTemplateId
+    }
+    destinationUrl
+    callToAction
+    status
+    coppaAllowed
+    createdAt
+    updatedAt
+  }
+}
+
+query UnifiedCreative($id: ID!) {
+  unifiedCreative(id: $id) {
+    id
+    adItemId
+    name
+    type
+    headline
+    description
+    assetUrl
+    size
+    destinationUrl
+    trackingUrl
+    conversionEventType
+    carouselCards {
+      headline
+      description
+      clickUrl
+      callToAction
+      destinationUrl
+      assetUrl
+      displayOrder
+    }
+    productCard {
+      id
+      name
+      assetUrl
+      description
+      price
+      reviews
+      metadata
+    }
+    nativeCards {
+      templateId
+      templateName
+      assetUrl
+      headline
+      description
+      metadata
+      nativeTemplateVariables
+      placementId
+    }
+    placementAssets {
+      placementId
+      assetUrl
+      aspectRatio
+      dimensions
+      templateId
+      templateVariables
+      creativeStudioTemplateId
+    }
+    destinationUrl
+    callToAction
+    status
+    secondaryStatus
+    coppaAllowed
+    createdAt
+    updatedAt
+  }
+}
+
+query UnifiedCreatives($page: Int!, $pageSize: Int!, $filters: UnifiedCreativeFilters!, $sort: String) {
+  unifiedCreatives(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      adItemId
+      type
+      name
+      type
+      size
+      destinationUrl
+      trackingUrl
+      conversionEventType
+      impressions
+      clicks
+      ctr
+      cpc
+      roas
+      carouselCards {
+        headline
+        description
+        clickUrl
+        callToAction
+        destinationUrl
+        assetUrl
+        displayOrder
+      }
+      productCard {
+        id
+        name
+        assetUrl
+        description
+        price
+        reviews
+        metadata
+      }
+      nativeCards {
+        templateId
+        templateName
+        assetUrl
+        headline
+        placementId
+        description
+        nativeTemplateVariables
+        metadata
+      }
+      destinationUrl
+      callToAction
+      status
+      secondaryStatus
+      coppaAllowed
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+query UnifiedCreativeSizes($page: Int!, $pageSize: Int!, $filters: CreativeFilterDto!, $sort: String) {
+  unifiedCreativeSizes(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    content {
+      id
+      adType
+      dspCode
+      aspectRatio
+      width
+      height
+      description
+    }
+    totalCount
+  }
+}
+
+query UnifiedTemplates($page: Int!, $pageSize: Int!, $filters: TemplateFilters!) {
+  templates(page: $page, pageSize: $pageSize, filters: $filters) {
+    content {
+      id
+      accountId
+      platformId
+      name
+      size
+      status
+      platformName
+      htmlContent
+      createdAt
+      updatedAt
+    }
+    totalCount
+  }
+}
+
+query UnifiedProducts($page: Int!, $pageSize: Int!, $filters: ProductFilters!) {
+  products(page: $page, pageSize: $pageSize, filters: $filters) {
+    content {
+      id
+      name
+      maxPrice
+      minPrice
+      rating
+      thumbnail
+      metadata
+    }
+    totalCount
+  }
+}
+
+query GetUnifiedCreativeStudioTemplates($filter: CreativeStudioTemplateFilter) {
+  getUnifiedCreativeStudioTemplates(filter: $filter) {
+    id
+    templateName
+    templateId
+    htmlContent
+    imageUrl
+    aspectRatio
+    heading
+    tagline
+    description
+    price
+    productImage
+    brandLogo
+    backgroundColor
+    headingTextColor
+    taglineTextColor
+    descriptionTextColor
+    priceTextColor
+    active
+  }
+}
+
+query GetOffsiteCreatives($page: Int, $pageSize: Int, $filters: OffsiteCreativeFilters!, $sort: String) {
+  getOffsiteCreatives(page: $page, pageSize: $pageSize, sort: $sort, filters: $filters) {
+    totalCount
+    content {
+      id
+      name
+      size
+      adType
+      status
+      dspChannel
+      dspChannelName
+      dspLogoUrl
+      impressions
+      clicks
+      spend
+      ctr
+      nextAction
+      canRetry
+      lastSyncedAt
+      errors
+      _links {
+        self {
+          href
+        }
+      }
+    }
+  }
+}
+
+query GetOffsiteCreativeById($id: Long!) {
+  getOffsiteCreativeById(id: $id) {
+    id
+    name
+    size
+    adType
+    status
+    dspChannel
+    dspChannelName
+    dspLogoUrl
+    dspTranslations
+    trackingUrl
+    destinationUrl
+    callToAction
+    placementAssets {
+      placementId
+      assetUrl
+    }
+    impressions
+    clicks
+    spend
+    ctr
+    cpc
+    roas
+    nextAction
+    canRetry
+    lastSyncedAt
+    errors
+    _links {
+      self {
+        href
+      }
+    }
+  }
+}
+
+query SearchUnifiedCreatives($page: Int, $pageSize: Int, $filters: UnifiedCreativeFilters, $sort: String) {
+  searchUnifiedCreatives(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      adItemId
+      adItemName
+      campaignId
+      campaignName
+      name
+      type
+    }
+  }
+}

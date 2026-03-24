@@ -1,0 +1,75 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px;
+  max-height: 80vh;
+  overflow-y: auto;
+  @include themeScrollbar();
+}
+
+.loading,
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  min-height: 200px;
+}
+
+.previewGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  padding: 8px;
+}
+
+.previewItem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid $grey-300;
+  border-radius: 8px;
+  padding: 16px;
+  background: $white-100;
+  transition: box-shadow 0.2s ease-in-out;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .previewImageContainer {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 6px;
+    overflow: hidden;
+    background: $grey-100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .previewImage {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .previewInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .placementName {
+      color: $carter-text-900;
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid $grey-200;
+  margin-top: 16px;
+}

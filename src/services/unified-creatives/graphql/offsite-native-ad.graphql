@@ -1,0 +1,116 @@
+query GetIabVariables {
+  getIabVariables {
+    id
+    category
+    assetType
+    isRequired
+    name
+    variable
+  }
+}
+
+mutation CreateOffsiteTemplate($input: OffsiteTemplateInsertDto!) {
+  createOffsiteTemplate(input: $input) {
+    id
+    templateName
+    channels {
+      id
+      code
+      name
+      logoUrl
+      seatIds
+    }
+  }
+}
+
+mutation UpdateOffsiteTemplate($input: OffsiteTemplateUpdateDto!) {
+  updateOffsiteTemplate(input: $input) {
+    id
+    templateName
+    htmlContent
+    accountId
+    channels {
+      id
+      code
+      name
+      logoUrl
+      seatIds
+    }
+    templateVariables
+  }
+}
+
+query GetAccountConfiguration($channelCode: String!) {
+  getAccountConfiguration(channelCode: $channelCode) {
+    minAge
+    iabIconConfig {
+      recommendedWidth
+      recommendedHeight
+      maxWidth
+      maxHeight
+      recommendedFileSizeKB
+      aspectRatio
+    }
+    iabLogoConfig {
+      aspectRatio
+      recommendedFileSizeKB
+      recommendedHeight
+      recommendedWidth
+    }
+  }
+}
+
+query GetOffsiteTemplates($page: Int!, $pageSize: Int!, $filters: OffsiteTemplateFilters, $sort: String) {
+  getOffsiteTemplates(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      templateName
+      enabled
+      accountId
+      htmlContent
+      templateVariables
+      createdAt
+      channels {
+        id
+        code
+        name
+        logoUrl
+        seatIds
+      }
+    }
+  }
+}
+
+mutation UpdateOffsiteTemplateBulkStatus($input: OffsiteTemplateBulkStatusUpdateDto!) {
+  updateOffsiteTemplateBulkStatus(input: $input) {
+    id
+    enabled
+    templateName
+    htmlContent
+    accountId
+    channels {
+      id
+      code
+      name
+      logoUrl
+      seatIds
+    }
+    templateVariables
+  }
+}
+
+query GetTemplateById($id: ID!) {
+  getTemplateById(id: $id) {
+    id
+    templateName
+    channels {
+      id
+      code
+      name
+      logoUrl
+      seatIds
+    }
+    templateVariables
+  }
+}

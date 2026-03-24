@@ -1,0 +1,18 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  background-color: $carter-layout-background;
+  min-height: 100%;
+  width: 70dvw;
+
+  svg {
+    &:hover {
+      cursor: pointer;
+    }
+  }
+  .body_container {
+    margin: 0 24px;
+    background-color: $white-100;
+  }
+}

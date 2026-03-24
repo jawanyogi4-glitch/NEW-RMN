@@ -1,0 +1,150 @@
+.heading_container {
+  display: flex;
+  padding: 16px;
+  align-items: center;
+  gap: 7px;
+  align-self: stretch;
+  border-bottom: 1px solid $carter-grey-300;
+  .image_icon {
+    border-radius: 908.182px;
+    background: $carter-green-200;
+    padding: 8px;
+  }
+  .heading_text_wrapper {
+    display: flex;
+    height: 39px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 6px;
+    flex: 1 0 0;
+  }
+  .close_icon {
+    border-radius: 6px;
+    background: $carter-brand-100;
+    color: $carter-brand-400;
+    padding: 6px;
+    cursor: pointer;
+  }
+}
+.body_container {
+  display: flex;
+  padding: 12px 16px;
+  flex-direction: column;
+  gap: 16px;
+  align-self: stretch;
+  .step_one {
+    border-bottom: 1px solid $carter-grey-300;
+    padding-bottom: 16px;
+  }
+  .upload_box {
+    cursor: pointer;
+    display: flex;
+    padding: 32px 105px;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+    align-self: stretch;
+    border-radius: 8px;
+    border: 1px dashed $carter-grey-600;
+    @include uploadBoxBackground();
+    .hidden_input {
+      display: none;
+    }
+  }
+  .uploaded_section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    align-self: stretch;
+    .uploading_container {
+      display: flex;
+      padding: 12px;
+      align-items: center;
+      gap: 8px;
+      align-self: stretch;
+      border-radius: 8px;
+      border: 1px solid $carter-grey-600;
+      background: $carter-grey-100;
+      .file_icon {
+        position: relative;
+        color: $carter-grey-400;
+        font-size: 20px;
+      }
+      .file_icon .file_label {
+        position: absolute;
+        bottom: 25px;
+        left: 0%;
+        background: #4895ef;
+        color: #fff;
+        font-weight: 600;
+        font-size: 12px;
+        height: 16px;
+        padding: 2px 3px;
+        border-radius: 2px;
+        text-transform: uppercase;
+      }
+
+      .uploading_wrap {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 8px;
+        flex: 1 0 0;
+        .uploading_row {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          align-self: stretch;
+          .uploading_text_wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            flex: 1 0 0;
+            .dot {
+              height: 5px;
+              width: 5px;
+              background-color: $carter-text-700;
+              border-radius: 50%;
+              display: none;
+              &[data-indicator='true'] {
+                display: inline-block;
+              }
+            }
+          }
+          .uploading_action {
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+            .progress_icon {
+              border-radius: 6px;
+              background: $carter-orange-200;
+              color: $carter-orange-700;
+              padding: 4px;
+            }
+            .completed_icon {
+              border-radius: 6px;
+              background: $carter-green-200;
+              color: $carter-green-700;
+              padding: 4px;
+            }
+            .error_icon,
+            .cancel_icon {
+              border-radius: 6px;
+              background: $carter-red-200;
+              color: $carter-red-700;
+              padding: 5px;
+            }
+            .cancel_icon {
+              cursor: pointer;
+            }
+          }
+        }
+      }
+    }
+  }
+}

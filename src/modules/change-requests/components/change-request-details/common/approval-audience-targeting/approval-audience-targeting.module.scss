@@ -1,0 +1,54 @@
+.container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  .audience_item {
+    padding: 16px;
+    border-radius: 6px;
+    background-color: $white-100;
+
+    .audience_sub_item {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      .audience_sub_sub_item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        &[data-removed='true'] {
+          span {
+            text-decoration-line: line-through;
+          }
+        }
+
+        .auto_update_value {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          span {
+            &:nth-of-type(2) {
+              text-decoration-line: line-through;
+              color: $carter-text-700;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .label {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    span {
+      &:nth-of-type(2) {
+        text-decoration-line: line-through;
+        font-weight: 500;
+        color: $carter-text-700;
+      }
+    }
+  }
+}

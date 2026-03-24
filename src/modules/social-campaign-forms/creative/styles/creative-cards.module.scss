@@ -1,0 +1,72 @@
+.cards_list {
+  margin-bottom: 20px;
+  .call_to_action_field {
+    margin-bottom: 16px;
+  }
+  .creative_card {
+    background: $carter-grey-200;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 16px;
+    overflow: hidden;
+    border: 1px solid #e9ecef;
+
+    .card_header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10.5px 12px;
+      border-bottom: 1px solid #e9ecef;
+      background-color: #fafbfc;
+
+      .card_title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        color: #495057;
+
+        .grid-icon {
+          font-size: 14px;
+          color: #6c757d;
+        }
+      }
+
+      .remove-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+
+        &:hover:not(:disabled) {
+          background-color: #fee;
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+    }
+    .card_fields {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 12px;
+    }
+
+    .display_card_fields {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(4, auto);
+      grid-auto-flow: column;
+      gap: 16px;
+      padding: 12px;
+    }
+  }
+  .add_creative_btn {
+    width: 100%;
+  }
+}

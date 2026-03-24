@@ -1,0 +1,26 @@
+.container {
+  margin: 16px 24px;
+
+  .accordion_inner_wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 16px 0;
+    .field_row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .creatives_title {
+      padding: 4px 8px;
+      background-color: $carter-grey-200;
+    }
+    .creatives_container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      row-gap: 16px;
+      column-gap: 24px;
+    }
+  }
+}

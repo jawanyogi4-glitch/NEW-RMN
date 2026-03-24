@@ -1,0 +1,154 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  margin: 0px auto;
+  width: 100%;
+  gap: 20px;
+  background-color: $white-100;
+  .sub_container {
+    background-color: $white-100;
+
+    .details_wrapper {
+      display: flex;
+      padding: 24px;
+      gap: 24px;
+      .field_item {
+        flex: 1;
+        min-height: 68px;
+      }
+      .date_range {
+        display: flex;
+        gap: 12px;
+      }
+      .immediate_wrapper {
+        // TODO: Fix Positioning to horizontally align fields
+        margin-top: -24px;
+        height: 0px;
+      }
+    }
+
+    .type_wrapper {
+      padding: 24px;
+    }
+
+    .placement_wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 24px;
+
+      .fields_wrapper {
+        display: flex;
+        gap: 24px;
+        .field_item {
+          flex: 1;
+          min-height: 68px;
+        }
+        .radio_wrapper {
+          flex-wrap: nowrap;
+          min-width: 30%;
+          min-height: 40px;
+        }
+      }
+    }
+  }
+
+  .card {
+    background-color: $white-100;
+    border-radius: 6px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    .title_container {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fields_container {
+      display: flex;
+      gap: 24px;
+    }
+  }
+
+  .social_card {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid $grey-200;
+    padding: 32px 24px;
+    .divider {
+      margin: 32px 0px;
+      height: 1px;
+      width: 100%;
+      background-color: $grey-200;
+    }
+
+    .form_row_container {
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .social_form_row {
+      display: flex;
+      gap: 32px;
+
+      .creative_preview {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: calc(50% - 32px);
+        flex-shrink: 0;
+      }
+
+      .detail {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 260px;
+        flex-shrink: 0;
+      }
+
+      .element_row_container {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 32px;
+        .age_row {
+          display: flex;
+          flex-direction: column;
+          .range_container {
+            display: flex;
+            gap: 16px;
+          }
+        }
+      }
+
+      .element_row {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        row-gap: 32px;
+        column-gap: 24px;
+        align-items: baseline;
+
+        & > * {
+          width: calc(50% - 16px);
+          min-width: 200px;
+        }
+      }
+    }
+  }
+}
+
+.text_area {
+  width: 100%;
+}
+
+.navigate_to_next {
+  padding: 16px 24px;
+  display: flex;
+  background-color: $white-100;
+  border-top: 1px solid $carter-grey-200;
+  justify-content: end;
+}

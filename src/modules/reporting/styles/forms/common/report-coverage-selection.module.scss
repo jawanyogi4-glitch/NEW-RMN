@@ -1,0 +1,10 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &[data-enable-border-top='true'] {
+    padding-top: 24px;
+    border-top: 1px solid $carter-grey-300;
+  }
+}

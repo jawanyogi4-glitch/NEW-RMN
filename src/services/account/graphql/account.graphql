@@ -1,0 +1,5 @@
+mutation UpdateAccount($id: ID!, $account: AccountInput!) {
+  updateAccount(id: $id, account: $account) {
+    id
+  }
+}

@@ -1,0 +1,159 @@
+.headActionForm {
+  display: flex;
+  justify-content: space-between;
+}
+
+.container {
+  width: 100%;
+  padding: 24px;
+
+  .formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .detailsAdTagSection {
+      display: flex;
+      gap: 16px;
+
+      .sectionCard {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 24px;
+        gap: 32px;
+        width: 50%;
+        background-color: $white-100;
+        border: 1px solid $white-100;
+        border-radius: 5px;
+        @include containerBoxShadow();
+        .adTagContent {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+
+          padding: 8px 16px;
+          background-color: $carter-brand-100;
+          border: 1px solid $grey-300;
+          border-radius: 10px;
+
+          .adTag {
+            width: 80%;
+            word-break: normal;
+            word-wrap: break-word;
+          }
+
+          .copyButton {
+            background-color: $white-100;
+            color: $carter-brand-600;
+            @include typography('sm', 'medium');
+          }
+        }
+      }
+    }
+
+    .unitDetailSection {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 24px;
+      background-color: $white-100;
+      border-radius: 6px;
+      @include containerBoxShadow();
+      .adSizeSection {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .adSizeInput {
+          height: 46px;
+          padding: 8px 8px;
+        }
+      }
+
+      .pageTypeSelect {
+        display: flex;
+        gap: 16px;
+        .field {
+          flex: 1;
+        }
+      }
+    }
+
+    .advancedDetailSection {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      gap: 32px;
+      padding: 24px;
+      background-color: $white-100;
+      border-radius: 6px;
+      @include containerBoxShadow();
+      .advancedInput {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+
+        .section {
+          display: flex;
+          gap: 24px;
+          align-items: flex-start;
+
+          .placementSelect {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 50%;
+
+            .placementSectionTitle {
+              display: flex;
+              align-items: center;
+              flex-direction: row;
+              justify-content: space-between;
+
+              .placementButton {
+                color: $carter-brand-600;
+                @include typography('xs', 'medium');
+              }
+            }
+          }
+
+          .input {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 50%;
+          }
+        }
+      }
+
+      .advancedInputs {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+
+        .inputSection {
+          display: flex;
+          gap: 24px;
+          width: 100%;
+
+          .placementSectionTitle {
+            display: flex;
+            align-items: center;
+            flex-direction: row;
+            justify-content: space-between;
+
+            .placementButton {
+              color: $carter-brand-600;
+              @include typography('xs', 'medium');
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .inputBoxStyle {
+    border-color: $carter-grey-300;
+  }
+}

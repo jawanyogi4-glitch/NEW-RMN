@@ -1,0 +1,42 @@
+.container {
+  border-radius: 6px;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid $carter-grey-200;
+  background-color: $white-100;
+  @include containerBoxShadow();
+
+  .header_container {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .filters_container {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .cards_container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .info_container {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    .legends_container {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    @include mobile {
+      justify-content: center;
+    }
+  }
+}

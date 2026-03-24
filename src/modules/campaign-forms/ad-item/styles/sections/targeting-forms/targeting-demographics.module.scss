@@ -1,0 +1,37 @@
+.container {
+  display: flex;
+  gap: 24px;
+  .country_section,
+  .state_selection,
+  .selected {
+    flex: 1;
+    min-height: 376px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .header_wrapper {
+      background-color: $carter-grey-200;
+      padding: 4px 8px;
+    }
+  }
+
+  .country_section {
+    max-height: 420px;
+    overflow-y: auto;
+  }
+
+  .state_selection {
+    max-height: 420px;
+    overflow-y: auto;
+  }
+
+  .selected {
+    max-height: 420px;
+    overflow-y: auto;
+    .inner_container {
+      padding: 16px;
+      background-color: $carter-grey-200;
+    }
+  }
+}

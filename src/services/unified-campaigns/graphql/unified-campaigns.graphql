@@ -1,0 +1,466 @@
+input UnifiedCampaignInput {
+  name: String!
+  brandId: String!
+  objective: String!
+  isOptimize: Boolean!
+  managers: String!
+  mediaPlanId: String!
+  timezone: String!
+  userType: String!
+  startDate: String!
+  endDate: String!
+  totalBudget: Float!
+}
+
+mutation CreateUnifiedCampaign($campaign: UnifiedCampaignInput!) {
+  createUnifiedCampaign(campaign: $campaign) {
+    id
+    name
+    brandId
+    brandName
+    ownerId
+    ownerName
+    ownerType
+    currency
+    isOptimize
+    timezone
+    startDate
+    endDate
+    objective
+    totalBudget
+    remainingBudget
+    mediaPlanId
+    managers
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+query GetUnifiedCampaign($id: ID!) {
+  getUnifiedCampaign(id: $id) {
+    id
+    name
+    brandId
+    brandName
+    ownerId
+    ownerName
+    ownerType
+    currency
+    isOptimize
+    timezone
+    startDate
+    endDate
+    objective
+    errors
+    internalMediaPlanId
+    dspChannels {
+      id
+      code
+      name
+      logoUrl
+      accountId
+      adAccountId
+      inactiveLogoUrl
+    }
+    totalBudget
+    remainingBudget
+    spend
+    mediaPlanId
+    managers
+    status
+    secondaryStatus
+    createdAt
+    canCreateMediaPlan
+    updatedAt
+  }
+}
+
+mutation UpdateUnifiedCampaign($id: ID!, $campaign: UnifiedCampaignInput!) {
+  updateUnifiedCampaign(id: $id, campaign: $campaign) {
+    id
+    name
+    brandId
+    brandName
+    ownerId
+    ownerName
+    ownerType
+    currency
+    isOptimize
+    timezone
+    startDate
+    endDate
+    objective
+    totalBudget
+    remainingBudget
+    mediaPlanId
+    managers
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateUnifiedCampaignStatus($id: ID!, $status: String!) {
+  updateUnifiedCampaignStatus(id: $id, status: $status) {
+    id
+    name
+    brandId
+    brandName
+    ownerId
+    ownerName
+    ownerType
+    currency
+    isOptimize
+    timezone
+    startDate
+    endDate
+    objective
+    totalBudget
+    remainingBudget
+    mediaPlanId
+    managers
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+query GetUnifiedCampaigns($page: Int, $pageSize: Int, $sort: String, $filters: UnifiedCampaignFilters) {
+  getUnifiedCampaigns(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      name
+      brandId
+      brandName
+      ownerId
+      ownerName
+      ownerType
+      currency
+      isOptimize
+      canCreateMediaPlan
+      dspCampaignName
+      timezone
+      startDate
+      endDate
+      objective
+      totalBudget
+      remainingBudget
+      spend
+      mediaPlanId
+      managers
+      status
+      secondaryStatus
+      createdAt
+      updatedAt
+      impressions
+      clicks
+      ctr
+      cpc
+      roas
+      revenue
+      totalSpend
+      dspCampaignId
+      seatIds
+      dspChannels {
+        id
+        code
+        name
+        logoUrl
+        accountId
+        adAccountId
+        inactiveLogoUrl
+      }
+    }
+  }
+}
+
+mutation ArchiveUnifiedCampaign($id: ID!) {
+  archiveUnifiedCampaign(id: $id) {
+    id
+    name
+    brandId
+    brandName
+    ownerId
+    ownerName
+    ownerType
+    currency
+    isOptimize
+    timezone
+    startDate
+    endDate
+    objective
+    totalBudget
+    remainingBudget
+    dspChannels {
+      id
+      code
+      name
+      logoUrl
+      inactiveLogoUrl
+      accountId
+      adAccountId
+    }
+    mediaPlanId
+    managers
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+query GetUnifiedCampaignHierarchy($id: ID!) {
+  getUnifiedCampaignHierarchy(id: $id) {
+    id
+    name
+    status
+    adItems
+  }
+}
+
+query FindOffsiteCampaignConfig($channels: [String!]!, $requestedFields: [String!]) {
+  findOffsiteCampaignConfig(criteria: { channels: $channels, requestedFields: $requestedFields }) {
+    fields {
+      field
+      label
+      dataType
+      inputType
+      required
+      level
+      values {
+        value
+        name
+        dspMappings
+      }
+    }
+    includedChannels
+    mode
+  }
+}
+
+query offsiteCampaignInsights($campaignIds: [ID], $channelType: String, $startDate: String!, $endDate: String!) {
+  offsiteCampaignInsights(
+    campaignIds: $campaignIds
+    channelType: $channelType
+    startDate: $startDate
+    endDate: $endDate
+  ) {
+    adRevenue {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    overallAdSpend {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    totalImpressions {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    totalClicks {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    ctr {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    roas {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    cpm {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    cpc {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+  }
+}
+
+query OffsiteCampaignTargetingPerformance(
+  $campaignIds: [ID!]!
+  $startDate: String!
+  $endDate: String!
+  $channelType: String
+) {
+  offsiteCampaignTargetingPerformance(
+    campaignIds: $campaignIds
+    startDate: $startDate
+    endDate: $endDate
+    channelType: $channelType
+  ) {
+    geoLocations {
+      geography {
+        city
+        state
+        country
+        rangeInKms
+        zipcode
+      }
+      weight
+    }
+    devices {
+      name
+      weight
+      actualValue
+    }
+    genders {
+      name
+      weight
+      actualValue
+    }
+  }
+}
+
+mutation UpdateOffsiteCampaignStatus($input: OffsiteCampaignStatusInput!) {
+  updateOffSiteCampaignStatus(input: $input)
+}
+
+query GetOffsiteErrors($unifiedCampaignId: Long!, $page: Int!, $pageSize: Int!, $sort: String) {
+  getOffsiteErrors(unifiedCampaignId: $unifiedCampaignId, page: $page, pageSize: $pageSize, sort: $sort) {
+    totalCount
+    content {
+      id
+      dspChannel
+      level
+      severity
+      message
+      occurredAt
+      canRetry
+      dspLogoUrl
+      dspName
+    }
+  }
+}
+
+query getOffsiteCampaigns(
+  $campaignId: Long!
+  $page: Int
+  $pageSize: Int
+  $filters: OffsiteCampaignFilters
+  $sort: String
+) {
+  getOffsiteCampaigns(campaignId: $campaignId, page: $page, pageSize: $pageSize, sort: $sort, filters: $filters) {
+    totalCount
+    content {
+      id
+      name
+      status
+      dspChannel
+      dspId
+      dspChannelName
+      startDate
+      endDate
+      totalBudget
+      dspLogoUrl
+      remainingBudget
+      impressions
+      clicks
+      spend
+      ctr
+      unifiedAdItemNames
+      adItemCount
+      ecpm
+      roas
+      mediaCost
+      platformCost
+      totalCost
+      updateType
+      ecpc
+      conversions
+      lastUpdatedAt
+      nextAction
+      canRetry
+      adTypes
+      lastSyncedAt
+      _links {
+        self {
+          href
+        }
+      }
+    }
+  }
+}
+
+query GetOffsiteCampaignById($id: Long!) {
+  getOffsiteCampaignById(id: $id) {
+    id
+    dspTranslations
+    name
+    dspId
+    status
+    dspChannel
+    dspChannelName
+    dspLogoUrl
+    startDate
+    endDate
+    totalBudget
+    remainingBudget
+    impressions
+    clicks
+    spend
+    ctr
+    ecpm
+    roas
+    nextAction
+    canRetry
+    lastSyncedAt
+    _links {
+      self {
+        href
+      }
+    }
+  }
+}
+
+mutation UpdateOffsiteCampaignById($id: Long!, $updateInput: [JSON!]!) {
+  updateOffsiteCampaignById(id: $id, updateInput: $updateInput) {
+    success
+    failure
+    message
+  }
+}

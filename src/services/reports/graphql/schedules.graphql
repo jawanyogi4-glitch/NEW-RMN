@@ -1,0 +1,93 @@
+query ScheduleById($id: ID!) {
+  scheduleById(id: $id) {
+    id
+    accountId
+    name
+    scheduleFrequency
+    scheduleTime
+    hasScheduleEndDate
+    scheduleEndDate
+    type
+    metrics
+    campaignType
+    coverAllCampaign
+    coverageCampaignIds
+    coverAllAdItem
+    coverageAdItemIds
+    coverAllCreative
+    coverageCreativeIds
+    coverAllAdvertiser
+    coverageAdvertiserIds
+    coverAllInventory
+    coverageAdSlotIds
+    coverAllPlatform
+    coveragePlatformIds
+    coverageAdTypes
+    coveragePageTypes
+    coverAllWallet
+    coverageWalletIds
+    coverAllChannel
+    coverageChannels
+    coverAllYieldGroup
+    coverageYieldGroupIds
+    coverAllSSP
+    coverageSSPIds
+    recipientIds
+    recipientEmails
+    ownerId
+    ownerName
+    createdAt
+    groupedFinancial
+    groupedInventoryKeywordCategory
+    groupedShareOfVoice
+    updatedAt
+    seats {
+      channelCode
+      seatIds
+    }
+    coverAllDeals
+    coverageDealIds
+  }
+}
+
+query Schedules($page: Int, $pageSize: Int, $sort: String, $filters: ScheduleFilters) {
+  schedules(page: $page, pageSize: $pageSize, sort: $sort, filters: $filters) {
+    totalCount
+    content {
+      id
+      accountId
+      name
+      coverageChannels
+      coverAllChannel
+      scheduleFrequency
+      campaignType
+      scheduleTime
+      hasScheduleEndDate
+      scheduleEndDate
+      type
+      metrics
+      recipientEmails
+      ownerName
+      createdAt
+      groupedFinancial
+      groupedInventoryKeywordCategory
+      groupedShareOfVoice
+    }
+  }
+}
+
+mutation CreateSchedule($input: ScheduleInput!) {
+  createSchedule(schedule: $input) {
+    id
+  }
+}
+
+mutation UpdateSchedule($id: ID!, $schedule: ScheduleInput!) {
+  updateSchedule(id: $id, schedule: $schedule) {
+    id
+  }
+}
+
+mutation DeleteScheduleById($id: ID!) {
+  deleteScheduleById(id: $id)
+}

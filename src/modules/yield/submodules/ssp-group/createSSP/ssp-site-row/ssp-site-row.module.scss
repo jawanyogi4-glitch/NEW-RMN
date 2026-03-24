@@ -1,0 +1,20 @@
+.container {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  .half_item {
+    flex: 0.5;
+  }
+  .item {
+    flex: 1;
+    .error_message {
+      margin-top: 8px;
+    }
+  }
+  .icon {
+    margin-top: 8px;
+    &[data-hover='true'] {
+      cursor: pointer;
+    }
+  }
+}

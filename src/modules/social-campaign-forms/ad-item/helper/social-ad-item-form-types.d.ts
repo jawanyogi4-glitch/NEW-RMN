@@ -1,0 +1,63 @@
+export type UnifiedAdItemFormInput = Partial<{
+  adAccounts: Array<AdAccountInput>;
+  adTypes: Array<string>;
+  bidStrategy: string;
+  blockedApps: Array<string>;
+  blockedCategories: Array<string>;
+  blockedDomains: Array<string>;
+  budgetPacing: string;
+  campaignId: string;
+  categories: Array<string>;
+  context: {
+    categories?: Array<string>;
+    keywords?: Array<string>;
+    matchType?: EnumMatchType;
+    negativeKeywords?: Array<string>;
+    negativeMatchType?: EnumMatchType;
+  };
+  currency: string;
+  dailyBudget: number;
+  dealType: string;
+  dealDetail: {
+    dealIds?: Array<string>;
+    price?: number;
+    exchange?: Array<string>;
+  };
+  devices: string;
+  endDate: string;
+  frequencyCap: number;
+  frequencyCapDurationDays: number;
+  genders: string;
+  geographies: Array<UnifiedGeographyInput>;
+  goalBid: number;
+  interests: Array<string>;
+  // TODO: Fix Type Later
+  inventory: any;
+  languages: Array<string>;
+  lifetimeBudget: number;
+  maxAge: number;
+  maxBid: number;
+  minAge: number;
+  name: string;
+  operatingSystems: Array<string>;
+  platforms: string;
+  startImmediately?: boolean;
+  startDate: string;
+  cohorts: Array<{
+    id: number;
+    name: string;
+  }>;
+  useCategoriesForAudience: boolean;
+  requiresPreciseGeo: boolean;
+  respectsUsPrivacyOptout: boolean;
+}>;
+
+export type UnifiedAudienceTargetingOptionType =
+  | 'page-category'
+  | 'demographic'
+  | 'keywords'
+  | 'geographies'
+  | 'placements'
+  | 'userLevel'
+  | 'inventory'
+  | 'audience';

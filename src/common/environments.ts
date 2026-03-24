@@ -1,0 +1,99 @@
+export type ENVIRONMENT = {
+  API_BASE_URL: string;
+  APP_BASE_URL: string;
+  BASE_PATH: string;
+  DATA_WEAVER_BASE_URL: string;
+  DATA_WEAVER_API_KEY: string;
+  APP_ENV?: string;
+  BUILD_TAG?: string;
+  AUTH0_SECRET?: string;
+  AUTH0_BASE_URL?: string;
+  AUTH0_ISSUER_BASE_URL?: string;
+  AUTH0_CLIENT_ID?: string;
+  AUTH0_CLIENT_SECRET?: string;
+  AUTH0_AUDIENCE?: string;
+  CARTER_CLIENT_ID: string;
+  CARTER_TRACKER_URL: string;
+  TRACKINGS_ENABLED?: boolean;
+  ALLOW_INSECURE?: boolean;
+  AUTH_PROVIDER?: string;
+  BUCKET_URL?: string;
+  CARTER_AI_API_KEY?: string;
+  AUTHENTIK_DOMAIN?: string;
+  AUTHENTIK_CLIENT_ID?: string;
+  AUTHENTIK_CLIENT_SECRET?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_PUBLIC_KEY?: string;
+  CARTER_AI_BASE_URL?: string;
+  NAVIOS_BASE_URL?: string;
+  NAVIOS_EMAIL?: string;
+  NAVIOS_PASSWORD?: string;
+};
+
+/* Client Side Variables */
+const APP_ENV = process.env.NEXT_PUBLIC_APP_ENV || '';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_BASE_URL || '';
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
+const BUILD_TAG = process.env.NEXT_PUBLIC_BUILD_TAG || '';
+
+const CARTER_CLIENT_ID = process.env.NEXT_PUBLIC_CARTER_CLIENT_ID || '';
+const CARTER_TRACKER_URL = process.env.NEXT_PUBLIC_CARTER_TRACKER_URL || '';
+const TRACKINGS_ENABLED = process.env.NEXT_PUBLIC_TRACKINGS_ENABLED === 'true';
+const BUCKET_URL = process.env.NEXT_PUBLIC_BUCKET_URL || '';
+const ALLOW_INSECURE = process.env.NEXT_PUBLIC_ALLOW_INSECURE === 'true';
+const AUTH_PROVIDER = process.env.NEXT_PUBLIC_AUTH_PROVIDER;
+
+/* Server Side Variables */
+const AUTH0_SECRET = process.env.AUTH0_SECRET || '';
+const AUTH0_BASE_URL = process.env.AUTH0_BASE_URL || '';
+const AUTH0_ISSUER_BASE_URL = process.env.AUTH0_ISSUER_BASE_URL || '';
+const AUTH0_CLIENT_ID = process.env.AUTH0_CLIENT_ID || '';
+const AUTH0_CLIENT_SECRET = process.env.AUTH0_CLIENT_SECRET || '';
+const AUTH0_AUDIENCE = process.env.AUTH0_AUDIENCE || '';
+const AUTHENTIK_DOMAIN = process.env.AUTHENTIK_DOMAIN || '';
+const AUTHENTIK_CLIENT_ID = process.env.AUTHENTIK_CLIENT_ID || '';
+const AUTHENTIK_CLIENT_SECRET = process.env.AUTHENTIK_CLIENT_SECRET || '';
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
+const STRIPE_PUBLIC_KEY = process.env.STRIPE_PUBLIC_KEY || '';
+const DATA_WEAVER_BASE_URL = process.env.DATA_WEAVER_BASE_URL || '';
+const DATA_WEAVER_API_KEY = process.env.DATA_WEAVER_API_KEY || '';
+const CARTER_AI_BASE_URL = process.env.CARTER_AI_BASE_URL || '';
+const CARTER_AI_API_KEY = process.env.CARTER_AI_API_KEY || '';
+const NAVIOS_BASE_URL = process.env.NAVIOS_BASE_URL || '';
+const NAVIOS_EMAIL = process.env.NAVIOS_EMAIL || '';
+const NAVIOS_PASSWORD = process.env.NAVIOS_PASSWORD || '';
+
+const environments: ENVIRONMENT = {
+  API_BASE_URL,
+  APP_BASE_URL,
+  DATA_WEAVER_BASE_URL,
+  DATA_WEAVER_API_KEY,
+  BASE_PATH,
+  BUILD_TAG,
+  APP_ENV,
+  AUTH0_SECRET,
+  AUTH0_BASE_URL,
+  AUTH0_ISSUER_BASE_URL,
+  AUTH0_CLIENT_ID,
+  AUTH0_CLIENT_SECRET,
+  AUTH0_AUDIENCE,
+  CARTER_CLIENT_ID,
+  CARTER_TRACKER_URL,
+  TRACKINGS_ENABLED,
+  ALLOW_INSECURE,
+  AUTH_PROVIDER,
+  BUCKET_URL,
+  CARTER_AI_API_KEY,
+  AUTHENTIK_DOMAIN,
+  AUTHENTIK_CLIENT_ID,
+  AUTHENTIK_CLIENT_SECRET,
+  STRIPE_SECRET_KEY,
+  STRIPE_PUBLIC_KEY,
+  CARTER_AI_BASE_URL,
+  NAVIOS_BASE_URL,
+  NAVIOS_EMAIL,
+  NAVIOS_PASSWORD,
+};
+
+export default environments;

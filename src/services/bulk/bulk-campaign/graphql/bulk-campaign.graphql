@@ -1,0 +1,155 @@
+type BackgroundJob {
+  id: ID
+  userId: ID
+  status: String
+  message: String
+  jobName: String
+  createdAt: String
+  updatedAt: String
+  cohortId: ID
+  reportId: ID
+  bulkRequestId: ID
+}
+fragment BackgroundJobResult on BackgroundJob {
+  id
+  userId
+  status
+  message
+  jobName
+  createdAt
+  updatedAt
+  cohortId
+  reportId
+  bulkRequestId
+}
+query backgroundJobById($jobId: ID!) {
+  backgroundJobById(jobId: $jobId) {
+    ...BackgroundJobResult
+  }
+}
+mutation CancelBackgroundJobById($id: ID!) {
+  cancelBackgroundJobById(id: $id) {
+    ...BackgroundJobResult
+  }
+}
+query BulkRequest($page: Int, $pageSize: Int, $filters: BulkRequestFilters!, $sort: String) {
+  bulkRequest(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      operationType
+      jobId
+      accountId
+      fileName
+      status
+      ownerId
+      ownerName
+      errorCount
+      campaignCount
+      adItemCount
+      creativeCount
+      totalCount
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+query BulkRequestById($id: ID!) {
+  bulkRequestById(id: $id) {
+    id
+    operationType
+    jobId
+    accountId
+    fileName
+    status
+    ownerId
+    ownerName
+    errorCount
+    campaignCount
+    adItemCount
+    creativeCount
+    totalCount
+    operationType
+    createdAt
+    updatedAt
+  }
+}
+
+query BulkRequestCampaign($page: Int, $pageSize: Int, $filters: BulkRequestCampaignFilters!, $sort: String) {
+  bulkRequestCampaign(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      jobId
+      accountId
+      bulkRequestId
+      advertiserId
+      advertiserName
+      campaignId
+      campaignName
+      adItemId
+      adItemName
+      creativeId
+      creativeName
+      operationType
+      module
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+query BulkRequestError($page: Int, $pageSize: Int, $filters: BulkRequestErrorFilters!, $sort: String) {
+  bulkRequestError(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      accountId
+      bulkRequestId
+      jobId
+      validationType
+      errorType
+      message
+      moduleType
+      rowNumber
+      columnName
+      columnNumber
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+query BulkRequestCampaignUpdate(
+  $page: Int
+  $pageSize: Int
+  $filters: BulkRequestCampaignFilters!
+  $sort: String
+) {
+  bulkRequestCampaignUpdate(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      jobId
+      accountId
+      bulkRequestId
+      advertiserId
+      advertiserName
+      campaignId
+      campaignName
+      adItemId
+      adItemName
+      creativeId
+      creativeName
+      operationType
+      module
+      createdAt
+      updatedAt
+      rowNumber
+      columnName
+      oldValue
+      newValue
+    }
+  }
+}

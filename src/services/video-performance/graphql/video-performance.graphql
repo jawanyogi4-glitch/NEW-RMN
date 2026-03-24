@@ -1,0 +1,27 @@
+query VideoPerformanceByAdItemId($id: ID!) {
+  videoPerformanceByAdItemId(adItemId: $id) {
+    adItemId
+    creativeView
+    start
+    firstQuartile
+    midpoint
+    thirdQuartile
+    complete
+    mute
+    unmute
+    pause
+    resume
+    click
+    allCreativeView
+    allStart
+    allFirstQuartile
+    allMidpoint
+    allThirdQuartile
+    allComplete
+    allMute
+    allUnmute
+    allPause
+    allResume
+    allClick
+  }
+}

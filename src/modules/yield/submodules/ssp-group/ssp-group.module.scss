@@ -1,0 +1,30 @@
+.container {
+  min-height: 625px;
+  display: flex;
+  flex-direction: column;
+  .info_wrapper {
+    padding: var(--lg);
+  }
+  .header_container {
+    display: flex;
+    padding: 10px 24px;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid $grey-300;
+    background-color: $white-100;
+    .info_container {
+      .title {
+        @include typography('md', 'medium');
+      }
+      .sub_title {
+        @include typography('s');
+        margin-top: 8px;
+        color: $text-color-secondary;
+      }
+    }
+    .action_container {
+      display: flex;
+      gap: 24px;
+    }
+  }
+}

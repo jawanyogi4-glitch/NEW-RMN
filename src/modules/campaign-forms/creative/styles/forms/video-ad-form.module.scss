@@ -1,0 +1,20 @@
+.container {
+  display: flex;
+  gap: 24px;
+
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: 1;
+
+    .skip_container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      border-top: 1px solid $carter-grey-300;
+      border-bottom: 1px solid $carter-grey-300;
+      padding: 24px 0;
+    }
+  }
+}

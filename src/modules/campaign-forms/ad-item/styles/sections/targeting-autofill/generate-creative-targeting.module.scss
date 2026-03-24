@@ -1,0 +1,35 @@
+.smart_fill_wrapper {
+  background-color: $white-100;
+  padding: 8px 0px;
+  .smart_fill_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background-color: $carter-yellow-200;
+    border-radius: 6px;
+  }
+}
+.msg_wrapper {
+  padding: 16px;
+  margin-bottom: 8px;
+  background-color: $carter-layout-background;
+  border-radius: 8px;
+  color: $carter-text-800;
+  @include typography(xxs, regular);
+}
+.creative_body_container {
+  max-height: fit-content;
+}
+.info_container {
+  padding: 16px;
+  border-radius: 8px;
+  background-color: $carter-layout-background;
+  color: $carter-text-800;
+}
+
+.creative_content_wrapper {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}

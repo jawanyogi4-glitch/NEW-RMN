@@ -1,0 +1,75 @@
+.container {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 0 0 8px 8px;
+  background: $carter-grey-100;
+  @include boxShadow();
+
+  .header_container {
+    display: flex;
+    padding: 16px 24px;
+    justify-content: space-between;
+    align-items: center;
+    align-self: stretch;
+  }
+
+  .overall_performance {
+    display: flex;
+    width: 100%;
+    padding: 16px 24px 24px 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    .cards_container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      @include desktop {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        width: 100%;
+      }
+    }
+  }
+
+  .conversion_matrics,
+  .engagement_metrics {
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid $border-subtle;
+    box-shadow: $elevation-100;
+    background: var(--Grey-100, #fff);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    align-self: stretch;
+  }
+
+
+
+  .info_container {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    .legends_container {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    @include mobile {
+      justify-content: center;
+    }
+  }
+}
+.no_data {
+  text-align: center;
+  padding: 100px;
+  width: 100%;
+  span {
+    text-align: center;
+  }
+}

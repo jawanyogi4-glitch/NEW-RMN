@@ -1,0 +1,78 @@
+.container {
+  .body_container {
+    .grouped_list_container {
+      max-height: calc(95dvh - 24px);
+      overflow-y: auto;
+      @include themeScrollbar();
+
+      .date_group {
+        .date_header {
+          padding: 24px 16px 8px 16px;
+          background-color: $carter-grey-200;
+          &[data-current='true'] {
+            background-color: $carter-green-200;
+          }
+        }
+
+        .list_item {
+          padding: 16px;
+          background: $white-100;
+          border-bottom: 1px solid $carter-grey-300;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          cursor: pointer;
+          transition: all 0.2s ease;
+
+          &:hover {
+            background: $carter-grey-200;
+            border-color: $carter-grey-300;
+          }
+
+          .thread_content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+          }
+
+          &:first-child {
+            border-top: 1px solid $carter-grey-300;
+          }
+
+          &:last-child {
+            margin-bottom: 0;
+            border-bottom: 0px;
+          }
+        }
+      }
+
+      .load_more_container {
+        margin-top: 16px;
+        padding: 0 4px 16px;
+
+        display: flex;
+        width: 100%;
+        justify-content: center;
+        align-items: center;
+        .load_more_button {
+          width: 40%;
+          height: 30px;
+          color: black;
+        }
+      }
+    }
+
+    .no_data_container {
+      height: 550px;
+    }
+
+    .loading_list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+    }
+  }
+}

@@ -1,0 +1,49 @@
+.chartContainer {
+  margin: 0px auto 1.2rem auto;
+  padding: 16px;
+  background: var(--colorBgElevated);
+  border-radius: 8px;
+  border-color: var(--colorBgElevated);
+  outline: 2px solid var(--Colors-Neutral-Border-colorSplit, rgba(0, 0, 0, 0.06));
+  outline-offset: -2px;
+  width: 75%;
+  min-height: 400px;
+  position: relative;
+
+  canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+    transition: box-shadow 0.3s ease;
+  }
+}
+
+.downloadButton {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  background: var(--colorBgElevated);
+  border: none;
+  border-radius: 4px;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--colorPrimary);
+    outline-offset: 2px;
+  }
+}

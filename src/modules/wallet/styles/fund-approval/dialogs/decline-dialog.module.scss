@@ -1,0 +1,28 @@
+.container {
+  padding: 36px 40px;
+  min-width: 570px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .header_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .title_wrapper {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .close_icon {
+      cursor: pointer;
+    }
+  }
+
+  .footer_container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 24px;
+  }
+}

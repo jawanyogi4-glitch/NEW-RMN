@@ -1,0 +1,31 @@
+.container {
+  width: 100%;
+}
+
+.queryContainer {
+  border-radius: 5px;
+  padding: 24px;
+  background-color: $white-100;
+  @include boxShadow();
+  .queryFilterContainer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .listHeader {
+    margin-top: 24px;
+  }
+  .sspWrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 24px;
+  }
+}
+
+.dialog_title {
+  display: flex;
+  align-items: center;
+  color: $carter-red-700;
+  font-size: 18px;
+}

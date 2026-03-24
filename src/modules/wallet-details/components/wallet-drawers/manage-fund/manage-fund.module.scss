@@ -1,0 +1,79 @@
+.container {
+  width: 600px;
+  flex: 1;
+
+  background-color: $carter-layout-background;
+  .header_container {
+    display: flex;
+    background-color: $white-100;
+    justify-content: space-between;
+    p {
+      color: $black-600;
+      font-size: 24px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+    }
+  }
+  .contentWrapper {
+    margin: 24px;
+    border-radius: 6px;
+    background-color: $white-100;
+    padding: 24px;
+    .balance {
+      margin-bottom: 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      .availableBalance,
+      .totalFunds {
+        color: $text-color-primary;
+        @include typography('lg', 'medium');
+      }
+    }
+    .actions {
+      .first_section,
+      .payment_section {
+        border-bottom: 1px solid $grey-700;
+        padding-bottom: 30px;
+        margin-bottom: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+      }
+
+      .payment_section {
+        .contract_container {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+      }
+    }
+
+    .payment_btn {
+      width: 94%;
+      background-color: $yellow-500;
+      color: black;
+      @include typography('md', 'medium');
+    }
+  }
+}
+
+.headActionForm {
+  display: flex;
+  padding: 0px 24px;
+  flex-direction: row-reverse;
+  width: 100%;
+  gap: 22px;
+  align-items: flex-end;
+}
+
+.manage_fund_items {
+  border: 1px solid $grey-300;
+  border-radius: 6px;
+  flex: 1;
+  padding: 24px;
+  color: $text-color-description;
+}

@@ -1,0 +1,102 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0px;
+  z-index: 100;
+  padding: 13px 16px;
+  background-color: $white-100;
+  border-bottom: 1px solid $carter-grey-300;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+
+  .left_section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+
+    .left_action {
+      display: flex;
+      align-items: center;
+    }
+
+    .brand_section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .create_button,
+  .menu_button,
+  .close_button {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    padding: 3px;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $carter-grey-200;
+      svg {
+        color: $carter-brand-500;
+      }
+    }
+
+    svg {
+      color: $carter-brand-600;
+    }
+  }
+
+  .create_button {
+    svg {
+      transform: rotateY(180deg);
+    }
+  }
+  
+  .menu_button {
+    svg {
+      transform: rotateX(180deg);
+    }
+  }
+}
+
+.menu_dropdown {
+  background-color: $white-100;
+  width: 162px;
+  border-radius: 6px;
+  overflow: hidden;
+
+  .menu_item {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    width: 100%;
+    box-sizing: border-box;
+    height: 40px;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $carter-grey-200;
+    }
+
+    svg {
+      color: $carter-brand-500;
+      flex-shrink: 0;
+    }
+  }
+}

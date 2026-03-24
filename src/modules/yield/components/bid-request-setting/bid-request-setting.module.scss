@@ -1,0 +1,22 @@
+.container {
+  background-color: $white-100;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-radius: 6px;
+  @include boxShadow();
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    .row {
+      display: flex;
+      gap: 24px;
+    }
+  }
+  .divider {
+    height: 1px;
+    background-color: $carter-grey-300;
+  }
+}

@@ -1,0 +1,88 @@
+
+.preview_container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  background-color: $white-100;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-200;
+  transition: all 0.2s ease-in-out;
+
+  &[data-disabled='true'] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .preview_content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .image_preview {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: $carter-grey-100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .file_icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    background-color: $carter-grey-100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: $carter-brand-600;
+  }
+
+  .file_info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .remove_button {
+    all: unset;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: $carter-grey-600;
+    transition: all 0.2s ease-in-out;
+    flex-shrink: 0;
+
+    &:hover:not(:disabled) {
+      background-color: $carter-grey-100;
+      color: $carter-grey-900;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+}
+
+

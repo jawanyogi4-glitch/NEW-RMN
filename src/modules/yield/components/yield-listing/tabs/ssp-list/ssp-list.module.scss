@@ -1,0 +1,17 @@
+.container {
+  background-color: $white-100;
+  @include boxShadow();
+  .filter_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    .left_filters {
+      display: flex;
+      align-items: left;
+      justify-content: left;
+      width: 100%;
+      gap: 8px;
+    }
+  }
+}

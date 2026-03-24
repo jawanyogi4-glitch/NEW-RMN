@@ -1,0 +1,41 @@
+.container {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+
+    .field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .schedule_container {
+    display: flex;
+    gap: 24px;
+    .schedule_wrapper,
+    .period_end_wrapper {
+      flex: 1;
+    }
+    .schedule_wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .period_end_wrapper {
+      .radio_wrapper {
+        margin-top: 8px;
+      }
+      .date_input {
+        margin-top: 16px;
+      }
+    }
+  }
+}
