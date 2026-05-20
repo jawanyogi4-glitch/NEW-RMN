@@ -144,24 +144,16 @@ const IntegrateAdAccountDrawer: React.FC<IntegrateAdAccountDrawerProps> = ({ cha
           title: `Ad Account added successfully`,
         });
 
-        if (channelCode === ChannelCode.Snapchat) {
-          const redirectToSnapAuthResponse = await dspAccountService.oauth2LoginProvider(
-            ChannelCode.Snapchat,
-            values.seatId,
-          );
-          if (redirectToSnapAuthResponse?.completeRedirectUrl) {
-            window.location.href = redirectToSnapAuthResponse.completeRedirectUrl;
-          } else {
-            onSuccess?.();
-            onClose();
-          }
-        } else if (channelCode === ChannelCode.Tiktok) {
-          const redirectToTikTokAuthResponse = await dspAccountService.oauth2LoginProvider(
-            ChannelCode.Tiktok,
-            values.seatId,
-          );
-          if (redirectToTikTokAuthResponse?.completeRedirectUrl) {
-            window.location.href = redirectToTikTokAuthResponse.completeRedirectUrl;
+        const oauthChannels: ChannelCode[] = [
+          ChannelCode.Snapchat,
+          ChannelCode.Tiktok,
+          ChannelCode.MetaFacebook,
+          ChannelCode.MetaInstagram,
+        ];
+        if (oauthChannels.includes(channelCode as ChannelCode)) {
+          const oauthRedirect = await dspAccountService.oauth2LoginProvider(channelCode, values.seatId as string);
+          if (oauthRedirect?.completeRedirectUrl) {
+            window.location.href = oauthRedirect.completeRedirectUrl;
           } else {
             onSuccess?.();
             onClose();

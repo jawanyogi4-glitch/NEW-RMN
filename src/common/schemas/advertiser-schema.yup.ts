@@ -7,7 +7,8 @@ const ERROR_MESSAGES = {
   TYPE: 'Please select at least one category',
   REVENUE_SHARE: {
     INVALID: 'Please enter a valid share percentage',
-    MIN: 'Revenue share % cannot be negative',
+    NON_NEGATIVE: 'Revenue share % cannot be negative',
+    MIN_VALUE: 'Revenue share should be greater than 0',
     MAX: 'Revenue share % can not be more than 100',
     REQUIRED: 'Revenue share % is required',
   },
@@ -33,10 +34,11 @@ export const addAdvertiserSchema = yup.object().shape({
       is: true,
       then: schema =>
         schema
-          .min(0, ERROR_MESSAGES.REVENUE_SHARE.MIN)
+          .nullable(false)
+          .min(0, ERROR_MESSAGES.REVENUE_SHARE.MIN_VALUE)
           .max(100, ERROR_MESSAGES.REVENUE_SHARE.MAX)
           .test('Numeric Only', ERROR_MESSAGES.REVENUE_SHARE.INVALID, value => !Number.isNaN(value))
-          .test('not-negative-zero', ERROR_MESSAGES.REVENUE_SHARE.MIN, value => !Object.is(value, -0))
+          .test('not-negative-zero', ERROR_MESSAGES.REVENUE_SHARE.NON_NEGATIVE, value => !Object.is(value, -0))
           .test('max-decimal-places', 'Revenue share can have maximum 3 decimal places', value => {
             if (value === null || value === undefined) return true;
             const strValue = value.toString();

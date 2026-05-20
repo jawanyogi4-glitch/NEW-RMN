@@ -10,6 +10,7 @@ import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ROUTES from '@/common/routes';
 import UsersDropdown from '@/components/dropdowns/user-dropdown.component';
 import StorageService from '@/services/storage/storage.service';
+import { getSortBy } from '@/common/data-table.helper';
 import { getBulkRequestColumns } from '../helpers/bulk-request-columns.helper';
 import styles from '../styles/campaign-list.module.scss';
 
@@ -35,7 +36,7 @@ const BulkRequestListComponent: React.FC = () => {
       {
         page: Number(pageNo),
         pageSize: Number(pageSize),
-        sort: `${sortType}${sortBy}`,
+        sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
         filters: {
           search,
           ownerId,

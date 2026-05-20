@@ -15,6 +15,8 @@ interface ChannelSelectorProps {
   disabledChannels?: string[];
 }
 
+const normalizeDsp = (code: string | undefined | null) => String(code ?? '').trim().toUpperCase();
+
 const ChannelSelector: React.FC<ChannelSelectorProps> = ({
   options,
   onChannelToggle,
@@ -26,23 +28,25 @@ const ChannelSelector: React.FC<ChannelSelectorProps> = ({
   const [selectedSeats, setSelectedSeats] = useState<Record<string, string>>({});
   const { adAssets } = useConfigs();
 
+  const selectionSyncKey = useMemo(
+    () =>
+      (selectedValues ?? [])
+        .map(v => [normalizeDsp(v.dspCode), v.seatId ?? v.adAccount ?? v.adAccountId ?? ''].join('\u0001'))
+        .sort()
+        .join('\u0002'),
+    [selectedValues],
+  );
+
   useEffect(() => {
-    if (selectedValues && selectedValues.length > 0) {
-      setSelectedSeats(prev => {
-        const updatedSeats = { ...prev };
-        selectedValues.forEach(value => {
-          if (value.dspCode) {
-            const seatId = value.seatId ?? value.adAccount ?? value.adAccountId ?? '';
-            // Only populate if this channel doesn't have a seat selected yet (preserves user selections)
-            if (!updatedSeats[value.dspCode] && seatId && seatId !== '') {
-              updatedSeats[value.dspCode] = seatId;
-            }
-          }
-        });
-        return updatedSeats;
-      });
-    }
-  }, [selectedValues]);
+    const next: Record<string, string> = {};
+    (selectedValues ?? []).forEach(value => {
+      const code = value.dspCode;
+      if (!code) return;
+      const seatId = value.seatId ?? value.adAccount ?? value.adAccountId ?? '';
+      if (seatId && seatId !== '') next[code] = seatId;
+    });
+    setSelectedSeats(next);
+  }, [selectionSyncKey]);
 
   // Channels are already grouped in the response
   const channels = useMemo(() => {
@@ -83,7 +87,7 @@ const ChannelSelector: React.FC<ChannelSelectorProps> = ({
     onSeatIdChange?.(channelCode, seatId);
 
     // If this channel is already selected, update the selection with new seat
-    const isSelected = selectedValues?.some(value => value.dspCode === channelCode);
+    const isSelected = selectedValues?.some(value => normalizeDsp(value.dspCode) === normalizeDsp(channelCode));
     if (isSelected) {
       onChannelToggle?.(channelCode, seatId, true);
     }
@@ -94,92 +98,94 @@ const ChannelSelector: React.FC<ChannelSelectorProps> = ({
   };
 
   return (
-    <div>
-      <div className={styles.container}>
-        {channels.map(channel => {
-          const isSelected = selectedValues?.some(value => value.dspCode === channel.channelCode);
-          const selectedSeat = selectedSeats[channel.channelCode];
-          const showSeatDropdown = hasSeats(channel.seats);
-          const isChannelDisabled = disabled || disabledChannels.includes(channel.channelCode);
+    <div className={styles.container}>
+      {channels.map(channel => {
+        const isSelected = selectedValues?.some(
+          value => normalizeDsp(value.dspCode) === normalizeDsp(channel.channelCode),
+        );
+        const selectedSeat = selectedSeats[channel.channelCode];
+        const showSeatDropdown = hasSeats(channel.seats);
+        const isChannelDisabled =
+          disabled ||
+          disabledChannels.some(dc => normalizeDsp(dc) === normalizeDsp(channel.channelCode));
 
-          return (
-            <div
-              className={styles.channel_row}
-              key={channel.channelCode}
-              data-disabled={isChannelDisabled}
-              data-selected={isSelected}
-            >
-              <div className={styles.channel_header}>
-                <div className={styles.channel_info}>
-                  <div className={styles.channel_icon}>
-                    <Image src={channel.logoUrl} alt={channel.channelName} width={28} height={28} />
-                  </div>
-                  <div className={styles.channel_details}>
-                    <Typography variant="body-semibold" color={carterColors['text-800']}>
-                      {channel.channelName}
-                    </Typography>
-                  </div>
+        return (
+          <div
+            className={styles.channel_row}
+            key={channel.channelCode}
+            data-disabled={isChannelDisabled}
+            data-selected={isSelected}
+          >
+            <div className={styles.channel_header}>
+              <div className={styles.channel_info}>
+                <div className={styles.channel_icon}>
+                  <Image src={channel.logoUrl} alt={channel.channelName} width={28} height={28} />
                 </div>
-
-                <div className={styles.switch}>
-                  <CarterSwitch
-                    disabled={isChannelDisabled}
-                    id={`channel-${channel.channelCode}`}
-                    checked={isSelected}
-                    onChange={e => handleToggle(channel.channelCode, e.target.checked)}
-                    variant="DEFAULT"
-                    size="small"
-                  />
+                <div className={styles.channel_details}>
+                  <Typography variant="body-semibold" color={carterColors['text-800']}>
+                    {channel.channelName}
+                  </Typography>
                 </div>
               </div>
-              <div className={styles.content_body}>
-                {showSeatDropdown && (
-                  <div className={styles.input_section}>
-                    <CarterSelect
-                      label="Seat ID"
-                      placeholder="Select Seat ID"
-                      disabled={disabled}
-                      clearable={false}
-                      value={selectedSeat !== undefined ? selectedSeat : channel.seats[0]?.id ?? ''}
-                      width="100%"
-                      onChange={e => handleSeatChange(channel.channelCode, e.target.value)}
-                      options={channel.seats.map(seat => ({
-                        value: seat?.id ?? '',
-                        label: seat?.orgName
-                          ? `${seat.orgName} - ${seat?.id ? seat.id : 'Internal'}`
-                          : seat?.id
-                          ? seat.id
-                          : 'Internal',
-                      }))}
-                    />
-                  </div>
-                )}
 
-                {channel.adTypes?.length > 0 && (
-                  <div className={styles.supported_ad_types}>
-                    <Typography variant="body-regular" color={carterColors['text-800']}>
-                      Supported Ad Types
-                    </Typography>
-
-                    <div className={styles.ad_type_icons}>
-                      {channel.adTypes.map(adType => {
-                        const iconUrl = getAdTypeIcon(adType);
-                        return iconUrl ? (
-                          <Tooltip title={adType} placement="top">
-                            <div key={adType} className={styles.ad_type_icon}>
-                              <Image src={iconUrl} alt={adType} width={24} height={24} />
-                            </div>
-                          </Tooltip>
-                        ) : null;
-                      })}
-                    </div>
-                  </div>
-                )}
+              <div className={styles.switch}>
+                <CarterSwitch
+                  disabled={isChannelDisabled}
+                  id={`channel-${channel.channelCode}`}
+                  checked={isSelected}
+                  onChange={e => handleToggle(channel.channelCode, e.target.checked)}
+                  variant="DEFAULT"
+                  size="small"
+                />
               </div>
             </div>
-          );
-        })}
-      </div>
+            <div className={styles.content_body}>
+              {showSeatDropdown && (
+                <div className={styles.input_section}>
+                  <CarterSelect
+                    label="Seat ID"
+                    placeholder="Select Seat ID"
+                    disabled={disabled}
+                    clearable={false}
+                    value={selectedSeat !== undefined ? selectedSeat : channel.seats[0]?.id ?? ''}
+                    width="100%"
+                    onChange={e => handleSeatChange(channel.channelCode, e.target.value)}
+                    options={channel.seats.map(seat => ({
+                      value: seat?.id ?? '',
+                      label: seat?.orgName
+                        ? `${seat.orgName} - ${seat?.id ? seat.id : 'Internal'}`
+                        : seat?.id
+                        ? seat.id
+                        : 'Internal',
+                    }))}
+                  />
+                </div>
+              )}
+
+              {channel.adTypes?.length > 0 && (
+                <div className={styles.supported_ad_types}>
+                  <Typography variant="body-regular" color={carterColors['text-800']}>
+                    Available Ads
+                  </Typography>
+
+                  <div className={styles.ad_type_icons}>
+                    {channel.adTypes.map(adType => {
+                      const iconUrl = getAdTypeIcon(adType);
+                      return iconUrl ? (
+                        <Tooltip title={adType} placement="top">
+                          <div key={adType} className={styles.ad_type_icon}>
+                            <Image src={iconUrl} alt={adType} width={24} height={24} />
+                          </div>
+                        </Tooltip>
+                      ) : null;
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 };

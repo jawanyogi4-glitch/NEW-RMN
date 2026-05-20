@@ -1,4 +1,4 @@
-import { ColumnDef, createColumnHelper } from 'shyftlabs-dsl';
+import { ColumnDef, createColumnHelper, Typography } from 'shyftlabs-dsl';
 import { TopPerformingCampaignsQuery } from 'types';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 
@@ -21,7 +21,7 @@ export const getOffsiteCampaignPerformanceChannelColumns = () => {
   columns.push(
     columnHelper.accessor('campaignName', {
       header: 'Campaign Name',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <Typography trimLength={30}>{getValue()}</Typography>,
       enableSorting: false,
     }),
     columnHelper.accessor('channelLogoUrls', {

@@ -53,6 +53,7 @@ const createSharedWalletColumns = (isEditAllowed: Maybe<boolean> | undefined, ha
           onClick={() => handlers.handleWalletNameClick(info.row.original)}
         />
       ),
+      enableSorting: true,
       size: 200,
     }),
     columnHelper.accessor('adItemsMapping', {
@@ -81,6 +82,7 @@ const createSharedWalletColumns = (isEditAllowed: Maybe<boolean> | undefined, ha
         ) : (
           '--'
         ),
+      enableSorting: true,
       size: 150,
     }),
     columnHelper.accessor('updatedAt', {

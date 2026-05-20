@@ -6,6 +6,7 @@ export function addSecurityHeaders(request: NextRequest, response: NextResponse)
   const csp = [
     "default-src 'self'",
     "script-src 'self' https: 'unsafe-inline' 'unsafe-eval' https://p11.techlab-cdn.com",
+    "worker-src 'self' blob:",
     "style-src 'self' https: 'unsafe-inline' 'unsafe-eval'",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: https: blob:",

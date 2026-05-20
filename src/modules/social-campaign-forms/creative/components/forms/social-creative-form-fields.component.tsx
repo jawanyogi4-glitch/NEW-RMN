@@ -1,9 +1,8 @@
 import { CarterInput, CarterMultiSelect, Typography } from 'shyftlabs-dsl';
-import { AdItemType, ChannelCode } from 'types';
+import { AdItemType } from 'types';
 import Field from '@/components/field/field.component';
 import UnifiedAdTypePicker from '@/modules/social-campaign-forms/common/unified-ad-type-picker/unified-ad-type-picker.component';
 import { isAdType } from '@/modules/social-campaign-forms/helpers/unified-creative-form.helper';
-import CoppaCheckboxField from '../coppa-checkbox-field.component';
 import styles from '../../styles/social-creative-form.module.scss';
 
 interface SocialCreativeFormFieldsProps {
@@ -31,11 +30,8 @@ const SocialCreativeFormFields: React.FC<SocialCreativeFormFieldsProps> = ({
   creativeSizeOptions,
   adTypeOptions,
   handleAdTypeChange,
-  adItem,
 }) => {
-  const shouldShowCoppa = !(values.adType === 'NATIVE' && adItem?.adAccounts?.find((el: any) => el?.dspCode === ChannelCode.CarterDsp));
-  const shouldShowCreativeSize = !isAdType(values?.adType as AdItemType, AdItemType.Display) && shouldShowCoppa;
-
+  const shouldShowCreativeSize = !isAdType(values?.adType as AdItemType, AdItemType.Display);
   return (
     <div className={styles.placement_wrapper}>
       <Field label="Creative Name" fullWidth required errorMessage={touched.name && errors.name}>
@@ -49,14 +45,6 @@ const SocialCreativeFormFields: React.FC<SocialCreativeFormFieldsProps> = ({
           disabled={isViewMode}
         />
       </Field>
-
-      {shouldShowCoppa && (
-        <CoppaCheckboxField
-          checked={!!values.coppaAllowed}
-          disabled={isViewMode}
-          onChange={checked => setFieldValue('coppaAllowed', checked)}
-        />
-      )}
 
       {shouldShowCreativeSize && (
         <Field label="Creative Size" fullWidth required errorMessage={touched.size && errors.size}>

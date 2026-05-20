@@ -21,8 +21,8 @@ mutation CreateOffsiteChangeRequest($changeRequest: ChangeRequestInput!) {
   }
 }
 
-query GetUnifiedCampaignHierarchy($id: ID!) {
-  getUnifiedCampaignHierarchy(id: $id) {
+query GetUnifiedCampaignHierarchy($id: ID!, $excludeIncomplete: Boolean) {
+  getUnifiedCampaignHierarchy(id: $id, excludeIncomplete: $excludeIncomplete) {
     id
     name
     status

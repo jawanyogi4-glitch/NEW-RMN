@@ -1,0 +1,355 @@
+.root {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  min-height: 420px;
+  align-items: stretch;
+  padding: 24px;
+}
+
+.left {
+  flex: 0 0 32%;
+  min-width: 260px;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-right: 1px solid $carter-grey-300;
+  padding-right: 16px;
+}
+
+.left_header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tab_wrap {
+  margin-top: 4px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.audience_tabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.tab_panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 8px;
+}
+
+.full_width_action {
+  width: 100%;
+  margin-top: auto;
+
+  :global(button) {
+    width: 100%;
+  }
+}
+
+.interest_sections {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.purchase_card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid $carter-grey-300;
+  border-radius: 8px;
+  background: $carter-layout-background;
+}
+
+.purchase_card_text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.purchase_switch {
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.search {
+  width: 100%;
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  background: $white-100;
+  width: 100%;
+
+  &:hover:not(:disabled) {
+    border-color: $carter-grey-300;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.85;
+  }
+}
+
+.row_selected {
+  border-color: $carter-brand-300;
+  background: $carter-brand-100;
+}
+
+.select_mark {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.select_mark_off {
+  border: 2px dashed $carter-brand-600;
+  background: transparent;
+}
+
+.select_mark_on {
+  border: none;
+  background: $carter-green-500;
+  color: $white-100;
+}
+
+.row_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.row_title_row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.row_channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.channel_icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: $white-100;
+  border: 1px solid $carter-grey-300;
+}
+
+.count {
+  color: $text-color-secondary;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.footer_btn {
+  margin-top: auto;
+  width: 100%;
+}
+
+.interest_panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-300;
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+
+  &:disabled {
+    background: $carter-layout-background;
+  }
+}
+
+.right {
+  flex: 1;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 20px;
+  background-image: radial-gradient($carter-grey-300 1px, transparent 1px);
+  background-size: 12px 12px;
+  background-color: $carter-layout-background;
+}
+
+.canvas_inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: stretch;
+}
+
+.logic_toggle {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.card {
+  background: $white-100;
+  border-radius: 12px;
+  padding: 12px 16px;
+  border: 1px solid $carter-grey-300;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.card_head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.card_title_block {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+
+  &.interest_card_title_block {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &_left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.tag_row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.interest_rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.interest_row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid $carter-grey-200;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  &_left {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+
+    .description::before {
+      content: "•";
+      margin: 0 8px;
+      color: $carter-text-500;
+      font-size: 18px;
+    }
+  }
+}
+
+.interest_row_top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.interest_channel_logo {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.status_matched {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: $carter-green-200;
+  color: $carter-green-700;
+}
+
+.status_partial {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: $carter-orange-200;
+  color: $carter-orange-700;
+}
+
+.status_none {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: $carter-grey-200;
+  color: $text-color-secondary;
+}
+
+.empty_canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 24px;
+  text-align: center;
+}

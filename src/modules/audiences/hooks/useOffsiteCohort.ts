@@ -12,6 +12,7 @@ import { parseFileName } from '@/common/helpers';
 import AudienceService from '@/services/audience/audience.service';
 import ROUTES from '@/common/routes';
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
+import { offsiteCohortSchema } from '@/common/schemas/offsite-cohort-schema.yup';
 
 interface UseOffsiteCohortProps {
   cohortId?: string;
@@ -75,6 +76,7 @@ export const useOffsiteCohort = ({ cohortId, setLoadAdvertisersData }: UseOffsit
   const offsiteCohortForm = useFormik<OffsiteCohortFormInput>({
     initialValues,
     enableReinitialize: true,
+    validationSchema: offsiteCohortSchema,
     onSubmit: async () => {
       try {
         await onClickCreateOffsiteCohortHandler();

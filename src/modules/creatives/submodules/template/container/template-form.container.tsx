@@ -1,19 +1,32 @@
 import {
   Button,
   carterColors,
+  CarterDrawer,
   CarterInput,
   CarterRadioGroup,
-  ColumnDef,
-  createColumnHelper,
+  CarterSwitch,
   TabularAutocomplete,
   Typography,
 } from 'shyftlabs-dsl';
 import { useRouter } from 'next/router';
 import DOMPurify from 'dompurify';
-import { StatusType, TemplateSize, Variable, VariableInput, SeatResponse, IabVariable, ChannelCode } from 'types';
-import { useMemo, useState } from 'react';
+import {
+  ChannelCode,
+  CreateOffsiteVariableMutationVariables,
+  IabVariableCategory,
+  LeadFieldCategory,
+  OffsiteTemplateCardVariableType,
+  OffsiteVariable,
+  StatusType,
+  TemplateSize,
+  Variable,
+  VariableInput,
+} from 'types';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFormik } from 'formik';
 import useSWR from 'swr';
+import { BookUser } from 'lucide-react';
+import { PlusIcon } from '@/lib/icons';
 import PageHeader from '@/components/page-header/page-header.component';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import { NextPageWithLayout } from '@/types/common';
@@ -22,13 +35,11 @@ import usePlatform from '@/contexts/platform/platform.hook';
 import { DEFAULT_HTML_EDITOR_VALUE, PlatformScope } from '@/common/constants';
 import { TEMPLATE_SIZE } from '@/common/picker-options';
 import NoDataPlaceholder from '@/components/no-data-placeholder/no-data-placeholder.component';
-import { Drawer } from '@/lib/material-ui';
 import { getVariableColumns } from '@/modules/creatives/helper/creatives-column.helper';
 import { carterBidderTemplateSchema, templateSchema } from '@/common/schemas/template-schema.yup';
 import TemplateService from '@/services/template/template.service';
 import VariableService from '@/services/variables/variables.service';
 import OffsiteNativeCreativeService from '@/services/unified-creatives/offsite-native-ad.services';
-import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
 import { showAlert } from '@/redux/actions';
 import logger from '@/common/logger';
 import ROUTES from '@/common/routes';
@@ -36,16 +47,44 @@ import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import useUser from '@/contexts/user-data/user-data.hook';
 import useAccountFeatures from '@/contexts/account-features/account-features.hook';
 import { CampaignDestinationSection } from '@/modules/audiences/components/cohort/sections';
-import VariableForm from '../component/variable-form.component';
+import FormHeaderSnippet from '@/modules/campaign-forms/ad-item/component/sections/common/form-header-snippet.component';
+import {
+  hydrateOffsiteNativeAuthoringFromTemplate,
+  broadcastFeaturedVariablesToOtherGeneralTabs,
+} from '@/modules/social-campaign-forms/creative/utils/native-cards-template.util';
+import NativeTemplateVariableConfiguration, {
+  CardTab,
+  newCardKey,
+  TabKey,
+  withSequentialCardLabels,
+} from '@/modules/creatives/submodules/template/component/native-template-variable-configuration.component';
+import OffsiteNativeVariableForm from '../component/offsite-native-variable-form.component';
+import OnsiteTemplateVariableForm from '../component/onsite-template-variable-form.component';
+import OffsiteTemplateConfiguration from '../component/offsite-template-configuration.component';
+import { buildOffsiteEditSnapshot, offsiteEditSnapshotsEqual } from '../helper/offsite-edit-snapshot.helper';
+import {
+  buildOffsiteTemplateConfigByChannel,
+  normalizePlacementAdByChannel,
+  type PerChannelSelection,
+} from '../helper/offsite-template-placement.helper';
 import { appendStyleToHead, getStyleAndHTML } from '../helper/html-content.helper';
+import {
+  buildOffsiteTemplateVariableConstraintsForApi,
+  isLeadIabCategory,
+  normalizeVariableType,
+  variableBelongsOnNativeTab,
+} from '../helper/native-template-validation.helper';
 import HTMLEditor from '../component/html-editor.component';
 import styles from '../styles/template-form.module.scss';
 
 type TVariable = (VariableInput | Variable) & { id: string };
 
-type TIabVariable = {
-  id: string;
-} & IabVariable;
+type TOffsiteVariableRow = Omit<OffsiteVariable, 'createdAt' | 'updatedAt'> & {
+  createdAt?: OffsiteVariable['createdAt'];
+  updatedAt?: OffsiteVariable['updatedAt'];
+  /** Derived key used throughout UI. */
+  variable: string;
+};
 
 type Channel = {
   code: ChannelCode;
@@ -64,8 +103,17 @@ type TemplateFormType = {
   status: StatusType;
   variables: Array<TVariable>;
   channels?: Array<Channel>;
-  iabVariables?: Array<TIabVariable>;
+  iabVariables?: Array<TOffsiteVariableRow>;
 };
+
+type TemplateDrawerMode = 'onsite' | 'offsite-native';
+type NativeTabKey = TabKey;
+
+const DEFAULT_NATIVE_CARDS: CardTab[] = withSequentialCardLabels([
+  { key: 'featured', label: 'Featured' },
+  { key: newCardKey(), label: '' },
+  { key: newCardKey(), label: '' },
+]);
 
 const TemplateForm: NextPageWithLayout = () => {
   const router = useRouter();
@@ -74,34 +122,27 @@ const TemplateForm: NextPageWithLayout = () => {
   const templateId = router.query.id as string;
   const variableColumns = getVariableColumns();
 
-  const iabVariableColumns = useMemo(() => {
-    const columnHelper = createColumnHelper<TIabVariable>();
-    const columns: ColumnDef<TIabVariable, any>[] = [];
-    columns.push(
-      columnHelper.accessor('name', {
-        header: 'Variable Name',
-        cell: ({ getValue }) => <Typography>{getValue()}</Typography>,
-      }),
-      columnHelper.accessor('variable', {
-        header: 'Variable',
-        cell: ({ getValue }) => <Typography>{getValue()}</Typography>,
-      }),
-      columnHelper.accessor('category', {
-        header: 'Field Type',
-        cell: ({ getValue }) => <Typography>{getValue()}</Typography>,
-      }),
-    );
-    return columns;
-  }, []);
-
   const templateService = useMemo(() => new TemplateService(), []);
   const variableService = useMemo(() => new VariableService(), []);
   const offsiteNativeCreativeService = useMemo(() => new OffsiteNativeCreativeService(), []);
-  const dspChannelsService = useMemo(() => new DSPChannelsService(), []);
 
   const [isDrawerVisible, setIsDrawerVisible] = useState<boolean>(false);
+  const [drawerMode, setDrawerMode] = useState<TemplateDrawerMode>('onsite');
+  const [createLeadForm, setCreateLeadForm] = useState(false);
   const [variableList, setVariableList] = useState<Array<TVariable>>([]);
-  const [channelsList, setChannelsList] = useState<Array<SeatResponse>>([]);
+  const [nativeActiveTabKey, setNativeActiveTabKey] = useState<NativeTabKey>('featured');
+  const [nativeSelectedByTab, setNativeSelectedByTab] = useState<Record<string, string[]>>({ featured: [] });
+  const [nativeCustomVariables, setNativeCustomVariables] = useState<TOffsiteVariableRow[]>([]);
+  const [nativeConstraintValues, setNativeConstraintValues] = useState<Record<string, Record<string, number | string>>>(
+    {},
+  );
+  const [nativeRequiredOverrides, setNativeRequiredOverrides] = useState<Record<string, boolean>>({});
+  const [nativeCards, setNativeCards] = useState<CardTab[]>(DEFAULT_NATIVE_CARDS);
+  const [placementAdByChannel, setPlacementAdByChannel] = useState<Record<string, PerChannelSelection>>({});
+  const [offsiteEditBaseline, setOffsiteEditBaseline] = useState<ReturnType<typeof buildOffsiteEditSnapshot> | null>(
+    null,
+  );
+  const [offsiteEditHydrationToken, setOffsiteEditHydrationToken] = useState(0);
   const [initialValues, setInitialValues] = useState<TemplateFormType>({
     name: '',
     platformId: '',
@@ -139,44 +180,72 @@ const TemplateForm: NextPageWithLayout = () => {
 
   const [campaignDestination, setCampaignDestination] = useState<PlatformScope>(initialDestination);
 
-  const { data: iabVariablesRaw, isValidating: _isIabVariablesLoading } = useSWR(
-    campaignDestination === PlatformScope.OffSite ? 'iab-variables' : null,
-    () => offsiteNativeCreativeService.getIabVariables({ silent: true }),
+  useEffect(() => {
+    setOffsiteEditBaseline(null);
+    setOffsiteEditHydrationToken(0);
+  }, [templateId, destinationParam]);
+
+  /** Needed for create + edit so `channelConfiguration` can store human-readable placement names for linked-placement chips. */
+  const shouldLoadOffsitePlacementCatalog = campaignDestination === PlatformScope.OffSite;
+
+  const { data: channelAdTypesRows, isLoading: isLoadingChannelAdTypes } = useSWR(
+    shouldLoadOffsitePlacementCatalog ? { key: 'offsite-template-channel-ad-types-by-dsp' } : null,
+    () => offsiteNativeCreativeService.getOffsiteTemplateChannelAdTypesByDsp({ silent: true }),
+    { revalidateOnFocus: false },
   );
 
-  // Transform iabVariables to include id field for TabularAutocomplete
+  const { data: constraintDefinitions } = useSWR(
+    campaignDestination === PlatformScope.OffSite ? 'offsite-variable-constraints' : null,
+    () => offsiteNativeCreativeService.getOffsiteVariableConstraints({ silent: true }),
+  );
+
+  const { data: iabVariablesGeneralRaw } = useSWR(
+    campaignDestination === PlatformScope.OffSite ? 'offsite-iab-variables:GENERAL' : null,
+    () => offsiteNativeCreativeService.getOffsiteVariables({ category: IabVariableCategory.General }, { silent: true }),
+  );
+
+  const { data: iabVariablesLeadRaw, mutate: mutateIabLeadVariables } = useSWR(
+    campaignDestination === PlatformScope.OffSite ? 'offsite-iab-variables:LEAD' : null,
+    () => offsiteNativeCreativeService.getOffsiteVariables({ category: IabVariableCategory.Lead }, { silent: true }),
+  );
+
+  const prevNativeActiveTabRef = useRef<NativeTabKey | null>(null);
+  useEffect(() => {
+    if (campaignDestination !== PlatformScope.OffSite || !createLeadForm) return;
+    const prev = prevNativeActiveTabRef.current;
+    prevNativeActiveTabRef.current = nativeActiveTabKey;
+    if (nativeActiveTabKey === 'lead' && prev !== null && prev !== 'lead') {
+      void mutateIabLeadVariables();
+    }
+  }, [campaignDestination, createLeadForm, nativeActiveTabKey, mutateIabLeadVariables]);
+
+  // Transform iabVariables to include id field for TabularAutocomplete; merge Lead + General for all tabs / edit hydration.
   const iabVariables = useMemo(() => {
-    if (!iabVariablesRaw) return [];
-    return iabVariablesRaw
-      .filter((v): v is IabVariable => v !== null)
-      .map(v => ({
+    if (campaignDestination !== PlatformScope.OffSite) return [];
+    const byId = new Map<string, OffsiteVariable>();
+    for (const v of [...(iabVariablesLeadRaw ?? []), ...(iabVariablesGeneralRaw ?? [])]) {
+      if (v == null) continue;
+      byId.set(v.id, v as OffsiteVariable);
+    }
+    return Array.from(byId.values()).map(
+      (v): TOffsiteVariableRow => ({
         ...v,
-        id: v.variable,
-      })) as TIabVariable[];
-  }, [iabVariablesRaw]);
+        variable: v.placeholder,
+      }),
+    );
+  }, [campaignDestination, iabVariablesLeadRaw, iabVariablesGeneralRaw]);
 
-  const { data: _channelList, isValidating: _isChannelsLoading } = useSWR(
-    campaignDestination === PlatformScope.OffSite ? 'dsp-channels-for-template' : null,
-    () => dspChannelsService.getSeats({ filters: {} }, { silent: true }),
-    {
-      onSuccess: response => {
-        if (response && response.length > 0) {
-          const channelMap = new Map();
-          response.forEach(seatResponse => {
-            if (seatResponse?.channelCode && !channelMap.has(seatResponse.channelCode)) {
-              channelMap.set(seatResponse.channelCode, {
-                channelCode: seatResponse.channelCode,
-                channelName: seatResponse.channelName,
-                logoUrl: seatResponse.logoUrl,
-                seats: seatResponse.seats,
-              });
-            }
-          });
-          setChannelsList(Array.from(channelMap.values()));
-        }
-      },
-    },
-  );
+  /** Single row per id: custom-created variables also appear in `iabVariables` after SWR refetch. */
+  const nativeIabCatalog = useMemo(() => {
+    const byId = new Map<string, TOffsiteVariableRow>();
+    for (const v of iabVariables) {
+      if (v?.id) byId.set(v.id, v);
+    }
+    for (const v of nativeCustomVariables) {
+      if (v?.id) byId.set(v.id, v);
+    }
+    return Array.from(byId.values());
+  }, [iabVariables, nativeCustomVariables]);
 
   useSWR(
     templateId
@@ -187,7 +256,7 @@ const TemplateForm: NextPageWithLayout = () => {
         }
       : null,
 
-    async ({ templateId }: { key: string; templateId: string; iabVariables: TIabVariable[] }) => {
+    async ({ templateId }: { key: string; templateId: string; iabVariables: TOffsiteVariableRow[] }) => {
       if (!templateId) {
         return undefined;
       }
@@ -205,17 +274,15 @@ const TemplateForm: NextPageWithLayout = () => {
         const isOffsite = destinationParam === 'offsite';
 
         if (isOffsite) {
-          // Type guard for offsite response
           const offsiteRes = res as {
             templateName?: string;
             channels?: Channel[];
-            templateVariables?: Array<{ variable: string; [key: string]: any }>;
+            cards?: unknown;
+            channelConfiguration?: unknown;
+            templateVariables?: Array<{ variable: string; [key: string]: unknown }>;
           };
 
-          // Extract variable ids from template response
           const selectedVariableIds = offsiteRes?.templateVariables?.map(v => v.variable) ?? [];
-
-          // Find matching iabVariables from the full list
           const selectedIabVariables =
             iabVariables.filter(iabVar => selectedVariableIds.includes(iabVar.variable)) ?? [];
 
@@ -226,6 +293,28 @@ const TemplateForm: NextPageWithLayout = () => {
           };
 
           setInitialValues(p => ({ ...p, ...data }));
+
+          const hydrated = hydrateOffsiteNativeAuthoringFromTemplate(
+            offsiteRes.cards,
+            offsiteRes.channelConfiguration,
+            iabVariables,
+          );
+          if (hydrated) {
+            setNativeCards(hydrated.cards as CardTab[]);
+            setNativeSelectedByTab(hydrated.selectedByTab);
+            setNativeRequiredOverrides(hydrated.requiredOverrides);
+            setNativeConstraintValues(hydrated.constraintValues);
+            setCreateLeadForm(hydrated.createLeadForm);
+            setPlacementAdByChannel(hydrated.placementAdByChannel);
+            const firstTab = (hydrated.cards[0]?.key ?? 'featured') as NativeTabKey;
+            setNativeActiveTabKey(firstTab);
+          }
+
+          if (destinationParam === 'offsite' && templateId) {
+            setOffsiteEditBaseline(null);
+            setOffsiteEditHydrationToken(t => t + 1);
+          }
+
           return;
         }
 
@@ -263,74 +352,190 @@ const TemplateForm: NextPageWithLayout = () => {
     setIsDrawerVisible(false);
   };
 
-  const handleAssetAdd = (variable: VariableInput) => {
+  const handleAssetAdd = (variable: any) => {
+    if (drawerMode === 'offsite-native') return;
     setVariableList(prev => prev.concat({ ...variable, id: variable.name }));
+  };
+
+  const handleCreateOffsiteVariable = async (input: {
+    name: string;
+    placeholder: string;
+    variableGroup: IabVariableCategory;
+    leadFieldCategory?: LeadFieldCategory;
+    fieldType: OffsiteTemplateCardVariableType;
+    isRequired: boolean;
+  }) => {
+    const variables: CreateOffsiteVariableMutationVariables = {
+      input: {
+        name: input.name,
+        placeholder: input.placeholder,
+        category: input.variableGroup,
+        leadFieldCategory: input.leadFieldCategory,
+        assetType: input.fieldType,
+        isRequired: input.isRequired,
+      },
+    };
+
+    const created = await offsiteNativeCreativeService.createOffsiteVariable(variables, { silent: true });
+    if (!created) {
+      showAlert({ title: 'Failed to create variable', variant: 'danger' });
+      return;
+    }
+
+    const row: TOffsiteVariableRow = {
+      ...created,
+      variable: created.placeholder,
+      isMultiSelect: created.assetType === OffsiteTemplateCardVariableType.Mcq,
+    };
+
+    setNativeCustomVariables(prev => (prev.some(v => v.id === row.id) ? prev : prev.concat(row)));
+
+    const isLeadVariable = isLeadIabCategory(created.category);
+    if (isLeadVariable) {
+      void mutateIabLeadVariables();
+    }
+
+    setNativeSelectedByTab(prev => {
+      if (isLeadVariable) {
+        if (nativeActiveTabKey !== 'lead' || !createLeadForm) return prev;
+        const curr = prev.lead ?? [];
+        const nextIds = curr.includes(row.id) ? curr : [...curr, row.id];
+        return { ...prev, lead: nextIds };
+      }
+      if (nativeActiveTabKey === 'lead') return prev;
+      if (nativeActiveTabKey === 'featured') {
+        const curr = prev.featured ?? [];
+        const nextIds = curr.includes(row.id) ? curr : [...curr, row.id];
+        const nonFeaturedKeys = nativeCards.map(c => c.key).filter(k => k !== 'featured');
+        return broadcastFeaturedVariablesToOtherGeneralTabs(prev, nonFeaturedKeys, nextIds);
+      }
+      const curr = prev[nativeActiveTabKey] ?? [];
+      const nextIds = curr.includes(row.id) ? curr : [...curr, row.id];
+      return { ...prev, [nativeActiveTabKey]: nextIds };
+    });
+    showAlert({ title: `${created.name} variable added`, variant: 'success' });
   };
 
   const onSubmit = async (values: TemplateFormType) => {
     try {
       // Handle offsite template creation and update
       if (campaignDestination === PlatformScope.OffSite) {
-        const { name, channels, iabVariables } = values;
+        const { name, channels } = values;
 
         if (!channels || channels.length === 0) {
           showAlert({ title: 'Please select at least one channel', variant: 'danger' });
           return;
         }
 
-        if (!iabVariables || iabVariables.length === 0) {
+        const nativeVariableById = new Map(nativeIabCatalog.map(v => [v.id, v]));
+        const selectedNativeVariableIds = Array.from(new Set(Object.values(nativeSelectedByTab).flat()));
+        const selectedNativeVariables = selectedNativeVariableIds
+          .map(id => nativeVariableById.get(id))
+          .filter((v): v is TOffsiteVariableRow => Boolean(v));
+
+        if (selectedNativeVariables.length === 0) {
           showAlert({ title: 'Please select at least one IAB variable', variant: 'danger' });
           return;
         }
 
-        // Ensure img_main is included
-        const hasImgMain = iabVariables.some(v => v.variable === 'img_main');
-        let templateVariables = iabVariables.map(v => ({
-          name: v.name,
-          category: v.category,
-          assetType: v.assetType,
-          variable: v.variable,
-        }));
+        const buildCardVariable = (v: TOffsiteVariableRow) => {
+          const constraints = buildOffsiteTemplateVariableConstraintsForApi(nativeConstraintValues[v.id]);
+          return {
+            name: v.name,
+            type: normalizeVariableType(v.assetType) ?? v.assetType ?? null,
+            placeholder: v.placeholder,
+            isRequired: nativeRequiredOverrides[v.id] ?? false,
+            constraints,
+          };
+        };
 
-        // If img_main is not included, add it from the IAB variables list
-        if (!hasImgMain) {
-          const imgMainVariable = iabVariables?.find(v => v?.variable === 'img_main');
-          if (imgMainVariable) {
-            templateVariables = [
-              ...templateVariables,
-              {
-                name: imgMainVariable.name,
-                category: imgMainVariable.category,
-                assetType: imgMainVariable.assetType,
-                variable: imgMainVariable.variable,
-              },
-            ];
-          }
-        }
+        const orderedTabKeys: NativeTabKey[] = [
+          ...(createLeadForm ? (['lead'] as NativeTabKey[]) : []),
+          ...nativeCards.map(c => c.key),
+        ];
+
+        const cards = orderedTabKeys
+          .map(tabKey => {
+            const ids = Array.from(new Set(nativeSelectedByTab[tabKey] ?? []));
+            const variables = ids
+              .map(id => nativeVariableById.get(id))
+              .filter((v): v is TOffsiteVariableRow => {
+                if (!v) return false;
+                return variableBelongsOnNativeTab(tabKey, v.category);
+              })
+              .map(buildCardVariable);
+            return {
+              formType: tabKey === 'lead' ? IabVariableCategory.Lead : IabVariableCategory.General,
+              variables,
+            };
+          })
+          .filter(c => c.variables.length > 0);
+
+        const placementCatalogByCode = buildOffsiteTemplateConfigByChannel(channelAdTypesRows ?? []);
+
+        const channelConfiguration = channels
+          .map(ch => {
+            const sel = placementAdByChannel[ch.code];
+            if (!sel?.adType || !sel?.placement) return null;
+            const cfg = placementCatalogByCode.get(ch.code);
+            const placementLabel = cfg?.placements.find(p => p.value === sel.placement)?.label?.trim() ?? '';
+            const dspName = typeof ch.name === 'string' ? ch.name.trim() : '';
+            const dspLogo = typeof ch.logoUrl === 'string' ? ch.logoUrl.trim() : '';
+            return {
+              channelName: ch.code,
+              adType: sel.adType,
+              placementId: sel.placement,
+              ...(placementLabel ? { placementName: placementLabel } : {}),
+              ...(dspName ? { dspChannelName: dspName } : {}),
+              ...(dspLogo ? { dspLogoUrl: dspLogo } : {}),
+            };
+          })
+          .filter(
+            (
+              row,
+            ): row is {
+              channelName: ChannelCode;
+              adType: string;
+              placementId: string;
+              placementName?: string;
+              dspChannelName?: string;
+              dspLogoUrl?: string;
+            } => row !== null,
+          );
+
+        const baseInput = {
+          templateName: name,
+          channels: channels.map(el => el?.code),
+          formType: createLeadForm ? IabVariableCategory.Lead : IabVariableCategory.General,
+          enabled: true,
+          cards,
+          channelConfiguration,
+        };
 
         if (templateId && destinationParam === 'offsite') {
-          // Update offsite template
-          await offsiteNativeCreativeService.updateOffsiteTemplate({
+          const response = await offsiteNativeCreativeService.updateOffsiteTemplate({
             input: {
               id: templateId,
-              templateName: name,
-              channels: channels?.map(el => el?.code),
-              templateVariables,
+              ...baseInput,
             },
           });
 
-          showAlert({
-            title: `"${name}" Offsite Template Updated Successfully`,
-            variant: 'success',
+          if (response?.id) {
+            showAlert({
+              title: `"${name}" Offsite Template Updated Successfully`,
+              variant: 'success',
+            });
+          }
+
+          router.replace({
+            pathname: ROUTES.CREATIVE.BASE,
+            query: {
+              tab: 'offsite templates',
+            },
           });
         } else {
-          // Create offsite template
           const response = await offsiteNativeCreativeService.createOffsiteTemplate({
-            input: {
-              templateName: name,
-              channels: channels?.map(el => el?.code),
-              templateVariables,
-            },
+            input: baseInput,
           });
 
           if (response?.id) {
@@ -338,15 +543,15 @@ const TemplateForm: NextPageWithLayout = () => {
               title: `"${name}" Offsite Template Created Successfully`,
               variant: 'success',
             });
+            router.replace({
+              pathname: ROUTES.CREATIVE.BASE,
+              query: {
+                tab: 'offsite templates',
+              },
+            });
           }
         }
 
-        router.replace({
-          pathname: ROUTES.CREATIVE.BASE,
-          query: {
-            tab: 'offsite templates',
-          },
-        });
         return;
       }
 
@@ -441,8 +646,111 @@ const TemplateForm: NextPageWithLayout = () => {
     onSubmit,
   });
 
-  const { values, errors, touched, isValid, dirty, setFieldValue, handleChange, handleSubmit } =
+  const { values, errors, touched, isValid, dirty, setFieldValue, handleChange, handleSubmit, submitCount } =
     campaignDestination === PlatformScope.OffSite ? offsiteForm : onsiteForm;
+
+  const nativeTabKeys = useMemo<NativeTabKey[]>(
+    () => [...(createLeadForm ? (['lead'] as NativeTabKey[]) : []), ...nativeCards.map(c => c.key)],
+    [createLeadForm, nativeCards],
+  );
+
+  const emptyTabKeys = useMemo(() => {
+    const s = new Set<NativeTabKey>();
+    for (const k of nativeTabKeys) {
+      if (!(nativeSelectedByTab[k]?.length ?? 0)) s.add(k);
+    }
+    return s;
+  }, [nativeTabKeys, nativeSelectedByTab]);
+
+  const isNativeConfigValid = emptyTabKeys.size === 0;
+  const isOffsiteMode = campaignDestination === PlatformScope.OffSite;
+  const isOffsiteEdit = Boolean(isOffsiteMode && templateId && destinationParam === 'offsite');
+
+  const templateConfigByCode = useMemo(
+    () => buildOffsiteTemplateConfigByChannel(channelAdTypesRows ?? []),
+    [channelAdTypesRows],
+  );
+
+  useEffect(() => {
+    if (!isOffsiteEdit || offsiteEditHydrationToken === 0 || isLoadingChannelAdTypes) return;
+    if (offsiteEditBaseline !== null) return;
+
+    const normalizedPlacement = normalizePlacementAdByChannel(
+      placementAdByChannel,
+      values.channels ?? [],
+      templateConfigByCode,
+    );
+
+    if (normalizedPlacement !== placementAdByChannel) {
+      setPlacementAdByChannel(normalizedPlacement);
+      return;
+    }
+
+    setOffsiteEditBaseline(
+      buildOffsiteEditSnapshot({
+        name: values.name,
+        channels: values.channels,
+        createLeadForm,
+        cards: nativeCards,
+        selectedByTab: nativeSelectedByTab,
+        requiredOverrides: nativeRequiredOverrides,
+        constraintValues: nativeConstraintValues,
+        placementAdByChannel: normalizedPlacement,
+      }),
+    );
+  }, [
+    isOffsiteEdit,
+    offsiteEditHydrationToken,
+    isLoadingChannelAdTypes,
+    offsiteEditBaseline,
+    templateConfigByCode,
+    placementAdByChannel,
+    values.name,
+    values.channels,
+    createLeadForm,
+    nativeCards,
+    nativeSelectedByTab,
+    nativeRequiredOverrides,
+    nativeConstraintValues,
+  ]);
+
+  const currentOffsiteEditSnapshot = useMemo(() => {
+    if (!isOffsiteEdit) return null;
+    return buildOffsiteEditSnapshot({
+      name: values.name,
+      channels: values.channels,
+      createLeadForm,
+      cards: nativeCards,
+      selectedByTab: nativeSelectedByTab,
+      requiredOverrides: nativeRequiredOverrides,
+      constraintValues: nativeConstraintValues,
+      placementAdByChannel,
+    });
+  }, [
+    isOffsiteEdit,
+    values.name,
+    values.channels,
+    createLeadForm,
+    nativeCards,
+    nativeSelectedByTab,
+    nativeRequiredOverrides,
+    nativeConstraintValues,
+    placementAdByChannel,
+  ]);
+
+  const offsiteEditHasPendingChanges =
+    isOffsiteEdit &&
+    offsiteEditBaseline != null &&
+    currentOffsiteEditSnapshot != null &&
+    !offsiteEditSnapshotsEqual(currentOffsiteEditSnapshot, offsiteEditBaseline);
+
+  const submitDisabled =
+    !isValid ||
+    (isOffsiteMode && !isNativeConfigValid) ||
+    (!isOffsiteMode && !dirty) ||
+    (isOffsiteMode && !isOffsiteEdit && !dirty) ||
+    (isOffsiteEdit && (offsiteEditBaseline === null || !offsiteEditHasPendingChanges));
+  const submitTooltip = isOffsiteMode && !isNativeConfigValid ? 'Add at least one variable to every tab' : undefined;
 
   return (
     <form className={styles.container} onSubmit={handleSubmit}>
@@ -456,106 +764,79 @@ const TemplateForm: NextPageWithLayout = () => {
               variant="primary"
               size="small"
               type="submit"
-              disabled={!isValid || !dirty}
+              disabled={submitDisabled}
               label={templateId ? 'Save Changes' : 'Submit'}
               data-testid={templateId ? 'creative-save-button' : 'creative-submit-button'}
+              title={submitTooltip}
             />
           </div>
         )}
       />
       <div className={styles.form_body}>
-        <div className={styles.template_details}>
-          <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-            Template Details
-          </Typography>
-          <Field label="Template Name" required errorMessage={touched.name && errors.name}>
-            <CarterInput
-              name="name"
-              value={values.name}
-              placeholder="Enter a name for template"
-              onChange={handleChange}
-              data-testid="creative-name-input"
-            />
-          </Field>
-        </div>
         {enableDestinationSelection && (
           <CampaignDestinationSection
             value={campaignDestination}
             onChange={setCampaignDestination}
             section="Template"
             label="Template"
+            onChangeName={handleChange}
+            values={offsiteForm.values as TemplateFormType}
+            errors={offsiteForm.errors as Record<string, string>}
+            touched={offsiteForm.touched as Record<string, boolean>}
           />
         )}
-        <div className={styles.template_configurations}>
-          <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-            Template Configuration
-          </Typography>
-          {campaignDestination === PlatformScope.OffSite ? (
+
+        {campaignDestination === PlatformScope.OffSite && (!!templateId || !enableDestinationSelection) ? (
+          <div className={styles.template_configurations}>
+            <FormHeaderSnippet
+              icon={<BookUser size={20} />}
+              title="Template details"
+              subTitle="Identify this template in the library"
+              borderBottom
+              noPadding={false}
+            />
             <div className={styles.row_wrapper}>
               <div className={styles.configurations}>
-                {channelsList.length > 0 && (
-                  <Field label="Channels" required errorMessage={touched.channels && errors.channels}>
-                    <div className={styles.channels_grid}>
-                      {channelsList?.map(channel => {
-                        const channelCode = channel?.channelCode;
-                        if (!channelCode) return null;
-                        const isSelected = values.channels?.map(el => el?.code).includes(channelCode as ChannelCode);
-                        return (
-                          <button
-                            type="button"
-                            key={channelCode}
-                            className={`${styles.channel_card} ${isSelected ? styles.selected : ''}`}
-                            onClick={() => {
-                              const currentChannels = values.channels || [];
-
-                              const isCurrentlySelected = currentChannels
-                                .map(el => el?.code)
-                                .includes(channelCode as ChannelCode);
-                              const newChannels = isCurrentlySelected
-                                ? currentChannels.filter(c => c.code !== channelCode)
-                                : [
-                                    ...currentChannels,
-                                    {
-                                      code: channelCode as ChannelCode,
-                                      id: channel.channelCode || channelCode,
-                                      logoUrl: channel.logoUrl || '',
-                                      name: channel.channelName || '',
-                                      seatIds: channel.seats,
-                                    },
-                                  ];
-                              setFieldValue('channels', newChannels);
-                            }}
-                            data-testid={`channel-card-${channelCode}`}
-                          >
-                            <div className={styles.channel_content}>
-                              {channel.logoUrl && (
-                                <img
-                                  src={channel.logoUrl}
-                                  alt={channel.channelName || 'Channel'}
-                                  className={styles.channel_logo}
-                                />
-                              )}
-                              <Typography variant="body-semibold" color={carterColors['text-800']}>
-                                {channel.channelName}
-                              </Typography>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </Field>
-                )}
-
-                <Field label="Variables to include in your template" required errorMessage={errors.iabVariables}>
-                  <TabularAutocomplete
-                    options={(iabVariables ?? []).filter((v): v is TIabVariable => v !== null)}
-                    columns={iabVariableColumns}
-                    selectedOptions={values.iabVariables || []}
-                    enableRowSelection
-                    mode="multiple"
-                    onSelectionChange={items => setFieldValue('iabVariables', items)}
+                <Field label="Template Name" required errorMessage={touched.name && errors.name}>
+                  <CarterInput
+                    name="name"
+                    value={values.name}
+                    placeholder="Enter name for this template"
+                    onChange={handleChange}
+                    data-testid="creative-name-input"
                   />
                 </Field>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        <div className={styles.template_configurations}>
+          <FormHeaderSnippet
+            icon={<BookUser size={20} />}
+            title="Channels & Placements"
+            subTitle="Select channels, then pick which Native placements this template applies to"
+            borderBottom
+            noPadding={false}
+          />
+          {campaignDestination === PlatformScope.OffSite ? (
+            <div>
+              <div className={styles.row_wrapper}>
+                <div className={styles.configurations}>
+                  <OffsiteTemplateConfiguration
+                    channels={values.channels ?? []}
+                    onChannelsChange={next => setFieldValue('channels', next)}
+                    channelsError={
+                      submitCount > 0 && errors.channels
+                        ? typeof errors.channels === 'string'
+                          ? errors.channels
+                          : 'Please select at least one channel'
+                        : undefined
+                    }
+                    placementAdByChannel={placementAdByChannel}
+                    onPlacementAdByChannelChange={setPlacementAdByChannel}
+                  />
+                </div>
               </div>
             </div>
           ) : (
@@ -594,9 +875,12 @@ const TemplateForm: NextPageWithLayout = () => {
                   RightComponent={() => (
                     <Button
                       variant="text-only"
-                      label="Create New Variable"
+                      label="Create Template Variable"
                       size="small"
-                      onClick={() => setIsDrawerVisible(true)}
+                      onClick={() => {
+                        setDrawerMode('onsite');
+                        setIsDrawerVisible(true);
+                      }}
                     />
                   )}
                   errorMessage={errors.variables}
@@ -632,14 +916,106 @@ const TemplateForm: NextPageWithLayout = () => {
             </div>
           )}
         </div>
+        {campaignDestination === PlatformScope.OffSite ? (
+          <div className={styles.template_configurations}>
+            <FormHeaderSnippet
+              icon={<BookUser size={20} />}
+              title="Template Configuration"
+              subTitle="Set Variables for your Native Ad Template"
+              borderBottom
+              noPadding={false}
+              ActionComponent={
+                <div className={styles.configuration_header_actions}>
+                  <CarterSwitch
+                    id="template-create-lead-form"
+                    label="Create Lead Form"
+                    checked={createLeadForm}
+                    size="small"
+                    onChange={({ target }) => setCreateLeadForm(target.checked)}
+                  />
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    label="Add Native Variable"
+                    icon={<PlusIcon />}
+                    iconPosition="left"
+                    type="button"
+                    onClick={() => {
+                      setDrawerMode('offsite-native');
+                      setIsDrawerVisible(true);
+                    }}
+                  />
+                </div>
+              }
+            />
+            <div className={styles.native_template_configuration_body}>
+              <NativeTemplateVariableConfiguration
+                createLeadForm={createLeadForm}
+                iabVariables={nativeIabCatalog}
+                constraintDefinitions={constraintDefinitions ?? []}
+                constraintValues={nativeConstraintValues}
+                requiredOverrides={nativeRequiredOverrides}
+                activeTab={nativeActiveTabKey}
+                selectedByTab={nativeSelectedByTab}
+                cards={nativeCards}
+                emptyTabKeys={emptyTabKeys}
+                onCardsChange={setNativeCards}
+                onActiveTabChange={setNativeActiveTabKey}
+                onSelectedByTabChange={setNativeSelectedByTab}
+                onConstraintValuesChange={setNativeConstraintValues}
+                onRequiredOverridesChange={setNativeRequiredOverrides}
+              />
+            </div>
+          </div>
+        ) : null}
       </div>
-      <Drawer open={isDrawerVisible} anchor="right" onClose={handleDrawerClose}>
-        <VariableForm onClose={handleDrawerClose} onAssetAdd={handleAssetAdd} />
-      </Drawer>
+      <CarterDrawer
+        open={isDrawerVisible}
+        anchor="right"
+        onClose={handleDrawerClose}
+        drawerProps={{
+          sx: {
+            // Higher specificity than CarterDrawerRoot `& .MuiDrawer-paper`
+            '&.MuiDrawer-root .MuiDrawer-paper': templateVariableDrawerPaperSx,
+          },
+        }}
+        headerProps={{
+          title: drawerMode === 'offsite-native' ? 'Add Native Variable' : 'Create Template Variable',
+        }}
+      >
+        {drawerMode === 'offsite-native' ? (
+          <OffsiteNativeVariableForm
+            key={createLeadForm && nativeActiveTabKey === 'lead' ? 'lead' : 'general'}
+            defaultVariableGroup={
+              createLeadForm && nativeActiveTabKey === 'lead' ? IabVariableCategory.Lead : IabVariableCategory.General
+            }
+            onClose={handleDrawerClose}
+            onCreateOffsiteVariable={handleCreateOffsiteVariable}
+          />
+        ) : (
+          <OnsiteTemplateVariableForm onClose={handleDrawerClose} onAssetAdd={handleAssetAdd} />
+        )}
+      </CarterDrawer>
     </form>
   );
 };
 
 TemplateForm.getLayout = page => <InternalLayout head={{ title: 'Template Form' }}>{page}</InternalLayout>;
+
+const templateVariableDrawerPaperSx = {
+  zIndex: 1300,
+  borderRadius: 2,
+  mx: 2,
+  mt: 2,
+  mb: 2,
+  width: '576px !important',
+  maxWidth: '576px !important',
+  height: 'calc(100vh - 32px)',
+  maxHeight: 'calc(100vh - 32px)',
+  overflow: 'hidden',
+  display: 'flex',
+  flexDirection: 'column',
+  boxSizing: 'border-box',
+};
 
 export default TemplateForm;

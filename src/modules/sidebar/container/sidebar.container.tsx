@@ -27,6 +27,8 @@ const SidebarComponent: React.FC = () => {
   const handleItemClick = (item: any) => {
     if (item.link === ROUTES.INSIGHTS && item.subCategories && item.subCategories.length > 0) {
       router.push(`${ROUTES.INSIGHTS}/${item.subCategories[0].id}`);
+    } else if (item.link === ROUTES.SOCIAL_CAMPAIGNS.BASE) {
+      router.replace({ pathname: ROUTES.SOCIAL_CAMPAIGNS.BASE, query: {} });
     } else {
       router.push(item.link);
     }

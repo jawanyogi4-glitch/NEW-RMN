@@ -19,6 +19,7 @@ import { useQueryHelper } from '@/common/query-helper.hook';
 import { createFilterManager } from '@/common/helpers/filter-helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from '../styles/ad-unit-table.module.scss';
 import { getAdUnitColumns } from '../helpers/inventory-column.helper';
 import AdItemDrawer from './ad-item-drawer.component';
@@ -81,7 +82,7 @@ const AdUnitTable = () => {
         platformId: platformId === 'all' ? null : platformId,
         status: boolStatus,
       },
-      sort: `${sortType}${sortBy}`,
+      sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
     });
   });
 
@@ -273,7 +274,7 @@ const AdUnitTable = () => {
       <div className={styles.queryContainer}>
         <div className={styles.queryFilterContainer}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-ad-units"
             name="name"
             placeholder="Search for Ad Unit"
             data-testid="inventory-search-adunit-input"

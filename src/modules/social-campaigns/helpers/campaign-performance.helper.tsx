@@ -84,7 +84,6 @@ const getPerformanceCards = (
     key: 'roas',
     title: CampaignPerformanceTitle.roas,
     value: numericHelper(performance?.roas?.currentTotalValue ?? '', {
-      append: '%',
       appendPosition: 'end',
       defaultValue: `${performance?.roas?.currentTotalValue ?? '0'}`,
     }),

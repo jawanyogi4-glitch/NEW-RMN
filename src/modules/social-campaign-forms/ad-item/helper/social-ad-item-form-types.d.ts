@@ -1,7 +1,21 @@
+export type AudienceSegmentOperator = 'AND' | 'OR';
+
+import type { InterestChannelMatchRow } from '@/modules/social-campaign-forms/common/unified-audience-selector/interest-profile-audience.helper';
+
+export type AudienceUiState = {
+  idealCustomerProfile: string;
+  interestAudienceActive: boolean;
+  /** In-market / purchase-intent toggle (UI-only until API exists) */
+  purchaseIntentEnabled: boolean;
+  segmentOperators: AudienceSegmentOperator[];
+  interestChannelMatches?: InterestChannelMatchRow[];
+};
+
 export type UnifiedAdItemFormInput = Partial<{
   adAccounts: Array<AdAccountInput>;
   adTypes: Array<string>;
   bidStrategy: string;
+  bidStrategyGoalValue: string;
   blockedApps: Array<string>;
   blockedCategories: Array<string>;
   blockedDomains: Array<string>;
@@ -9,7 +23,7 @@ export type UnifiedAdItemFormInput = Partial<{
   campaignId: string;
   categories: Array<string>;
   context: {
-    categories?: Array<string>;
+    categories?: Array<PageCategoryWithExact>;
     keywords?: Array<string>;
     matchType?: EnumMatchType;
     negativeKeywords?: Array<string>;
@@ -47,9 +61,10 @@ export type UnifiedAdItemFormInput = Partial<{
     id: number;
     name: string;
   }>;
+  audienceUi?: AudienceUiState;
+  audience?: UnifiedAdItemAudienceInput;
   useCategoriesForAudience: boolean;
-  requiresPreciseGeo: boolean;
-  respectsUsPrivacyOptout: boolean;
+  bidStrategyGoalValue?: number | string;
 }>;
 
 export type UnifiedAudienceTargetingOptionType =

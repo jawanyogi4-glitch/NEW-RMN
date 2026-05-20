@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import useSWR from 'swr';
 import { Campaign, Creative } from 'types';
 import { unionBy } from 'lodash';
@@ -25,7 +25,8 @@ const useCreativesExportData = ({
 }: UseCreativesExportDataProps) => {
   const creativeService = useMemo(() => new CreativeService(), []);
   const [creatives, setCreatives] = useState<Creative[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectAllLoading, setSelectAllLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState<string | undefined>(undefined);
   const [pagination, setPagination] = useState({
     pageNo: 1,
     pageSize: 40,
@@ -34,7 +35,7 @@ const useCreativesExportData = ({
   const { isLoading, isValidating, mutate, data } = useSWR(
     { key: 'creative-list', pagination, exportState, campaignIds, advertiserIds, selectedDate, searchQuery },
     payload => {
-      const { pagination, exportState, campaignIds, advertiserIds, selectedDate, searchQuery } = payload;
+      const { pagination, exportState, campaignIds, advertiserIds, selectedDate, searchQuery: search } = payload;
       const startDateFilter = selectedDate.startDate
         ? selectedDate.startDate.clone().startOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
         : undefined;
@@ -54,7 +55,7 @@ const useCreativesExportData = ({
           ...(advertiserIds?.length && {
             advertiserIds: advertiserIds?.map((item: AdvertiserDropDownItem) => item.value),
           }),
-          search: searchQuery,
+          search,
           startDateFilter,
           endDateFilter,
         },
@@ -100,9 +101,49 @@ const useCreativesExportData = ({
     });
   };
 
+  const fetchAllCreatives = useCallback(async (): Promise<Creative[]> => {
+    if (totalCount === 0) return [];
+    setSelectAllLoading(true);
+    try {
+      const startDateFilter = selectedDate.startDate
+        ? selectedDate.startDate.clone().startOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+        : undefined;
+      const endDateFilter = selectedDate.endDate
+        ? selectedDate.endDate.clone().endOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+        : undefined;
+      const response = await creativeService.getCreatives({
+        page: 1,
+        pageSize: totalCount,
+        filters: {
+          ...(campaignIds?.length && {
+            campaignIds: campaignIds?.map((item: Campaign) => String(item.id)),
+          }),
+          ...(exportState.filterCreativesByAdItems && {
+            adItemIds: exportState.selectedAdItems.map(data => data.id) as string[],
+          }),
+          ...(advertiserIds?.length && {
+            advertiserIds: advertiserIds?.map((item: AdvertiserDropDownItem) => item.value),
+          }),
+          ...(searchQuery && {
+            search: searchQuery,
+          }),
+          startDateFilter,
+          endDateFilter,
+        },
+      });
+      const allItems = (response?.content as Creative[]) || [];
+      return allItems;
+    } catch {
+      return creatives;
+    } finally {
+      setSelectAllLoading(false);
+    }
+  }, [totalCount, campaignIds, advertiserIds, selectedDate, searchQuery, exportState, creativeService, creatives]);
+
   return {
     creatives,
     loading: isLoading || isValidating,
+    selectAllLoading,
     totalCount,
     searchQuery: searchQuery,
     refetch: mutate,
@@ -111,6 +152,7 @@ const useCreativesExportData = ({
     handleCreativeSearchChange,
     handleCreativeScroll,
     removeFilter,
+    fetchAllCreatives,
   };
 };
 

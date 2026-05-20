@@ -73,15 +73,13 @@ export default class OffsiteChangeRequestService {
   }
 
   async getUnifiedCampaignHierarchy(
-    option: GetUnifiedCampaignHierarchyQueryVariables,
+    variables: GetUnifiedCampaignHierarchyQueryVariables,
     context?: AdvanceApolloContext,
   ): Promise<GetUnifiedCampaignHierarchyQuery['getUnifiedCampaignHierarchy'] | undefined> {
     try {
       const response = await GRAPHQL_CLIENT.query({
         query: GetUnifiedCampaignHierarchyDocument,
-        variables: {
-          id: option.id,
-        },
+        variables,
         context,
       });
       return response.data?.getUnifiedCampaignHierarchy;

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useRouter, NextRouter } from 'next/router';
+import { useRouter } from 'next/router';
 import useSWR from 'swr';
 import { Button, Typography, carterColors } from 'shyftlabs-dsl';
 import { Formik, useFormikContext } from 'formik';
@@ -18,13 +18,11 @@ import OffsiteAdItemEditForm from '../components/offsite-ad-item-edit-form.compo
 import { dspTranslationsToFormValues, formValuesToDspTranslations } from '../../helpers/dsp-translation-field.helper';
 
 interface FormHeaderProps {
-  router: NextRouter;
   adItemData: any;
   handleCancel: () => void;
-  campaignId: string;
 }
 
-const OffsiteAdItemFormHeader: React.FC<FormHeaderProps> = ({ router, adItemData, handleCancel, campaignId }) => {
+const OffsiteAdItemFormHeader: React.FC<FormHeaderProps> = ({ adItemData, handleCancel }) => {
   const { submitForm } = useFormikContext();
 
   return (
@@ -33,12 +31,7 @@ const OffsiteAdItemFormHeader: React.FC<FormHeaderProps> = ({ router, adItemData
         <Button
           className={styles.back_actions}
           variant="tertiary"
-          onClick={() =>
-            router.push({
-              pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${campaignId}`,
-              query: { tab: 'channel status' },
-            })
-          }
+          onClick={handleCancel}
           icon={<ChevronLeftIcon color={carterColors['brand-600']} />}
           iconPosition="left"
           size="small"
@@ -89,10 +82,11 @@ const EditOffsiteAdItemContent: NextPageWithLayout = () => {
 
       const hasSuccessfulEdit = editedAdItemResponse?.success;
 
-      if (hasSuccessfulEdit) {
+           if (hasSuccessfulEdit) {
         showAlert({ title: 'Ad Item Updated Successfully!', variant: 'success' });
         router.push({
           pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${campaignId}`,
+          query: { tab: 'channel status' },
         });
       } else {
         const errorMessage = editedAdItemResponse?.message || 'Failed to update ad item';
@@ -107,18 +101,14 @@ const EditOffsiteAdItemContent: NextPageWithLayout = () => {
   const handleCancel = () => {
     router.push({
       pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${campaignId}`,
+      query: { tab: 'channel status' },
     });
   };
 
   return (
     <Formik initialValues={initialValues} onSubmit={handleFormSubmit} enableReinitialize>
       <div className={styles.container}>
-        <OffsiteAdItemFormHeader
-          router={router}
-          adItemData={adItemData}
-          handleCancel={handleCancel}
-          campaignId={campaignId}
-        />
+        <OffsiteAdItemFormHeader adItemData={adItemData} handleCancel={handleCancel} />
         <OffsiteAdItemEditForm dspTranslations={dspTranslations} />
       </div>
     </Formik>

@@ -2,7 +2,6 @@ import { Button, carterColors, Typography } from 'shyftlabs-dsl';
 import { useMemo } from 'react';
 import { ArrowDownIcon, Loader2Icon } from 'lucide-react';
 import ChatAgentService from '@/services/chat-agent/chat-agent.service';
-import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import NoDataPlaceholder from '@/components/no-data-placeholder/no-data-placeholder.component';
 import { Skeleton } from '@/lib/material-ui';
 import { ChatThreadListType } from '@/modules/chat-agent/helper/chat-agent-helper';
@@ -57,11 +56,10 @@ const groupThreadsByDate = (threads: ChatThreadListType[]) => {
 
 const ChatPanelMessages: React.FC<TChatPanelMessages> = props => {
   const { onMinimize, onThreadSelect, refreshKey, onMenuItemClick } = props;
-  const { experimentalChatAPIConfigs } = useConfigs();
 
   const chatAgentService = useMemo(
-    () => new ChatAgentService(experimentalChatAPIConfigs?.baseUrl as string),
-    [experimentalChatAPIConfigs?.baseUrl],
+    () => new ChatAgentService(),
+    [],
   );
 
   // Use custom pagination hook for incremental loading

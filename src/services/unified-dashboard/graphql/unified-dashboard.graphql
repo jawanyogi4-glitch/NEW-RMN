@@ -1,6 +1,13 @@
-query RevenueGeneratedForEachChannel($campaignIds: [ID], $channelType: String, $startDate: String!, $endDate: String!) {
+query RevenueGeneratedForEachChannel(
+  $campaignIds: [ID]
+  $adItemId: ID
+  $channelType: String
+  $startDate: String!
+  $endDate: String!
+) {
   revenueGeneratedForEachChannel(
     campaignIds: $campaignIds
+    adItemId: $adItemId
     channelType: $channelType
     startDate: $startDate
     endDate: $endDate
@@ -19,14 +26,40 @@ query RevenueGeneratedForEachChannel($campaignIds: [ID], $channelType: String, $
   }
 }
 
-query CrossPlatformChannelPerformance(
+query SpendGeneratedForEachChannel(
   $campaignIds: [ID]
+  $adItemId: ID
   $channelType: String
   $startDate: String!
   $endDate: String!
 ) {
+  spendGeneratedForEachChannel(
+    campaignIds: $campaignIds
+    adItemId: $adItemId
+    channelType: $channelType
+    startDate: $startDate
+    endDate: $endDate
+  ) {
+    channelSpend {
+      summary {
+        name
+        weight
+        totalSpend
+      }
+    }
+  }
+}
+
+query CrossPlatformChannelPerformance(
+  $campaignIds: [ID]
+  $adItemId: ID
+  $channelType: String
+  $startDate: String
+  $endDate: String
+) {
   crossPlatformChannelPerformance(
     campaignIds: $campaignIds
+    adItemId: $adItemId
     channelType: $channelType
     startDate: $startDate
     endDate: $endDate

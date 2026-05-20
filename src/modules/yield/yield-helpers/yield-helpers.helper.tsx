@@ -103,7 +103,7 @@ export const getYieldSummaryOverview = (
       {
         title: 'eCPM',
         value: numericHelper(summary?.eCPM?.currentTotalValue ?? '', {
-          append: '%',
+          append: '$',
           appendPosition: 'end',
         }),
         periodValues: summary?.eCPM?.currentPeriodValues ?? [],

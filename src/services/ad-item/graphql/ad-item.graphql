@@ -105,10 +105,23 @@ fragment AdItemResult on AdItem {
   updatedAt
   targetingTimezone
   keywordType
-  keywords
-  excludedKeywords
   excludeKeywordType
-  pageCategories
+  keywordsResponse {
+    value
+    targetingSourceType
+  }
+  excludedKeywordsResponse {
+    value
+    targetingSourceType
+  }
+  pageCategoriesResponse {
+    value
+    targetingSourceType
+  }
+  pageCategoriesExactResponse {
+    value
+    targetingSourceType
+  }
   demographics {
     country
     state
@@ -151,7 +164,6 @@ fragment AdItemResult on AdItem {
   isConquest
   cohortMapping
   pageCategoryMapping
-  pageCategoriesExact
   platformsMapping
   dailyUpperLimitFlag
   dailyUpperLimitAmount
@@ -237,6 +249,7 @@ query AdItems($page: Int, $pageSize: Int, $sort: String, $filters: AdItemFilters
       underReview
       goalTarget
       bidType
+      goalType
       maxBidAmount
     }
   }
@@ -446,6 +459,10 @@ query GetAdItemEstimate($filter: AdItemEstimateFilter) {
       max
     }
     reach {
+      min
+      max
+    }
+    spend {
       min
       max
     }

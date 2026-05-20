@@ -23,15 +23,23 @@
     gap: 16px;
     .estimates_data {
       display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-start;
       padding-bottom: 8px;
       .entity {
         display: flex;
         flex-direction: column;
-        align-items: center;
+        align-items: flex-start;
         flex: 1;
         gap: 8px;
         .range_value {
           display: flex;
+          align-items: center;
+          .separator {
+           line-height: 24px;
+           margin: 0 2px;
+          }
           .numeric_value {
             color: $carter-text-900;
             font-weight: 600;

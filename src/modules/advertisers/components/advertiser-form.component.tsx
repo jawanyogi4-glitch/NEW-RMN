@@ -111,7 +111,7 @@ const AdvertiserForm = () => {
       ...values,
       parentCompanyId: values.parentCompanyId ?? '',
       ...(isRevenueSharingEnabled && {
-        publisherSharePerc: Number(values.publisherSharePerc) || null,
+        publisherSharePerc: Number(values.publisherSharePerc),
       }),
       type: values.type.map(item => item.value).join(', '),
     };
@@ -278,7 +278,7 @@ const AdvertiserForm = () => {
             id="customId"
             type="text"
             labelProps={{
-              label: 'Custom Advertiser Id (Optional)',
+              label: 'Custom Advertiser Id',
             }}
             error={Boolean(touched.customId && !!errors.customId)}
             placeholder="Custom"

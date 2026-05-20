@@ -3,23 +3,20 @@ import useSWR from 'swr';
 import { useMemo, useState } from 'react';
 import { Creative, CreativeSizeType, Maybe, WarningType } from 'types';
 import { Skeleton } from '@/lib/material-ui';
-import ROUTES from '@/common/routes';
 import { useCampaignNavHelper, useCreativeHelper } from '@/modules/campaign/helpers/campaign-navigation.helper';
-import { convertToTitleCase, toTitleCase } from '@/common/helpers';
+import { toTitleCase } from '@/common/helpers';
 import CreativeService from '@/services/creative/creative.service';
 import { CloseIcon } from '@/lib/icons';
 import PageHeader from '@/components/page-header/page-header.component';
-import { AD_ITEM_SIZE, AdItemWarnings, DATE_FORMAT } from '@/common/constants';
+import { AdItemWarnings, AI_TOOLTIP_TITLE } from '@/common/constants';
 import Hyperlink from '@/components/hyperlink/hyperlink.component';
 import FieldItem from '@/components/field-item/field-item.component';
 import CreativePreview from '@/components/creative-preview/creative-preview.component';
 import WarningBar from '@/components/warning-bar/warning-bar.component';
-import DateTime from '@/components/data-grid/date-time/date-time.component';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
-import { useCreativeActionsHelper } from '@/modules/campaign-forms/creative/helper/creative-actons.helper';
-import { toTitle } from '@/layouts/details-page-layout/helper/chart-plotter.helper';
 import ProductCardCompact from '@/components/product-card-compact/product-card-compact.component';
+import { useCreativeDetailsDrawerHelper } from '../helper/use-creative-details-drawer.hook';
 import styles from '../styles/creative-details-drawer.module.scss';
 
 interface ICreativeDetailsDrawer {
@@ -51,173 +48,19 @@ const CreativeDetailsDrawer: React.FC<ICreativeDetailsDrawer> = props => {
 
   const creative = (data?.data?.creativeById as Creative) ?? {};
 
-  const creativeInfo = useMemo(() => {
-    if (!creative) {
-      return [];
-    }
-    const creativeData: Array<{ label: string; value: any }> = [
-      {
-        label: 'Name',
-        value: creative.name,
-      },
-      {
-        label: 'Creative Type',
-        value: convertToTitleCase(creative.sizeType ?? ''),
-      },
-      {
-        label: 'Creative Size',
-        value:
-          creative.sizeType !== CreativeSizeType.Display
-            ? AD_ITEM_SIZE[creative.adSize as keyof typeof AD_ITEM_SIZE]
-            : `${creative.adSize}`,
-      },
-      {
-        label: 'Alt Text',
-        value: creative.alternateText || '--',
-      },
-      {
-        label: 'Comments',
-        value: creative.comments || '--',
-      },
-      {
-        label: 'Start Date',
-        value: (
-          <DateTime
-            date={creative?.startDate}
-            hideTime
-            dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-            dateStyle={{ fontWeight: 'Semibold', color: carterColors['text-900'] }}
-          />
-        ),
-      },
-      {
-        label: 'End Date',
-        value: (
-          <DateTime
-            date={creative?.endDate}
-            roundOff
-            hideTime
-            dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-            dateStyle={{ fontWeight: 'Semibold', color: carterColors['text-900'] }}
-          />
-        ),
-      },
-    ];
-    const templateURL = `${ROUTES.CREATIVE.EDIT_TEMPLATE}/${creative?.templateId}`;
-    creativeData.push({
-      label: 'Template ID',
-      value: creative?.templateId ? <Hyperlink label={creative?.templateId} url={templateURL} /> : 'N/A',
-    });
-
-    if (Number(creative.variable?.length) > 0) {
-      creative.variable?.forEach(el => {
-        creativeData.push({
-          label: convertToTitleCase(el.name || el.placeholder),
-          value: (
-            <Typography variant="body-semibold" color={carterColors['text-900']} trimLength={25}>
-              {el.value || '--'}
-            </Typography>
-          ),
-        });
-      });
-    }
-    return creativeData;
-  }, [creative]);
-
-  const creativeCompanionInfo = useMemo(() => {
-    if (!creative || !creative?.companionAd) {
-      return [];
-    }
-    const creativeCompanionData: Array<{ label: string; value: any }> = [
-      {
-        label: 'Companion Ad Type',
-        value: convertToTitleCase(creative.companionAdType ?? ''),
-      },
-    ];
-
-    let variables: Array<{ label: string; value: any }> = [];
-
-    if (creative.companionMetadata) {
-      Object.entries(creative.companionMetadata)?.forEach(([key, value]: any) => {
-        if (key === 'htmlContent' || key === 'templateContent') {
-          return;
-        }
-        if (key === 'variable') {
-          if (value && Array.isArray(value)) {
-            variables =
-              value.map(item => ({
-                label: item.name || item.placeholder,
-                value: (
-                  <Typography variant="body-semibold" color={carterColors['text-900']} trimLength={25}>
-                    {item.value || '--'}
-                  </Typography>
-                ),
-              })) ?? [];
-          }
-          return;
-        }
-        if (key === 'clickThroughUrl' && value) {
-          let ctValue = value;
-          if (!ctValue.startsWith('https://') && !ctValue.startsWith('http://')) {
-            ctValue = `https://${ctValue}`;
-          }
-          creativeCompanionData.push({
-            label: toTitle(key),
-            value: ctValue ? (
-              <Hyperlink label={ctValue} className={styles.link_container} url={ctValue} target="_blank" />
-            ) : (
-              '--'
-            ),
-          });
-          return;
-        }
-        creativeCompanionData.push({
-          label: toTitle(key),
-          value: value || '--',
-        });
-      });
-    }
-
-    if (variables.length > 0) {
-      const templateNameIndex = creativeCompanionData?.findIndex(item => item.label === 'Template Name');
-      if (templateNameIndex !== -1) {
-        creativeCompanionData.splice(templateNameIndex + 1, 0, ...variables);
-      }
-    }
-
-    return creativeCompanionData;
-  }, [creative]);
-
-  const isCompanionAd = creative?.companionAd && creative?.sizeType === CreativeSizeType.Video;
-
-  const isNativeAd = [CreativeSizeType.NativeFixed, CreativeSizeType.NativeDynamic].includes(
-    creative?.sizeType as CreativeSizeType,
-  );
-
-  const isCompanionNativeAd = [CreativeSizeType.NativeFixed, CreativeSizeType.NativeDynamic].includes(
-    creative?.companionAdType as CreativeSizeType,
-  );
-
-  const { canEditCreative, canViewCreative } = useCreativeActionsHelper(creative);
-
-  const { exact: pageCategoryExact, broad: pageCategoryBroad } = creative.pageCategoryMapping?.reduce(
-    (acc, item) => {
-      const key = item.isPageCategoryExact ? 'exact' : 'broad';
-      return { ...acc, [key]: acc[key].concat(`${item.id} - ${item.name}`) };
-    },
-    { exact: [], broad: [] },
-  ) ?? { exact: [], broad: [] };
-
-  const getChipLabel = (item: string | null) => (
-    <Typography color={carterColors['brand-700']} trimLength={30}>
-      {item}
-    </Typography>
-  );
-
-  let { clickThroughUrl } = creative;
-  if (clickThroughUrl && !clickThroughUrl.startsWith('https://') && !clickThroughUrl.startsWith('http://')) {
-    clickThroughUrl = `https://${clickThroughUrl}`;
-  }
+  const {
+    creativeInfo,
+    creativeCompanionInfo,
+    isCompanionAd,
+    isNativeAd,
+    isCompanionNativeAd,
+    pageCategoryExact,
+    pageCategoryBroad,
+    targetingChipsCommonProps,
+    clickThroughUrl,
+    canEditCreative,
+    canViewCreative,
+  } = useCreativeDetailsDrawerHelper(creative);
 
   return (
     <div className={styles.container}>
@@ -303,21 +146,21 @@ const CreativeDetailsDrawer: React.FC<ICreativeDetailsDrawer> = props => {
                   <FieldItem
                     label="Exact Matching"
                     value={
-                      Number(pageCategoryExact?.length) > 0 ? (
-                        <Chips options={pageCategoryExact} getLabel={getChipLabel} />
-                      ) : (
-                        '--'
-                      )
+                      <Chips
+                        options={pageCategoryExact ?? []}
+                        aiTooltipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
+                        {...targetingChipsCommonProps}
+                      />
                     }
                   />
                   <FieldItem
                     label="Broad Matching"
                     value={
-                      Number(pageCategoryBroad?.length) > 0 ? (
-                        <Chips options={pageCategoryBroad} getLabel={getChipLabel} />
-                      ) : (
-                        '--'
-                      )
+                      <Chips
+                        options={pageCategoryBroad ?? []}
+                        aiTooltipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
+                        {...targetingChipsCommonProps}
+                      />
                     }
                   />
                 </div>
@@ -330,11 +173,11 @@ const CreativeDetailsDrawer: React.FC<ICreativeDetailsDrawer> = props => {
                         : 'Not Selected (Positive Match)'
                     }
                     value={
-                      Number(creative.keywords?.length) > 0 ? (
-                        <Chips options={creative.keywords ?? []} getLabel={getChipLabel} />
-                      ) : (
-                        '--'
-                      )
+                      <Chips
+                        options={creative.keywordsResponse ?? []}
+                        aiTooltipTitle={AI_TOOLTIP_TITLE.KEYWORD}
+                        {...targetingChipsCommonProps}
+                      />
                     }
                   />
                   <FieldItem
@@ -346,11 +189,11 @@ const CreativeDetailsDrawer: React.FC<ICreativeDetailsDrawer> = props => {
                         : 'Negative Match'
                     }
                     value={
-                      Number(creative.excludedKeywords?.length) > 0 ? (
-                        <Chips options={creative.excludedKeywords ?? []} getLabel={getChipLabel} />
-                      ) : (
-                        '--'
-                      )
+                      <Chips
+                        options={creative.excludedKeywordsResponse ?? []}
+                        aiTooltipTitle={AI_TOOLTIP_TITLE.KEYWORD}
+                        {...targetingChipsCommonProps}
+                      />
                     }
                   />
                 </div>
@@ -363,7 +206,7 @@ const CreativeDetailsDrawer: React.FC<ICreativeDetailsDrawer> = props => {
         <div className={styles.warnings_container}>
           {creativeWarnings.map(item => (
             <WarningBar
-              label={item ? AdItemWarnings[item as WarningType] : ''}
+              label={item ? AdItemWarnings[item] : ''}
               key={item}
               onCloseClick={() => setCreativeWarnings(prev => prev.filter(prevItem => prevItem !== item))}
             />

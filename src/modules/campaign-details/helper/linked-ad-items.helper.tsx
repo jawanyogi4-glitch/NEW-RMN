@@ -1,5 +1,5 @@
 import { carterColors, Chip, ColumnDef, createColumnHelper, StatusChip, Typography } from 'shyftlabs-dsl';
-import { AdItem, AdItemType, StatusType } from 'types';
+import { AdItem, AdItemType, GoalType, StatusType } from 'types';
 import { AD_ITEM_SIZE, DATE_FORMAT, DYNAMIC_APPROVAL_TOOLTIP } from '@/common/constants';
 import {
   formatNumberWithSuffix,
@@ -7,7 +7,7 @@ import {
   getCompletedRemainingDays,
   toTitleCase,
 } from '@/common/helpers';
-import { AD_PRIORITY } from '@/common/picker-options';
+import { AD_PRIORITY, GOAL_OPTIONS } from '@/common/picker-options';
 import ROUTES from '@/common/routes';
 import DataTracker from '@/components/data-grid/data-tracker/data-tracker.component';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
@@ -135,10 +135,10 @@ export const getLinkedAdItemColumns = (options: TLinkedAdItemColumns) => {
   }
 
   columns.push(
-    columnHelper.accessor('bidType', {
+    columnHelper.accessor('goalType', {
       header: 'Bidding Strategy',
       enableSorting: true,
-      cell: ({ getValue }) => <Typography>{toTitleCase(getValue())}</Typography>,
+      cell: ({ getValue }) => <Typography>{GOAL_OPTIONS[getValue() as GoalType].label}</Typography>,
     }),
     columnHelper.accessor('maxBidAmount', {
       header: () => <RoundingTooltip>Max Bid Amount</RoundingTooltip>,

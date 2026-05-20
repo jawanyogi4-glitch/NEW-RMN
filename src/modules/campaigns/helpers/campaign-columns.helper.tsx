@@ -1,5 +1,5 @@
 import { carterColors, Chip, ColumnDef, createColumnHelper, StatusChip, Typography } from 'shyftlabs-dsl';
-import { AdItem, AdItemType, Campaign, StatusType } from 'types';
+import { AdItem, AdItemType, Campaign, GoalType, StatusType } from 'types';
 import ROUTES from '@/common/routes';
 import { LabelToolTip, RoundingTooltip } from '@/components/tooltip';
 import {
@@ -16,7 +16,7 @@ import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { AD_ITEM_SIZE, DATE_FORMAT, DYNAMIC_APPROVAL_TOOLTIP } from '@/common/constants';
 import MoreMenu from '@/components/menu/menu.component';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
-import { AD_PRIORITY } from '@/common/picker-options';
+import { AD_PRIORITY, GOAL_OPTIONS } from '@/common/picker-options';
 import { getAdItemOptions } from '@/modules/campaign/helpers/campaign-navigation.helper';
 import { DatabaseZapIcon } from '@/lib/icons';
 
@@ -390,10 +390,10 @@ export const getAdItemColumns = (options: TGetAdItemColumns) => {
   }
 
   columns.push(
-    columnHelper.accessor('bidType', {
+    columnHelper.accessor('goalType', {
       header: 'Bidding Strategy',
       enableSorting: true,
-      cell: ({ getValue }) => <Typography>{toTitleCase(getValue())}</Typography>,
+      cell: ({ getValue }) => <Typography>{GOAL_OPTIONS[getValue() as GoalType].label}</Typography>,
     }),
     columnHelper.accessor('maxBidAmount', {
       header: () => <RoundingTooltip>Max Bid Amount</RoundingTooltip>,

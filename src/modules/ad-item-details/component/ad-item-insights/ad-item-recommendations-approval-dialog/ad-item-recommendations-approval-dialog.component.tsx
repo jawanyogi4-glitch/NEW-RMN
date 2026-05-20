@@ -209,7 +209,7 @@ export const AdItemRecommendationsApprovalDialog: React.FC<InsightsApprovalDialo
             </div>
           ) : (
             <div className={styles.recommended_header_container}>
-              <Typography variant="body-large-semibold">{`Suggested Optimizations (${localRecommendations.length})`}</Typography>
+              <Typography variant="body-large-semibold">{`Suggested Optimisations (${localRecommendations.length})`}</Typography>
               {!isNotActionable && (
                 <div>
                   <CheckBox

@@ -34,6 +34,7 @@ export const WalletTabs = {
   TEAMS: 'Teams',
   ARCHIVED: 'Archived Wallets',
   WALLET: 'Wallet',
+  INVOICES: 'Invoices',
 };
 
 export const AudienceTabs = {
@@ -44,6 +45,7 @@ export const AudienceTabs = {
 export const WalletDetailsTabs = {
   TRANSACTIONS: 'Transactions',
   AD_ITEMS: 'Ad Items',
+  LEDGER: 'Ledger',
   LINKED: 'Linked Teams',
   SHARED_WALLET: 'Shared Wallet',
 };
@@ -56,21 +58,19 @@ export const WalletTabTitle = (tab: string) => {
         buttonLabel: 'New Team',
         route: ROUTES.WALLET.ADD_TEAM,
       };
-      break;
     case 'archived+wallets':
-      return {
-        title: 'Archived Wallets',
-        buttonLabel: '',
-        route: '',
-      };
-      break;
     case 'archived wallets':
       return {
         title: 'Archived Wallets',
         buttonLabel: '',
         route: '',
       };
-      break;
+    case 'invoices':
+      return {
+        title: 'Invoices',
+        buttonLabel: '',
+        route: '',
+      };
     default:
       return {
         title: 'Wallet Management',

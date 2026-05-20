@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import isEqual from 'lodash/isEqual';
 import { UnifiedCreativeInput } from 'types';
 import router, { useRouter } from 'next/router';
 import { Button } from 'shyftlabs-dsl';
@@ -12,8 +13,9 @@ import { OffsiteStepsConfigInitialValue } from '@/layouts/offsite-form-layout/he
 import ROUTES from '@/common/routes';
 import CampaignDetailsProvider from '../../contexts/campaign-details.provider';
 import AdItemDetailsProvider, { useAdItemDetails } from '../../contexts/ad-item-details.provider';
+import { sanitizePlacementAssetsForGraphQL } from '../../helpers/unified-creative-form.helper';
 import { CreativeFormProvider } from '../context/creative-form.provider';
-import SocialCreativeForm from '../components/forms/social-creative-form.component';
+import UnifiedCreativeForm from '../components/unified-creative-form/unified-creative-form.component';
 
 const EditSocialCreativeContainer: NextPageWithLayout = () => {
   const creativeService = useMemo(() => new UnifiedCreativeService(), []);
@@ -22,23 +24,21 @@ const EditSocialCreativeContainer: NextPageWithLayout = () => {
 
   const handleFormSubmit = async (creative: UnifiedCreativeInput) => {
     try {
-      const { carouselCards } = creative;
-      const updatedCarouselCards = carouselCards?.map(item => {
-        return {
-          description: item?.description,
-          destinationUrl: item?.destinationUrl,
-          callToAction: item?.callToAction,
-          displayOrder: item?.displayOrder,
-          headline: item?.headline,
-        };
-      });
-      const creativeResponse = await creativeService.updateUnifiedCreative({
-        id: query?.creativeId as string,
-        creative: {
-          ...creative,
-          carouselCards: updatedCarouselCards,
-        },
-      });
+      const { placementAssets, ...creativeRest } = creative;
+      const isNativeCardsMode = (creative.nativeCards ?? []).some(card => Boolean(card?.nativeCardConfig));
+      const creativePayload = {
+        ...creativeRest,
+        placementAssets: sanitizePlacementAssetsForGraphQL(placementAssets),
+      };
+      const creativeResponse = isNativeCardsMode
+        ? await creativeService.updateNativeUnifiedCreative({
+            id: query?.creativeId as string,
+            creative: creativePayload,
+          })
+        : await creativeService.updateUnifiedCreative({
+            id: query?.creativeId as string,
+            creative: creativePayload,
+          });
       const hasSuccessfulCreation = creativeResponse?.id;
 
       if (hasSuccessfulCreation) {
@@ -93,34 +93,39 @@ const EditSocialCreativeContainer: NextPageWithLayout = () => {
 
   return (
     <CreativeFormProvider onSubmit={handleFormSubmit}>
-      {({ isValid, dirty }) => (
-        <OffsiteFormLayout
-          backTitle="Edit Creative"
-          offsiteStepsConfig={OffsiteStepsConfigInitialValue(router.pathname, {
-            campaignId: adItem?.campaignId as string,
-            adItemId: adItem?.id as string,
-            creativeId: query?.creativeId as string,
-            step: router.query.step as string,
-          })}
-          pageTitle={adItem?.campaignName ?? ''}
-          handleSubStepClick={handleSubStepClick}
-          ActionComponent={() => (
-            <>
-              <Button
-                size="small"
-                variant="text-only"
-                label="Discard"
-                onClick={() => {
-                  router.back();
-                }}
-              />
-              <Button size="small" label="Submit Changes" disabled={!isValid || !dirty} type="submit" />
-            </>
-          )}
-        >
-          <SocialCreativeForm />
-        </OffsiteFormLayout>
-      )}
+      {({ isValid, values, initialValues }) => {
+        const { generatePlacements: _v, ...restValues } = values as any;
+        const { generatePlacements: _i, ...restInitial } = initialValues as any;
+        const isFormDirty = !isEqual(restValues, restInitial);
+        return (
+          <OffsiteFormLayout
+            backTitle="Edit Creative"
+            offsiteStepsConfig={OffsiteStepsConfigInitialValue(router.pathname, {
+              campaignId: adItem?.campaignId as string,
+              adItemId: adItem?.id as string,
+              creativeId: query?.creativeId as string,
+              step: router.query.step as string,
+            })}
+            pageTitle={adItem?.campaignName ?? ''}
+            handleSubStepClick={handleSubStepClick}
+            ActionComponent={() => (
+              <>
+                <Button
+                  size="small"
+                  variant="text-only"
+                  label="Discard"
+                  onClick={() => {
+                    router.back();
+                  }}
+                />
+                <Button size="small" label="Submit Changes" disabled={!isValid || !isFormDirty} type="submit" />
+              </>
+            )}
+          >
+            <UnifiedCreativeForm />
+          </OffsiteFormLayout>
+        );
+      }}
     </CreativeFormProvider>
   );
 };

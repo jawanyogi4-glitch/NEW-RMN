@@ -256,7 +256,7 @@ const CohortListingComponent = () => {
           <div className={styles.filters}>
             <div className={styles.left_filters}>
               <SearchInput
-                key={`search-${router.asPath}`}
+                key="search-cohort"
                 data-testid="search-cohort"
                 placeholder="Search for audiences"
                 debounceTime={1000}

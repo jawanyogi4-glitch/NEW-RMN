@@ -1,0 +1,36 @@
+.container {
+  background-color: $white-100;
+  border-radius: 6px;
+  border: 1px solid $carter-grey-300;
+  box-shadow: 14px 17px 6px 0 rgba(174, 187, 193, 0), 9px 11px 6px 0 rgba(174, 187, 193, 0.01),
+    5px 6px 5px 0 rgba(174, 187, 193, 0.05), 2px 3px 4px 0 rgba(174, 187, 193, 0.09),
+    1px 1px 2px 0 rgba(174, 187, 193, 0.1);
+}
+
+.header_actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.add_remove_button {
+  border-radius: 10%;
+
+  &[data-active='true'] {
+    background: $carter-red-200;
+    color: $carter-red-500;
+  }
+}
+
+.body {
+  padding: 0;
+  background-color: $white-100;
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.4s ease, transform 0.4s ease, padding 0.4s ease;
+  opacity: 0;
+  transform: translateY(-5px);
+
+  &[data-expanded='true'] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

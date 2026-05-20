@@ -23,7 +23,7 @@ import MediaLibraryImportDrawerContainer from './media-library-import.container'
 const Creatives: NextPageWithLayout = () => {
   const router = useRouter();
   const { permission } = useUser();
-  const { enableMediaLibrary } = useFeatureFlag();
+  const { enableMediaLibrary, enableSocialCampaign } = useFeatureFlag();
   const { platformScope } = useAccountFeatures();
   const { currentTab, handleTabChange } = useTabChangeHelper();
 
@@ -56,6 +56,9 @@ const Creatives: NextPageWithLayout = () => {
   const hasTemplateEditAccess = permission?.CREATIVE_TEMPLATE.fullAccess;
   const hasTemplateViewAccess = permission?.CREATIVE_TEMPLATE.viewAccess;
 
+  /** Same pattern as Off-site Cohorts in `audiences.container.tsx`. */
+  const hasSocialCampaignAccess = enableSocialCampaign && !permission?.OFFSITE_CAMPAIGNS.noAccess;
+
   const tabs = useMemo(() => {
     const baseTabs: Array<CarterTabType> = [];
     if (platformScope.onsite) {
@@ -72,7 +75,7 @@ const Creatives: NextPageWithLayout = () => {
         });
       }
     }
-    if ((hasTemplateEditAccess || hasTemplateViewAccess) && platformScope.offsite) {
+    if (platformScope.offsite && hasSocialCampaignAccess && (hasTemplateEditAccess || hasTemplateViewAccess)) {
       baseTabs.push({
         title: 'Offsite Templates',
         component: CarterBidderTemplatesList,
@@ -87,11 +90,18 @@ const Creatives: NextPageWithLayout = () => {
       });
     }
     return baseTabs;
-  }, [enableMediaLibrary, platformScope]);
+  }, [
+    enableMediaLibrary,
+    enableSocialCampaign,
+    hasTemplateEditAccess,
+    hasTemplateViewAccess,
+    permission,
+    platformScope,
+  ]);
 
   const isTemplateCTAVisible = useMemo(() => {
     const isTemplateTabActive = ['templates', 'offsite templates'].includes(currentTab);
-    const isDefaultTemplatePage = currentTab === null && tabs[0].title === 'Offsite Templates';
+    const isDefaultTemplatePage = currentTab === null && tabs[0]?.title === 'Offsite Templates';
     return hasTemplateEditAccess && (isTemplateTabActive || isDefaultTemplatePage);
   }, [hasTemplateEditAccess, currentTab, tabs]);
 

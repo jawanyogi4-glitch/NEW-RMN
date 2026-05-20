@@ -19,6 +19,7 @@ interface FileUploadSectionProps {
   onRemoveFile: (fileUrl: string) => void;
   onDownloadFile: (fileUrl: string) => void;
   onIdentityTypeChange: (value: string) => void;
+  fileError?: string;
 }
 
 export const FileUploadSection: React.FC<FileUploadSectionProps> = ({
@@ -32,6 +33,7 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({
   onRemoveFile,
   onDownloadFile,
   onIdentityTypeChange,
+  fileError,
 }) => {
   return (
     <section className={styles.section}>
@@ -105,6 +107,11 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({
             </div>
           )}
         </div>
+        {fileError && (
+          <Typography color={carterColors['red-700']} verticalPadding="8px 0px">
+            {fileError}
+          </Typography>
+        )}
       </div>
       <div className={styles.source_container}>
         <Field label="Data Type" required>

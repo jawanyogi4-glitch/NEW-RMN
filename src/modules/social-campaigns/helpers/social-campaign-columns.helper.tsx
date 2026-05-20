@@ -182,7 +182,9 @@ export const getSocialCampaignColumns = (options: TGetSocialCampaignColumns) => 
       enableSorting: true,
       cell: ({ row: { original } }) => (
         <NumericHelper
-          value={budgetDivideByHundred(channelCode === ChannelCode.CarterDsp ? original.totalSpend : original.spend)}
+          value={budgetDivideByHundred(
+            Number(channelCode === ChannelCode.CarterDsp ? original.totalSpend ?? 0 : original.spend ?? 0),
+          )}
           mode="currency"
           showTooltip
         />
@@ -384,12 +386,12 @@ export const getArchivedSocialCampaignColumns = () => {
     }),
     columnHelper.accessor('startDate', {
       header: 'Start Date',
-      enableSorting: false,
+      enableSorting: true,
       cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('endDate', {
       header: 'End Date',
-      enableSorting: false,
+      enableSorting: true,
       cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('createdAt', {

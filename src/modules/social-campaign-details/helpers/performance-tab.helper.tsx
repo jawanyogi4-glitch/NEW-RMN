@@ -4,10 +4,12 @@ import { numericHelper } from '@/common/helpers';
 enum PerformanceTitle {
   totalImpressions = 'Impressions',
   totalClicks = 'Clicks',
-  overallAdSpend = 'Ad Spend',
-  ctr = 'Click-through Rate (CTR)',
-  cpm = 'Cost per Mile (CPM)',
-  cpc = 'Cost per click (CPC)',
+  overallAdSpend = 'Spend',
+  adRevenue = 'Revenue',
+  roas = 'ROAS',
+  ctr = 'CTR',
+  cpm = 'CPM',
+  cpc = 'CPC',
 }
 
 enum ConversionMetricTitle {
@@ -35,17 +37,34 @@ const getPerformanceCards = (
   },
 ) => {
   const { isLoading } = config;
-  const cards: { key: keyof typeof PerformanceTitle; title: string; value: string; growthPercentage: number }[] = [];
+  const cards: {
+    key: keyof typeof PerformanceTitle;
+    title: string;
+    value: string;
+    mode: 'currency' | 'percentage' | 'none';
+    originalValue: string;
+    growthPercentage: number;
+  }[] = [];
   if (isLoading) {
-    return new Array(Object.keys(PerformanceTitle).length).fill('skeleton').map((item, index) => ({ key: `${item}_${index}` as any, title: item }));
+    return new Array(Object.keys(PerformanceTitle).length).fill('skeleton').map((item, index) => ({
+      key: `${item}_${index}` as any,
+      title: item,
+      value: '',
+      growthPercentage: 0,
+      originalValue: '',
+      mode: 'none',
+    }));
   }
 
   cards.push({
     key: 'totalImpressions',
     title: PerformanceTitle.totalImpressions,
     value: numericHelper(performance?.totalImpressions?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.totalImpressions?.currentTotalValue ?? ''}`,
+      defaultValue: '0',
+      trimTo: 2,
     }),
+    originalValue: performance?.totalImpressions?.currentTotalValue ?? '',
+    mode: 'none',
     growthPercentage: performance?.totalImpressions?.trend ?? 0,
   });
 
@@ -53,8 +72,11 @@ const getPerformanceCards = (
     key: 'totalClicks',
     title: PerformanceTitle.totalClicks,
     value: numericHelper(performance?.totalClicks?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.totalClicks?.currentTotalValue ?? ''}`,
+      defaultValue: '0',
+      trimTo: 2,
     }),
+    originalValue: performance?.totalClicks?.currentTotalValue ?? '',
+    mode: 'none',
     growthPercentage: performance?.totalClicks?.trend ?? 0,
   });
 
@@ -62,38 +84,81 @@ const getPerformanceCards = (
     key: 'overallAdSpend',
     title: PerformanceTitle.overallAdSpend,
     value: numericHelper(performance?.overallAdSpend?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.overallAdSpend?.currentTotalValue ?? ''}`,
+      append: '$',
+      defaultValue: '0',
+      trimTo: 2,
     }),
+    originalValue: performance?.overallAdSpend?.currentTotalValue ?? '',
+    mode: 'currency',
     growthPercentage: performance?.overallAdSpend?.trend ?? 0,
+  });
+  cards.push({
+    key: 'adRevenue',
+    title: PerformanceTitle.adRevenue,
+    value: numericHelper(performance?.adRevenue?.currentTotalValue ?? '', {
+      append: '$',
+      defaultValue: '0',
+      trimTo: 2,
+    }),
+    originalValue: performance?.adRevenue?.currentTotalValue ?? '',
+    mode: 'currency',
+    growthPercentage: performance?.adRevenue?.trend ?? 0,
+  });
+
+  cards.push({
+    key: 'roas',
+    title: PerformanceTitle.roas,
+    value: numericHelper(performance?.roas?.currentTotalValue ?? '', {
+      append: '%',
+      appendPosition: 'end',
+      defaultValue: '0',
+      trimTo: 2,
+    }),
+    originalValue: performance?.roas?.currentTotalValue ?? '',
+    mode: 'percentage',
+    growthPercentage: performance?.roas?.trend ?? 0,
   });
 
   cards.push({
     key: 'ctr',
     title: PerformanceTitle.ctr,
-    value: numericHelper(performance?.ctr?.currentTotalValue ?? '', {
+    value: numericHelper(performance?.ctr?.currentTotalValue ?? 0, {
       append: '%',
       appendPosition: 'end',
-      defaultValue: `${performance?.ctr?.currentTotalValue ?? ''}`,
+      defaultValue: '0',
+      trimTo: 2,
     }),
+    originalValue: performance?.ctr?.currentTotalValue ?? '',
+    mode: 'percentage',
     growthPercentage: performance?.ctr?.trend ?? 0,
   });
 
   cards.push({
     key: 'cpm',
     title: PerformanceTitle.cpm,
-    value: numericHelper(performance?.cpm?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.cpm?.currentTotalValue ?? ''}`,
+    value: numericHelper(performance?.cpm?.currentTotalValue ?? 0, {
+      append: '$',
+      defaultValue: '0',
+      trimTo: 2,
     }),
+    originalValue: performance?.cpm?.currentTotalValue ?? '',
+    mode: 'currency',
     growthPercentage: performance?.cpm?.trend ?? 0,
   });
   cards.push({
     key: 'cpc',
     title: PerformanceTitle.cpc,
-    value: numericHelper(performance?.cpc?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.cpc?.currentTotalValue ?? ''}`,
+    value: numericHelper(performance?.cpc?.currentTotalValue ?? 0, {
+      append: '$',
+
+      defaultValue: '0',
+      trimTo: 2,
     }),
+    originalValue: performance?.cpc?.currentTotalValue ?? '',
+    mode: 'currency',
     growthPercentage: performance?.cpc?.trend ?? 0,
   });
+
   return cards;
 };
 
@@ -104,9 +169,12 @@ const getConversionMetricCards = (
   },
 ) => {
   const { isLoading } = config;
-  const cards: { key: keyof typeof ConversionMetricTitle; title: string; value: string; growthPercentage: number }[] = [];
+  const cards: { key: keyof typeof ConversionMetricTitle; title: string; value: string; growthPercentage: number }[] =
+    [];
   if (isLoading) {
-    return new Array(Object.keys(ConversionMetricTitle).length).fill('skeleton').map((item, index) => ({ key: `${item}_${index}` as any, title: item }));
+    return new Array(Object.keys(ConversionMetricTitle).length)
+      .fill('skeleton')
+      .map((item, index) => ({ key: `${item}_${index}` as any, title: item }));
   }
 
   cards.push({
@@ -165,9 +233,12 @@ const getEngagementMetricCards = (
   },
 ) => {
   const { isLoading } = config;
-  const cards: { key: keyof typeof EngagementMetricTitle; title: string; value: string; growthPercentage: number }[] = [];
+  const cards: { key: keyof typeof EngagementMetricTitle; title: string; value: string; growthPercentage: number }[] =
+    [];
   if (isLoading) {
-    return new Array(Object.keys(EngagementMetricTitle).length).fill('skeleton').map((item, index) => ({ key: `${item}_${index}` as any, title: item }));
+    return new Array(Object.keys(EngagementMetricTitle).length)
+      .fill('skeleton')
+      .map((item, index) => ({ key: `${item}_${index}` as any, title: item }));
   }
 
   cards.push({

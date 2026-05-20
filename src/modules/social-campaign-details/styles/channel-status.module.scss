@@ -3,6 +3,30 @@
   flex-direction: column;
 }
 
+.errors_wrapper {
+  margin-top: 16px;
+  .errors_heading {
+    padding: 16px;
+    background: $carter-grey-100;
+  }
+  .errors_section {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.errors_header {
+  display: flex;
+  padding: 8px 16px;
+  align-items: center;
+  gap: 8px;
+  background: $carter-grey-200;
+}
+
+.no_errors_section {
+  margin-top: 24px;
+}
+
 .header {
   display: flex;
   flex-direction: column;
@@ -27,24 +51,27 @@
 .channel_name_cell {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 8px;
 }
 
 .error_message_cell {
-  max-width: 400px;
   word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  padding: 12px;
 }
 
 .smart_label {
   color: $carter-brand-600;
 }
 
-.link_field{
+.link_field {
   color: $carter-links-blue !important;
-    @include typography('xs');
-    line-height: 20px;
-    font-weight: 500;
-    cursor: pointer;
+  @include typography('xs');
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 // Name column styles
@@ -118,6 +145,9 @@
   display: flex;
   gap: 4px;
   margin-bottom: 4px;
+  span {
+    flex: 0;
+  }
 }
 
 .progress_bar_container {

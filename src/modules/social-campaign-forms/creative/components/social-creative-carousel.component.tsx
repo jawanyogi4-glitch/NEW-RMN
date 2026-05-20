@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { carterColors, Typography } from 'shyftlabs-dsl';
 import { PLACEMENTS } from '@/modules/social-campaign-forms/ad-item/helper/placement-helper';
+import logger from '@/common/logger';
 import styles from '../styles/social-creative-carousel.module.scss';
 import { UnifiedCreativeCarouselProps, PlacementObject } from '../types';
 import { useCarouselNavigation } from '../hooks/useCarouselNavigation';
@@ -8,9 +9,12 @@ import { useAspectRatioManager } from '../hooks/useAspectRatioManager';
 import CarouselNavigationButtons from './CarouselNavigationButtons';
 import AspectRatioSelector from './AspectRatioSelector';
 import PlacementInfo from './PlacementInfo';
+import UnifiedCreativeAudioPreview from './unified-creative-form/common/unified-creative-audio-preview/unified-creative-audio-preview.component';
 
 const SocialCreativeCarousel: React.FC<UnifiedCreativeCarouselProps> = ({
   images,
+  imageAspectRatios,
+  compact = false,
   selectedPlacements,
   showIndicators = true,
   showCounter = true,
@@ -42,6 +46,16 @@ const SocialCreativeCarousel: React.FC<UnifiedCreativeCarouselProps> = ({
     selectedPlacements: selectedPlacementObjects,
   });
 
+  let tagModifierClass = styles.image_tag;
+  let formatStickerLabel = 'Image';
+  if (format === 'VIDEO') {
+    tagModifierClass = styles.video_tag;
+    formatStickerLabel = 'Video';
+  } else if (format === 'AUDIO') {
+    tagModifierClass = styles.audio_tag;
+    formatStickerLabel = 'Audio';
+  }
+
   if (!images || images.length === 0) {
     return (
       <div className={styles.container}>
@@ -52,19 +66,27 @@ const SocialCreativeCarousel: React.FC<UnifiedCreativeCarouselProps> = ({
     );
   }
 
+  const showMultipleNavigation = images.length > 1 && format !== 'AUDIO';
+
   return (
     <div>
       <div className={styles.container}>
         {/* Format Sticker at top of container */}
 
         <div className={styles.carousel_container}>
-          <div 
-            className={styles.carousel_wrapper} 
-            style={availableAspectRatios.length === 0 ? {} : containerStyle}
+          <div
+            className={`${styles.carousel_wrapper} ${compact ? styles.compact : ''}`}
+            style={
+              availableAspectRatios.length > 0
+                ? containerStyle
+                : imageAspectRatios?.[currentImageIndex]
+                ? { aspectRatio: imageAspectRatios[currentImageIndex].replace(':', '/') }
+                : {}
+            }
           >
-            <div className={`${styles.tag} ${format === 'VIDEO' ? styles.video_tag : styles.image_tag}`}>
+            <div className={`${styles.tag} ${tagModifierClass}`}>
               <Typography variant="caption-regular" color={carterColors['white']}>
-                {format === 'VIDEO' ? 'Video' : 'Image'}
+                {formatStickerLabel}
               </Typography>
             </div>
             {format === 'IMAGE' && images && images[currentImageIndex] && (
@@ -72,7 +94,9 @@ const SocialCreativeCarousel: React.FC<UnifiedCreativeCarouselProps> = ({
                 key={`carousel-image-${currentImageIndex}`}
                 src={images[currentImageIndex]}
                 alt={`Creative ${currentImageIndex + 1}`}
-                className={`${styles.carousel_image} ${availableAspectRatios.length === 0 ? styles.no_aspect_ratio : ''}`}
+                className={`${styles.carousel_image} ${
+                  compact ? styles.compact : availableAspectRatios.length === 0 ? styles.no_aspect_ratio : ''
+                }`}
                 onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                   console.error('Image failed to load:', images[currentImageIndex], e);
                 }}
@@ -90,7 +114,7 @@ const SocialCreativeCarousel: React.FC<UnifiedCreativeCarouselProps> = ({
                 muted
                 playsInline
                 onError={(e: React.SyntheticEvent<HTMLVideoElement>) => {
-                  console.error('Video failed to load:', images[currentImageIndex], e);
+                  logger.error('Video failed to load:', images[currentImageIndex], e);
                 }}
               >
                 <source src={images[currentImageIndex]} type="video/mp4" />
@@ -98,9 +122,17 @@ const SocialCreativeCarousel: React.FC<UnifiedCreativeCarouselProps> = ({
               </video>
             )}
 
-            <CarouselNavigationButtons onPrevious={prevImage} onNext={nextImage} showNavigation={images.length > 1} />
+            {format === 'AUDIO' && (
+              <div key={`carousel-audio-${currentImageIndex}`} className={styles.carousel_audio}>
+                <UnifiedCreativeAudioPreview url={images[currentImageIndex]} />
+              </div>
+            )}
 
-            {images.length > 1 && showCounter && (
+            {showMultipleNavigation && (
+              <CarouselNavigationButtons onPrevious={prevImage} onNext={nextImage} showNavigation={images.length > 1} />
+            )}
+
+            {showMultipleNavigation && showCounter && (
               <div className={styles.carousel_counter}>
                 <Typography variant="body-regular">
                   {currentImageIndex + 1} / {images.length}
@@ -109,7 +141,7 @@ const SocialCreativeCarousel: React.FC<UnifiedCreativeCarouselProps> = ({
             )}
           </div>
 
-          {images.length > 1 && showIndicators && (
+          {showMultipleNavigation && showIndicators && (
             <div className={styles.carousel_indicators}>
               {images.map((_, index) => (
                 <div

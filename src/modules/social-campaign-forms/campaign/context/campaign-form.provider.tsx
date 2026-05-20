@@ -23,28 +23,24 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
   const userService = useMemo(() => new UsersService(), []);
   const isEditMode = Boolean(router.query.campaignId);
   const getDefaultDates = () => {
-    const startDate = undefined;
-    const endDate = undefined;
+    const startDate = DateTimeParser.tz(timeZone).add(1, 'hour').set('minute', 0).set('seconds', 0).set('milliseconds', 0);
+    const endDate = DateTimeParser.tz(timeZone).add(2, 'hour').set('minute', 0).set('seconds', 0).set('milliseconds', 0);
     return { startDate, endDate };
   };
 
   const [initialValues, setInitialValues] = useState<UnifiedCampaignFormInput>(() => {
-    const { startDate, endDate } = getDefaultDates();
     return {
       name: '',
       brandId: '',
       brandName: '',
-      objective: CampaignObjective.Conversions,
+      objective: CampaignObjective.Awareness,
       isOptimize: true,
       managers: [],
       mediaPlanId: '',
       timezone: timeZone,
-      totalBudget: 0,
       currency: 'USD',
       ownerName: `${user?.name} (You)` || '',
       userType: user?.userType || USER_TYPE.PUBLISHER,
-      startDate,
-      endDate,
     };
   });
 
@@ -53,7 +49,8 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
       key: 'offsite-campaign-details-by-id',
       id: router.query.campaignId as string,
     },
-    payload => (payload.id ? campaignService.getUnifiedCampaignById(payload.id) : undefined),
+    payload =>
+      payload.id ? campaignService.getUnifiedCampaignById(payload.id, { silent: true }) : undefined,
   );
 
   useEffect(() => {

@@ -71,9 +71,7 @@ const CampaignDetails: NextPageWithLayout = () => {
     },
   );
 
-  const campaign = {
-    ...data?.data?.campaignById,
-  };
+  const campaign = data?.data?.campaignById;
   const isLoadingCampaign = isLoading || isValidating;
 
   const handleSubmitForApprovalModalShow = () => {

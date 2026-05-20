@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
 import ChatAgentService from '@/services/chat-agent/chat-agent.service';
-import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useChatAgent from '@/contexts/chat-agent/chat-agent.hook';
 import useUser from '@/contexts/user-data/user-data.hook';
 import logger from '@/common/logger';
@@ -19,15 +18,15 @@ type TChatAgentPanel = {
 
 const ChatAgentPanel: React.FC<TChatAgentPanel> = props => {
   const { onMinimize } = props;
-  const { experimentalChatAPIConfigs } = useConfigs();
   const { chatContext, panelState, setPanelState } = useChatAgent();
   const { user } = useUser();
   const { activeTab, selectedThreadId, isCreatingNewConversation } = panelState;
   const [messagesRefreshKey, setMessagesRefreshKey] = useState<number>(0);
+  const [isThreadHydrated, setIsThreadHydrated] = useState<boolean>(false);
 
   const chatAgentService = useMemo(
-    () => new ChatAgentService(experimentalChatAPIConfigs?.baseUrl as string),
-    [experimentalChatAPIConfigs?.baseUrl],
+    () => new ChatAgentService(),
+    [],
   );
 
   // For new conversations (no selectedThreadId), don't pass any threadId to useChatStreaming
@@ -46,18 +45,18 @@ const ChatAgentPanel: React.FC<TChatAgentPanel> = props => {
     updateMessages,
     clearMessages,
   } = useChatStreaming({
-    // Only pass threadId when we have a selected thread (not creating new conversation)
     threadId: selectedThreadId && !isCreatingNewConversation ? selectedThreadId : undefined,
     chatAgentService,
-    agentId: experimentalChatAPIConfigs?.agentId as string,
     additionalContext: chatContext?.contextForAgent,
     userId: user?.id,
+    canReconnect: !selectedThreadId || isCreatingNewConversation || isThreadHydrated,
   });
 
   // Convert null to undefined for consistency
   const currentThreadId = currentThreadIdRaw || undefined;
 
   const handleThreadSelect = (threadId: string) => {
+    setIsThreadHydrated(false);
     setPanelState({
       selectedThreadId: threadId,
       isCreatingNewConversation: false,
@@ -66,6 +65,7 @@ const ChatAgentPanel: React.FC<TChatAgentPanel> = props => {
   };
 
   const handleBackToMessages = () => {
+    setIsThreadHydrated(false);
     setPanelState({
       selectedThreadId: undefined,
       isCreatingNewConversation: false,
@@ -74,6 +74,7 @@ const ChatAgentPanel: React.FC<TChatAgentPanel> = props => {
   };
 
   const startNewConversation = () => {
+    setIsThreadHydrated(false);
     setPanelState({
       selectedThreadId: undefined,
       isCreatingNewConversation: true,
@@ -88,6 +89,7 @@ const ChatAgentPanel: React.FC<TChatAgentPanel> = props => {
       updates.isCreatingNewConversation = false;
       if (newTab === ChatAgentTabType.HOME) {
         updates.selectedThreadId = undefined;
+        setIsThreadHydrated(false);
       }
     }
 
@@ -126,12 +128,19 @@ const ChatAgentPanel: React.FC<TChatAgentPanel> = props => {
     }
   }, [currentThreadId, isCreatingNewConversation, activeTab, setPanelState]);
 
+  useEffect(() => {
+    if (selectedThreadId && !isCreatingNewConversation) {
+      setIsThreadHydrated(false);
+    }
+  }, [selectedThreadId, isCreatingNewConversation]);
+
   const isThreadDetailsView = selectedThreadId !== undefined && !isCreatingNewConversation;
   const showInput = activeTab !== ChatAgentTabType.MESSAGES || isThreadDetailsView; // Show input on all tabs except help
 
   const handleMenuItemClick = (item: 'all-chats' | 'carter-ai') => {
     if (item === 'all-chats') {
       handleTabChange(ChatAgentTabType.MESSAGES);
+      setIsThreadHydrated(false);
       setPanelState({
         selectedThreadId: undefined,
         activeTab: ChatAgentTabType.MESSAGES,
@@ -159,7 +168,10 @@ const ChatAgentPanel: React.FC<TChatAgentPanel> = props => {
               agentError={agentError}
               networkError={networkError}
               onRetry={retryLastMessage}
-              onThreadDataLoaded={updateMessages}
+              onThreadDataLoaded={messages => {
+                updateMessages(messages);
+                setIsThreadHydrated(true);
+              }}
               onMenuItemClick={handleMenuItemClick}
             />
           </div>

@@ -1,12 +1,15 @@
-import { Button, carterColors, Tooltip, Typography } from 'shyftlabs-dsl';
+import { useState } from 'react';
+import { Button, carterColors, CarterDrawer, Tooltip, Typography } from 'shyftlabs-dsl';
 import { AdItem, StatusType } from 'types';
 import { useRouter } from 'next/router';
-import { AlertTriangleIcon, WalletIcon } from '@/lib/icons';
+import { AlertTriangleIcon, WalletIcon, TableProperties } from '@/lib/icons';
 import { useAdItemHelper } from '@/modules/campaign/helpers/campaign-navigation.helper';
 import useUser from '@/contexts/user-data/user-data.hook';
 import { getBudgetConsumptionWarning, numericHelper } from '@/common/helpers';
 import ROUTES from '@/common/routes';
 import { useAdItemDetailsView } from '@/modules/ad-item-details/context/ad-item-details-view.context';
+import useFeatureFlag from '@/common/hooks/feature-flag.hook';
+import AdItemLedger from '../../ad-item-ledger/ad-item-ledger.component';
 import styles from './ad-item-budget-card.module.scss';
 import CircularProgressGraph from './circular-progress-graph/circular-progress-graph.component';
 
@@ -14,6 +17,7 @@ const BudgetCard: React.FC = () => {
   const { adItem, canEditAdItem } = useAdItemDetailsView();
   const router = useRouter();
   const { permission } = useUser();
+  const { enableLedger } = useFeatureFlag();
   const { handleAdItemEdit } = useAdItemHelper();
   const hasWalletAssigned = !!adItem?.walletId;
   const isRedirectable = adItem?.walletId && !permission?.WALLET.noAccess;
@@ -22,6 +26,7 @@ const BudgetCard: React.FC = () => {
   const availableBudget = totalBudget - adSpent;
   const percentageSpend = ((adSpent * 100) / totalBudget || 0).toFixed(0) || 0;
   const budgetWarning = getBudgetConsumptionWarning(adItem);
+  const [isLedgerOpen, setIsLedgerOpen] = useState<boolean>(false);
 
   const handleWalletClick = () => {
     if (!isRedirectable) {
@@ -37,9 +42,16 @@ const BudgetCard: React.FC = () => {
           Ad Item Budget
         </Typography>
         {hasWalletAssigned && (
-          <Tooltip title={adItem?.walletName}>
-            <WalletIcon onClick={handleWalletClick} color={carterColors['links-blue']} />
-          </Tooltip>
+          <div className={styles.wallet_icon_container}>
+            {enableLedger && (
+              <Tooltip title="View Ledger">
+                <TableProperties onClick={() => setIsLedgerOpen(true)} color={carterColors['brand-500']} />
+              </Tooltip>
+            )}
+            <Tooltip title={adItem?.walletName}>
+              <WalletIcon onClick={handleWalletClick} color={carterColors['brand-500']} />
+            </Tooltip>
+          </div>
         )}
       </div>
       {hasWalletAssigned ? (
@@ -119,6 +131,16 @@ const BudgetCard: React.FC = () => {
           )}
         </div>
       )}
+      <CarterDrawer
+        open={isLedgerOpen}
+        onClose={() => setIsLedgerOpen(false)}
+        anchor="right"
+        headerProps={{
+          title: 'Ad Item Ledger',
+        }}
+      >
+        <AdItemLedger adItem={adItem as AdItem} availableBalance={availableBudget} />
+      </CarterDrawer>
     </div>
   );
 };

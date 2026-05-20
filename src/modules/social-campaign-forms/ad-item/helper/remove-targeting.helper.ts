@@ -1,6 +1,7 @@
 import { CarterDialogProps } from 'shyftlabs-dsl';
 import { AudienceTargetExcludeKeywordType, AudienceTargetIncludeKeywordType } from 'types';
 import { UnifiedAudienceTargetingOptionType } from './social-ad-item-form-types';
+import { DEFAULT_AUDIENCE_UI } from './social-ad-item-form.helper';
 
 export const getDialogPropsForTargeting = (
   type: UnifiedAudienceTargetingOptionType,
@@ -76,9 +77,10 @@ export const getDialogPropsForTargeting = (
         description: 'Are you sure to delete the filled data in User Level?',
         confirmButtonProps: {
           onClick: () => {
-            // Clear placement validation when devices are removed
             if (setFieldTouched) {
               setFieldTouched('inventory.placements', true);
+              setFieldTouched('devices', true);
+              setFieldTouched('genders', true);
             }
             setValues((prev: any) => ({
               ...prev,
@@ -88,7 +90,6 @@ export const getDialogPropsForTargeting = (
               minAge: 0,
               languages: [],
               platforms: [],
-              // Also clear placements when devices are removed
               inventory: {
                 ...prev.inventory,
                 placements: [],
@@ -107,6 +108,7 @@ export const getDialogPropsForTargeting = (
             setValues((prev: any) => ({
               ...prev,
               cohorts: [],
+              audienceUi: { ...DEFAULT_AUDIENCE_UI },
             }));
           },
         },

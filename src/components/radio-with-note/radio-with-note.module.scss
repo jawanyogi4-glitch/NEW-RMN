@@ -1,0 +1,33 @@
+.container {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-300;
+  background: $carter-grey-100;
+  transition: all 0.2s ease-in-out;
+
+  .title_wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &:hover {
+    cursor: pointer;
+    border-color: $carter-brand-500;
+  }
+
+  &[data-checked='true'] {
+    border-color: $carter-brand-500;
+    background: $carter-brand-100;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    border-color: $carter-grey-200;
+  }
+}

@@ -1,0 +1,24 @@
+query CcInvoices($page: Int, $pageSize: Int, $filters: CCInvoiceFilters, $sort: String) {
+  ccInvoices(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      invoiceNumber
+      fileName
+      paymentDate
+      walletId
+      walletName
+      userName
+      advertiserName
+      amount
+      currency
+      cardBrand
+      paymentMethod
+      status
+      downloadable
+    }
+  }
+}
+
+query DownloadWalletCCInvoicePdf($invoiceNumber: String!) {
+  downloadWalletCCInvoicePdf(invoiceNumber: $invoiceNumber)
+}

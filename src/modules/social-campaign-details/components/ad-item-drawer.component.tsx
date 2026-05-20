@@ -26,6 +26,7 @@ interface IAdItemDrawerProps {
   onClose: () => void;
   adItemId: string;
   campaignId?: string;
+  unifiedCampaignId?: string;
   campaignName?: string;
   isActionable?: boolean;
   onCampaignClick?: (campaignId: string) => void;
@@ -39,6 +40,7 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
   onClose,
   adItemId,
   campaignId,
+  unifiedCampaignId,
   campaignName,
   isActionable,
   onCampaignClick,
@@ -98,13 +100,15 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
 
   // Auto-select first creative when creatives data is available
   useEffect(() => {
-    if (creativesData && creativesData.length > 0 && !selectedCreativeId) {
+    if (creativesData && creativesData.length > 0) {
       const firstCreativeId = creativesData[0]?.id;
       if (firstCreativeId) {
         setSelectedCreativeId(firstCreativeId);
       }
+    } else {
+      setSelectedCreativeId('');
     }
-  }, [creativesData, selectedCreativeId]);
+  }, [adItemId, creativesData]);
 
   const handleCreativeClick = useCallback((creativeId: string) => {
     setSelectedCreativeId(creativeId);
@@ -134,11 +138,15 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
   }, []);
 
   const handleEditAdItem = useCallback(() => {
+    const parentUnifiedId =
+      unifiedCampaignId ?? (Array.isArray(router.query.id) ? router.query.id[0] : router.query.id);
+    if (!parentUnifiedId) return;
+
     router.push({
       pathname: ROUTES.SOCIAL_CAMPAIGNS.AD_ITEM_OFFSITE_EDIT,
-      query: { campaignId: adItemData?.unifiedAdItemId, adItemId },
+      query: { campaignId: parentUnifiedId, adItemId },
     });
-  }, [router, adItemData?.unifiedAdItemId, adItemId]);
+  }, [router, unifiedCampaignId, adItemId]);
 
   const creativesColumns = useMemo(
     () => getCreativesColumns(handleCreativeClick, selectedCreativeId),
@@ -225,7 +233,11 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         label: 'Total Budget',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={budgetDivideByHundred(adItemData?.lifetimeBudget || 0)} config={{ trimTo: 2 }} />
+            <NumericHelper
+              value={budgetDivideByHundred(adItemData?.lifetimeBudget || 0)}
+              config={{ trimTo: 2 }}
+              showTooltip
+            />
           </Typography>
         ),
       },
@@ -234,7 +246,11 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         label: 'Remaining Budget',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={budgetDivideByHundred(adItemData?.remainingBudget || 0)} config={{ trimTo: 2 }} />
+            <NumericHelper
+              value={budgetDivideByHundred(adItemData?.remainingBudget || 0)}
+              config={{ trimTo: 2 }}
+              showTooltip
+            />
           </Typography>
         ),
       },
@@ -280,7 +296,11 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         label: 'Lifetime Budget',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={budgetDivideByHundred(adItemData?.lifetimeBudget || 0)} config={{ trimTo: 2 }} />
+            <NumericHelper
+              value={budgetDivideByHundred(adItemData?.lifetimeBudget || 0)}
+              config={{ trimTo: 2 }}
+              showTooltip
+            />
           </Typography>
         ),
       },
@@ -289,7 +309,11 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         label: 'Remaining Budget',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={budgetDivideByHundred(adItemData?.remainingBudget || 0)} config={{ trimTo: 2 }} />
+            <NumericHelper
+              value={budgetDivideByHundred(adItemData?.remainingBudget || 0)}
+              config={{ trimTo: 2 }}
+              showTooltip
+            />
           </Typography>
         ),
       },
@@ -298,7 +322,7 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         label: 'Total Spend',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={budgetDivideByHundred(adItemData?.spend || 0)} config={{ trimTo: 2 }} />
+            <NumericHelper value={budgetDivideByHundred(adItemData?.spend || 0)} config={{ trimTo: 2 }} showTooltip />
           </Typography>
         ),
       },
@@ -316,7 +340,11 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         label: 'Media Cost',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={budgetDivideByHundred(adItemData?.mediaCost || 0)} config={{ trimTo: 2 }} />
+            <NumericHelper
+              value={budgetDivideByHundred(adItemData?.mediaCost || 0)}
+              config={{ trimTo: 2 }}
+              showTooltip
+            />
           </Typography>
         ),
       },
@@ -325,7 +353,11 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         label: 'Platform Cost',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={budgetDivideByHundred(adItemData?.platformCost || 0)} config={{ trimTo: 2 }} />
+            <NumericHelper
+              value={budgetDivideByHundred(adItemData?.platformCost || 0)}
+              config={{ trimTo: 2 }}
+              showTooltip
+            />
           </Typography>
         ),
       },
@@ -334,7 +366,11 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         label: 'Total Cost',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={budgetDivideByHundred(adItemData?.totalCost || 0)} config={{ trimTo: 2 }} />
+            <NumericHelper
+              value={budgetDivideByHundred(adItemData?.totalCost || 0)}
+              config={{ trimTo: 2 }}
+              showTooltip
+            />
           </Typography>
         ),
       },
@@ -343,7 +379,7 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         label: 'ROAS',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={adItemData?.roas || 0} mode="percentage" />
+            <NumericHelper value={adItemData?.roas || 0} mode="percentage" showTooltip />
           </Typography>
         ),
       },
@@ -401,7 +437,11 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
             mt: 2,
             mb: 2,
             mr: 2,
+            height: 'calc(100vh - 32px)',
             maxHeight: 'calc(100vh - 32px)',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
             boxSizing: 'border-box',
             width: '1022px',
           },

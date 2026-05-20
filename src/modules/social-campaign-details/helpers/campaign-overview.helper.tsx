@@ -54,7 +54,7 @@ export const getCampaignAdItemsColumns = (
 
     columnHelper.display({
       id: 'budget',
-      header: () => <RoundingTooltip>Total vs Remaining Budget</RoundingTooltip>,
+      header: () => <RoundingTooltip>Remaining vs Total Budget</RoundingTooltip>,
       size: 248,
       cell: ({ row }) => {
         const data = row.original;
@@ -74,11 +74,11 @@ export const getCampaignAdItemsColumns = (
         return (
           <div style={{ width: '100%' }}>
             <div style={{ display: 'flex', gap: 4, marginBottom: 8, alignItems: 'center' }}>
-              <NumericHelper value={spent} config={{ trimTo: 2 }} />
+              <NumericHelper value={remaining} config={{ trimTo: 2 }} showTooltip />
               <Typography variant="body-regular" color={carterColors['text-800']}>
                 /
               </Typography>
-              <NumericHelper value={total} config={{ trimTo: 2 }} />
+              <NumericHelper value={total} config={{ trimTo: 2 }} showTooltip />
             </div>
             <div
               style={{
@@ -113,19 +113,19 @@ export const getCampaignAdItemsColumns = (
     columnHelper.accessor('clicks', {
       header: 'Clicks',
       size: 120,
-      cell: info => <NumericHelper value={info.getValue()} config={{ trimTo: 2 }} mode="none" />,
+      cell: info => <NumericHelper value={info.getValue()} config={{ trimTo: 2 }} mode="none" showTooltip />,
     }),
 
     columnHelper.accessor('ctr', {
       header: 'CTR',
       size: 120,
-      cell: info => <NumericHelper value={info.getValue()} config={{ trimTo: 2 }} mode="percentage" />,
+      cell: info => <NumericHelper value={info.getValue()} config={{ trimTo: 2 }} mode="percentage" showTooltip />,
     }),
 
     columnHelper.accessor('ecpm', {
       header: 'eCPM',
       size: 120,
-      cell: info => <NumericHelper value={budgetDivideByHundred(info.getValue())} config={{ trimTo: 2 }} showTooltip />,
+      cell: info => <NumericHelper value={budgetDivideByHundred(info.getValue())} config={{ trimTo: 2 }} mode='currency' showTooltip />,
     }),
 
     columnHelper.accessor('roas', {
@@ -137,7 +137,7 @@ export const getCampaignAdItemsColumns = (
     columnHelper.accessor('impressions', {
       header: 'Impressions',
       size: 140,
-      cell: info => <NumericHelper value={info.getValue()} mode="none" />,
+      cell: info => <NumericHelper value={info.getValue()} mode="none" showTooltip />,
     }),
   ];
 };

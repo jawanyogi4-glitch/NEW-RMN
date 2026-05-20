@@ -13,9 +13,11 @@
     @include typography('xs');
   }
 
-  svg {
-    cursor: pointer;
-    flex-shrink: 0;
+  &[data-compact='true'] {
+    min-height: 30px;
+    padding: 5px 12px;
+    gap: 8px;
+    justify-content: flex-start;
   }
 
   &[data-variant='info'] {
@@ -33,5 +35,38 @@
     span {
       color: $carter-red-700;
     }
+  }
+}
+
+.leading {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  line-height: 0;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.close_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 0;
+
+  svg {
+    flex-shrink: 0;
   }
 }

@@ -1,12 +1,13 @@
 import { carterColors, Chips, Typography } from 'shyftlabs-dsl';
 import { useMemo } from 'react';
-import { AdItem, BidType, BudgetType, GoalType } from 'types';
+import { AdItem, BidType, BudgetType, GoalType, TargetingSourceType } from 'types';
 import FieldItem from '@/components/field-item/field-item.component';
-import { BOOLEAN_ENUM } from '@/common/constants';
+import { AI_TOOLTIP_TITLE, BOOLEAN_ENUM } from '@/common/constants';
 import { numericHelper, sortArrayV2, toTitleCase } from '@/common/helpers';
 import { GOAL_OPTIONS } from '@/common/picker-options';
 import { useAdItemHelper } from '@/modules/campaign/helpers/campaign-navigation.helper';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
+import { buildPageCategoryChipLists } from '@/modules/creatives/helper/use-creative-details-drawer.hook';
 import { useAdItemDetailsView } from '../../context/ad-item-details-view.context';
 import styles from './ad-item-configs.module.scss';
 import AdItemTargetingWrapper from './ad-item-targeting-wrapper/ad-item-targeting-wrapper.component';
@@ -154,23 +155,22 @@ const AdItemConfigs = () => {
       keyValues: [],
     };
     if (adItem) {
+      const { exact: pageCategoriesExact, broad: pageCategories } = buildPageCategoryChipLists(
+        adItem?.pageCategoryMapping ?? [],
+        adItem.pageCategoriesResponse ?? [],
+        adItem.pageCategoriesExactResponse ?? [],
+      );
       return {
         ...items,
         demographics: sortArrayV2(adItem?.demographics ?? [], 'city')?.map(
           item => `${item?.city}, ${item?.state}, ${item?.country}`,
         ),
-        pageCategories:
-          sortArrayV2(adItem?.pageCategoryMapping ?? [], 'name')
-            ?.filter(item => !item.isPageCategoryExact)
-            .map(item => item.name) ?? [],
-        pageCategoriesExact:
-          sortArrayV2(adItem?.pageCategoryMapping ?? [], 'name')
-            ?.filter(item => item.isPageCategoryExact)
-            .map(item => item.name) ?? [],
+        pageCategories: sortArrayV2(pageCategories, 'value.name'),
+        pageCategoriesExact: sortArrayV2(pageCategoriesExact, 'value.name'),
         keywordType: adItem.keywordType ? toTitleCase(adItem.keywordType ?? '') : undefined,
-        keywords: sortArrayV2(adItem.keywords ?? []),
+        keywords: sortArrayV2(adItem.keywordsResponse ?? [], 'value'),
         excludedKeywordType: adItem.excludeKeywordType ? toTitleCase(adItem.excludeKeywordType) : undefined,
-        excludedKeywords: sortArrayV2(adItem.excludedKeywords ?? []),
+        excludedKeywords: sortArrayV2(adItem.excludedKeywordsResponse ?? [], 'value'),
         cohorts: sortArrayV2(adItem.cohortMapping ?? []),
         keyValues: sortArrayV2(adItem.keyValues ?? []),
       };
@@ -213,13 +213,25 @@ const AdItemConfigs = () => {
               <Typography variant="body-medium" color={carterColors['text-900']}>
                 Exact Match
               </Typography>
-              <Chips options={targetingItems.pageCategoriesExact} fallback="--" />
+              <Chips
+                options={targetingItems.pageCategoriesExact}
+                getLabel={item => item.value}
+                aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
+                aiTooltipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
+                fallback="--"
+              />
             </div>
             <div className={styles.audience_sub_section}>
               <Typography variant="body-medium" color={carterColors['text-900']}>
                 Broad Match
               </Typography>
-              <Chips options={targetingItems.pageCategories} fallback="--" />
+              <Chips
+                options={targetingItems.pageCategories}
+                getLabel={item => item.value}
+                aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
+                aiTooltipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
+                fallback="--"
+              />
             </div>
           </AdItemTargetingWrapper>
 
@@ -228,13 +240,25 @@ const AdItemConfigs = () => {
               <Typography variant="body-medium" color={carterColors['text-900']}>
                 Positive Match {targetingItems.keywordType ? `(${targetingItems.keywordType})` : ''}
               </Typography>
-              <Chips options={targetingItems.keywords} fallback="--" />
+              <Chips
+                options={targetingItems.keywords}
+                getLabel={item => item.value}
+                aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
+                aiTooltipTitle={AI_TOOLTIP_TITLE.KEYWORD}
+                fallback="--"
+              />
             </div>
             <div className={styles.audience_sub_section}>
               <Typography variant="body-medium" color={carterColors['text-900']}>
                 Negative Match {targetingItems.excludedKeywordType ? `(${targetingItems.excludedKeywordType})` : ''}
               </Typography>
-              <Chips options={targetingItems.excludedKeywords} fallback="--" />
+              <Chips
+                options={targetingItems.excludedKeywords}
+                getLabel={item => item.value}
+                aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
+                aiTooltipTitle={AI_TOOLTIP_TITLE.KEYWORD}
+                fallback="--"
+              />
             </div>
           </AdItemTargetingWrapper>
 

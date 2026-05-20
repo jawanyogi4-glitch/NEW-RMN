@@ -9,6 +9,8 @@ import {
   CreativeSizeType,
   GetCreativeApprovalRulesMutationVariables,
   Maybe,
+  PageCategory,
+  TargetingSourceType,
 } from 'types';
 import { carterColors, Typography } from 'shyftlabs-dsl';
 import DateTimeParser from '@/lib/date-time-parser';
@@ -53,12 +55,12 @@ const creativeFormKeys = [
   'templateId',
   'templateName',
   'variable',
-  'pageCategories',
-  'pageCategoriesExact',
+  'pageCategoriesInput',
+  'pageCategoriesExactInput',
   'keywordType',
-  'keywords',
+  'keywordsInput',
   'excludeKeywordType',
-  'excludedKeywords',
+  'excludedKeywordsInput',
   'autoUpdateKeywords',
   'autoUpdatePageCategories',
   'isTargetingSystemGenerated',
@@ -96,12 +98,12 @@ export const CREATIVE_FORM_INITIAL_VALUES: Record<(typeof creativeFormKeys)[numb
   templateId: '',
   templateName: '',
   variable: [],
-  pageCategories: [],
-  pageCategoriesExact: [],
+  pageCategoriesInput: [],
+  pageCategoriesExactInput: [],
   keywordType: '',
-  keywords: null,
   excludeKeywordType: AudienceTargetExcludeKeywordType.ExactMatch,
-  excludedKeywords: null,
+  keywordsInput: [],
+  excludedKeywordsInput: [],
   autoUpdateKeywords: false,
   autoUpdatePageCategories: false,
   isTargetingSystemGenerated: false,
@@ -118,17 +120,19 @@ export const getCreativeInitialValues = async ({
   timeZone?: string;
   isAdvertiser?: boolean;
 }) => {
-  const baseInitialValues = {
+  const baseInitialValues: CreativeFormInput = {
     ...CREATIVE_FORM_INITIAL_VALUES,
     keywordType: isAdvertiser
       ? AudienceTargetIncludeKeywordType.PhraseMatch
       : AudienceTargetIncludeKeywordType.BroadMatch,
-    keywords: null,
     excludeKeywordType: AudienceTargetExcludeKeywordType.ExactMatch,
-    excludedKeywords: null,
+    keywordsInput: [],
+    excludedKeywordsInput: [],
+    pageCategoriesInput: [],
+    pageCategoriesExactInput: [],
   };
 
-  let formValues = creativeFormKeys.reduce(
+  let formValues: CreativeFormInput = creativeFormKeys.reduce(
     (acc, item) => ({
       ...acc,
       [item]: (creative as any)?.[item] || baseInitialValues[item],
@@ -144,8 +148,8 @@ export const getCreativeInitialValues = async ({
       endDate: !DateUtils.isEOD(adItem.endDate, timeZone)
         ? DateTimeParser.utc(adItem.endDate).add(1, 'second')
         : adItem?.endDate,
-      adSize: adItem.adSize?.[0],
-      sizeType: adItem.type,
+      adSize: adItem.adSize?.[0] as AdItemType,
+      sizeType: adItem.type as any,
       productsRequired: adItem.type === AdItemType.NativeFixed,
       matchDates: true,
       showProducts: [AdItemType.Video, AdItemType.NativeFixed].includes(adItem.type as AdItemType),
@@ -160,27 +164,49 @@ export const getCreativeInitialValues = async ({
     formValues.productIdList = productIdList;
   }
 
-  if (creative?.pageCategories?.length || creative?.pageCategoriesExact?.length) {
+  if (creative?.keywordsResponse?.length || creative?.excludedKeywordsResponse?.length) {
+    if (Number(creative?.keywordsResponse?.length) > 0) {
+      formValues.keywordsInput = creative?.keywordsResponse?.map(({ __typename, ...item }) => item) ?? [];
+    }
+    if (Number(creative?.excludedKeywordsResponse?.length) > 0) {
+      formValues.excludedKeywordsInput =
+        creative?.excludedKeywordsResponse?.map(({ __typename, ...item }) => item) ?? [];
+    }
+  }
+
+  if (creative?.pageCategoriesResponse?.length || creative?.pageCategoriesExactResponse?.length) {
     const pageCategoryService = new PageCategoryService();
-    if (Number(creative?.pageCategories?.length) > 0) {
+    if (Number(creative?.pageCategoriesResponse?.length) > 0) {
       const pageCategoriesResponse = await pageCategoryService.getPageCategories({
         page: 1,
-        pageSize: creative.pageCategories?.length,
+        pageSize: creative.pageCategoriesResponse?.length,
         filters: {
-          sourceIds: creative?.pageCategories ?? [],
+          sourceIds: creative?.pageCategoriesResponse?.map(item => item.value) ?? [],
         },
       });
-      formValues.pageCategories = pageCategoriesResponse.data?.pageCategories.content ?? [];
+      formValues.pageCategoriesInput =
+        pageCategoriesResponse.data?.pageCategories.content.map(item => ({
+          category: item as PageCategory,
+          targetingSourceType:
+            creative.pageCategoriesResponse?.find(response => response.value === item?.sourceId)?.targetingSourceType ??
+            TargetingSourceType.Manual,
+        })) ?? [];
     }
-    if (Number(creative.pageCategoriesExact?.length) > 0) {
+    if (Number(creative.pageCategoriesExactResponse?.length) > 0) {
       const pageCategoryExactResponse = await pageCategoryService.getPageCategories({
         page: 1,
-        pageSize: creative.pageCategoriesExact?.length,
+        pageSize: creative.pageCategoriesExactResponse?.length,
         filters: {
-          sourceIds: creative.pageCategoriesExact ?? [],
+          sourceIds: creative.pageCategoriesExactResponse?.map(item => item.value) ?? [],
         },
       });
-      formValues.pageCategoriesExact = pageCategoryExactResponse.data?.pageCategories.content ?? [];
+      formValues.pageCategoriesExactInput =
+        pageCategoryExactResponse.data?.pageCategories.content.map(item => ({
+          category: item as PageCategory,
+          targetingSourceType:
+            creative.pageCategoriesExactResponse?.find(response => response.value === item?.sourceId)
+              ?.targetingSourceType ?? TargetingSourceType.Manual,
+        })) ?? [];
     }
   }
 
@@ -245,12 +271,7 @@ const constructNativeAdPayload = async ({
   }
 };
 
-export const constructCreativePayload = async (
-  values: CreativeFormInput,
-  adItem?: AdItem,
-  timeZone?: string,
-  enableKeywordBroadMatch?: boolean,
-) => {
+export const constructCreativePayload = async (values: CreativeFormInput, adItem?: AdItem, timeZone?: string) => {
   const { id: adItemId, type } = adItem ?? {};
   // When Creating a Creative, Value is initialized as an array, but while editing creative we can only single ad size
   const adSize = Array.isArray(values.adSize) ? values.adSize[0] : values.adSize ?? '';
@@ -264,9 +285,34 @@ export const constructCreativePayload = async (
     sizeType: values.sizeType ?? type,
     startDate: DateUtils.getStartDateInUTC(values.startDate, timeZone) as string,
     endDate: DateUtils.getEndDateInUTC(values.endDate, timeZone) as string,
-    pageCategories: values?.pageCategories.map(item => item.sourceId) ?? undefined,
-    pageCategoriesExact: values?.pageCategoriesExact.map(item => item.sourceId) ?? undefined,
-    ...(!enableKeywordBroadMatch && { excludeKeywordType: null }),
+    pageCategoriesInput:
+      values?.pageCategoriesInput.map(item => ({
+        value: item.category.sourceId,
+        targetingSourceType: item.targetingSourceType,
+      })) ?? undefined,
+    pageCategoriesExactInput:
+      values?.pageCategoriesExactInput.map(item => ({
+        value: item.category.sourceId,
+        targetingSourceType: item.targetingSourceType,
+      })) ?? undefined,
+    ...(values.keywordsInput?.length
+      ? {
+          keywordsInput: values.keywordsInput,
+          keywordType: values.keywordType,
+        }
+      : {
+          keywordsInput: null,
+          keywordType: null,
+        }),
+    ...(values.excludedKeywordsInput?.length
+      ? {
+          excludedKeywordsInput: values.excludedKeywordsInput,
+          excludeKeywordType: values.excludeKeywordType,
+        }
+      : {
+          excludedKeywordsInput: null,
+          excludeKeywordType: null,
+        }),
     autoUpdateKeywords: values.autoUpdateKeywords,
     autoUpdatePageCategories: values.autoUpdatePageCategories,
     ...(!values.companionAd && {

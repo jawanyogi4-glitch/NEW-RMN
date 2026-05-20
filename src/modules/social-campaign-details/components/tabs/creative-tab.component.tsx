@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import {
   ColumnDef,
+  ColumnToggle,
   DataTable,
   SearchInput,
   PriorityFilters,
@@ -10,6 +11,8 @@ import {
 } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { OffsiteCreative } from 'types';
+import useConfigs from '@/contexts/app-configs/app-configs.hooks';
+import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { DATE_FORMAT } from '@/common/constants';
@@ -53,6 +56,10 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
     loading = false,
     selectedCreativeId,
   } = props;
+
+  const { enableColumnHiding: enableColumnHidingFromConfig } = useConfigs();
+  const isColumnHidingEnabled = enableColumnHidingFromConfig !== false;
+  const { columnVisibility, handleColumnVisibilityChange } = useDataTableVisibilityHelper();
 
   const { data: selectedCreative, isLoading: _isLoadingCreative } = useSWR(
     selectedCreativeId ? ['offsite-creative-detail', selectedCreativeId] : null,
@@ -127,7 +134,7 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
         label: 'Impressions',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={selectedCreative.impressions || 0} mode="none" />
+            <NumericHelper value={selectedCreative.impressions || 0} mode="none" showTooltip />
           </Typography>
         ),
       },
@@ -136,7 +143,7 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
         label: 'Clicks',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={selectedCreative.clicks || 0} mode="none" />
+            <NumericHelper value={selectedCreative.clicks || 0} mode="none" showTooltip />
           </Typography>
         ),
       },
@@ -145,7 +152,7 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
         label: 'CTR',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={selectedCreative.ctr || 0} mode="percentage" />
+            <NumericHelper value={selectedCreative.ctr || 0} mode="percentage" showTooltip />
           </Typography>
         ),
       },
@@ -154,7 +161,11 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
         label: 'Spend',
         value: (
           <Typography variant="body-semibold" color={carterColors['text-900']}>
-            <NumericHelper value={budgetDivideByHundred(selectedCreative.spend || 0)} config={{ trimTo: 2 }} />
+            <NumericHelper
+              value={budgetDivideByHundred(selectedCreative.spend || 0)}
+              config={{ trimTo: 2 }}
+              showTooltip
+            />
           </Typography>
         ),
       },
@@ -180,27 +191,37 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
     <div className={styles.creative_tab}>
       {/* Filters Section */}
       <div className={styles.filters}>
-        <SearchInput
-          placeholder="Search for creatives"
-          initialValue={filters.search}
-          onSearch={onSearch}
-          style={{ flex: '1 1 200px', minWidth: '200px' }}
-        />
-        {filterConfigs.map((config, index) => {
-          const filterValue = filters[config.key as keyof typeof filters];
-          const initialValue = typeof filterValue === 'object' ? filterValue : undefined;
-          return (
-            <PriorityFilters
-              key={index}
-              mode="single"
-              options={config.options}
-              placeholder={config.placeholder}
-              initialValue={initialValue}
-              isOptionEqualToValue={(opt: any, value: any) => opt.value === value?.value}
-              onChange={(selected: any) => onFilterChange(config.key, selected)}
-            />
-          );
-        })}
+        <div className={styles.filters_inputs}>
+          <SearchInput
+            placeholder="Search for creatives"
+            initialValue={filters.search}
+            onSearch={onSearch}
+            style={{ flex: '1 1 200px', minWidth: '200px' }}
+          />
+          {filterConfigs.map((config, index) => {
+            const filterValue = filters[config.key as keyof typeof filters];
+            const initialValue = typeof filterValue === 'object' ? filterValue : undefined;
+            return (
+              <PriorityFilters
+                key={index}
+                mode="single"
+                options={config.options}
+                placeholder={config.placeholder}
+                initialValue={initialValue}
+                isOptionEqualToValue={(opt: any, value: any) => opt.value === value?.value}
+                onChange={(selected: any) => onFilterChange(config.key, selected)}
+              />
+            );
+          })}
+        </div>
+        <div className={styles.filters_tools}>
+          <ColumnToggle
+            columns={creativesColumns}
+            enableColumnHiding={isColumnHidingEnabled}
+            columnVisibility={columnVisibility}
+            onColumnVisibilityChange={handleColumnVisibilityChange}
+          />
+        </div>
       </div>
 
       {/* Table */}
@@ -209,6 +230,9 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
           columns={creativesColumns}
           data={creativesData}
           loading={loading}
+          columnVisibility={columnVisibility}
+          onColumnVisibilityChange={handleColumnVisibilityChange}
+          enableColumnHiding={isColumnHidingEnabled}
           pagination={{
             pageNo: filters.pageNo,
             pageSize: filters.pageSize,
@@ -253,7 +277,13 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
                       selectedPlacements={selectedPlacements}
                       showIndicators={true}
                       showCounter={true}
-                      format={selectedCreative.adType?.toUpperCase() === 'VIDEO' ? 'VIDEO' : 'IMAGE'}
+                      format={
+                        selectedCreative.adType?.toUpperCase() === 'VIDEO'
+                          ? 'VIDEO'
+                          : selectedCreative.adType?.toUpperCase() === 'AUDIO'
+                            ? 'AUDIO'
+                            : 'IMAGE'
+                      }
                       adType={selectedCreative.adType || undefined}
                     />
                   )}

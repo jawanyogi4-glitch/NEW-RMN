@@ -9,11 +9,12 @@ import styles from '../styles/integrate-ad-account.module.scss';
 type TGetSeatsColumn = {
   hasEditAccess?: boolean;
   handleEdit: (row: DspAccount) => void;
-  handleDuplicate: (row: DspAccount) => void;
   handleDisable: (row: DspAccount) => void;
 };
 
-export const getSeatsColumn = ({ hasEditAccess, handleEdit, handleDuplicate, handleDisable }: TGetSeatsColumn) => {
+const isInternalSeatRow = (row: DspAccount) => /\binternal\b/i.test(String(row.seatDescription ?? '').trim());
+
+export const getSeatsColumn = ({ hasEditAccess, handleEdit, handleDisable }: TGetSeatsColumn) => {
   const columnHelper = createColumnHelper<DspAccount>();
   const columns: ColumnDef<DspAccount, any>[] = [];
 
@@ -95,18 +96,14 @@ export const getSeatsColumn = ({ hasEditAccess, handleEdit, handleDuplicate, han
         cell: info => {
           const row = info?.row?.original;
           const isActive = row.status === StatusType.Active;
-          const canEdit = !!row?.seatId && row.seatId !== '';
+          const canEditOrDuplicate = !!row?.seatId && String(row.seatId).trim() !== '' && !isInternalSeatRow(row);
 
           const options: any = [
-            ...(canEdit
+            ...(canEditOrDuplicate
               ? [
                   {
                     label: 'Edit',
                     onClick: () => handleEdit(row),
-                  },
-                  {
-                    label: 'Duplicate',
-                    onClick: () => handleDuplicate(row),
                   },
                 ]
               : []),

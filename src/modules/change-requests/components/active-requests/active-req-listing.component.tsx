@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import useSWR from 'swr';
 import { ColumnToggle, DataTable, SearchInput } from 'shyftlabs-dsl';
 import { updateMultiQueryParam } from '@/common/helpers';
+import { getSortBy } from '@/common/data-table.helper';
 import ChangeRequestService from '@/services/change-request/change-request.service';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import { useQueryHelper } from '@/common/query-helper.hook';
@@ -16,6 +17,8 @@ const ActiveReqListing = () => {
   const changeRequestService = useMemo(() => new ChangeRequestService(), []);
 
   const { getQueriesForAPI, getRegularQuery, updateRegularQuery } = useQueryHelper();
+  const { columnVisibility, handleColumnVisibilityChange } = useDataTableVisibilityHelper();
+  const columns = getActiveRequestListColumns();
 
   const filters = getQueriesForAPI([
     { key: 'pageNo', defaultValue: 1 },
@@ -39,7 +42,7 @@ const ActiveReqListing = () => {
         approverId,
         campaignStatus,
       },
-      sort: `${sortType}${sortBy}`,
+      sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
     });
   });
 
@@ -52,9 +55,6 @@ const ActiveReqListing = () => {
       router,
     );
   };
-
-  const { columnVisibility, handleColumnVisibilityChange } = useDataTableVisibilityHelper();
-  const columns = getActiveRequestListColumns();
 
   const handlePaginationChange = (pageNo: number, pageSize: number, sort: any) => {
     updateRegularQuery(

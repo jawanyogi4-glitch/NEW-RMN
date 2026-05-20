@@ -16,6 +16,7 @@ import { showDialog } from '@/redux/actions';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from '../styles/template-list.module.scss';
 import { getTemplateColumns } from '../helper/creatives-column.helper';
 
@@ -52,7 +53,7 @@ const TemplateList = () => {
       {
         page: Number(pageNo),
         pageSize: Number(pageSize),
-        sort: `${sortType}${sortBy}`,
+        sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
         filters: {
           search,
           ...(platformIds.length && { platformIds }),
@@ -152,7 +153,7 @@ const TemplateList = () => {
       <div className={styles.header_container}>
         <div className={styles.filters_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-template-list"
             placeholder="Search for Templates"
             initialValue={getRegularQuery('search')}
             onSearch={search => {

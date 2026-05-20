@@ -11,7 +11,7 @@ import {
   ProductMapping,
   StatusType,
 } from 'types';
-import { get, isEqual, isNil, keys, omit, pick, union } from 'lodash';
+import { get, isEqual, isNil, keys, omit, pick, sortBy, union } from 'lodash';
 import { CopyIcon } from '@/lib/icons';
 import { closeDialog, showDialog } from '@/redux/actions';
 import { DATE_FORMAT } from '@/common/constants';
@@ -98,6 +98,44 @@ export const ChangeRequestDetailsContext = createContext<ChangeRequestContextTyp
   handleSubmitChangeRequest: () => {},
   getChangedKeys: () => [],
 });
+
+const TARGETING_FIELD_VALUE_SOURCES: Record<string, { change: string[]; original: string[] }> = {
+  pageCategories: {
+    change: ['pageCategoriesInput', 'pageCategories'],
+    original: ['pageCategoriesResponse', 'pageCategories'],
+  },
+  pageCategoriesExact: {
+    change: ['pageCategoriesExactInput', 'pageCategoriesExact'],
+    original: ['pageCategoriesExactResponse', 'pageCategoriesExact'],
+  },
+  keywords: {
+    change: ['keywordsInput', 'keywords'],
+    original: ['keywordsResponse', 'keywords'],
+  },
+  excludedKeywords: {
+    change: ['excludedKeywordsInput', 'excludedKeywords'],
+    original: ['excludedKeywordsResponse', 'excludedKeywords'],
+  },
+};
+
+const resolveCanonicalTargetingKey = (k: string) => {
+  for (const [canonical, { change, original }] of Object.entries(TARGETING_FIELD_VALUE_SOURCES)) {
+    if (change.includes(k) || original.includes(k)) {
+      return canonical;
+    }
+  }
+  return k;
+};
+
+const getFieldFromSources = (obj: any, sourceKeys: string[]) => {
+  for (const k of sourceKeys) {
+    const v = get(obj, k);
+    if (v !== undefined) {
+      return v;
+    }
+  }
+  return undefined;
+};
 
 const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDetailsProviderType>> = props => {
   const { changeRequest, onSubmit } = props;
@@ -430,23 +468,26 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
       return [];
     }
 
-    const combinedKeys = union(keys(changeObject), keys(originalObj));
+    const combinedKeys = union(
+      keys(changeObject).map(resolveCanonicalTargetingKey),
+      keys(originalObj).map(resolveCanonicalTargetingKey),
+    );
 
-    const arrayNormalizeKeys = [
-      'adSlotIds',
-      'placementIds',
-      'platformIds',
-      'productIdList',
-      'pageCategories',
-      'pageCategoriesExact',
-      'cohortList',
-    ];
+    const arrayNormalizeKeys = ['adSlotIds', 'placementIds', 'platformIds', 'productIdList', 'cohortList'];
+
+    const arrayOfObjectNormalizeKeys = {
+      pageCategories: ['value'],
+      pageCategoriesExact: ['value'],
+      keywords: ['value'],
+      excludedKeywords: ['value'],
+    };
 
     const singularNormalizeKeys = ['walletId', 'sharedWalletId', 'templateId'];
 
     return combinedKeys.filter(key => {
-      const valA = get(changeObject, key);
-      const valB = get(originalObj, key);
+      const sources = TARGETING_FIELD_VALUE_SOURCES[key];
+      const valA = sources ? getFieldFromSources(changeObject, sources.change) : get(changeObject, key);
+      const valB = sources ? getFieldFromSources(originalObj, sources.original) : get(originalObj, key);
 
       // consider null/undefined as equal
       if (isNil(valA) && isNil(valB)) return false;
@@ -456,6 +497,14 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
         return (
           DateTimeParser(valA).format(DATE_FORMAT.MMM_DD_YYYY_HH_MM) !==
           DateTimeParser(valB).format(DATE_FORMAT.MMM_DD_YYYY_HH_MM)
+        );
+      }
+
+      if (key === 'variable') {
+        const keysToCompare = ['key', 'name', 'value', 'placeholder'];
+        return !isEqual(
+          (valA ?? []).map((obj: any) => pick(obj, keysToCompare))?.sort((a: any, b: any) => a.key - b.key),
+          (valB ?? []).map((obj: any) => pick(obj, keysToCompare))?.sort((a: any, b: any) => a.key - b.key),
         );
       }
 
@@ -473,6 +522,19 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
           (valA ?? []).map((obj: any) => omit(obj, ['__typename'])),
           (valB ?? []).map((obj: any) => omit(obj, ['__typename'])),
         );
+      }
+
+      if (arrayOfObjectNormalizeKeys[key as keyof typeof arrayOfObjectNormalizeKeys]) {
+        const keysToCompare = arrayOfObjectNormalizeKeys[key as keyof typeof arrayOfObjectNormalizeKeys];
+        const formattedValA = sortBy(
+          (valA ?? []).map((obj: any) => pick(obj, keysToCompare)),
+          keysToCompare,
+        );
+        const formattedValB = sortBy(
+          (valB ?? []).map((obj: any) => pick(obj, keysToCompare)),
+          keysToCompare,
+        );
+        return !isEqual(formattedValA, formattedValB);
       }
 
       // when both are array but with different types - numeric/string

@@ -23,19 +23,25 @@ const SocialDashboardComponent = () => {
     isLoading: isLoadingPerformance,
     isValidating: isValidatingPerformance,
   } = useSWR({ key: 'social-campaign-insights', ...dates }, payload => {
-    return socialCampaignService.getUnifiedCampaignInsights({
-      startDate: payload.startDate?.format(DATE_FORMAT.DEFAULT),
-      endDate: payload.endDate?.format(DATE_FORMAT.DEFAULT),
-    });
+    return socialCampaignService.getUnifiedCampaignInsights(
+      {
+        startDate: payload.startDate?.format(DATE_FORMAT.DEFAULT),
+        endDate: payload.endDate?.format(DATE_FORMAT.DEFAULT),
+      },
+      { silent: true },
+    );
   });
 
   const { data: crossPlatformChannelPerformance } = useSWR(
     { key: 'social-dashboard-cross-channel', ...dates },
     payload => {
-      return socialDashboardService.CrossPlatformChannelPerformance({
-        startDate: payload.startDate?.format(DATE_FORMAT.DEFAULT),
-        endDate: payload.endDate?.format(DATE_FORMAT.DEFAULT),
-      });
+      return socialDashboardService.CrossPlatformChannelPerformance(
+        {
+          startDate: payload.startDate?.format(DATE_FORMAT.DEFAULT),
+          endDate: payload.endDate?.format(DATE_FORMAT.DEFAULT),
+        },
+        { silent: true },
+      );
     },
   );
 
@@ -80,7 +86,7 @@ const SocialDashboardComponent = () => {
             title="Campaign Updates"
             showAllActivities={true}
             pageSize={10}
-            info="This section provides a timeline of key changes and optimizations made across your campaigns."
+            info="This section provides a timeline of key changes and optimisations made across your campaigns."
           />
         </div>
       </div>

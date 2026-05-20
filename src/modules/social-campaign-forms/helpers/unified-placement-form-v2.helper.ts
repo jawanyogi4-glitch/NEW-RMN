@@ -124,23 +124,22 @@ export const filterAvailableImagesByAspectRatio = (
   );
   const ar = placement?.metadata?.aspect_ratio ?? placement?.aspectRatio ?? placement?.aspect_ratio;
 
-  if (!ar) return [];
-
-  // Handle 'Multiple' aspect ratio case - match by dimensions
-  if (ar === 'Multiple' && placement?.dimensions) {
+  // Match by any listed creative size (including multiple sizes per placement)
+  if (placement?.dimensions) {
     const targetDimensions = parseDimensions(placement.dimensions);
-    if (targetDimensions.length === 0) return [];
-
-    // If we have image dimensions map, use it to filter
-    if (imageDimensionsMap) {
-      return availableImages.filter(url => {
-        const imgDims = imageDimensionsMap[url];
-        if (!imgDims) return false;
-        return matchesDimensions(imgDims.width, imgDims.height, targetDimensions);
-      });
+    if (targetDimensions.length > 0) {
+      if (imageDimensionsMap) {
+        return availableImages.filter(url => {
+          const imgDims = imageDimensionsMap[url];
+          if (!imgDims) return false;
+          return matchesDimensions(imgDims.width, imgDims.height, targetDimensions);
+        });
+      }
+      return availableImages;
     }
-    return availableImages;
   }
+
+  if (!ar) return [];
 
   // Treat 16:9 as equivalent to 1.91:1 and vice versa
   const equivalentArs: string[] = [ar];
@@ -323,4 +322,29 @@ export const matchesDimensions = (
   if (!targetDimensions || targetDimensions.length === 0) return false;
 
   return targetDimensions.some(target => imageWidth === target.width && imageHeight === target.height);
+};
+
+// Format placement name to show multiple dimensions in a single bracket with comma separation
+// Example: "Yahoo O&O (300x250) (728x90) (300x600)" => "Yahoo O&O (300x250, 728x90, 300x600)"
+export const formatPlacementName = (placementName: string): string => {
+  if (!placementName) return '';
+
+  // Match all dimension patterns like (300x250) or (1080×1920)
+  const dimensionPattern = /\((\d+[x×]\d+)\)/g;
+  const matches = placementName.match(dimensionPattern);
+
+  if (!matches || matches.length <= 1) {
+    // If no dimensions or only one dimension, return as-is
+    return placementName;
+  }
+
+  // Extract the base name (before the first dimension)
+  const firstDimensionIndex = placementName.indexOf(matches[0]);
+  const baseName = placementName.substring(0, firstDimensionIndex).trim();
+
+  // Extract all dimensions and join with commas
+  const dimensions = matches.map(match => match.slice(1, -1)).join(', '); // Remove brackets and join
+
+  // Return formatted name
+  return `${baseName} (${dimensions})`;
 };

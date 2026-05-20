@@ -89,6 +89,15 @@ export const uploadStatusMsg = (status?: BackgroundJobStatusType): void => {
     showAlert({ title: 'Bulk Campaign Upload Cancelled.', variant: 'danger' });
   }
 };
+
+export const isTerminalBackgroundJobStatus = (status?: Maybe<BackgroundJobStatusType>) =>
+  [
+    BackgroundJobStatusType.Completed,
+    BackgroundJobStatusType.Failed,
+    BackgroundJobStatusType.Error,
+    BackgroundJobStatusType.Cancelled,
+  ].includes(status as BackgroundJobStatusType);
+
 export const isJobCompleted = (status?: BackgroundJobStatusType) => {
   return [
     BackgroundJobStatusType.Failed,
@@ -314,14 +323,14 @@ const useBulkCampaignImportHelper = ({
   const downloadTemplate = async () => {
     const res = await bulkCampaignService.downloadBulkCampaignTemplate();
     if (res) {
-      triggerDownloadByURL(res.downloadUrl);
+      await triggerDownloadByURL(res.downloadUrl);
     }
   };
 
   const downloadUpdateTemplate = async () => {
     const res = await bulkCampaignService.downloadBulkCampaignUpdateTemplate();
     if (res) {
-      triggerDownloadByURL(res.downloadUrl);
+      await triggerDownloadByURL(res.downloadUrl);
     }
   };
 
@@ -341,7 +350,11 @@ const useBulkCampaignImportHelper = ({
         showAlert({ title: 'Your report is being prepared. Please try again soon', variant: 'danger' });
         return;
       }
-      triggerDownloadByURL(reportResponse.data.generateCsvFileUrl);
+      await triggerDownloadByURL(reportResponse.data.generateCsvFileUrl);
+      const exportBulkJobId = storageService.getStorage('EXPORT_BULK_JOB_ID');
+      if (exportBulkJobId) {
+        storageService.removeStorage(STORAGE_KEYS.EXPORT_BULK_JOB_ID_NOTIFIED + exportBulkJobId);
+      }
       storageService.removeStorage('EXPORT_BULK_JOB_ID' as keyof typeof STORAGE_KEYS);
       return;
     } catch (error) {

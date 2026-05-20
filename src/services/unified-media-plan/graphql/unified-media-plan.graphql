@@ -488,6 +488,15 @@ query GetMediaPlanById($mediaPlanId: String!) {
           sizes
           headline
           description
+          placementAssets {
+            assetUrl
+            aspectRatio
+            dimensions
+            placementId
+            templateId
+            templateVariables
+            creativeStudioTemplateId
+          }
           nativeCard {
             templateName
             assetUrl

@@ -1,0 +1,376 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import useSWR from 'swr';
+import { Button, carterColors, Typography } from 'shyftlabs-dsl';
+import { PlusIcon, CloseIcon, PlayIcon } from '@/lib/icons';
+import { Skeleton } from '@/lib/material-ui';
+import MediaService from '@/services/media/media.service';
+import { UnifiedPlacementWithChannelGroup } from '@/modules/social-campaign-forms/creative/helpers/unified-display-ad.helper';
+import {
+  placementAspectToNumber,
+  ratiosMatch,
+} from '@/modules/social-campaign-forms/creative/utils/placement-aspect-match.util';
+import PreviewOverflowLabelList from '@/components/preview-overflow-label-list/preview-overflow-label-list.component';
+import { parseUnifiedCreativePlacementDimensionSizes } from '../unified-creative-placement-selection/unified-creative-placement-selection.helper';
+import styles from './creative-asset-selection-dialog.module.scss';
+
+interface ICreativeAssetSelectionDialog {
+  availableAssets: string[];
+  placementWithChannel?: UnifiedPlacementWithChannelGroup | null;
+  onClose: () => void;
+  onApply?: (selectedUrl: string) => void;
+  onImportNewAsset?: () => void;
+  /** When set to video, preview uses a video element and tile meta prefers video dimensions. */
+  previewMediaType?: 'image' | 'video';
+}
+
+const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = props => {
+  const { availableAssets = [], placementWithChannel, onClose, onApply, onImportNewAsset, previewMediaType } = props;
+  const channelGroup = placementWithChannel?.channelGroup ?? null;
+  const placement = placementWithChannel?.placement ?? null;
+  const linkedAssetUrl = placementWithChannel?.linkedAssetUrl;
+
+  const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
+  const [applyError, setApplyError] = useState<string | null>(null);
+  const [applyBusy, setApplyBusy] = useState(false);
+
+  const mediaService = useMemo(() => new MediaService(), []);
+
+  const assetsKey = availableAssets.join('\u0000');
+  const linked = typeof linkedAssetUrl === 'string' ? linkedAssetUrl.trim() : '';
+
+  useEffect(() => {
+    if (availableAssets.length === 0) {
+      setSelectedUrl(null);
+      return;
+    }
+    if (linked && availableAssets.includes(linked)) {
+      setSelectedUrl(linked);
+      return;
+    }
+    setSelectedUrl(prev => (prev != null && availableAssets.includes(prev) ? prev : availableAssets[0]));
+  }, [placement?.placementId, channelGroup?.channelCode, assetsKey, linked]);
+
+  const ratioLabelsKey = useMemo(
+    () => (placement?.aspectRatios ?? []).filter(Boolean).join('\u0001'),
+    [placement?.aspectRatios],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const url = selectedUrl?.trim() ?? '';
+    const ratioLabels = ratioLabelsKey ? ratioLabelsKey.split('\u0001') : [];
+
+    if (!url || ratioLabels.length === 0) {
+      setApplyError(null);
+      setApplyBusy(false);
+      return;
+    }
+
+    setApplyBusy(true);
+    setApplyError(null);
+
+    mediaService
+      .getMediaUrlDisplayMeta(url)
+      .then(response => {
+        if (cancelled) return;
+        if (
+          response.kind === 'audio' ||
+          response.width == null ||
+          response.height == null ||
+          response.width <= 0 ||
+          response.height <= 0
+        ) {
+          setApplyError("Could not read this asset's dimensions.");
+          return;
+        }
+        const assetRatio = response.width / response.height;
+        const matches = ratioLabels.some(label => {
+          const target = placementAspectToNumber(label);
+          return target != null && ratiosMatch(assetRatio, target);
+        });
+        if (!matches) {
+          setApplyError(`Aspect ratio does not match. Required: ${ratioLabels.join(', ')}.`);
+          return;
+        }
+        setApplyError(null);
+      })
+      .finally(() => {
+        if (!cancelled) setApplyBusy(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedUrl, ratioLabelsKey, mediaService]);
+
+  const handleOnApplyClick = () => {
+    const url = selectedUrl?.trim();
+    if (!url || applyError || applyBusy) return;
+    onApply?.(url);
+  };
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.header_container}>
+        <Typography variant="body-large-medium" color={carterColors['text-900']}>
+          Update Creative
+        </Typography>
+        <Button icon={<CloseIcon />} size="small" variant="text-only" onClick={onClose} />
+      </div>
+      <div className={styles.body_container}>
+        <div className={styles.selection_section}>
+          {availableAssets.length === 0 ? (
+            <div className={styles.selection_empty_hint}>
+              <Typography variant="body-regular" color={carterColors['text-500']}>
+                No uploaded assets yet
+              </Typography>
+            </div>
+          ) : null}
+          <div className={styles.asset_grid}>
+            <button
+              type="button"
+              className={styles.import_asset_tile}
+              aria-label="Import new asset"
+              onClick={() => onImportNewAsset?.()}
+            >
+              <span className={styles.import_asset_thumb}>
+                <PlusIcon size={28} strokeWidth={1.75} className={styles.import_asset_plus} aria-hidden />
+              </span>
+              <div className={styles.import_asset_meta}>
+                <Typography variant="caption-regular" textAlign="center" color={carterColors['text-800']}>
+                  Import New Asset
+                </Typography>
+              </div>
+            </button>
+            {availableAssets.map(url => {
+              const isSelected = url === selectedUrl;
+              return (
+                <AssetTile
+                  key={url}
+                  url={url}
+                  isSelected={isSelected}
+                  mediaType={previewMediaType}
+                  onClick={() => {
+                    setSelectedUrl(url);
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
+        <div className={styles.preview_section}>
+          {channelGroup != null ? (
+            <div className={styles.placement_banner}>
+              {channelGroup.channelLogo ? (
+                <img src={channelGroup.channelLogo} alt="" className={styles.banner_channel_logo} />
+              ) : null}
+              <div className={styles.banner_text}>
+                <div className={styles.banner_title}>
+                  <Typography variant="body-medium" color={carterColors['text-900']}>
+                    {placement?.placementName ?? channelGroup.channelName ?? channelGroup.channelCode}
+                  </Typography>
+                </div>
+                {placement ? (
+                  <div className={styles.sizes_wrapper}>
+                    <PreviewOverflowLabelList items={placement.aspectRatios ?? []} />
+                    {Number(placement.aspectRatios?.length) > 0 && placement.dimensions ? (
+                      <Typography variant="caption-regular" color={carterColors['text-400']}>
+                        {'•'}
+                      </Typography>
+                    ) : null}
+                    <PreviewOverflowLabelList
+                      items={parseUnifiedCreativePlacementDimensionSizes(placement.dimensions ?? '')}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+          <div className={styles.preview_canvas}>
+            <div className={styles.preview_canvas_inner}>
+              {selectedUrl ? (
+                previewMediaType === 'video' ? (
+                  <video
+                    key={selectedUrl}
+                    className={styles.preview_image}
+                    controls
+                    autoPlay
+                    muted
+                    playsInline
+                    preload="metadata"
+                    src={selectedUrl}
+                  />
+                ) : (
+                  <img src={selectedUrl} alt="" className={styles.preview_image} />
+                )
+              ) : (
+                <Typography variant="body-regular" color={carterColors['text-400']}>
+                  Select an asset to preview
+                </Typography>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      {applyError ? (
+        <div className={styles.footer_error_wrap}>
+          <Typography variant="caption-regular" color={carterColors['red-500']}>
+            {applyError}
+          </Typography>
+        </div>
+      ) : null}
+      <div className={styles.footer_container}>
+        <Button label="Cancel" size="small" variant="text-only" onClick={onClose} />
+        <Button
+          label="Apply Change"
+          disabled={
+            !selectedUrl?.trim() ||
+            selectedUrl.trim() === (typeof linkedAssetUrl === 'string' ? linkedAssetUrl.trim() : '') ||
+            applyBusy ||
+            !!applyError
+          }
+          size="small"
+          onClick={handleOnApplyClick}
+        />
+      </div>
+    </div>
+  );
+};
+
+const mediaUrlDisplayMetaSwrKey = (assetUrl: string) => ['media-url-display-meta', assetUrl] as const;
+
+/** Paused seek-to-frame preview in the grid; full playback with controls is in the preview panel. */
+const VideoAssetTileThumbnail = ({ url }: { url: string }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const primedRef = useRef(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  useEffect(() => {
+    primedRef.current = false;
+    setLoadFailed(false);
+    const v = videoRef.current;
+    if (!v) return;
+
+    const prime = () => {
+      if (primedRef.current) return;
+      primedRef.current = true;
+      try {
+        const dur = v.duration;
+        const t = dur && Number.isFinite(dur) && dur > 0 ? Math.min(0.08, Math.max(0.001, dur * 0.002)) : 0.08;
+        v.currentTime = t;
+      } catch {
+        try {
+          v.currentTime = 0;
+        } catch {
+          /* ignore */
+        }
+      }
+      v.pause();
+    };
+
+    const onLoadedData = () => prime();
+    const onError = () => setLoadFailed(true);
+
+    if (v.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      prime();
+    } else {
+      v.addEventListener('loadeddata', onLoadedData);
+    }
+    v.addEventListener('error', onError);
+
+    return () => {
+      v.removeEventListener('loadeddata', onLoadedData);
+      v.removeEventListener('error', onError);
+    };
+  }, [url]);
+
+  if (loadFailed) {
+    return (
+      <span className={styles.asset_tile_video_thumb_wrap}>
+        <span className={styles.asset_tile_video_thumb_fallback}>
+          <PlayIcon size={28} strokeWidth={1.75} className={styles.asset_tile_video_play_icon} aria-hidden />
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <span className={styles.asset_tile_video_thumb_wrap}>
+      <video
+        ref={videoRef}
+        src={url}
+        muted
+        playsInline
+        preload="metadata"
+        className={styles.asset_tile_video_thumb}
+        tabIndex={-1}
+        onSeeked={e => {
+          e.currentTarget.pause();
+        }}
+        onPlay={e => {
+          e.currentTarget.pause();
+        }}
+      />
+      <span className={styles.asset_tile_video_play_overlay} aria-hidden>
+        <PlayIcon size={22} strokeWidth={2} className={styles.asset_tile_video_play_icon} />
+      </span>
+    </span>
+  );
+};
+
+const AssetTile = ({
+  url,
+  isSelected,
+  onClick,
+  mediaType,
+}: {
+  url: string;
+  isSelected: boolean;
+  onClick: () => void;
+  mediaType?: 'image' | 'video';
+}) => {
+  const mediaService = useMemo(() => new MediaService(), []);
+
+  const { data: meta, isLoading } = useSWR(url ? mediaUrlDisplayMetaSwrKey(url) : null, ([, assetUrl]) =>
+    mediaService.getMediaUrlDisplayMeta(assetUrl),
+  );
+
+  const fileName = meta?.fileName ?? mediaService.fileNameFromAssetUrl(url);
+  let dimLabel: string | null = null;
+  if (meta != null) {
+    if (meta.kind !== 'audio' && meta?.height != null && meta?.width != null) {
+      dimLabel = mediaService.formatDimensions(meta.width, meta.height);
+    }
+  }
+
+  return (
+    <button type="button" className={styles.asset_tile} data-selected={isSelected} onClick={onClick}>
+      <span className={styles.asset_tile_thumb}>
+        {mediaType === 'video' ? (
+          <VideoAssetTileThumbnail url={url} />
+        ) : (
+          <img src={url} alt="" className={styles.asset_tile_image} />
+        )}
+      </span>
+      <div className={styles.asset_tile_meta}>
+        {isLoading ? (
+          <div className={styles.asset_tile_meta_loader}>
+            <Skeleton variant="rounded" height={14} className={styles.asset_tile_meta_skeleton_primary} />
+            <Skeleton variant="rounded" height={14} className={styles.asset_tile_meta_skeleton_secondary} />
+          </div>
+        ) : (
+          <>
+            <Typography variant="body-medium" color={carterColors['text-800']} trimLength={10}>
+              {fileName}
+            </Typography>
+            <Typography variant="body-medium" color={carterColors['text-800']}>
+              {dimLabel ?? '—'}
+            </Typography>
+          </>
+        )}
+      </div>
+    </button>
+  );
+};
+
+export default CreativeAssetSelectionDialog;

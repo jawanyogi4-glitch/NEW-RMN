@@ -2,6 +2,7 @@ import { FetchResult } from '@apollo/client';
 import {
   CreatePlacementDocument,
   CreatePlacementMutation,
+  CreatePlacementMutationVariables,
   GetAllPlacementsDocument,
   GetPlacementByIdDocument,
   GetPlacementByIdQuery,
@@ -11,10 +12,10 @@ import {
   PlacementResponse,
   UpdatePlacementDocument,
   UpdatePlacementMutation,
+  UpdatePlacementMutationVariables,
 } from 'types';
 import logger from '@/common/logger';
 import GRAPHQL_CLIENT from '@/services/network/graphql.service';
-import { PlacementFormProps } from '@/modules/inventory/interface/inventory';
 import { AdvanceApolloContext } from '@/index';
 
 interface GetAllPlacements {
@@ -75,53 +76,37 @@ export default class PlacementService {
   }
 
   async createPlacement(
-    values: PlacementFormProps,
-    adSlotIds?: string[],
-  ): Promise<FetchResult<CreatePlacementMutation>> {
+    variables: CreatePlacementMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<CreatePlacementMutation | null | undefined> {
     try {
-      const { name, platformId, slotType } = values;
       const response = await GRAPHQL_CLIENT.mutate({
         mutation: CreatePlacementDocument,
-        variables: {
-          placement: {
-            name: name.trim(),
-            platformId,
-            adSlotIds,
-            slotType,
-          },
-        },
+        variables,
+        context,
       });
-      return response;
+      return response.data;
     } catch (error) {
       logger.error('Error while creating placement');
       logger.error(error);
-      throw error;
+      return undefined;
     }
   }
 
   async updatePlacement(
-    id: string,
-    adSlotIds: string[],
-    options: PlacementFormProps,
-  ): Promise<FetchResult<UpdatePlacementMutation>> {
+    variables: UpdatePlacementMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<UpdatePlacementMutation | null | undefined> {
     try {
-      const { name, platformId, slotType } = options;
       const response = await GRAPHQL_CLIENT.mutate({
         mutation: UpdatePlacementDocument,
-        variables: {
-          id,
-          placement: {
-            name: name.trim(),
-            platformId,
-            adSlotIds,
-            slotType,
-          },
-        },
+        variables,
+        context,
       });
-      return response;
+      return response.data;
     } catch (error) {
       logger.error('Error while updating placement', error);
-      throw error;
+      return undefined;
     }
   }
 }

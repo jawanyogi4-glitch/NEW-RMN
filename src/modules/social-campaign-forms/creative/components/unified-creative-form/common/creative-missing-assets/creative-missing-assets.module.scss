@@ -1,0 +1,40 @@
+.container {
+  @include cardLikeShadow();
+  background-color: $white-100;
+  border-radius: 8px;
+
+  .body_container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px;
+
+    .placement_card {
+      border: 1px solid $carter-grey-300;
+      border-radius: 8px;
+      .channel_info_wrapper {
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid $carter-grey-300;
+
+        .channel_logo {
+          width: 20px;
+          height: 20px;
+          object-fit: contain;
+        }
+      }
+      .placements_container {
+        padding: 12px;
+        background-color: #f6f8f9;
+        .chip_item {
+          div {
+            background-color: $carter-brand-700;
+            color: $carter-brand-100;
+          }
+        }
+      }
+    }
+  }
+}

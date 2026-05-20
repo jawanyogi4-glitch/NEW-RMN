@@ -5,12 +5,16 @@ import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaig
 export const useCampaignConfig = (channels: string[] = [], requestedFields: string[] = ['ad_type']) => {
   const configService = useMemo(() => new UnifiedCampaignService(), []);
 
-  const { data: campaignConfig } = useSWR('config-details', () =>
+  const { data: campaignConfig, isLoading } = useSWR('config-details', () =>
     configService.findOffsiteCampaignConfig({
       channels,
       requestedFields,
     }),
   );
 
-  return { campaignConfig };
+  return { campaignConfig, isLoading };
+};
+
+export const useCampaignObjectives = (channels: string[] = []) => {
+  return useCampaignConfig(channels, ['campaign_objective']);
 };

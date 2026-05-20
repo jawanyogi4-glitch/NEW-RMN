@@ -7,10 +7,12 @@ export interface PlacementObject {
 
 export interface UnifiedCreativeCarouselProps {
   images: string[];
+  imageAspectRatios?: string[];
+  compact?: boolean;
   selectedPlacements: string[];
   showIndicators?: boolean;
   showCounter?: boolean;
-  format?: 'IMAGE' | 'VIDEO';
+  format?: 'IMAGE' | 'VIDEO' | 'AUDIO';
   adType?: string;
   unifiedCreativeSizes?: import('types').UnifiedCreativeSize[];
   selectedCreativeSizes?: string[];

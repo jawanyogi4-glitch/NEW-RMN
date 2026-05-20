@@ -1,10 +1,18 @@
-import React, { useState } from 'react';
-import { Typography, carterColors, DataTable, TabularAutocomplete, CarterMultiSelect } from 'shyftlabs-dsl';
+import React, { useMemo, useState } from 'react';
+import {
+  Typography,
+  carterColors,
+  DataTable,
+  TabularAutocomplete,
+  CarterMultiSelect,
+  CarterCheckbox,
+} from 'shyftlabs-dsl';
 import { Campaign } from 'types';
 import DateRangeFilter from '@/components/date-range-filter/DateRangeFilter.component';
 import { useAdvertiserForDropdown } from '@/contexts/advertiser/advertiser.hook';
 import { AdvertiserDropDownItem } from '@/types/advertiser';
 import { DATE_FORMAT } from '@/common/constants';
+import { DateTimeType } from '@/lib/date-time-parser';
 import { ExportState } from '../container/campaign-export.container';
 import useCampaignExportData from '../hooks/campaign-export-data.hook';
 import styles from '../styles/campaign-selection-table.module.scss';
@@ -27,14 +35,25 @@ const CampaignSelectionTableComponent: React.FC<CampaignSelectionTableProps> = (
   } = useAdvertiserForDropdown();
 
   const [advertiserIds, setAdvertiserIds] = useState<AdvertiserDropDownItem[]>([]);
+  const [selectedDate, setSelectedDate] = useState<{
+    startDate: DateTimeType | null;
+    endDate: DateTimeType | null;
+  }>({ startDate: null, endDate: null });
 
+  const hasActiveFilters = useMemo(
+    () => advertiserIds.length > 0 || selectedDate.startDate !== null || selectedDate.endDate !== null,
+    [advertiserIds, selectedDate],
+  );
   const {
     campaigns,
     loading,
+    totalCount,
     hasNexPage,
+    selectAllLoading,
     handleSearch: handleCampaignSearch,
     handleScroll: handleCampaignScroll,
     handleFilterChange: handleCampaignFilterChange,
+    fetchAllCampaigns,
   } = useCampaignExportData();
 
   const handleResetCampaign = () => {
@@ -49,6 +68,18 @@ const CampaignSelectionTableComponent: React.FC<CampaignSelectionTableProps> = (
     onExportStateChange({
       selectedCampaigns: exportState?.selectedCampaigns.filter(data => data.id !== campaignId) ?? [],
     });
+  };
+
+  const allSelected = totalCount > 0 && exportState.selectedCampaigns.length >= totalCount;
+  const someSelected = exportState.selectedCampaigns.length > 0 && exportState.selectedCampaigns.length < totalCount;
+
+  const handleSelectAll = async () => {
+    if (allSelected) {
+      onExportStateChange({ selectedCampaigns: [] });
+    } else {
+      const allCampaigns = await fetchAllCampaigns();
+      onExportStateChange({ selectedCampaigns: allCampaigns });
+    }
   };
 
   const searchColumns = getCampaignTableColumns();
@@ -95,6 +126,7 @@ const CampaignSelectionTableComponent: React.FC<CampaignSelectionTableProps> = (
           <div className={styles.option_wrapper}>
             <DateRangeFilter
               onDateChange={e => {
+                setSelectedDate(e);
                 handleCampaignFilterChange({
                   startDateFilter: e?.startDate
                     ? e.startDate.clone().startOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
@@ -110,9 +142,47 @@ const CampaignSelectionTableComponent: React.FC<CampaignSelectionTableProps> = (
         </div>
       </div>
       <div className={styles.content}>
-        <Typography variant="body-regular" color={carterColors['text-800']}>
-          Select campaigns
-        </Typography>
+        {hasActiveFilters && (
+          <div className={styles.selection_header}>
+            <div className={styles.selection_header_left}>
+              <CarterCheckbox
+                checked={allSelected}
+                indeterminate={someSelected}
+                onChange={handleSelectAll}
+                disabled={totalCount === 0 || selectAllLoading}
+              />
+              <Typography variant="body-regular" color={carterColors['text-800']}>
+                Select campaigns
+              </Typography>
+            </div>
+            {totalCount > 0 && (
+              <div className={styles.select_all_row}>
+                <Typography variant="caption-regular" color={carterColors['text-600']}>
+                  {totalCount} campaign{totalCount !== 1 ? 's' : ''} found
+                  {exportState.selectedCampaigns.length > 0 && ` · ${exportState.selectedCampaigns.length} selected`}
+                </Typography>
+                <button
+                  className={styles.select_all_button}
+                  onClick={handleSelectAll}
+                  type="button"
+                  disabled={selectAllLoading}
+                >
+                  <Typography variant="caption-semibold" color={carterColors['brand-600']}>
+                    {selectAllLoading ? 'Loading...' : allSelected ? 'Deselect All' : `Select All (${totalCount})`}
+                  </Typography>
+                </button>
+              </div>
+            )}
+            {exportState.selectedCampaigns.length > 0 && (
+              <button className={styles.clear_button} onClick={handleResetCampaign} type="button">
+                <Typography variant="caption-semibold" color={carterColors['brand-600']}>
+                  Clear selection ({exportState.selectedCampaigns.length})
+                </Typography>
+              </button>
+            )}
+          </div>
+        )}
+
         <TabularAutocomplete
           options={campaigns as CampaignWithId[]}
           selectedOptions={exportState.selectedCampaigns as CampaignWithId[]}

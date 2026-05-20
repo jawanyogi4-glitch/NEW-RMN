@@ -40,5 +40,4 @@ export const carterBidderTemplateSchema = yup.object().shape({
     )
     .min(1, 'Please select at least one channel')
     .required('At least one channel is required'),
-  iabVariables: yup.array().min(1, 'Please select at least one IAB variable').required('IAB variables are required'),
 });

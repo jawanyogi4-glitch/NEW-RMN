@@ -1,12 +1,11 @@
 import React from 'react';
 import { useRouter } from 'next/router';
-import SocialChannelProvider from '@/contexts/social-channels/social-channels.provider';
 import logger from '@/common/logger';
 import styles from '../styles/social-ad-item-form.module.scss';
-import DetailsForm from '../forms/details-form.component';
-import BudgetForm from '../forms/budget-form.component';
-import TargetingForm from '../forms/targeting-form.component';
-import PlacementForm from '../forms/placement-form.component';
+import UnifiedAdItemSetupForm from './forms/unified-ad-details-form/unified-ad-setup-form.component';
+import UnifiedAdItemBudgetBiddingForm from './forms/unified-ad-item-budget-bidding-form/unified-ad-item-budget-bidding-form.component';
+import UnifiedAdItemTargetingForm from './forms/unified-ad-item-targeting-form/unified-ad-item-targeting-form.component';
+import UnifiedAdItemPlacementInventoryForm from './forms/unified-ad-item-placement-inventory-form/unified-ad-item-placement-inventory-form.component';
 
 interface IEnhancedAdItemForm {
   activeFormSection: string;
@@ -68,17 +67,13 @@ const UnifiedAdItemForm: React.FC<IEnhancedAdItemForm> = ({
 
     switch (activeFormSection) {
       case 'details':
-        return (
-          <SocialChannelProvider>
-            <DetailsForm {...commonProps} />
-          </SocialChannelProvider>
-        );
+        return <UnifiedAdItemSetupForm {...commonProps} />;
       case 'budget':
-        return <BudgetForm {...commonProps} />;
+        return <UnifiedAdItemBudgetBiddingForm {...commonProps} />;
       case 'targeting':
-        return <TargetingForm {...commonProps} />;
+        return <UnifiedAdItemTargetingForm {...commonProps} />;
       case 'placement':
-        return <PlacementForm {...commonProps} />;
+        return <UnifiedAdItemPlacementInventoryForm {...commonProps} />;
       default:
         return null;
     }

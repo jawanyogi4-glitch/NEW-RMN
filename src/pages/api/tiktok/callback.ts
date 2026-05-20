@@ -5,6 +5,7 @@ import { ChannelCode } from 'types';
 import logger from '@/common/logger';
 import { getAppBaseUrl } from '@/common/helpers';
 import { ACCESS_TOKEN_COOKIE } from '@/common/constants';
+import { parseOAuthCallbackState } from '@/pages/api/lib/parse-oauth-callback-state';
 
 const OAUTH2_CALLBACK_MUTATION = `
   mutation oAuth2Callback($oAuthData: OAuthCallbackInput!) {
@@ -18,14 +19,15 @@ const OAUTH2_CALLBACK_MUTATION = `
 const GRAPHQL_ENDPOINT = `${process.env.NEXT_PUBLIC_API_BASE_URL}/graphql`;
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { code, auth_code, state, seatId } = req.query;
+  const { code, auth_code, state, seatId: seatIdQuery } = req.query;
 
   const baseRedirectURL = getAppBaseUrl() + '/integrations';
 
   // TikTok may send either 'code' or 'auth_code' (or both)
   const tokenParam = auth_code as string;
 
-  if (!tokenParam || !state) {
+  const statePayload = parseOAuthCallbackState(state);
+  if (!tokenParam || !statePayload.oauthState) {
     logger.error(`TikTok OAuth: missing parameters. code=${code}, auth_code=${auth_code}, state=${state}`);
     res.redirect(`${baseRedirectURL}`);
     return;
@@ -36,13 +38,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       'Content-Type': 'application/json',
     };
 
-    const token = req.cookies[ACCESS_TOKEN_COOKIE] || (state as string);
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+    const bearerToken =
+      req.cookies[ACCESS_TOKEN_COOKIE] || statePayload.embeddedSessionToken;
+    if (bearerToken) {
+      headers['Authorization'] = `Bearer ${bearerToken}`;
     }
 
     headers['X-OAuth-Callback'] = 'true';
     headers['X-Service-Type'] = 'oauth-callback';
+
+    const resolvedSeatId = statePayload.embeddedSeatId ?? (seatIdQuery as string | undefined);
 
     const response = await axios({
       method: 'POST',
@@ -53,9 +58,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         variables: {
           oAuthData: {
             dspName: ChannelCode.Tiktok,
-            state: state as string,
+            state: statePayload.oauthState,
             token: tokenParam,
-            ...(seatId && { seatId: seatId as string }),
+            ...(resolvedSeatId && { seatId: resolvedSeatId }),
           },
         },
       },
@@ -63,8 +68,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       maxRedirects: 5,
     });
 
-    if (token) {
-      setCookie(ACCESS_TOKEN_COOKIE, token, { req, res, httpOnly: true });
+    if (bearerToken) {
+      setCookie(ACCESS_TOKEN_COOKIE, bearerToken, { req, res, httpOnly: true });
     }
 
     if (!response.data?.data?.oAuth2Callback?.success) {

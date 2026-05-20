@@ -256,6 +256,11 @@
   align-items: center;
 }
 
+.image_tag,
+.video_tag,
+.audio_tag {
+}
+
 .tag {
   position: absolute;
   top: 0px;
@@ -283,6 +288,13 @@
   background: $carter-grey-100;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  &.compact {
+    max-height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 .carousel_image {
@@ -294,6 +306,11 @@
 
   &.no_aspect_ratio {
     max-height: 700px;
+    object-fit: contain;
+  }
+
+  &.compact {
+    max-height: 350px;
     object-fit: contain;
   }
 }
@@ -396,6 +413,16 @@
     justify-content: center;
     gap: 8px;
   }
+}
+
+.carousel_audio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 200px;
+  padding: 24px 16px;
+  box-sizing: border-box;
 }
 
 .carousel_video {

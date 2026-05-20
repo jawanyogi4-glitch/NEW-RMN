@@ -174,9 +174,11 @@ export default class ReportService {
    */
   async downloadCsv(id: any): Promise<FetchResult<GenerateCsvFileUrlQuery>> {
     try {
-      return await GRAPHQL_CLIENT.mutate({
-        mutation: GenerateCsvFileUrlDocument,
+      return await GRAPHQL_CLIENT.query({
+        query: GenerateCsvFileUrlDocument,
         variables: { id },
+        fetchPolicy: 'no-cache',
+        context: { silent: true },
       });
     } catch (error) {
       logger.error('Error while Generating CSV file');

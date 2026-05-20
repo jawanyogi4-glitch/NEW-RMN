@@ -1,4 +1,4 @@
-import { Button, CarterTabType, CarterTabs, Typography } from 'shyftlabs-dsl';
+import { Button, CarterTabType, CarterTabs, Typography, carterColors } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
@@ -6,6 +6,7 @@ import { BackgroundJobStatusType, BulkRequest, BulkRequestCampaignUpdate, Status
 import PageHeader from '@/components/page-header/page-header.component';
 import ROUTES from '@/common/routes';
 import { Dialog, Skeleton } from '@/lib/material-ui';
+import { AlertTriangleIcon } from '@/lib/icons';
 import useTabChangeHelper from '@/common/hooks/tab-change.hook';
 import BulkCampaignService from '@/services/bulk/bulk-campaign/bulk-campaign.service';
 import ChangeRequestService from '@/services/change-request/change-request.service';
@@ -98,6 +99,14 @@ const BulkRequestDetails = () => {
       {
         title: 'Errors',
         component: BulkRequestErrorList,
+        iconProps:
+          Number(data?.bulkRequestById?.errorCount) > 0
+            ? {
+                icon: <AlertTriangleIcon color={carterColors['red-500']} size={16} />,
+                verticalAlign: 'top',
+                horizontalAlign: 'left',
+              }
+            : undefined,
         additionalData: { bulkRequestId, data: data?.bulkRequestById, bulkRequestMode },
       },
       {

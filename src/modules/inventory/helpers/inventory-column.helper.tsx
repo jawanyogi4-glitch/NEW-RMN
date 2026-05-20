@@ -208,7 +208,10 @@ export const getPlacementAdUnitColumns = (props: TGetPlacementAdUnitColumns) => 
           <FileTextIcon
             size={18}
             color={carterColors['links-blue']}
-            onClick={() => onAdUnitDetailsClick(row.original)}
+            onClick={e => {
+              e.stopPropagation();
+              onAdUnitDetailsClick(row.original);
+            }}
           />
         ),
       }),

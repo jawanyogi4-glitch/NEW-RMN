@@ -1,0 +1,90 @@
+.shell {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  line-height: normal;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-300;
+  background-color: $white-100;
+}
+
+.thumbWrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: $carter-grey-200;
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.titleRow {
+  min-width: 0;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: $carter-grey-500;
+}
+
+.dismissBtn {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid $carter-grey-400;
+  background-color: $white-100;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $carter-brand-600;
+    outline-offset: 2px;
+  }
+
+  &:hover {
+    background-color: $carter-grey-100;
+  }
+}

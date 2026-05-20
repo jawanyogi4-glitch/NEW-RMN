@@ -12,6 +12,7 @@ import {
   getMediaFileValidations,
   mediaSizeFromBytes,
   parseFileName,
+  readImageDimensionsFromFile,
   validateImageFromPicker,
 } from '../../helpers/placement-media-picker.helper';
 import styles from '../styles/placement-media-picker.module.scss';
@@ -40,7 +41,11 @@ interface IMediaPicker {
   fetchMetadata?: boolean;
   maxFiles?: number;
   currentCount?: number;
-  onMediaSelect?: (imageURL: string | string[]) => void;
+  /** Optional map of uploaded URL → dimensions measured from the local File (avoids CDN Image probe failures). */
+  onMediaSelect?: (
+    imageURL: string | string[],
+    dimensionHints?: Record<string, { width: number; height: number }>,
+  ) => void;
 }
 
 interface MediaMetadata {
@@ -281,22 +286,35 @@ const PlacementMediaPicker: React.FC<IMediaPicker> = forwardRef<TFileUploadActio
             }
           }
 
+          let dims: { width: number; height: number } | undefined;
+          if (sanitizedUrl && file.type.startsWith('image/')) {
+            const d = await readImageDimensionsFromFile(file);
+            if (d) dims = d;
+          }
+
           setUploadingStates(prev => ({ ...prev, [index]: false }));
-          return sanitizedUrl;
+          return { url: sanitizedUrl, dims };
         } catch (error) {
           setUploadingStates(prev => ({ ...prev, [index]: false }));
           const errorMessage = (error as any)?.message || (typeof error === 'string' ? error : String(error));
           showAlert({ title: errorMessage, variant: 'danger' });
-          return null;
+          return { url: null as string | null, dims: undefined };
         }
       });
 
       const uploadedUrls = await Promise.all(uploadPromises);
-      const validUrls = uploadedUrls.filter(url => url !== null) as string[];
+      const validPairs = uploadedUrls.filter(
+        (p): p is { url: string; dims?: { width: number; height: number } } => p.url !== null,
+      );
+      const validUrls = validPairs.map(p => p.url);
+      const dimensionHints: Record<string, { width: number; height: number }> = {};
+      validPairs.forEach(p => {
+        if (p.dims) dimensionHints[p.url] = p.dims;
+      });
 
       if (validUrls.length > 0) {
         const newUrls = [...contentUrls, ...validUrls];
-        onMediaSelect?.(newUrls);
+        onMediaSelect?.(newUrls, dimensionHints);
       }
     } else {
       // Single file upload (backward compatibility)
@@ -314,7 +332,13 @@ const PlacementMediaPicker: React.FC<IMediaPicker> = forwardRef<TFileUploadActio
           }
         }
 
-        onMediaSelect?.(sanitizedUrl);
+        let dimensionHints: Record<string, { width: number; height: number }> | undefined;
+        if (sanitizedUrl && files[0].type.startsWith('image/')) {
+          const d = await readImageDimensionsFromFile(files[0]);
+          if (d) dimensionHints = { [sanitizedUrl]: d };
+        }
+
+        onMediaSelect?.(sanitizedUrl, dimensionHints);
       } catch (error) {
         const errorMessage = (error as any)?.message || (typeof error === 'string' ? error : String(error));
         showAlert({ title: errorMessage, variant: 'danger' });

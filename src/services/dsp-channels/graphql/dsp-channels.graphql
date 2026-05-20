@@ -46,8 +46,8 @@ mutation UpdateAdAccount($id: Long!, $account: DspAccountUpdateInput!) {
   }
 }
 
-mutation UpdateAdAccountStatus($id: Long!, $status: String!) {
-  updateAdAccountStatus(id: $id, status: $status) {
+mutation UpdateAdAccountStatus($id: Long, $channel: String, $status: String!) {
+  updateAdAccountStatus(id: $id, channel: $channel, status: $status) {
     id
     orgName
     channelCode
@@ -118,6 +118,11 @@ query GetAdAccountById($id: Long!) {
       snapProfileId
       snapAdAccount
       dv360AdvertiserId
+      tikTokAdvertiserId
+      seedId
+      walmartOnsiteAdvertiserId
+      walmartOnsitePrivateKey
+      walmartOnsiteKeyVersion
     }
   }
 }
@@ -174,6 +179,9 @@ query GetDspChannels($page: Int!, $pageSize: Int!, $filters: DspChannelFilters!,
           floorBudgetCents
         }
       }
+      status
+      totalActiveSeats
+      totalSeats
     }
   }
 }

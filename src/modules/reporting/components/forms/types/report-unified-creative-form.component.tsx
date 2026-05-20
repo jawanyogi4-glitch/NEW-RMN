@@ -123,6 +123,7 @@ const UnifiedCreativeReportForm: React.FC<IUnifiedCreativeReportForm> = props =>
             [reportType]: {
               ...prev[reportType],
               ...getAdvertiserCoverageDefaults(value),
+              ...(value === false ? { coverAllAdvertiser: true } : {}),
               coverAllAdItem: value,
               coverageAdItemIds: [],
               coverAllCreative: true,
@@ -151,6 +152,7 @@ const UnifiedCreativeReportForm: React.FC<IUnifiedCreativeReportForm> = props =>
             [reportType]: {
               ...prev[reportType],
               ...getAdvertiserCoverageDefaults(value),
+              ...(value === false ? { coverAllAdvertiser: true } : {}),
               coverAllCreative: value,
               coverageCreativeIds: [],
             },

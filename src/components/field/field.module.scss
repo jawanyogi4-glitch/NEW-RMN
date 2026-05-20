@@ -1,4 +1,27 @@
 .container {
+  &[data-label-inline='true'] {
+    .inline_row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .inline_label {
+      flex: 0 0 108px;
+      min-width: 0;
+
+      .header_container {
+        margin-bottom: 0;
+      }
+    }
+
+    .inline_control {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
   .header_container {
     display: flex;
     align-items: center;
@@ -19,6 +42,10 @@
   .title {
     color: $text-color-secondary;
     @include typography('xs', 'regular');
+  }
+
+  .footer_note {
+    margin-top: 8px;
   }
 
   .error_message {

@@ -2,20 +2,21 @@ import { useMemo, useRef, useState } from 'react';
 import { UnifiedAdItem, UnifiedCreative } from 'types';
 import useSWR, { KeyedMutator } from 'swr';
 import { useRouter } from 'next/router';
+import { CarterDrawer } from 'shyftlabs-dsl';
 import { useQueryHelper } from '@/common/query-helper.hook';
 import {
   getSocialStatusFilter,
   useCreativeHelper,
 } from '@/modules/social-campaigns/helpers/social-campaign-navigation.helper';
-import { Drawer } from '@/lib/material-ui';
 import { SOCIAL_CREATIVE_STATUS } from '@/common/picker-options';
 import UnifiedCreativeService from '@/services/unified-creatives/unified-creatives.service';
 import DynamicTableLayout from '@/layouts/details-page-layout/dynamic-table-layout';
 import { getUnifiedFieldsAndValues } from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form.helper';
 import useSocialCampaignPermission from '@/contexts/social-campaign-permission/social-campaign-permission.hook';
+// eslint-disable-next-line max-len
+import UnifiedCreativeDetailsDrawer from '@/modules/social-campaign-details/components/tabs/unified-ad-item-list/unified-nested-creative-section/unified-creative-details-drawer/unified-creative-details-drawer.component';
 import styles from '../../styles/ad-item-tabs/linked-social-ad-items.module.scss';
 import { getLinkedSocialCreativeColumns } from '../../helper/linked-social-creatives.helper';
-import SocialCreativeDetailsDrawer from '../../container/creative-details-drawer.container';
 
 interface LinkedOffsiteCreativeInterface {
   campaignId?: string;
@@ -129,29 +130,6 @@ const LinkedSocialCreatives: React.FC<LinkedOffsiteCreativeInterface> = props =>
 
   return (
     <div className={styles.container}>
-      {/* needed in future for card view */}
-      {/* {activeTab === 'cards' ? (
-        <LinkedSocialCreativeCardComponent
-          cardData={data?.content ?? []}
-          totalCount={Number(data?.totalCount)}
-          pagination={{
-            pageNo: Number(filters.pageNo),
-            pageSize: Number(filters.pageSize),
-            totalCount: Number(data?.totalCount),
-            sort: [{ id: filters.sortBy ?? 'updatedAt', desc: filters.sortType === '-' }],
-          }}
-          onPaginationChange={(pageNo, pageSize, sort) => {
-            updateRegularQuery(
-              {
-                pageNo,
-                pageSize,
-                sortBy: sort?.[0]?.id,
-                sortType: sort?.[0]?.desc ? '-' : '+',
-              },
-              { resetPage: false },
-            );
-          }}
-        /> */}
       <DynamicTableLayout
         searchPlaceholder="Offsite Creatives"
         filtersOptions={filtersOptions}
@@ -164,14 +142,11 @@ const LinkedSocialCreatives: React.FC<LinkedOffsiteCreativeInterface> = props =>
           title: 'No Linked Creative',
           description: 'Add a new creative by using the button on the top right.',
         }}
+        defaultSort={{ sortBy: 'id', sortType: '+' }}
       />
-      <Drawer anchor="right" onClose={handleDrawerClose} open={isDrawerVisible}>
-        <SocialCreativeDetailsDrawer
-          creativeId={selectedCreative.current as string}
-          adItemId={adItem?.id as string}
-          handleCloseDrawer={handleDrawerClose}
-        />
-      </Drawer>
+      <CarterDrawer open={isDrawerVisible} onClose={handleDrawerClose} headerProps={{ title: 'Creative Preview' }}>
+        <UnifiedCreativeDetailsDrawer creativeId={selectedCreative.current as string} />
+      </CarterDrawer>
     </div>
   );
 };

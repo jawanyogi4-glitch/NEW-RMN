@@ -13,6 +13,7 @@ import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import { WALLET_TYPE_OPTIONS } from '@/common/picker-options';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from '../styles/archive-wallet.module.scss';
 
 const ArchiveWallet = () => {
@@ -68,7 +69,7 @@ const ArchiveWallet = () => {
             status: StatusType.Inactive,
             ...(type !== 'all' && { type }),
           },
-          sort: `${sortType}${sortBy}`,
+          sort: getSortBy(columns, sortType as string, sortBy as string, 'archivedAt'),
         },
         { silent: true },
       );
@@ -87,7 +88,7 @@ const ArchiveWallet = () => {
       <div className={styles.header_container}>
         <div className={styles.filter_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-archived-wallet"
             data-testid="search-archived-wallet"
             placeholder="Search for Wallet"
             initialValue={getRegularQuery('search')}

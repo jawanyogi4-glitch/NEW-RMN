@@ -1,0 +1,50 @@
+.container {
+  .header_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    padding: 4px 8px;
+    box-sizing: border-box;
+    background-color: $carter-grey-200;
+    border-bottom: 1px solid $carter-grey-400;
+  }
+
+  .body_container {
+    padding: 16px;
+    max-height: 440px;
+    overflow-y: auto;
+
+    .no_data {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 320px;
+    }
+    .category_list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      .hierarchy_list {
+        margin-bottom: 4px;
+      }
+      .cat_list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        .item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 6px 10px;
+          background-color: $carter-brand-100;
+          border-radius: 4px;
+          border: 1px solid $carter-brand-200;
+          .remove_icon {
+            cursor: pointer;
+          }
+        }
+      }
+    }
+  }
+}

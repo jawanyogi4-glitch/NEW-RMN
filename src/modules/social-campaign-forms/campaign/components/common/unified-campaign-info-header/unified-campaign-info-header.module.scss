@@ -1,0 +1,42 @@
+.container {
+  .campaign_type_row {
+    display: flex;
+    gap: 4px;
+    margin-top: 12px;
+    align-items: center;
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background-color: $carter-grey-100;
+      &[data-active='true'] {
+        background-color: $carter-green-200;
+      }
+      &[data-hoverable='true'] {
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+.ad_types_tooltip {
+  background-color: transparent !important;
+  max-width: none;
+  padding: 0;
+
+  .ad_types_tooltip_list {
+    border-radius: 5px;
+    border: 1px solid $grey-700;
+    background: $white-100;
+    box-shadow: 2px 4px 5px 0px rgba(0, 0, 0, 0.08);
+    max-height: 340px;
+    overflow-y: auto;
+    @include themeScrollbar();
+    span {
+      padding: 8px 12px;
+    }
+  }
+}

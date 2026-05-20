@@ -61,6 +61,9 @@ import {
   CreateOffsiteCohortMutationVariables,
   CreateOffsiteCohortMutation,
   CreateOffsiteCohortDocument,
+  GetAudienceMatchDocument,
+  GetAudienceMatchQuery,
+  OffsiteAudienceMatchInput,
 } from 'types';
 import { getCookie } from 'cookies-next';
 import logger from '@/common/logger';
@@ -424,6 +427,23 @@ export default class AudienceService {
         context,
       });
       return response.data.getCohortFileMetadata;
+    } catch (error) {
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async getAudienceMatch(
+    input: OffsiteAudienceMatchInput,
+    context?: AdvanceApolloContext,
+  ): Promise<GetAudienceMatchQuery['getAudienceMatch'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: GetAudienceMatchDocument,
+        variables: { input },
+        context,
+      });
+      return response?.data?.getAudienceMatch ?? undefined;
     } catch (error) {
       logger.error(error);
       return undefined;

@@ -8,7 +8,7 @@ import { getUnifiedFieldsAndValues } from '@/modules/social-campaign-forms/ad-it
 
 interface UseSocialCreativeDataProps {
   adItem: any;
-  adType?: string;
+  adType?: string | null;
 }
 
 export const useSocialCreativeData = ({ adItem, adType }: UseSocialCreativeDataProps) => {
@@ -18,7 +18,7 @@ export const useSocialCreativeData = ({ adItem, adType }: UseSocialCreativeDataP
 
   // Fetch campaign data
   const { data: campaignData } = useSWR(adItem?.campaignId ? ['campaign', adItem.campaignId] : null, ([, campaignId]) =>
-    campaignService.getUnifiedCampaignById(campaignId),
+    campaignService.getUnifiedCampaignById(campaignId, { silent: true }),
   );
 
   // Fetch unified creative sizes
@@ -33,20 +33,28 @@ export const useSocialCreativeData = ({ adItem, adType }: UseSocialCreativeDataP
           ?.map((el: any) => el?.dspCode)
           .filter((code: any): code is ChannelCode => Object.values(ChannelCode).includes(code as ChannelCode)),
       };
-      return creativeService.getUnifiedCreativeSizes({
-        filters,
-        page: 1,
-        pageSize: 100,
-      });
+      return creativeService.getUnifiedCreativeSizes(
+        {
+          filters,
+          page: 1,
+          pageSize: 100,
+        },
+        { silent: true },
+      );
     },
   );
 
   // Fetch campaign config
-  const { data: campaignConfig } = useSWR(adItem?.id ? ['config-details', adItem.id] : null, () =>
-    campaignService.findOffsiteCampaignConfig({
-      channels: adItem?.adAccounts?.map((adAccount: any) => adAccount?.dspCode) || Object.values(ChannelCode),
-      requestedFields: ['ad_type', 'devices'],
-    }),
+  const { data: campaignConfig, isLoading: isCampaignConfigLoading } = useSWR(
+    adItem?.id ? ['config-details', adItem.id] : null,
+    () =>
+      campaignService.findOffsiteCampaignConfig(
+        {
+          channels: adItem?.adAccounts?.map((adAccount: any) => adAccount?.dspCode) || Object.values(ChannelCode),
+          requestedFields: ['ad_type', 'devices'],
+        },
+        { silent: true },
+      ),
   );
 
   // Fetch social placements
@@ -67,20 +75,21 @@ export const useSocialCreativeData = ({ adItem, adType }: UseSocialCreativeDataP
     ([, channels, adTypeParam, devices]) => {
       const validPlacementIds =
         adItem?.inventory?.placements
-          ?.map((placement: any) =>
-            String(placement.placementId ?? placement.groupId ?? ''),
-          )
+          ?.map((placement: any) => String(placement.placementId ?? placement.groupId ?? ''))
           ?.filter(Boolean) || [];
 
-      return adItemService.getUnifiedAdSlotsAdvanced({
-        filter: {
-          channels,
-          adTypes: [adTypeParam],
-          deviceTypes: devices ? [...devices] : [],
-          ...(validPlacementIds.length > 0 ? { placementIds: validPlacementIds } : {}),
-          dealType: adItem?.dealType,
+      return adItemService.getUnifiedAdSlotsAdvanced(
+        {
+          filter: {
+            channels,
+            adTypes: [adTypeParam],
+            deviceTypes: devices ? [...devices] : [],
+            ...(validPlacementIds.length > 0 ? { placementIds: validPlacementIds } : {}),
+            dealType: adItem?.dealType,
+          },
         },
-      });
+        { silent: true },
+      );
     },
   );
 
@@ -150,6 +159,7 @@ export const useSocialCreativeData = ({ adItem, adType }: UseSocialCreativeDataP
     campaignData,
     unifiedCreativeSizesData,
     campaignConfig,
+    isCampaignConfigLoading,
     socialPlacements: filteredSocialPlacements,
     hasCarterDsp,
   };

@@ -3,11 +3,10 @@ import { AdItem } from 'types';
 import { AD_PRIORITY } from '@/common/picker-options';
 import StatusChip from '@/components/status-chip/status-chip.component';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
-import Hyperlink from '@/components/hyperlink/hyperlink.component';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import ROUTES from '@/common/routes';
 import { DATE_FORMAT } from '@/common/constants';
-import { RoundingTooltip } from '@/components/tooltip';
+import { LabelToolTip, RoundingTooltip } from '@/components/tooltip';
 
 export const walletAdItemColumns = () => {
   const columnHelper = createColumnHelper<AdItem>();
@@ -16,7 +15,9 @@ export const walletAdItemColumns = () => {
   columns.push(
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: info => <Hyperlink label={info.getValue()} url={`${ROUTES.AD_ITEM.BASE}/${info.row.original.id}`} />,
+      cell: info => (
+        <LabelToolTip trimLength={45} label={info.getValue()} url={`${ROUTES.AD_ITEM.BASE}/${info.row.original.id}`} />
+      ),
       size: 160,
     }),
     columnHelper.accessor('status', {

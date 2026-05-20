@@ -17,6 +17,7 @@ import { CAMPAIGN_ARCHIVED_STATUS } from '@/common/picker-options';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
 import DateRangeFilter from '@/components/date-range-filter/DateRangeFilter.component';
 import { DATE_FORMAT } from '@/common/constants';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from '../styles/social-archive-campaign-list.module.scss';
 import { getArchivedSocialCampaignColumns } from '../helpers/social-campaign-columns.helper';
 import { getSocialStatusFilter } from '../helpers/social-campaign-navigation.helper';
@@ -37,6 +38,13 @@ const ArchiveCampaignList = ({ seats = [] }: { seats?: SeatResponse[] }) => {
   const [parentFilterKey, setParentFilterKey] = useState(0);
 
   const [dateFilterKey, setDateFilterKey] = useState(0);
+  const [tableResetKey, setTableResetKey] = useState(0);
+
+  useEffect(() => {
+    if (!router.asPath.includes('?')) {
+      setTableResetKey(prev => prev + 1);
+    }
+  }, [router.asPath]);
 
   const filters = getQueriesForAPI([
     { key: 'pageNo', defaultValue: 1 },
@@ -76,7 +84,7 @@ const ArchiveCampaignList = ({ seats = [] }: { seats?: SeatResponse[] }) => {
       {
         page: Number(pageNo),
         pageSize: Number(pageSize),
-        sort: `${sortType}${sortBy}`,
+        sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
         filters: {
           statuses: getSocialStatusFilter(statusId, CAMPAIGN_ARCHIVED_STATUS),
           ...(parent && { parentCompanyId: parent }),
@@ -119,7 +127,15 @@ const ArchiveCampaignList = ({ seats = [] }: { seats?: SeatResponse[] }) => {
     getFilterQuery,
     [
       ...getCommonFilterConfigs(['parent', 'advertiser', 'user']),
-      { key: 'status', mode: 'single', customChecker: value => value && value.value !== 'all' },
+      {
+        key: 'status',
+        mode: 'single',
+        customChecker: value =>
+          !!value &&
+          !Array.isArray(value) &&
+          !!value.value &&
+          value.value !== 'all',
+      },
       { key: 'owner', mode: 'single' },
       { key: 'channelCodes', mode: 'multiple' },
       { key: 'startDate', mode: 'single' },
@@ -237,6 +253,7 @@ const ArchiveCampaignList = ({ seats = [] }: { seats?: SeatResponse[] }) => {
         </div>
       </div>
       <DataTable
+        key={tableResetKey}
         loading={isLoading || isValidating}
         columns={columns}
         data={(data?.content as UnifiedCampaign[]) ?? []}
@@ -248,7 +265,7 @@ const ArchiveCampaignList = ({ seats = [] }: { seats?: SeatResponse[] }) => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.totalCount),
-          sort: [{ id: filters.sortBy ?? 'name', desc: filters.sortType === '-' }],
+          sort: [{ id: filters.sortBy ?? 'createdAt', desc: filters.sortType === '-' }],
         }}
         onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(

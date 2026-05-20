@@ -48,6 +48,8 @@ const getCampaignArray = (campaign: Campaign, user?: User) => {
   return campaignArr;
 };
 
+const getKeywordsArray = (keywords: Array<string>) => keywords.join(', ').replace(/\s*,\s*/g, ', ') ?? '';
+
 const getAdItemsArray = (adItem: AdItem | AdItemFormInput) => {
   let adItemArr = [];
   const { timeZone } = useAccount();
@@ -155,11 +157,23 @@ const getAdItemsArray = (adItem: AdItem | AdItemFormInput) => {
     },
     {
       label: `Keyword Match ${adItem.keywordType ? `(${toTitleCase(adItem.keywordType)})` : ''}`,
-      value: adItem.keywords?.join(', ').replace(/\s*,\s*/g, ', ') ?? '',
+      value: getKeywordsArray(
+        'keywords' in adItem
+          ? ((adItem.keywords ?? []) as Array<string>)
+          : 'keywordsInput' in adItem
+          ? ((adItem.keywordsInput?.map(item => item.value) ?? []) as Array<string>)
+          : [],
+      ),
     },
     {
       label: `Negative Keyword Match ${adItem.excludeKeywordType ? `(${toTitleCase(adItem.excludeKeywordType)})` : ''}`,
-      value: adItem.excludedKeywords?.join(', ') ?? '',
+      value: getKeywordsArray(
+        'excludedKeywords' in adItem
+          ? ((adItem.excludedKeywords ?? []) as Array<string>)
+          : 'excludedKeywordsInput' in adItem
+          ? ((adItem.excludedKeywordsInput?.map(item => item.value) ?? []) as Array<string>)
+          : [],
+      ),
     },
   );
 
@@ -341,12 +355,12 @@ export const getAdItemProgressArray = (options: { campaign?: Campaign; adItem?: 
 
     adItemArr.splice(16, 0, {
       label: 'Page Category',
-      value: adItem.pageCategories?.map(item => item.name).join(', ') ?? '',
+      value: adItem.pageCategoriesInput?.map(item => item.category.name).join(', ') ?? '',
     });
 
     adItemArr.splice(17, 0, {
       label: 'Page Category Exact',
-      value: adItem.pageCategoriesExact?.map(item => item.name).join(', ') ?? '',
+      value: adItem.pageCategoriesExactInput?.map(item => item.category.name).join(', ') ?? '',
     });
 
     if (enableDemographicTargeting) {
@@ -540,22 +554,26 @@ export const getCreativeProgressArray = (options: {
     if (enableCreativeTargeting) {
       baseArr.push({
         label: 'Page Category',
-        value: creative.pageCategories?.map(item => item.name).join(', ') ?? '',
+        value: creative.pageCategoriesInput?.map(item => item.category.name).join(', ') ?? '',
       });
       baseArr.push({
         label: 'Page Category Exact',
-        value: creative.pageCategoriesExact?.map(item => item.name).join(', ') ?? '',
+        value: creative.pageCategoriesExactInput?.map(item => item.category.name).join(', ') ?? '',
       });
       baseArr.push(
         {
           label: `Keyword Match ${creative.keywordType ? `(${toTitleCase(creative.keywordType)})` : ''}`,
-          value: creative.keywords?.join(', ').replace(/\s*,\s*/g, ', ') ?? '',
+          value:
+            creative.keywordsInput
+              ?.map(item => item.value)
+              .join(', ')
+              .replace(/\s*,\s*/g, ', ') ?? '',
         },
         {
           label: `Negative Keyword Match ${
             creative.excludeKeywordType ? `(${toTitleCase(creative.excludeKeywordType)})` : ''
           }`,
-          value: creative.excludedKeywords?.join(', ') ?? '',
+          value: creative.excludedKeywordsInput.map(item => item.value)?.join(', ') ?? '',
         },
       );
     }

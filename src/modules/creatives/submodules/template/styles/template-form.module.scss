@@ -1,48 +1,211 @@
+$tf-space-xs: 8px;
+$tf-space-md: 16px;
+$tf-space-lg: 24px;
+$tf-radius: 6px;
+$tf-channel-logo-size: 20px;
+$tf-channel-card-height: 36px;
+
+@mixin tf-flex-column($gap: $tf-space-lg) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+@mixin tf-card-surface {
+  padding: $tf-space-lg;
+  background-color: $white-100;
+  border-radius: $tf-radius;
+  @include containerBoxShadow();
+}
+
+@mixin tf-bordered-panel {
+  border: 1px solid $grey-300;
+  border-radius: $tf-radius;
+}
+
+@mixin tf-channel-card-selected {
+  border-color: $brand-600;
+  background-color: $carter-brand-100;
+}
+
+// -----------------------------------------------------------------------------
+// Root — nested to mirror JSX structure under <form class="container">
+// -----------------------------------------------------------------------------
 .container {
   .header_actions {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: $tf-space-md;
   }
+
   .form_body {
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+    @include tf-flex-column($tf-space-lg);
+    padding: $tf-space-lg;
 
     .template_details,
     .template_configurations {
-      padding: 24px;
-      background-color: $white-100;
-      border-radius: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      @include containerBoxShadow();
+      @include tf-flex-column($tf-space-lg);
+      @include tf-card-surface;
+      padding: 0px;
+      gap: 0px;
+      border-radius: $tf-radius;
     }
 
     .template_configurations {
+      .native_template_configuration_body {
+      }
+
+      .configuration_header_actions {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 24px;
+      }
+
       .row_wrapper {
         display: flex;
-        gap: 24px;
+        gap: $tf-space-lg;
+
         .configurations,
         .preview {
           flex: 1;
         }
 
         .configurations {
-          display: flex;
-          flex-direction: column;
-          gap: 24px;
+          @include tf-flex-column($tf-space-lg);
+          padding: 24px;
+
+          // ----- Offsite: channels + placement / ad-type (under configurations)
+          .offsite_configuration {
+            flex: 1;
+            min-width: 0;
+            @include tf-flex-column($tf-space-lg);
+
+            .channel_logo {
+              flex-shrink: 0;
+              width: $tf-channel-logo-size;
+              height: $tf-channel-logo-size;
+              object-fit: contain;
+            }
+
+            .channels_grid {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 12px;
+
+              .channel_card {
+                display: flex;
+                align-items: center;
+                gap: $tf-space-md;
+                box-sizing: border-box;
+                height: $tf-channel-card-height;
+                padding: 10px 16px;
+                border: 1px solid $grey-300;
+                border-radius: $tf-radius;
+                background: $white-100;
+                cursor: pointer;
+                transition: border-color 0.2s ease;
+
+                &:hover {
+                  border-color: $brand-600;
+                }
+
+                &.channel_card_selected {
+                  @include tf-channel-card-selected;
+                }
+
+                .channel_content {
+                  display: flex;
+                  flex: 1;
+                  align-items: center;
+                  gap: $tf-space-xs;
+                }
+              }
+            }
+
+            // Single outer border; dividers only between panels (fixes 2-panel seam).
+            .offsite_channel_panels {
+              display: flex;
+              flex-direction: column;
+              gap: 0;
+              margin-top: $tf-space-md;
+              border: 1px solid $grey-300;
+              border-radius: $tf-radius;
+              overflow: hidden;
+
+              .offsite_channel_panel {
+                @include tf-flex-column($tf-space-md);
+                padding: $tf-space-md;
+                background: $white-100;
+                border: none;
+                border-radius: 0;
+
+                &:not(:last-child) {
+                  border-bottom: 1px solid $grey-300;
+                }
+
+                .offsite_channel_panel_header {
+                  display: flex;
+                  align-items: center;
+                  gap: $tf-space-xs;
+                }
+
+                .offsite_placement_group {
+                  width: 100%;
+                }
+
+                .offsite_chip_row {
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 12px;
+                  align-items: flex-start;
+                }
+
+                .ad_type_chip {
+                  cursor: pointer;
+                  border-radius: 999px !important;
+                  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+                  &:focus-visible {
+                    outline: 2px solid $brand-600;
+                    outline-offset: 2px;
+                  }
+                }
+
+                .ad_type_chip_selected {
+                  background-color: $brand-600 !important;
+                  border-color: $brand-600 !important;
+                }
+
+                .ad_type_chip_inner {
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 8px;
+                }
+
+                .ad_type_check_wrap {
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  flex-shrink: 0;
+                  width: 18px;
+                  height: 18px;
+                  border-radius: 50%;
+                  background-color: $white-100;
+                }
+
+                .ad_type_check_icon {
+                  color: $brand-600;
+                }
+              }
+            }
+          }
         }
 
         .preview {
-          border: 1px solid $grey-300;
-          border-radius: 6px;
-          padding: 24px;
-          display: flex;
-          flex-direction: column;
-          gap: 24px;
+          @include tf-bordered-panel;
+          @include tf-flex-column($tf-space-lg);
+          padding: $tf-space-lg;
 
           .content {
             height: 100%;
@@ -51,49 +214,5 @@
         }
       }
     }
-  }
-
-  .channels_grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px;
-  }
-
-  .channel_card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 16px;
-    border: 1px solid $grey-300;
-    border-radius: 6px;
-    background: white;
-    cursor: pointer;
-    transition: border-color 0.2s;
-    min-width: 259px;
-    height: 48px;
-    box-sizing: border-box;
-
-    &:hover {
-      border-color: $brand-600;
-    }
-
-    &.selected {
-      border-color: $brand-600;
-      background-color: $carter-brand-100;
-    }
-  }
-
-  .channel_content {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1;
-  }
-
-  .channel_logo {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
-    flex-shrink: 0;
   }
 }

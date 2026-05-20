@@ -22,6 +22,14 @@ interface DspTranslation {
 const findDspValue = (translations: DspTranslation[], key: string) =>
   translations.find(t => t.key === key)?.value ?? null;
 
+const findFirstDspValue = (translations: DspTranslation[], keys: string[]) => {
+  for (const key of keys) {
+    const val = findDspValue(translations, key);
+    if (val != null) return val;
+  }
+  return null;
+};
+
 const POSSIBLE_CITY_KEYS = ['city', 'City', 'CITY'];
 const POSSIBLE_STATE_KEYS = ['state', 'region', 'province', 'area', 'subdivision', 'admin_area'];
 const POSSIBLE_COUNTRY_KEYS = [
@@ -31,6 +39,7 @@ const POSSIBLE_COUNTRY_KEYS = [
   'adItem_geolocation_country',
   'country_code',
   'countryCode',
+  'value',
 ];
 
 const findGeoField = (geo: Record<string, any>, possibleKeys: string[]): string | undefined =>
@@ -39,47 +48,74 @@ const findGeoField = (geo: Record<string, any>, possibleKeys: string[]): string 
     .find(Boolean);
 
 const formatGeoLocation = (geo: Record<string, any>): string => {
+  if (geo.type && geo.value && typeof geo.value === 'string') {
+    return geo.value;
+  }
   const city = findGeoField(geo, POSSIBLE_CITY_KEYS);
   const state = findGeoField(geo, POSSIBLE_STATE_KEYS);
   const country = findGeoField(geo, POSSIBLE_COUNTRY_KEYS);
   return [city, state, country].filter(Boolean).join(', ');
 };
 
-const buildAgeRanges = (ageMin?: number | null, ageMax?: number | null): string[] => {
+const parseAge = (val: any): number | string | null => {
+  if (val == null) return null;
+  if (typeof val === 'number') return val;
+  if (typeof val === 'string') {
+    const num = Number(val);
+    return Number.isFinite(num) ? num : val;
+  }
+  return null;
+};
+
+const formatAgeValue = (val: number | string): string => {
+  if (typeof val === 'number') return String(val);
+  return val
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\s*Plus$/, '+');
+};
+
+const buildAgeRanges = (ageMin: number | string | null, ageMax: number | string | null): string[] => {
   if (ageMin == null && ageMax == null) return [];
-  if (ageMin != null && ageMax != null) return [`${ageMin} - ${ageMax}`];
-  if (ageMin != null) return [`${ageMin}+`];
-  return [`Up to ${ageMax}`];
+  const minStr = ageMin != null ? formatAgeValue(ageMin) : null;
+  const maxStr = ageMax != null ? formatAgeValue(ageMax) : null;
+  if (minStr && maxStr) return [`${minStr} - ${maxStr}`];
+  if (minStr) return [`${minStr}+`];
+  return [`Up to ${maxStr}`];
 };
 
 const ensureStringArray = (value: unknown): string[] => {
+  if (typeof value === 'string' && value.trim().length > 0) return [value];
   if (!Array.isArray(value)) return [];
   return value.filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
 };
 
 export const extractAdTargetingData = (adItemData: any): AdTargetingSectionData | null => {
-  if (!adItemData?.dspTranslations) return null;
+  if (!adItemData) return null;
 
   const translations: DspTranslation[] = adItemData.dspTranslations ?? [];
 
-  const rawCategories = findDspValue(translations, 'categories')
-    ?? findDspValue(translations, 'pageCategories')
-    ?? findDspValue(translations, 'interests')
-    ?? [];
-  const rawKeywords = findDspValue(translations, 'keywords') ?? [];
-  const rawGeolocations = findDspValue(translations, 'geolocations') ?? [];
-  const rawDevices = findDspValue(translations, 'devices') ?? [];
-  const rawGenders = findDspValue(translations, 'genders') ?? [];
-  const rawOperatingSystems = findDspValue(translations, 'operatingSystems') ?? [];
-  const rawCohorts = findDspValue(translations, 'cohorts') ?? [];
-  const ageMin = findDspValue(translations, 'ageMin');
-  const ageMax = findDspValue(translations, 'ageMax');
+  const rawCategories = findFirstDspValue(translations, ['categories', 'pageCategories', 'interests']) ?? [];
+  const rawKeywords = findFirstDspValue(translations, ['keywords']) ?? [];
+  const rawGeolocations = findFirstDspValue(translations, ['geolocations', 'geoTargets']) ?? [];
+  const rawGeoPrimary = findFirstDspValue(translations, ['targetingPrimaryCountry']);
+  const rawDevices = findFirstDspValue(translations, ['devices', 'deviceType']) ?? [];
+  const rawGenders = findFirstDspValue(translations, ['genders', 'gender', 'targetingGender']) ?? [];
+  const rawOperatingSystems = findFirstDspValue(translations, ['operatingSystems', 'mobileOS']) ?? [];
+  const rawCohorts = findFirstDspValue(translations, ['cohorts']) ?? [];
+  const ageMin = parseAge(findFirstDspValue(translations, ['ageMin', 'minAge', 'targetingMinAge']));
+  const ageMax = parseAge(findFirstDspValue(translations, ['ageMax', 'maxAge', 'targetingMaxAge']));
+  const rawAgeTargets = findFirstDspValue(translations, ['ageTargets']);
 
-  const geoLocations = Array.isArray(rawGeolocations) && rawGeolocations.length > 0
-    ? rawGeolocations.map((geo: any) =>
-        typeof geo === 'string' ? geo : formatGeoLocation(geo),
-      )
-    : (adItemData.geoLocation ?? []).map((geo: any) => formatGeoLocation(geo));
+  let geoLocations: string[];
+  if (Array.isArray(rawGeolocations) && rawGeolocations.length > 0) {
+    geoLocations = rawGeolocations.map((geo: any) =>
+      typeof geo === 'string' ? geo : formatGeoLocation(geo),
+    );
+  } else if (typeof rawGeoPrimary === 'string' && rawGeoPrimary.trim()) {
+    geoLocations = [rawGeoPrimary];
+  } else {
+    geoLocations = (adItemData.geoLocation ?? []).map((geo: any) => formatGeoLocation(geo));
+  }
 
   const cohorts: CohortItem[] = Array.isArray(rawCohorts)
     ? rawCohorts.reduce<CohortItem[]>((acc, c: any) => {
@@ -88,19 +124,24 @@ export const extractAdTargetingData = (adItemData: any): AdTargetingSectionData 
       }, [])
     : [];
 
-  return {
+  const ageRanges = Array.isArray(rawAgeTargets) && rawAgeTargets.length > 0
+    ? ensureStringArray(rawAgeTargets)
+    : buildAgeRanges(ageMin, ageMax);
+
+  const result: AdTargetingSectionData = {
     pageCategories: ensureStringArray(rawCategories),
     keywords: ensureStringArray(rawKeywords),
     geoLocations: geoLocations.filter(Boolean),
     devices: ensureStringArray(rawDevices),
     genders: ensureStringArray(rawGenders),
-    ageRanges: buildAgeRanges(
-      typeof ageMin === 'number' ? ageMin : null,
-      typeof ageMax === 'number' ? ageMax : null,
-    ),
+    ageRanges,
     operatingSystems: ensureStringArray(rawOperatingSystems),
     cohorts,
   };
+
+  if (!hasAnySectionData(result)) return null;
+
+  return result;
 };
 
 export const hasAnySectionData = (data: AdTargetingSectionData): boolean =>

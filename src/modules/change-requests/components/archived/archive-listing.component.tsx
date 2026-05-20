@@ -4,6 +4,7 @@ import useSWR from 'swr';
 import { ColumnToggle, DataTable, SearchInput } from 'shyftlabs-dsl';
 import ChangeRequestService from '@/services/change-request/change-request.service';
 import { updateMultiQueryParam } from '@/common/helpers';
+import { getSortBy } from '@/common/data-table.helper';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import { useQueryHelper } from '@/common/query-helper.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
@@ -36,7 +37,7 @@ const ArchiveListing = () => {
         requesterId,
         approverId,
       },
-      sort: `${sortType}${sortBy}`,
+      sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
     });
   });
 

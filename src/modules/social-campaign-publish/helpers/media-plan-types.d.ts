@@ -24,3 +24,28 @@ export type TransformedVersionGroupsType = {
       }[]
     | undefined;
 };
+
+export interface BudgetSummary {
+  totalBudget: number;
+  dspCampaigns: number;
+  adItems: number;
+  creatives: number;
+  durationDays: number;
+  readyScore: number;
+}
+
+export interface PrePublishCheck {
+  id: string;
+  title: string;
+  description: string;
+  status: 'passed' | 'warning' | 'error';
+}
+
+export interface ChannelBudgetAllocation {
+  channelCode: string;
+  channelName: string;
+  channelColor: string;
+  minBudget: number;
+  currentBudget: number;
+  percentage: number;
+}

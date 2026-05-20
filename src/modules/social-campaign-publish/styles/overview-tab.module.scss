@@ -1,0 +1,27 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionTitle {
+  display: flex;
+  padding: 16px 24px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  align-self: stretch;
+  border-radius: 0 0 8px 8px;
+  background: var(--Grey-100, #fff);
+
+  /* Deep Shadow */
+  box-shadow: 14px 17px 6px 0 rgba(174, 187, 193, 0), 9px 11px 6px 0 rgba(174, 187, 193, 0.01),
+    5px 6px 5px 0 rgba(174, 187, 193, 0.05), 2px 3px 4px 0 rgba(174, 187, 193, 0.09),
+    1px 1px 2px 0 rgba(174, 187, 193, 0.1);
+}

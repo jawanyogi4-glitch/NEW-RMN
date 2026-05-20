@@ -9,17 +9,20 @@ import { OffsiteStepsConfigInitialValue } from '@/layouts/offsite-form-layout/he
 import { OffsiteFormLayout } from '@/layouts/offsite-form-layout/offsite-form-layout.component';
 import { showAlert } from '@/redux/actions';
 import { budgetMultiplyByHundred } from '@/common/social.helper';
+import { DateUtils } from '@/components/date-picker/helper/date-utils';
+import useAccount from '@/contexts/account/account-data.hook';
 import CampaignDetailsProvider from '../../contexts/campaign-details.provider';
 import AdItemDetailsProvider from '../../contexts/ad-item-details.provider';
 import { useCampaignFormQueryHelper } from '../helper/campaign-progress.helper';
 import { UnifiedCampaignFormProvider } from '../context/campaign-form.provider';
-import OffsiteCampaignForm from '../components/campaign-form.component';
 import { UnifiedCampaignFormInput } from '../helper/campaign-form.type';
+import UnifiedCampaignForm from '../components/unified-campaign-form/unified-campaign-form.component';
 
 const CreateSocialCampaign: NextPageWithLayout = () => {
   const campaignService = useMemo(() => new UnifiedCampaignService(), []);
   const { campaignId, activeStep, handleCampaignRoute } = useCampaignFormQueryHelper();
   const isSaveAndExit = useRef<boolean>();
+  const { timeZone } = useAccount();
 
   const handleCampaignSubmit = async (socialCampaign: UnifiedCampaignFormInput) => {
     const shouldExit = isSaveAndExit.current;
@@ -28,25 +31,24 @@ const CreateSocialCampaign: NextPageWithLayout = () => {
     if (!socialCampaign.mediaPlanId) {
       delete socialCampaign.mediaPlanId;
     }
-    if (!socialCampaign.totalBudget) {
-      delete socialCampaign.totalBudget;
-    } else {
-      socialCampaign.totalBudget = budgetMultiplyByHundred(socialCampaign.totalBudget);
-    }
+
+    const campaignPayload: UnifiedCampaignInput = {
+      ...socialCampaign,
+      totalBudget: budgetMultiplyByHundred(socialCampaign.totalBudget),
+      startDate: DateUtils.getStartDateInUTC(socialCampaign.startDate, timeZone),
+      endDate: DateUtils.getEndDateInUTC(socialCampaign.endDate, timeZone),
+    };
+
     let nextCampaignId;
     if (campaignId) {
       const response = await campaignService.updateUnifiedCampaign({
         id: campaignId,
-        campaign: {
-          ...socialCampaign,
-        } as UnifiedCampaignInput,
+        campaign: campaignPayload,
       });
       nextCampaignId = response?.data?.updateUnifiedCampaign?.id as string;
     } else {
       const response = await campaignService.createUnifiedCampaign({
-        campaign: {
-          ...socialCampaign,
-        } as UnifiedCampaignInput,
+        campaign: campaignPayload,
       });
       nextCampaignId = response?.data?.createUnifiedCampaign?.id as string;
       if (nextCampaignId) {
@@ -105,7 +107,7 @@ const CreateSocialCampaign: NextPageWithLayout = () => {
             </>
           )}
         >
-          <OffsiteCampaignForm />
+          <UnifiedCampaignForm />
         </OffsiteFormLayout>
       )}
     </UnifiedCampaignFormProvider>

@@ -18,6 +18,7 @@ import { createFilterManager } from '@/common/helpers/filter-helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from '../styles/user-listing.module.scss';
 import { getUserListColumns } from '../helper/user-column.helper';
 import { statusFiler, usersVars } from '../helper/users.common';
@@ -99,7 +100,7 @@ const UserListing: React.FC<IUserListing> = props => {
           filters: payload,
           pageSize: Number(pageSize),
           page: Number(pageNo),
-          sort: `${sortType}${sortBy}`,
+          sort: getSortBy(columns, sortType as string, sortBy as string, 'name'),
         },
         { silent: true },
       );
@@ -266,7 +267,7 @@ const UserListing: React.FC<IUserListing> = props => {
       {userType && (
         <div className={styles.section_head}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-user-list"
             initialValue={getRegularQuery('search')}
             onSearch={search => updateRegularQuery({ search })}
             placeholder="Search for User"

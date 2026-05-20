@@ -1,81 +1,116 @@
 .container {
-  display: flex;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
   margin-top: 8px;
   width: 100%;
-  .card {
-    all: unset;
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 140px;
-    border: 1px solid $carter-grey-300;
-    border-radius: 6px;
-    padding: 12px;
-    gap: 24px;
-    transition: all 0.2s ease-in-out;
+}
 
-    .radio_wrapper {
-      display: flex;
-      align-items: center;
-      gap: 5px;
+.card {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $carter-grey-300;
+  border-radius: 8px;
+  background-color: $carter-grey-100;
+  padding: 16px;
+  gap: 12px;
+  transition: all 0.2s ease-in-out, opacity 0.2s ease-in-out;
+  cursor: pointer;
+
+  &[data-enabled='false'] {
+    cursor: not-allowed;
+    opacity: 1;
+  }
+
+  &:hover:not(:disabled):not([data-enabled='false']) {
+    border-color: $carter-grey-400;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &[data-checked='true'] {
+    border-color: $carter-brand-600;
+    background-color: $carter-brand-100;
+    .decor_icon {
+      color: $carter-brand-600;
+      opacity: 1;
     }
-
-    img {
-      align-self: center;
-      object-fit: contain;
-      filter: saturate(0.2);
-      opacity: 0.3;
-    }
-
     &:hover {
-      cursor: pointer;
-      border-color: $carter-grey-400;
-    }
-
-    &:disabled {
-      cursor: not-allowed;
-    }
-
-    &[data-checked='true'] {
-      border-color: $carter-brand-600;
-      img {
-        opacity: 1;
-        filter: none;
-      }
-
-      &:disabled {
-        label {
-          color: $carter-brand-400;
-        }
-
-        div > div > input {
-          border-color: $carter-brand-400;
-
-          &:checked {
-            &::after {
-              background-color: $carter-brand-400;
-            }
-          }
-        }
-
-        img {
-          opacity: 0.8;
-        }
-      }
+      border-color: $carter-brand-600 !important;
     }
   }
 
-  &[data-wrap='true'] {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-top: 0px;
-
-    .ad_type_card {
-      img {
-        width: 200px;
-      }
-    }
+  &[data-checked='true'][data-enabled='false'] {
+    border-color: $carter-grey-300;
   }
+}
+
+.card_inner {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.card_main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.radio_wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.description {
+  text-align: left;
+  line-height: 1.45;
+}
+
+.chips_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: $carter-brand-700;
+  background-color: $carter-brand-200;
+}
+
+.icon_wrap {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  background-color: $carter-brand-200;
+  padding: 4px;
+}
+
+.decor_icon {
+  flex-shrink: 0;
+  opacity: 1;
+}
+
+.card[data-checked='false'] .decor_icon {
+  opacity: 1;
 }

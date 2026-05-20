@@ -73,9 +73,8 @@ export const getTopAdvertisersColumnsYield = () => {
     }),
     columnHelper.accessor('eCPM', {
       header: 'eCPM',
-
       enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="currency" />,
     }),
   );
   return columns;
@@ -107,7 +106,7 @@ export const getTopPerformingColumnsYield = () => {
     columnHelper.accessor('eCPM', {
       header: 'eCPM',
       enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="currency" />,
     }),
   );
   return columns;
@@ -150,7 +149,7 @@ export const getTopSSP = () => {
       header: 'eCPM',
 
       enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="currency" />,
     }),
     // columnHelper.accessor('shareOfTotalSpend', {
     //   header: 'Share of Total Spend',
@@ -196,8 +195,8 @@ export const getInventoryColumnsYield = () => {
 
     columnHelper.accessor('eCPM', {
       header: 'eCPM',
-
       enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="currency" />,
     }),
   );
   return columns;
@@ -357,7 +356,7 @@ export const getYieldIdAdTagsColumns = (options: TGetYieldAdTagOptions) => {
     columnHelper.accessor('eCPM', {
       header: 'CPM',
       enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="currency" />,
     }),
     columnHelper.accessor('ctr', {
       header: 'CTR',
@@ -427,6 +426,7 @@ export const getPerformanceCards = (
     title: PerformanceTitle.eCPM,
     value: numericHelper(performance?.eCPM?.currentTotalValue ?? '', {
       defaultValue: `${performance?.eCPM?.currentTotalValue ?? ''}`,
+      append: '$',
     }),
     growthPercentage: performance?.eCPM?.trend ?? 0,
     icon: <ImageElement src={DollarPositive} alt="dlr_ps" className={className} />,

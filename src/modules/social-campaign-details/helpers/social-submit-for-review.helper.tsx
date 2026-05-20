@@ -30,6 +30,7 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
     payload.campaignId
       ? offsiteChangeRequestService.getUnifiedCampaignHierarchy({
           id: payload.campaignId,
+          excludeIncomplete: true,
         })
       : undefined,
   );

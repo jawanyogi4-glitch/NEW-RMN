@@ -85,12 +85,15 @@ const SocialDashboard: NextPageWithLayout = () => {
   useSWR(
     { key: 'dsp-channels' },
     () =>
-      dspChannelsService.getDSPChannels({
-        page: 1,
-        pageSize: 20,
-        filters: {},
-        sort: '',
-      }),
+      dspChannelsService.getDSPChannels(
+        {
+          page: 1,
+          pageSize: 20,
+          filters: {},
+          sort: '',
+        },
+        { silent: true },
+      ),
     {
       onSuccess: res => {
         const content = res?.content;

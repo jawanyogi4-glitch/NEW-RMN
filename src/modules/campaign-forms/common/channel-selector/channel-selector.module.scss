@@ -11,7 +11,7 @@
 .channel_row {
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 4px;
   border-radius: 8px;
   justify-content: flex-start;
   background-color: $carter-brand-100;
@@ -38,6 +38,7 @@
     width: 100%;
     min-height: 28px;
     align-items: center;
+    padding: 4px;
   }
 
   .channel_info {

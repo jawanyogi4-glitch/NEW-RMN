@@ -18,7 +18,8 @@ const SocialCampaignDetailsProvider: React.FC<PropsWithChildren> = props => {
 
   const { data, isLoading, isValidating } = useSWR(
     { id: router.query.campaignId, adAccountId: router.query.adAccountId },
-    payload => (payload.id ? campaignService.getUnifiedCampaignById(payload.id as string) : undefined),
+    payload =>
+      payload.id ? campaignService.getUnifiedCampaignById(payload.id as string, { silent: true }) : undefined,
   );
 
   return (

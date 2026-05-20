@@ -11,6 +11,7 @@ import { createFilterManager } from '@/common/helpers/filter-helper';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from '../styles/advertisers.module.scss';
 import { getParentCompanyListColumns } from '../helpers/parent-company-column.helper';
 import AdvertisersDrawer from './advertisers-drawer.component';
@@ -53,7 +54,7 @@ const ParentCompanyComponent = () => {
         filters: {
           name,
         },
-        sort: `${filters.sortType}${filters.sortBy}`,
+        sort: getSortBy(columns, filters.sortType as string, filters.sortBy as string, 'createdAt'),
       },
       { silent: true },
     );
@@ -94,7 +95,7 @@ const ParentCompanyComponent = () => {
       <div className={styles.header_container}>
         <div className={styles.filter_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-parent"
             data-testid="search-parent"
             placeholder="Search for Parent"
             initialValue={getRegularQuery('name')}

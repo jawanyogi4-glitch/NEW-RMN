@@ -97,7 +97,8 @@ const ParentCompanyForm = () => {
     onSubmit,
   });
 
-  const { errors, values, dirty, handleChange, setFieldValue, handleSubmit } = ParentCompanyCreateForm;
+  const { errors, touched, values, dirty, handleChange, setFieldValue, handleBlur, handleSubmit } =
+    ParentCompanyCreateForm;
 
   return (
     <form onSubmit={handleSubmit}>
@@ -149,8 +150,11 @@ const ParentCompanyForm = () => {
                     disabled={!values.customize}
                     name="customId"
                     placeholder="Enter a custom ID"
-                    value={values.customize ? (values.customId as string) : randomId.current}
+                    value={values.customize ? values.customId || '' : ''}
                     onChange={handleChange}
+                    onBlur={handleBlur}
+                    error={Boolean(values.customize && touched.customId && errors.customId)}
+                    errorMessage={values.customize && touched.customId ? errors.customId || '' : ''}
                   />
                 </Field>
                 <div className={styles.custom_id_switch}>

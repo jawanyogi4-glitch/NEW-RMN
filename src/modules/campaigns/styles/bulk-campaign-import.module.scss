@@ -81,6 +81,11 @@
     }
   }
 }
+
+.no_wrap_text {
+  text-wrap: wrap;
+}
+
 .container {
   .body_container {
     display: flex;

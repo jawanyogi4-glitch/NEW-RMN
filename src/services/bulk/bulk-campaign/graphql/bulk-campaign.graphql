@@ -121,12 +121,7 @@ query BulkRequestError($page: Int, $pageSize: Int, $filters: BulkRequestErrorFil
   }
 }
 
-query BulkRequestCampaignUpdate(
-  $page: Int
-  $pageSize: Int
-  $filters: BulkRequestCampaignFilters!
-  $sort: String
-) {
+query BulkRequestCampaignUpdate($page: Int, $pageSize: Int, $filters: BulkRequestCampaignFilters!, $sort: String) {
   bulkRequestCampaignUpdate(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
     totalCount
     content {
@@ -151,5 +146,16 @@ query BulkRequestCampaignUpdate(
       oldValue
       newValue
     }
+  }
+}
+
+mutation ExportBulkRequestErrors($bulkRequestId: Long!) {
+  exportBulkRequestErrors(bulkRequestId: $bulkRequestId) {
+    fileName
+    fileSize
+    contentType
+    rowCount
+    downloadUrl
+    signedUrl
   }
 }

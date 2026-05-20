@@ -1,13 +1,14 @@
 import { carterColors, CarterSwitch, Tooltip, Typography } from 'shyftlabs-dsl';
 import { Breadcrumbs } from '@/lib/material-ui';
+import { Sparkles, InfoIcon, Trash2Icon } from '@/lib/icons';
 import { PageCategoryWithExact } from '@/modules/campaign-forms/ad-item/helper/ad-unit-placement-field.helper';
 import NoDataPlaceholder from '@/components/no-data-placeholder/no-data-placeholder.component';
 import {
   getBreadCrumbForPageCategory,
   groupPageCategoriesByHierarchy,
 } from '@/modules/campaign-forms/ad-item/helper/page-category-list.helper';
-import { InfoIcon, Trash2Icon } from '@/lib/icons';
 import { getToggleInfo } from '@/common/helpers';
+import { AI_TOOLTIP_TITLE } from '@/common/constants';
 import { ShowInfoFor } from '@/types/campaign';
 import styles from './selected-page-categories.module.scss';
 
@@ -68,16 +69,26 @@ const SelectedPageCategories: React.FC<ISelectedPageCategories> = props => {
                 <div className={styles.cat_list}>
                   {item.categories.map(category => (
                     <div key={category.sourceId} className={styles.item}>
-                      <Typography
-                        variant="body-medium"
-                        color={category.isGenerated ? carterColors['indigo-700'] : carterColors['text-900']}
-                      >
+                      <Typography variant="body-medium" color={carterColors['text-900']}>
                         {category.name}
                       </Typography>
                       <div className={styles.row}>
+                        {category.isGenerated && (
+                          <Tooltip
+                            title={
+                              <>
+                                <Sparkles size={16} strokeWidth={2} color={carterColors['green-700']} aria-hidden />
+                                <span>{AI_TOOLTIP_TITLE.PAGE_CATEGORY}</span>
+                              </>
+                            }
+                            variant="system"
+                          >
+                            <Sparkles size={16} color={carterColors['green-700']} />
+                          </Tooltip>
+                        )}
                         {!unified && (
                           <CarterSwitch
-                            color={category.isGenerated ? carterColors['indigo-700'] : carterColors['brand-600']}
+                            color={carterColors['brand-600']}
                             id={category.sourceId}
                             checked={category.isExact}
                             disabled={isViewOnly}

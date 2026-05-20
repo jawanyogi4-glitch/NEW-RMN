@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
-import { getChannelPlacements } from '@/modules/social-campaign-forms/common/available-placements/avaialble-placements.component';
+// eslint-disable-next-line max-len
+import { getChannelPlacements } from '@/modules/social-campaign-forms/ad-item/components/forms/unified-ad-item-placement-inventory-form/unified-ad-item-placement-form/unified-placement-form/available-placements/available-placements.component';
 import { showAlert } from '@/redux/actions';
 import { PlacementWithSelected } from '../../ad-item/helper/placement.types';
 import { associateExistingImagesWithPlacements, normalizeAssetUrl } from '../helpers/creative-studio.helper';
@@ -42,7 +43,9 @@ export const usePlacementManager = ({
       if (socialPlacements?.channels) {
         const fallbackIds = new Set(placementAssets.map((asset: any) => String(asset.placement_id)));
         const checkedPlacementIds = generatePlacementsIds.size > 0 ? generatePlacementsIds : fallbackIds;
-        const checkedPlacements = allChannelPlacements.filter((p: any) => checkedPlacementIds.has(String(p.placementId)));
+        const checkedPlacements = allChannelPlacements.filter((p: any) =>
+          checkedPlacementIds.has(String(p.placementId)),
+        );
 
         setSelectedPlacementsDetailed(checkedPlacements);
         if (!Array.isArray((values as any)?.generatePlacements) || (values as any).generatePlacements.length === 0) {
@@ -92,8 +95,7 @@ export const usePlacementManager = ({
     // Avoid re-renders if same set
     const currentIds = new Set(selectedPlacementsDetailed.map(p => String(p.placementId)));
     const nextIds = new Set(nextSelected.map((p: any) => String(p.placementId)));
-    const same =
-      currentIds.size === nextIds.size && Array.from(currentIds).every(id => nextIds.has(id));
+    const same = currentIds.size === nextIds.size && Array.from(currentIds).every(id => nextIds.has(id));
     if (!same) {
       setSelectedPlacementsDetailed(nextSelected);
     }

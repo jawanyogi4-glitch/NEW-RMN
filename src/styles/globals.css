@@ -153,6 +153,23 @@
   --chat-agent-green: #4d9c5b;
 }
 
+/*
+ * WebKit number spinners: avoid -webkit-appearance: none (it removes the controls,
+ * so they can never show on hover/focus). Fade them out until the field is hovered or focused.
+ */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+input[type='number']:hover::-webkit-inner-spin-button,
+input[type='number']:hover::-webkit-outer-spin-button,
+input[type='number']:focus::-webkit-inner-spin-button,
+input[type='number']:focus::-webkit-outer-spin-button {
+  opacity: 1;
+}
+
 a {
   color: inherit;
   text-decoration: none;

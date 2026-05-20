@@ -49,6 +49,7 @@ export const getPerformanceCards = (
     key: 'eCPM',
     title: PerformanceTitle.eCPM,
     value: numericHelper(performance?.eCPM?.currentTotalValue ?? '', {
+      append: '$',
       defaultValue: `${performance?.eCPM?.currentTotalValue ?? ''}`,
     }),
     growthPercentage: performance?.eCPM?.trend ?? 0,

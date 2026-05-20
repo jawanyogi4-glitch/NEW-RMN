@@ -20,6 +20,21 @@
         width: 24px;
         height: 24px;
       }
+
+      &[data-variant='warning'] {
+        background-color: $carter-yellow-200;
+      }
+
+      &[data-variant='danger'] {
+        background-color: $carter-red-200;
+      }
+
+      &[data-variant='success'] {
+        background-color: $carter-green-200;
+      }
+      &[data-variant='purple'] {
+        background-color: #f1ecf4;
+      }
     }
   }
   &[data-no-padding='true'] {

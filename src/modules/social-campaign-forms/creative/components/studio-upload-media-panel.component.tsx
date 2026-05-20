@@ -13,12 +13,14 @@ import {
   assignImageByAspectRatio,
   computePlacementAspectRatioById,
   normalizeAssetUrl,
+  sameAssetUrl,
   computeImageAspectRatio,
   findPlacementsByAspectRatio,
   getImageDimensionsAndAspectRatio,
   batchAssignImagesToPlacements,
 } from '../helpers/creative-studio.helper';
 import { buildPlacementImagesMap } from '../../helpers/unified-placement-form-v2.helper';
+import { isUnifiedAudioAdType, isUnifiedVideoLikeAdType } from '../../helpers/constants';
 import {
   computeAspectRatioUpdates,
   buildAspectRatioToUrlsMap,
@@ -145,7 +147,7 @@ const UploadMediaPanel: React.FC = () => {
   const selectedPreviewAspectLabel = useMemo(() => {
     if (!selectedPreviewUrl) return undefined;
     for (const [label, urls] of Array.from(aspectRatioToUrls)) {
-      if (urls?.includes(selectedPreviewUrl)) return label;
+      if (urls?.some(u => sameAssetUrl(u, selectedPreviewUrl))) return label;
     }
     return undefined;
   }, [selectedPreviewUrl, aspectRatioToUrls]);
@@ -166,7 +168,13 @@ const UploadMediaPanel: React.FC = () => {
 
   // Remove an image from creative assets and update previews for affected placements
   const handleRemoveImageFromGallery = async (removeUrl: string) => {
-    if (!setFieldValue || !galleryUrls.includes(removeUrl)) return;
+    if (!setFieldValue) {
+      return;
+    }
+
+    if (!galleryUrls.some(u => sameAssetUrl(u, removeUrl))) {
+      return;
+    }
 
     try {
       const currentAssetUrls = normalizeAssetUrl(values?.assetUrl);
@@ -185,7 +193,9 @@ const UploadMediaPanel: React.FC = () => {
         isEditMode ? originalPlacementAssets.current : undefined,
       );
 
-      setGalleryUrls(result.newGallery);
+      // Do not call setGalleryUrls here. The gallery sync effect below derives thumbnails from
+      // Formik assetUrl + placementAsset. Updating gallery before Formik commits caused the effect
+      // to re-add removed URLs (stale combinedUrls), so the X button appeared to do nothing.
 
       setFieldValue('assetUrl', result.newAssetUrls);
 
@@ -194,16 +204,10 @@ const UploadMediaPanel: React.FC = () => {
         setAssetUrl(result.newAssetUrl);
       }
 
-      const currentPlacementAssetsStr = JSON.stringify(currentPlacementAssets);
-      const updatedPlacementAssetsStr = JSON.stringify(result.updatedPlacementAssets);
-
-      if (
-        result.updatedPlacementAssets.length !== currentPlacementAssets.length ||
-        updatedPlacementAssetsStr !== currentPlacementAssetsStr
-      ) {
-        latestPlacementAssets.current = result.updatedPlacementAssets; // Update ref immediately
-        setFieldValue('placementAsset', result.updatedPlacementAssets);
-      }
+      // Always persist placementAsset after removal. Skipping when JSON matched could leave stale
+      // asset_url rows (e.g. same length / key order), so the gallery sync kept removed URLs.
+      latestPlacementAssets.current = result.updatedPlacementAssets;
+      setFieldValue('placementAsset', result.updatedPlacementAssets);
 
       // Check which placements were removed (no longer have images assigned)
       const currentPlacementIds = new Set(currentPlacementAssets.map(a => String(a.placement_id)));
@@ -213,7 +217,7 @@ const UploadMediaPanel: React.FC = () => {
       // Uncheck placements that no longer have images
       if (removedPlacementIds.length > 0 && onUpdateBatchPlacements) {
         const placementsToRemove = selectedPlacementsDetailed.filter(p =>
-          removedPlacementIds.includes(String(p.placementId))
+          removedPlacementIds.includes(String(p.placementId)),
         );
         if (placementsToRemove.length > 0) {
           onUpdateBatchPlacements(placementsToRemove, 'remove');
@@ -285,8 +289,9 @@ const UploadMediaPanel: React.FC = () => {
     if (manuallySetPreviewUrl.current && selectedPreviewUrl === manuallySetPreviewUrl.current) {
       // Check if the manually set URL is still valid (exists in placement assets or gallery)
       const placementImagesMap = buildPlacementImagesMap(values?.placementAsset);
-      const isInPlacementAssets = Object.values(placementImagesMap).includes(manuallySetPreviewUrl.current);
-      const isInGallery = normalizedUrls.includes(manuallySetPreviewUrl.current);
+      const manual = manuallySetPreviewUrl.current;
+      const isInPlacementAssets = Object.values(placementImagesMap).some(u => u && sameAssetUrl(u, manual));
+      const isInGallery = normalizedUrls.some(u => sameAssetUrl(u, manual));
 
       if (isInPlacementAssets || isInGallery) {
         return; // Keep the manually set URL
@@ -301,10 +306,14 @@ const UploadMediaPanel: React.FC = () => {
       manuallySetPreviewUrl.current = undefined; // Clear manual flag if auto-reset
       isPreviewFromPlacementClick.current = false; // Reset flag on auto-reset
     }
-  }, [values?.assetUrl, galleryUrls, selectedPreviewUrl, values?.placementAsset]);
+    // Remove galleryUrls from dependencies to prevent circular updates
+  }, [values?.assetUrl, selectedPreviewUrl, values?.placementAsset]);
 
   // Handler to update both assetUrl and per-placement assets on upload
-  const handleMediaSelect = async (mediaUrl: string | string[]) => {
+  const handleMediaSelect = async (
+    mediaUrl: string | string[],
+    dimensionHints?: Record<string, { width: number; height: number }>,
+  ) => {
     if (!setFieldValue) return;
 
     // Capture at start so async work uses stable refs (avoids stale closure on 2nd+ upload)
@@ -345,7 +354,8 @@ const UploadMediaPanel: React.FC = () => {
         const urlsWithNoDimensions: string[] = [];
 
         for (const url of newUrls) {
-          const data = await getImageDimensionsAndAspectRatio(url);
+          const hint = dimensionHints?.[url];
+          const data = await getImageDimensionsAndAspectRatio(url, hint);
           if (!data) {
             urlsWithNoDimensions.push(url);
           }
@@ -371,7 +381,6 @@ const UploadMediaPanel: React.FC = () => {
           placementsAll.length > 0 ? placementsAll : undefined,
         );
         mergedPlacementAsset = batchResult.mergedPlacementAsset;
-
         // Do not show the no-match alert on upload: assignment still runs and matching images are assigned.
         // Non-matching images remain in the gallery for the user to use. Showing the alert here caused false
         // positives on 2nd and subsequent uploads (same valid image reported as wrong dimensions).
@@ -380,12 +389,14 @@ const UploadMediaPanel: React.FC = () => {
       // NEW: Auto-select placements based on uploaded image aspect ratio; start from batched result
       const allAvailablePlacements = flattenPlacementData(resolvedChannels);
       const allNewMatchingPlacements: PlacementWithSelected[] = [];
-      const placementAssetMap = new Map(
-        mergedPlacementAsset.map(a => [String(a.placement_id), a]),
-      );
+      const placementAssetMap = new Map(mergedPlacementAsset.map(a => [String(a.placement_id), a]));
 
       for (const uploadedUrl of newUrls) {
-        const matchingPlacements = await findPlacementsByAspectRatio(uploadedUrl, allAvailablePlacements);
+        const matchingPlacements = await findPlacementsByAspectRatio(
+          uploadedUrl,
+          allAvailablePlacements,
+          dimensionHints?.[uploadedUrl],
+        );
 
         const newMatchingPlacements = matchingPlacements.filter(
           mp => !selectedPlacements.some(sp => sp.placementId === mp.placementId),
@@ -416,6 +427,7 @@ const UploadMediaPanel: React.FC = () => {
       if (allNewMatchingPlacements.length > 0 && onUpdateBatchPlacements) {
         onUpdateBatchPlacements(allNewMatchingPlacements, 'add');
       }
+      // #endregion
     } catch (error) {
       console.error('Error handling media selection:', error);
       showAlert({
@@ -488,7 +500,7 @@ const UploadMediaPanel: React.FC = () => {
             maxFiles={20}
           />
           {/* Local gallery thumbnails - does not affect Formik */}
-          {`galleryUrls`.length > 0 && (
+          {galleryUrls.length > 0 && (
             <div className={styles.galleryContainer}>
               {galleryUrls.map(url => (
                 <div
@@ -542,7 +554,6 @@ const UploadMediaPanel: React.FC = () => {
           <div className={styles.sectionHeader}>
             <Typography variant="body-semibold">Placement Selection</Typography>
           </div>
-
           <UnifiedPlacementFormV2
             data={{
               channels: resolvedChannels,
@@ -572,7 +583,9 @@ const UploadMediaPanel: React.FC = () => {
             <SocialCreativeCarousel
               images={selectedPreviewUrl ? [selectedPreviewUrl] : normalizeAssetUrl(assetUrl)}
               selectedPlacements={[]}
-              format={'IMAGE'}
+              format={
+                isUnifiedVideoLikeAdType(adType) ? 'VIDEO' : isUnifiedAudioAdType(adType) ? 'AUDIO' : 'IMAGE'
+              }
               adType={adType}
               unifiedCreativeSizes={
                 isPreviewFromPlacementClick.current && isEditMode

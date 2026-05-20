@@ -141,7 +141,7 @@ const YieldConfiguration = () => {
                 }}
                 isOptionEqualToValue={(opt, val) => opt.value === val.value}
                 chipProps={{
-                  getChipStyle: () => ({
+                  getStyle: () => ({
                     border: `1px solid ${carterColors['grey-400']}`,
                   }),
                 }}

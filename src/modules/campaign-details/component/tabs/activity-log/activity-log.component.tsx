@@ -96,7 +96,7 @@ export const ActivityLog: React.FC<ActivityLogInterface> = props => {
       <div className={styles.header_container}>
         <div className={styles.filters_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-activity-log"
             placeholder="Search for Users or Activities"
             initialValue={filters.search}
             onSearch={search => updateRegularQuery({ search })}

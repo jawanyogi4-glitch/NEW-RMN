@@ -7,6 +7,9 @@ const ADVERTISER_ROUTES = {
 
 const API_ROUTES = {
   ENCRYPTED_DOWNLOAD: '/api/resource/download',
+  CHAT_AGENT_GRAPHQL: '/api/chat-agent/chat-graphql',
+  CHAT_AGENT_SSE: '/api/chat-agent/chat-sse',
+  CHART_AGENT_RESOURCE: '/api/chart-agent',
 };
 
 const AUTH_ROUTES = {

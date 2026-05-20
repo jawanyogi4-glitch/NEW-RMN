@@ -72,7 +72,7 @@ export const useCarterTemplates = (options: UseCarterTemplatesOptions = {}) => {
     selectedTemplateId ? ['carter-template-detail', selectedTemplateId] : null,
     async ([, templateId]) => {
       const response = await offsiteService.getTemplateById({ id: templateId });
-      return response as CarterTemplate | null;
+      return response as unknown as CarterTemplate | null;
     },
     {
       revalidateOnFocus: false,

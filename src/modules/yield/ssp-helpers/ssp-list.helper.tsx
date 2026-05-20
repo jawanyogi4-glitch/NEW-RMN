@@ -61,7 +61,7 @@ export const getSSPListColumns = ({
     columnHelper.accessor('cpm', {
       header: 'eCPM',
       enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper showTooltip mode="none" value={getValue()} />,
+      cell: ({ getValue }) => <NumericHelper showTooltip mode='currency' value={getValue()} />,
     }),
     columnHelper.accessor('cpc', {
       header: 'CPC',

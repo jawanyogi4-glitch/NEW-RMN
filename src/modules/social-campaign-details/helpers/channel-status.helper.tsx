@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  ColumnDef,
-  StatusChip,
-  carterColors,
-  createColumnHelper,
-  CarterSwitch,
-  Typography,
-  Chips,
-} from 'shyftlabs-dsl';
+import { ColumnDef, StatusChip, carterColors, createColumnHelper, CarterSwitch, Typography } from 'shyftlabs-dsl';
 import { Row } from '@tanstack/react-table';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { OffsiteCampaign, OffsiteAdItem } from 'types';
@@ -18,6 +10,7 @@ import { LabelToolTip, RoundingTooltip } from '@/components/tooltip';
 import { DATE_FORMAT } from '@/common/constants';
 import { budgetDivideByHundred } from '@/common/social.helper';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
+import { toTitleCase } from '@/common/helpers';
 import styles from '../styles/channel-status.module.scss';
 
 export interface OffsiteCampaignWithAdItems extends OffsiteCampaign {
@@ -149,15 +142,11 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
       id: 'adType',
       header: 'Ad Types',
       size: 100,
-      cell: ({ row }) => (
-        <Chips
-          options={
-            'adTypes' in row.original ? row.original.adTypes ?? [] : (row.original as OffsiteAdItem).adType ?? []
-          }
-          getLabel={item => item}
-          fallback="--"
-        />
-      ),
+      cell: ({ row }) => {
+        const adTypes =
+          'adTypes' in row.original ? row.original.adTypes ?? [] : (row.original as OffsiteAdItem).adType ?? [];
+        return <TableMoreItem noWrap options={adTypes.map(item => ({ label: toTitleCase(item ?? '') })) ?? []} />;
+      },
     }),
 
     columnHelper.display({
@@ -224,9 +213,9 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
         return (
           <div className={styles.budget_container}>
             <div className={styles.budget_text_row}>
-              <NumericHelper value={spent} config={{ trimTo: 2 }} />
+              <NumericHelper value={spent} config={{ trimTo: 2 }} showTooltip />
               <span>/</span>
-              <NumericHelper value={total} config={{ trimTo: 2 }} />
+              <NumericHelper value={total} config={{ trimTo: 2 }} showTooltip />
             </div>
             <div className={styles.progress_bar_container}>
               <div
@@ -263,43 +252,57 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
     columnHelper.accessor('ctr', {
       header: 'CTR',
       size: 100,
-      cell: info => <NumericHelper value={info.getValue()} mode="percentage" />,
+      cell: info => <NumericHelper value={info.getValue()} mode="percentage" showTooltip />,
     }),
 
     columnHelper.accessor('revenue', {
       header: 'Revenue',
       size: 100,
-      cell: info => <NumericHelper value={info.getValue()} mode="none" />,
+      cell: info => <NumericHelper value={info.getValue()} mode="none" fallback="0" />,
+    }),
+    columnHelper.accessor('ecpm', {
+      header: 'CPM',
+      size: 100,
+      cell: info => (
+        <NumericHelper
+          value={budgetDivideByHundred(info.getValue())}
+          config={{ trimTo: 2 }}
+          mode="currency"
+          showTooltip
+        />
+      ),
+    }),
+    columnHelper.accessor('ecpc', {
+      header: 'CPC',
+      size: 100,
+      cell: info => (
+        <NumericHelper
+          value={budgetDivideByHundred(info.getValue())}
+          config={{ trimTo: 2 }}
+          mode="currency"
+          showTooltip
+        />
+      ),
     }),
     columnHelper.accessor('roas', {
       header: 'ROAS',
       size: 100,
-      cell: info => <NumericHelper value={info.getValue()} mode="percentage" />,
-    }),
-    columnHelper.accessor('ecpm', {
-      header: 'eCPM',
-      size: 100,
-      cell: info => <NumericHelper value={info.getValue()} mode="none" />,
-    }),
-    columnHelper.accessor('ecpc', {
-      header: 'eCPC',
-      size: 100,
-      cell: info => <NumericHelper value={info.getValue()} mode="none" />,
+      cell: info => <NumericHelper value={info.getValue()} mode="percentage" showTooltip />,
     }),
     columnHelper.accessor('conversions', {
       header: 'Conversions',
       size: 100,
       cell: info => <NumericHelper value={info.getValue()} mode="none" />,
     }),
-    columnHelper.accessor('lastUpdatedAt', {
-      header: 'Updated At',
-      size: 150,
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
-    }),
     columnHelper.accessor('updateType', {
       header: 'Update Type',
       size: 100,
       cell: info => <Typography>{info.getValue()}</Typography>,
+    }),
+    columnHelper.accessor('lastUpdatedAt', {
+      header: 'Updated At',
+      size: 150,
+      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
   ];
 };

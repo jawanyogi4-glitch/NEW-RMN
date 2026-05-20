@@ -67,7 +67,7 @@ export const getPlacementValidationResult = (
 ): PlacementValidationResult => {
   const hasPartialPlacements = hasPartialPlacementsSelected(formValues);
   const canSave = canSaveWithPartialPlacements(formValues, progress);
-  
+
   const requiredValidations: string[] = [];
   if (hasPartialPlacements && progress.completed < REQUIRED_COMPLETION_STEPS) {
     requiredValidations.push('details', 'budget');
@@ -90,13 +90,13 @@ export const validateRequiredSectionsForPartialSave = async (
   requiredSections: string[] = ['details', 'budget']
 ): Promise<{ isValid: boolean; errorMessage?: string }> => {
   try {
-    const validationPromises = requiredSections.map(section => 
+    const validationPromises = requiredSections.map(section =>
       validation.validateForm(section, formValues)
     );
-    
+
     const validationResults = await Promise.all(validationPromises);
     const allValid = validationResults.every(result => result === true);
-    
+
     if (!allValid) {
       const sectionNames = requiredSections.join(' and ');
       return {
@@ -104,7 +104,7 @@ export const validateRequiredSectionsForPartialSave = async (
         errorMessage: `Please complete the ${sectionNames} sections before saving`,
       };
     }
-    
+
     return { isValid: true };
   } catch (error) {
     console.error('Error validating required sections:', error);
@@ -125,14 +125,14 @@ export const validateAllSectionsForCompleteSave = async (
 ): Promise<{ isValid: boolean; errorMessage?: string }> => {
   try {
     const allValid = await validation.validateAllForms(formValues);
-    
+
     if (!allValid) {
       return {
         isValid: false,
         errorMessage: 'Please complete all required fields before saving',
       };
     }
-    
+
     return { isValid: true };
   } catch (error) {
     console.error('Error validating all sections:', error);

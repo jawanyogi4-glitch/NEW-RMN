@@ -2,7 +2,6 @@ import { carterColors, Typography, Button } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { useMemo, useRef, useEffect, useState, useCallback } from 'react';
 import ChatAgentService from '@/services/chat-agent/chat-agent.service';
-import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useChatAgent from '@/contexts/chat-agent/chat-agent.hook';
 import { ChevronLeftIcon } from '@/lib/icons';
 import LoadingDots from '@/components/loading-dots/loading-dots.component';
@@ -48,7 +47,6 @@ const ChatPanelDetails: React.FC<TChatPanelDetails> = props => {
     onMenuItemClick,
     onBack,
   } = props;
-  const { experimentalChatAPIConfigs } = useConfigs();
   const { isVisible } = useChatAgent();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -67,8 +65,8 @@ const ChatPanelDetails: React.FC<TChatPanelDetails> = props => {
   const prevIsVisibleRef = useRef<boolean>(isVisible);
 
   const chatAgentService = useMemo(
-    () => new ChatAgentService(experimentalChatAPIConfigs?.baseUrl as string),
-    [experimentalChatAPIConfigs?.baseUrl],
+    () => new ChatAgentService(),
+    [],
   );
 
   useEffect(() => {
@@ -177,7 +175,7 @@ const ChatPanelDetails: React.FC<TChatPanelDetails> = props => {
   }, [streamingError]);
 
   const messages = useMemo(() => {
-    if ((isStreaming || isProcessing) && propMessages && propMessages.length > 0) {
+    if (propMessages && propMessages.length > 0) {
       return [...(propMessages as ChatMessageType[])].sort(
         (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
       );
@@ -185,7 +183,7 @@ const ChatPanelDetails: React.FC<TChatPanelDetails> = props => {
     const merged = [...allMessages, ...streamedMessages];
     const uniqueMessages = Array.from(new Map(merged.map(msg => [msg.id, msg])).values());
     return uniqueMessages.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-  }, [propMessages, allMessages, streamedMessages, isStreaming, isProcessing]);
+  }, [propMessages, allMessages, streamedMessages]);
 
   const displayTitle = propThreadTitle || threadTitle || 'Chat Thread';
   const showError = streamingError;

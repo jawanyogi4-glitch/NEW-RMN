@@ -18,6 +18,7 @@ import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
 import useAccountFeatures from '@/contexts/account-features/account-features.hook';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from '../styles/advertisers.module.scss';
 import { getAdvertiserListColumns } from '../helpers/advertiser-column.helper';
 import UsersDrawer from './users-drawer.component';
@@ -165,7 +166,7 @@ const AdvertiserComponent = () => {
             type: type === 'all' ? undefined : type,
             status: status === 'all' ? undefined : status,
           },
-          sort: `${sortType}${sortBy}`,
+          sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
         },
         { silent: true },
       );
@@ -231,7 +232,7 @@ const AdvertiserComponent = () => {
       <div className={styles.header_container}>
         <div className={styles.filter_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-advertiser"
             data-testid="search-advertiser"
             placeholder="Search for Advertisers"
             initialValue={getRegularQuery('name')}

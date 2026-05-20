@@ -105,19 +105,6 @@
     margin-bottom: 16px;
   }
 
-  .channel_name_cell {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .error_message_cell {
-    word-break: break-word;
-    overflow-wrap: break-word;
-    white-space: normal;
-    padding: 12px;
-  }
-
   .sync_time_text {
     color: $carter-text-400;
   }
@@ -138,4 +125,17 @@
   padding: 16px;
   align-items: center;
   gap: 8px;
+}
+
+.channel_name_cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.error_message_cell {
+  white-space: 'normal';
+  word-break: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  padding: 12px;
 }

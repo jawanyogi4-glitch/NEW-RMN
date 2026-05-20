@@ -13,6 +13,7 @@ import CreativeService from '@/services/creative/creative.service';
 import { useQueryHelper } from '@/common/query-helper.hook';
 import { DateTimeType } from '@/lib/date-time-parser';
 import { DATE_FORMAT } from '@/common/constants';
+import { getSortBy } from '@/common/data-table.helper';
 import { useAdItemDetailsView } from '../../context/ad-item-details-view.context';
 import { getCreativeColumnsForAdItemDetails } from '../../helper/ad-item-creatives.helper';
 import styles from './ad-item-creatives.module.scss';
@@ -38,7 +39,7 @@ const AdItemCreatives = () => {
     { key: 'statusId' },
     { key: 'adTypeId' },
     { key: 'sortType', defaultValue: '+' },
-    { key: 'sortBy', defaultValue: 'updatedAt' },
+    { key: 'sortBy', defaultValue: 'status' },
   ] as const);
 
   const {
@@ -58,7 +59,7 @@ const AdItemCreatives = () => {
       {
         page: Number(pageNo),
         pageSize: Number(pageSize),
-        sort: `${sortType}${sortBy}`,
+        sort: getSortBy(columns, sortType as string, sortBy as string, 'status'),
         filters: {
           search,
           ...getStatusWithLiveFilter(statusId as any),
@@ -141,7 +142,7 @@ const AdItemCreatives = () => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(creative?.totalCount),
-          sort: [{ id: filters.sortBy ?? 'createdAt', desc: filters.sortType === '-' }],
+          sort: [{ id: filters.sortBy ?? 'status', desc: filters.sortType === '-' }],
         }}
         onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(

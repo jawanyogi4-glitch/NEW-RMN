@@ -50,6 +50,7 @@ export const MESSAGE = {
     COMPARISON: 'Max age should be greater than min age',
   },
   GOAL_BID: 'Please enter a valid goal bid amount',
+  BID_STRATEGY_GOAL_VALUE: 'Please enter a valid bid strategy goal value',
   GOAL_BID_DECIMAL_PLACES: 'Goal bid amount cannot have more than 2 decimal places',
   MAX_BID: 'Max bid amount should be more than 0',
   MAX_BID_DECIMAL_PLACES: 'Max bid amount cannot have more than 2 decimal places',
@@ -235,7 +236,11 @@ export const createBaseFieldSchemas = (campaign?: UnifiedCampaign, timeZone?: st
       const decimalPart = decimalString.split('.')[1];
       return !decimalPart || decimalPart.length <= 2;
     }),
-
+  bidStrategyGoalValue: yup
+    .number()
+    .typeError(MESSAGE.BID_STRATEGY_GOAL_VALUE)
+    .required(MESSAGE.BID_STRATEGY_GOAL_VALUE)
+    .moreThan(0, MESSAGE.BID_STRATEGY_GOAL_VALUE),
   maxBid: yup
     .number()
     .transform((value, originalValue) => (originalValue === '' ? undefined : value))
@@ -582,7 +587,7 @@ export const createBaseFieldSchemas = (campaign?: UnifiedCampaign, timeZone?: st
             placementName: yup.string().required(),
             // placementGroupName: yup.string().required(),
             // platformName: yup.string().required(),
-            adTypeName: yup.string().required(),
+            adTypeName: yup.string().optional(),
             channelName: yup.string().required(),
           }),
         )
@@ -626,6 +631,7 @@ export const createStepValidationSchemas = (campaign?: UnifiedCampaign, timeZone
       bidStrategy: baseSchemas.bidStrategy,
       budgetPacing: baseSchemas.budgetPacing,
       goalBid: baseSchemas.goalBid,
+      bidStrategyGoalValue: baseSchemas.bidStrategyGoalValue,
       maxBid: baseSchemas.maxBid,
       dailyBudget: baseSchemas.dailyBudget,
       lifetimeBudget: baseSchemas.lifetimeBudget,
@@ -677,6 +683,7 @@ export const unifiedAdItemFormSchema = (campaign?: UnifiedCampaign, timeZone?: s
       currency: yup.string(),
       budgetPacing: yup.string(),
       goalBid: baseSchemas.goalBid,
+      bidStrategyGoalValue: baseSchemas.bidStrategyGoalValue,
       maxBid: baseSchemas.maxBid,
       frequencyCap: baseSchemas.frequencyCap,
       // frequencyCapDurationDays: baseSchemas.frequencyCapDurationDays,
@@ -698,7 +705,6 @@ export const unifiedAdItemFormSchema = (campaign?: UnifiedCampaign, timeZone?: s
       dealType: baseSchemas.dealType,
       dealDetail: baseSchemas.dealDetail,
       inventory: baseSchemas.inventory,
-      requiresPreciseGeo: yup.boolean(),
       respectsUsPrivacyOptout: yup.boolean(),
     })
     .test('one-budget-type-required', MESSAGE.BUDGET.ONE_REQUIRED, function (values) {

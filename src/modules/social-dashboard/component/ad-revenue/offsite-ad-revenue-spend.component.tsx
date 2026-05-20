@@ -2,7 +2,7 @@
 import React, { useMemo } from 'react';
 import { Typography, carterColors } from 'shyftlabs-dsl';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatNumber } from '@/common/helpers';
+import { formatNumber, formatNumberWithSuffix } from '@/common/helpers';
 import { SocialCompProps } from '../../helpers/social';
 import styles from './offsite-ad-revenue-spend.module.scss';
 
@@ -110,7 +110,7 @@ export const OffsiteAdRevenueSpendComponent = ({ networkPerformance }: OffsiteAd
             <YAxis
               tick={{ fontSize: 12, fill: '#666' }}
               axisLine={{ stroke: '#ddd' }}
-              tickFormatter={(v: number) => `$${v}k`}
+              tickFormatter={(v: number) => `$${formatNumberWithSuffix(v)}`}
               domain={[0, 'dataMax']}
             />
             <Tooltip cursor={false} content={<CustomTooltip />} />

@@ -1,16 +1,20 @@
 @import '@/styles/variables';
 
 .drawer_container {
-  height: 100vh;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   max-width: 1022px;
+  overflow: hidden;
   background: white;
   border-radius: 12px 0 0 12px;
   box-shadow: 0px 0px 12px 0px rgba(10, 44, 69, 0.18);
 }
 
 .header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -44,6 +48,7 @@
 
 .body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   display: flex;
@@ -93,6 +98,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-height: 0;
   background: $white-100;
 }
 
@@ -104,9 +110,9 @@
 
 .tab_content {
   flex: 1;
+  min-height: 0;
   // padding: 24px;
   background: $white-100;
-  overflow-y: auto;
 }
 
 .targeting_chip {
@@ -137,9 +143,26 @@
 
   .filters {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 12px;
     padding: 16px 24px;
     flex-wrap: wrap;
+
+    .filters_inputs {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .filters_tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
   }
 }
 
@@ -192,7 +215,6 @@
   flex: 1;
   padding: 24px 24px 24px 24px;
   background: $white-100;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 16px;

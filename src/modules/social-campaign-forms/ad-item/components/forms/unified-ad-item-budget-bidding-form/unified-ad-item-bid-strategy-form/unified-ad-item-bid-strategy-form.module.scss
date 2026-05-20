@@ -1,0 +1,24 @@
+.container {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  .strategy_container {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(5, 1fr);
+
+    @include tablet {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include mobile {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .row_wrapper {
+    display: flex;
+    gap: 32px;
+  }
+}

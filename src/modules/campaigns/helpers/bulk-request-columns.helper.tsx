@@ -105,8 +105,12 @@ export const getBulkRequestErrorsListColumns = () => {
     columnHelper.accessor('message', {
       header: 'Error',
       enableSorting: true,
-
-      cell: ({ getValue }) => typographyComponent(getValue()),
+      minSize: 500,
+      cell: ({ getValue }) => (
+        <div className={styles.no_wrap_text}>
+          <Typography>{getValue() || '--'}</Typography>
+        </div>
+      ),
     }),
     columnHelper.accessor('moduleType', {
       header: 'Sheet',

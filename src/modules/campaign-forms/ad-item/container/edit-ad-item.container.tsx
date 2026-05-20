@@ -1,7 +1,7 @@
 import { Button } from 'shyftlabs-dsl';
-import { AdItemInput, AdItemType, Product, ProductCreativeInput } from 'types';
+import { AdItemInput } from 'types';
 import { useRouter } from 'next/router';
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import DataLayout from '@/layouts/data-layout/data-layout.component';
 import { FormLayout } from '@/layouts/form-layout/form-layout.component';
 import { NextPageWithLayout } from '@/types/common';
@@ -18,8 +18,7 @@ import { getAdItemProgressArray } from '../../helpers/campaign-progress.helper';
 import CampaignDetailsProvider, { useCampaignDetails } from '../../contexts/campaign-details.provider';
 import { useAdItemFormStatus } from '../context/ad-item-status.provider';
 import { useAutoFillTargeting } from '../context/autofill-targeting.provider';
-import { getCreativeAutoCompletePayload } from '../helper/ad-item-form.helper';
-import { PageCategoryWithExact } from '../helper/ad-unit-placement-field.helper';
+import { createBulkCreativeAutofillController } from '../helper/bulk-creative-autofill.helper';
 
 const EditAdItem: NextPageWithLayout = () => {
   const router = useRouter();
@@ -28,16 +27,7 @@ const EditAdItem: NextPageWithLayout = () => {
   const adItemService = useMemo(() => new AdItemService(), []);
   const creativeService = useMemo(() => new CreativeService(), []);
   const adItemId = router.query.adItemId;
-  const isAutoGenerateCreative = useRef<boolean>(false);
-  const selectedProducts = useRef<Array<Product>>([]);
-  const selectedProductCreativeInput = useRef<
-    Array<
-      Omit<ProductCreativeInput, 'pageCategories' | 'pageCategoriesExact'> & {
-        pageCategories: Array<PageCategoryWithExact>;
-        pageCategoriesExact: Array<PageCategoryWithExact>;
-      }
-    >
-  >([]);
+  const bulkCreativeAutofill = useMemo(() => createBulkCreativeAutofillController(), []);
 
   const handleOnSubmit = async (adItemInput: AdItemInput, helper: any) => {
     try {
@@ -47,35 +37,11 @@ const EditAdItem: NextPageWithLayout = () => {
           CarterAnalyticsHelper.createUpdateAdItemEvent(response?.data?.updateAdItem, { user_id: user?.email,  status: 'updated' });
         }
       }
-      if (
-        (isAutoGenerateCreative.current &&
-          adItemInput.type === AdItemType.Product &&
-          selectedProducts.current.length > 0) ||
-        selectedProductCreativeInput.current.length > 0
-      ) {
-        let updatedCreativeData = [];
-        if (selectedProductCreativeInput.current.length === 0) {
-          const creativeData = [...selectedProducts.current];
-          updatedCreativeData = creativeData.map(item => {
-            return getCreativeAutoCompletePayload({
-              adItem: adItemInput,
-              product: item,
-            });
-          });
-        } else {
-          const creativeData = [...selectedProductCreativeInput.current];
-          updatedCreativeData = creativeData.map(data => {
-            return {
-              ...data,
-              isTargetingSystemGenerated: true,
-              pageCategories: data.pageCategories?.map(data => data.sourceId),
-              pageCategoriesExact: data.pageCategoriesExact?.map(data => data.sourceId),
-            };
-          });
-        }
+      const bulkCreativeInput = bulkCreativeAutofill.getCreateBulkCreativePayload(adItemInput);
+      if (bulkCreativeInput?.length) {
         creativeService.createBulkCreative({
           adItemId: adItemId as string,
-          productCreativeInput: updatedCreativeData,
+          productCreativeInput: bulkCreativeInput,
         });
         showAlert({ title: 'Ad Item With Creatives Updated Successfully !', variant: 'success' });
       } else {
@@ -107,9 +73,8 @@ const EditAdItem: NextPageWithLayout = () => {
           layoutRef={useAdItemFormStatus().layoutRef}
           progressConfigs={getAdItemProgressArray({ campaign, adItem: values })}
           ActionComponent={() => {
-            const {
-              targetingState: { autoGenerateCreative, products, productCreativeInput },
-            } = useAutoFillTargeting();
+            const { targetingState } = useAutoFillTargeting();
+            const { autoGenerateCreative, targetingScope } = targetingState;
             return (
               <>
                 <Button size="small" variant="text-only" label="Discard" onClick={() => router.back()} />
@@ -123,13 +88,11 @@ const EditAdItem: NextPageWithLayout = () => {
                       !isSubmitButtonForCreativeEnabled({
                         dirty,
                         isValid,
-                        hasCreativeTargeting: Number(productCreativeInput?.length) > 0,
+                        hasCreativeTargeting: targetingScope === 'creative',
                       })
                     }
                     onClick={() => {
-                      isAutoGenerateCreative.current = !!autoGenerateCreative;
-                      selectedProducts.current = products ?? [];
-                      selectedProductCreativeInput.current = productCreativeInput ?? [];
+                      bulkCreativeAutofill.captureFromTargetingState(targetingState);
                     }}
                   />
                 )}
@@ -140,6 +103,9 @@ const EditAdItem: NextPageWithLayout = () => {
                     disabled={!dirty}
                     type="submit"
                     data-testid="aditem-submit-button"
+                    onClick={() => {
+                      bulkCreativeAutofill.reset();
+                    }}
                   />
                 )}
               </>

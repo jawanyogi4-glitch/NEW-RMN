@@ -1,0 +1,117 @@
+.container {
+  margin: 24px;
+  border: 1px solid $carter-grey-400;
+  box-sizing: border-box;
+  border-radius: 6px;
+  overflow: hidden;
+
+  .horizontal_container {
+    display: flex;
+    min-width: 0;
+
+    .available_container,
+    .selected_container {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &.horizontal_container_with_hierarchy {
+      .available_container {
+        flex: 2;
+      }
+
+      .selected_container {
+        flex: 1;
+      }
+    }
+
+    .available_container {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      border-right: 1px solid $carter-grey-400;
+
+      .available_header {
+        display: flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 4px 8px;
+        box-sizing: border-box;
+        background-color: $carter-grey-200;
+        border-bottom: 1px solid $carter-grey-400;
+      }
+
+      .available_body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+      }
+    }
+
+    .hierarchy_section {
+      flex: 2;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid $carter-grey-400;
+    }
+
+    .hierarchy_section_header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 4px 8px;
+      box-sizing: border-box;
+      background-color: $carter-grey-200;
+      border-bottom: 1px solid $carter-grey-400;
+    }
+
+    .hierarchy_scroll {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-x: auto;
+      container-type: inline-size;
+      container-name: hierarchy;
+
+      @include themeScrollbar();
+    }
+
+    .hierarchy_list {
+      display: flex;
+      flex: 1;
+      align-items: stretch;
+      align-self: stretch;
+      min-height: 0;
+      min-width: min-content;
+
+      &.hierarchy_list_single_column {
+        min-width: 100%;
+
+        .hierarchy_column {
+          flex: 0 0 100cqi;
+          border-right: none;
+        }
+      }
+    }
+
+    .hierarchy_column {
+      box-sizing: border-box;
+      flex: 0 0 50cqi;
+      align-self: stretch;
+      min-width: 0;
+      height: 100%;
+      min-height: 100%;
+      border-right: 1px solid $carter-grey-400;
+
+      &:last-child {
+        border-right: none;
+      }
+    }
+  }
+}

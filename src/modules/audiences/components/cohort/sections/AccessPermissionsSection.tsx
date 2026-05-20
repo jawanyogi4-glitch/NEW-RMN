@@ -66,6 +66,7 @@ export const AccessPermissionsSection: React.FC<AccessPermissionsSectionProps> =
         label="Limiting Access *"
         moreInfo="Will this audience be accessed and used for targeting by all advertisers or only specific ones?"
         className={styles.source_container}
+        errorMessage={touched ? advertiserError : ''}
       >
         <CarterRadioGroup
           data-testid="advertiser-radio"
@@ -80,8 +81,8 @@ export const AccessPermissionsSection: React.FC<AccessPermissionsSectionProps> =
           }}
           className={styles.radio_container}
         />
-        <div className={styles.bottom_section}>
-          {!isOpenToAll && (
+        {!isOpenToAll && (
+          <div className={styles.bottom_section}>
             <TabularAutocomplete
               testId="advertiser-list"
               options={advertiserList}
@@ -99,9 +100,8 @@ export const AccessPermissionsSection: React.FC<AccessPermissionsSectionProps> =
                 placeholder: 'Search advertisers',
               }}
             />
-          )}
-          {touched && advertiserError && <p className={styles.error_message}>{advertiserError}</p>}
-        </div>
+          </div>
+        )}
       </Field>
     </section>
   );

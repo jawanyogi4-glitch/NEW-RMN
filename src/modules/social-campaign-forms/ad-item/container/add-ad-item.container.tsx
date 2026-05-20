@@ -12,6 +12,7 @@ import { OffsiteStepsConfigInitialValue } from '@/layouts/offsite-form-layout/he
 import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
 import ROUTES from '@/common/routes';
 import { getSocialCampaignJourneyLabels } from '@/modules/campaign/helpers/campaign-navigation.helper';
+import SocialChannelProvider from '@/contexts/social-channels/social-channels.provider';
 import AdItemFormProvider from '../context/ad-item-form.provider';
 import SocialAdItemForm from '../components/ad-item-form.component';
 import { useCampaignFormQueryHelper } from '../../campaign/helper/campaign-progress.helper';
@@ -69,6 +70,13 @@ const FormContainer: React.FC = () => {
     if (values?.cohorts) {
       transformedValues.cohorts = (values as any).cohorts.map((cohort: any) => Number(cohort.id));
     }
+
+    if (values.audience) {
+      transformedValues.audience = values.audience;
+    } else {
+      delete transformedValues.audience;
+    }
+    delete (transformedValues as any).audienceUi;
 
     // Check for zero values using the processed budget amounts (already multiplied by 100)
     if (values?.maxBid === 0) {
@@ -364,9 +372,11 @@ const AddSocialAdItem: NextPageWithLayout = () => {
 
 AddSocialAdItem.getLayout = page => (
   <DataLayout title="Add Unified Ad Item">
-    <CampaignDetailsProvider>
-      <AdItemDetailsProvider>{page}</AdItemDetailsProvider>
-    </CampaignDetailsProvider>
+    <SocialChannelProvider>
+      <CampaignDetailsProvider>
+        <AdItemDetailsProvider>{page}</AdItemDetailsProvider>
+      </CampaignDetailsProvider>
+    </SocialChannelProvider>
   </DataLayout>
 );
 

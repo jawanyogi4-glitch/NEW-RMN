@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
-import { AudienceTargetIncludeKeywordType, Maybe, Product, ProductCreativeInput } from 'types';
+import { AudienceTargetIncludeKeywordType, Maybe, Product, TargetingSourceType } from 'types';
 import { useFormik } from 'formik';
 import TargetingAutoFillService from '@/services/targeting-autofill/targeting-autofill.service';
 import { autoFillTargetingSchema } from '@/common/schemas/ad-item.schema.yup';
+import { ProductCreativeFormInput } from '../context/autofill-targeting.provider';
 import { PageCategoryWithExact } from './ad-unit-placement-field.helper';
 
 type ProductChange = { type: 'add'; selected: Product[] } | { type: 'remove'; selected: Product };
@@ -44,12 +45,7 @@ export type TargetingAutoFillSaveParams = {
   pageCategories: Omit<TPageCategoryTargeting, 'warnings'>;
   keywords: TKeywordsTargeting;
   isTargetingSystemGenerated: boolean;
-  productCreativeInput?: Array<
-    Omit<ProductCreativeInput, 'pageCategories' | 'pageCategoriesExact'> & {
-      pageCategories: Array<PageCategoryWithExact>;
-      pageCategoriesExact: Array<PageCategoryWithExact>;
-    }
-  >;
+  productCreativeInput?: Array<ProductCreativeFormInput>;
   generated: {
     products: Array<Product>;
     autoGenerateCreative: boolean;
@@ -129,14 +125,23 @@ export const useTargetingAutoFillForAdItemHelper = ({
           name: item.name,
           autoUpdateKeywords: item.targeting.keywords.autoUpdate,
           autoUpdatePageCategories: item.targeting.pageCategory.autoUpdate,
-          pageCategories: item.targeting.pageCategory.broadMatching,
-          pageCategoriesExact: item.targeting.pageCategory.exactMatching,
           productId: item.product.id,
           contentUrl: item.product.thumbnail,
-          keywords: item.targeting.keywords.keywords,
+          keywordsInput: item.targeting.keywords.keywords.map(item => ({
+            value: item,
+            targetingSourceType: TargetingSourceType.Auto,
+          })),
           keywordType: AudienceTargetIncludeKeywordType.BroadMatch,
           excludedKeywords: null,
           excludeKeywordType: null,
+          pageCategoriesExactInput: item.targeting.pageCategory.exactMatching.map(item => ({
+            value: item,
+            targetingSourceType: TargetingSourceType.Auto,
+          })),
+          pageCategoriesInput: item.targeting.pageCategory.broadMatching.map(item => ({
+            value: item,
+            targetingSourceType: TargetingSourceType.Auto,
+          })),
           isTargetingSystemGenerated: true,
         })),
         generated: {

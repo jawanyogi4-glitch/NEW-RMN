@@ -1,0 +1,438 @@
+$nt-gap: 16px;
+$nt-radius: 8px;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $nt-gap;
+}
+
+.tabs_row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .tabs {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* CarterTabs (DSL): TabListContainer uses space-between and pill TabList is width 100%, which
+   pins ActionComponent to the far right. Group tabs and + Add Card at the start of the row. */
+.carter_tabs_add_card {
+  > div:first-child {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  > div:first-child > div:first-child {
+    width: auto !important;
+  }
+}
+
+.add_card_button {
+  border: none;
+  background: transparent;
+  color: $brand-600;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+
+  &:hover {
+    background: $grey-100;
+  }
+}
+
+.tab_title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tab_error_dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $red-500;
+  flex-shrink: 0;
+}
+
+.tab_close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
+}
+
+.tab_panel_root {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  gap: 24px;
+  border: none;
+}
+
+.panel {
+  border: 1px solid $grey-300;
+  border-radius: $nt-radius;
+  background: $white-100;
+  padding: 16px;
+}
+
+.panel_header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  border: 1px solid $grey-300;
+  border-radius: $nt-radius;
+}
+
+.panel_body {
+  width: 100%;
+}
+
+.columns > :first-child {
+  border-right: 1px solid $grey-300;
+}
+
+.column {
+  overflow: hidden;
+}
+
+.column_header_row {
+  padding: 8px 16px;
+  background-color: $carter-brand-100;
+}
+
+.search_block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 50%;
+}
+
+.search {
+  width: 100%;
+}
+
+.selection_summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.selection_summary_sep {
+  color: $carter-text-900;
+}
+
+/* ── Available variables table ─────────────────── */
+
+.table_wrap {
+  max-height: 520px;
+  overflow: auto;
+}
+
+.variables_table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.col_checkbox {
+  width: 48px;
+}
+
+.col_type {
+  width: 88px;
+}
+
+.col_required {
+  width: 80px;
+}
+
+.col_constraints {
+  width: 96px;
+}
+
+.variables_table thead th {
+  padding: 10px 12px;
+  border-bottom: 1px solid $grey-200;
+  border-right: 1px solid $grey-200;
+  background: $white-100;
+  vertical-align: middle;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+
+  &:last-child {
+    border-right: none;
+  }
+}
+
+.th_checkbox {
+  width: 48px;
+  padding-left: 16px !important;
+  padding-right: 4px !important;
+}
+
+.th_name {
+  text-align: left;
+}
+
+.th_type {
+  text-align: center;
+}
+
+.th_required,
+.th_constraints {
+  text-align: center;
+}
+
+.data_row {
+  background: $white-100;
+
+  td {
+    padding: 14px 12px;
+    border-bottom: 1px solid $grey-200;
+    border-right: 1px solid $grey-200;
+    vertical-align: middle;
+
+    &:last-child {
+      border-right: none;
+    }
+  }
+
+  &[data-selected='true'] td {
+    background: $carter-brand-100;
+  }
+
+  &:hover:not([data-selected='true']) td {
+    background: $grey-100;
+  }
+}
+
+.td_checkbox {
+  width: 48px;
+  text-align: center;
+  vertical-align: middle;
+  padding-left: 16px !important;
+  padding-right: 4px !important;
+}
+
+.td_name {
+  min-width: 0;
+}
+
+.td_type {
+  text-align: center;
+}
+
+.td_required {
+  text-align: center;
+}
+
+.td_constraints {
+  text-align: center;
+}
+
+.expand_row .td_expand {
+  padding: 0;
+  border-bottom: 1px solid $grey-200;
+  background: $grey-100;
+}
+
+/* clickable name cell */
+.row_content {
+  display: block;
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+  text-align: left;
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px $brand-600;
+    border-radius: 4px;
+  }
+}
+
+/* expand section (full-width row below main row) */
+.row_expand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 12px;
+}
+
+.constraint_unit_adornment {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.constraint_field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 104px;
+}
+
+.constraint_save_button {
+  min-width: 34px;
+  height: 34px;
+  align-self: flex-end;
+  margin-left: auto;
+}
+
+/* ── Row internals ─────────────────────────────── */
+
+.row_main {
+  display: flex;
+  gap: 2px;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.row_name_line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ── Type badges ───────────────────────────────── */
+
+.type_badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.5;
+
+  // default (text / number / unknown)
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.type_text {
+  background: $carter-brand-100;
+  color: $carter-brand-500;
+}
+.type_number {
+  background: #4895ef33;
+  color: Blue;
+}
+.type_url {
+  background: $carter-orange-200;
+  color: $carter-orange-700;
+}
+.type_image {
+  background: $carter-green-200;
+  color: $carter-green-500;
+}
+.type_boolean {
+  background: #4895ef33;
+  color: Blue;
+}
+.type_video {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* ── Variable chip (placeholder tag) ─────────────── */
+
+.var_chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: $grey-100;
+  color: $carter-text-700;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ── Edit button ───────────────────────────────── */
+
+.edit_button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 6px;
+  background: $carter-brand-100;
+  font-size: 12px;
+  font-weight: 500;
+  color: $carter-brand-600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ── Selected panel ────────────────────────────── */
+
+.selected_list {
+  display: flex;
+  flex-direction: column;
+}
+
+.selected_row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: $white-100;
+  border-bottom: 1px solid $grey-200;
+
+  .row_main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+.selected_name_line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.selected_chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.required_star {
+  color: $carter-red-700;
+}
+
+.subtitle_container {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: $carter-brand-500;
+}

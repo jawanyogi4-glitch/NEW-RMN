@@ -24,6 +24,8 @@ mutation CreateUnifiedAdItem($adItem: UnifiedAdItemInput!) {
     lifetimeBudget
     budgetPacing
     bidStrategy
+    bidStrategyGoal
+    bidStrategyGoalValue
     maxBid
     goalBid
     currency
@@ -31,6 +33,15 @@ mutation CreateUnifiedAdItem($adItem: UnifiedAdItemInput!) {
     minAge
     genders
     interests
+    audience {
+      brief
+      interests {
+        id
+        catId
+        name
+        channel
+      }
+    }
     languages
     geographies {
       city
@@ -71,8 +82,6 @@ mutation CreateUnifiedAdItem($adItem: UnifiedAdItemInput!) {
       id
       name
     }
-    requiresPreciseGeo
-    respectsUsPrivacyOptout
   }
 }
 
@@ -109,6 +118,8 @@ query GetUnifiedAdItem($id: ID!) {
     lifetimeBudget
     budgetPacing
     bidStrategy
+    bidStrategyGoal
+    bidStrategyGoalValue
     maxBid
     goalBid
     currency
@@ -116,6 +127,15 @@ query GetUnifiedAdItem($id: ID!) {
     minAge
     genders
     interests
+    audience {
+      brief
+      interests {
+        id
+        catId
+        name
+        channel
+      }
+    }
     languages
     geographies {
       city
@@ -162,8 +182,6 @@ query GetUnifiedAdItem($id: ID!) {
       id
       name
     }
-    requiresPreciseGeo
-    respectsUsPrivacyOptout
     startImmediately
   }
 }
@@ -194,6 +212,8 @@ mutation UpdateUnifiedAdItem($id: ID!, $adItem: UnifiedAdItemInput!) {
     lifetimeBudget
     budgetPacing
     bidStrategy
+    bidStrategyGoal
+    bidStrategyGoalValue
     maxBid
     goalBid
     currency
@@ -201,6 +221,15 @@ mutation UpdateUnifiedAdItem($id: ID!, $adItem: UnifiedAdItemInput!) {
     minAge
     genders
     interests
+    audience {
+      brief
+      interests {
+        id
+        catId
+        name
+        channel
+      }
+    }
     languages
     geographies {
       city
@@ -237,8 +266,6 @@ mutation UpdateUnifiedAdItem($id: ID!, $adItem: UnifiedAdItemInput!) {
       id
       name
     }
-    requiresPreciseGeo
-    respectsUsPrivacyOptout
   }
 }
 
@@ -268,6 +295,8 @@ mutation UpdateUnifiedAdItemStatus($id: ID!, $status: String!) {
     lifetimeBudget
     budgetPacing
     bidStrategy
+    bidStrategyGoal
+    bidStrategyGoalValue
     maxBid
     goalBid
     currency
@@ -275,6 +304,15 @@ mutation UpdateUnifiedAdItemStatus($id: ID!, $status: String!) {
     minAge
     genders
     interests
+    audience {
+      brief
+      interests {
+        id
+        catId
+        name
+        channel
+      }
+    }
     languages
     geographies {
       city
@@ -311,8 +349,6 @@ mutation UpdateUnifiedAdItemStatus($id: ID!, $status: String!) {
       id
       name
     }
-    requiresPreciseGeo
-    respectsUsPrivacyOptout
   }
 }
 
@@ -342,6 +378,8 @@ mutation ArchiveUnifiedAdItem($id: ID!) {
     lifetimeBudget
     budgetPacing
     bidStrategy
+    bidStrategyGoal
+    bidStrategyGoalValue
     maxBid
     goalBid
     currency
@@ -349,6 +387,15 @@ mutation ArchiveUnifiedAdItem($id: ID!) {
     minAge
     genders
     interests
+    audience {
+      brief
+      interests {
+        id
+        catId
+        name
+        channel
+      }
+    }
     languages
     geographies {
       city
@@ -385,8 +432,6 @@ mutation ArchiveUnifiedAdItem($id: ID!) {
       id
       name
     }
-    requiresPreciseGeo
-    respectsUsPrivacyOptout
   }
 }
 
@@ -423,6 +468,8 @@ query GetUnifiedAdItems($page: Int!, $pageSize: Int!, $filters: UnifiedAdItemCri
       spend
       budgetPacing
       bidStrategy
+      bidStrategyGoal
+      bidStrategyGoalValue
       maxBid
       goalBid
       currency
@@ -430,6 +477,15 @@ query GetUnifiedAdItems($page: Int!, $pageSize: Int!, $filters: UnifiedAdItemCri
       minAge
       genders
       interests
+      audience {
+        brief
+        interests {
+          id
+          catId
+          name
+          channel
+        }
+      }
       languages
       impressions
       clicks
@@ -639,6 +695,10 @@ query GetOffsiteAdItems($page: Int, $pageSize: Int, $filters: OffsiteAdItemFilte
       mediaCost
       platformCost
       totalCost
+      updateType
+      ecpc
+      conversions
+      lastUpdatedAt
       nextAction
       canRetry
       adType
@@ -667,6 +727,7 @@ query GetOffsiteAdItemById($id: Long!) {
     endDate
     goalBid
     bidStrategy
+    bidStrategyGoal
     adType
     lifetimeBudget
     brandName

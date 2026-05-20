@@ -14,6 +14,7 @@ import {
   chooseReplacementForAspectRatio,
   updatePlacementAssetsAfterRemoval,
   normalizeAssetUrl,
+  sameAssetUrl,
 } from './creative-studio.helper';
 
 /**
@@ -341,8 +342,8 @@ export const processImageRemoval = async (
   assetUrl: string | undefined,
   originalPlacementAssets?: Array<{ placement_id: string | number; asset_url: string }>
 ): Promise<ImageRemovalResult> => {
-  const newGallery = galleryUrls.filter(u => u !== removeUrl);
-  const newAssetUrls = currentAssetUrls.filter(u => u !== removeUrl);
+  const newGallery = galleryUrls.filter(u => !sameAssetUrl(u, removeUrl));
+  const newAssetUrls = currentAssetUrls.filter(u => !sameAssetUrl(u, removeUrl));
 
   const urlToArNum = new Map<string, number | null>();
   newGallery.forEach(url => {
@@ -363,9 +364,9 @@ export const processImageRemoval = async (
   let newPreviewUrl: string | undefined;
   let newAssetUrl: string = assetUrl || '';
   
-  if (selectedPreviewUrl === removeUrl) {
+  if (selectedPreviewUrl !== undefined && sameAssetUrl(selectedPreviewUrl, removeUrl)) {
     newPreviewUrl = carouselBest || newGallery[0] || undefined;
-  } else if (!selectedPreviewUrl && assetUrl === removeUrl) {
+  } else if (!selectedPreviewUrl && typeof assetUrl === 'string' && sameAssetUrl(assetUrl, removeUrl)) {
     newAssetUrl = carouselBest || '';
     newPreviewUrl = carouselBest || undefined;
   } else {
@@ -439,18 +440,27 @@ export interface GallerySyncResult {
   shouldUpdate: boolean;
 }
 
+/** True when both lists represent the same set of assets (order ignored; URLs matched with sameAssetUrl). */
+const galleriesMatchByAsset = (galleryUrls: string[], normalizedUrls: string[]): boolean => {
+  if (galleryUrls.length !== normalizedUrls.length) return false;
+  const used = normalizedUrls.map(() => false);
+  for (const u of galleryUrls) {
+    const idx = normalizedUrls.findIndex((v, i) => !used[i] && sameAssetUrl(u, v));
+    if (idx === -1) return false;
+    used[idx] = true;
+  }
+  return true;
+};
+
 export const checkGallerySync = (
   galleryUrls: string[],
   assetUrl: string | string[] | undefined | null
 ): GallerySyncResult => {
   const normalizedUrls = normalizeAssetUrl(assetUrl);
-  
-  const currentGalleryStr = [...galleryUrls].sort().join(',');
-  const newGalleryStr = [...normalizedUrls].sort().join(',');
-  
+
   return {
     normalizedUrls,
-    shouldUpdate: currentGalleryStr !== newGalleryStr,
+    shouldUpdate: !galleriesMatchByAsset(galleryUrls, normalizedUrls),
   };
 };
 
@@ -461,14 +471,17 @@ export const determinePreviewUrl = (
   if (normalizedUrls.length === 0) {
     return undefined;
   }
-  
+
   if (normalizedUrls.length > 0 && !currentPreviewUrl) {
     return normalizedUrls[0];
   }
-  
-  if (currentPreviewUrl && normalizedUrls.includes(currentPreviewUrl)) {
-    return currentPreviewUrl;
+
+  if (currentPreviewUrl) {
+    const match = normalizedUrls.find(u => sameAssetUrl(u, currentPreviewUrl));
+    if (match) {
+      return match;
+    }
   }
-  
+
   return normalizedUrls[0];
 };

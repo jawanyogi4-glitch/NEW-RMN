@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { Button } from 'shyftlabs-dsl';
-import { AdItemInput, AdItemType, Campaign, CampaignInput, Creative, CreativeInput, Product } from 'types';
+import { AdItemInput, Campaign, CampaignInput, Creative, CreativeInput } from 'types';
 import { NextPageWithLayout } from '@/types/common';
 import { FormLayout } from '@/layouts/form-layout/form-layout.component';
 import { CAMPAIGN_FORM_STEPS, getCampaignJourneyLabels } from '@/modules/campaign/helpers/campaign-navigation.helper';
@@ -31,7 +31,7 @@ import { CampaignFormInput } from '../../helpers/campaign-form.type';
 import { CampaignFormProvider } from '../context/campaign-form.provider';
 import { AdItemFormInput } from '../../ad-item/helper/ad-item-form-types';
 import { useAutoFillTargeting } from '../../ad-item/context/autofill-targeting.provider';
-import { getCreativeAutoCompletePayload } from '../../ad-item/helper/ad-item-form.helper';
+import { createBulkCreativeAutofillController } from '../../ad-item/helper/bulk-creative-autofill.helper';
 import { useAdItemFormStatus } from '../../ad-item/context/ad-item-status.provider';
 
 const CreateCampaign: NextPageWithLayout = () => {
@@ -43,9 +43,7 @@ const CreateCampaign: NextPageWithLayout = () => {
     useCampaignFormQueryHelper();
   const { campaign } = useCampaignDetails();
   const { adItem } = useAdItemDetails();
-  const isAutoGenerateCreative = useRef<boolean>(false);
-  const selectedProducts = useRef<Array<Product>>([]);
-  const selectedProductCreativeInput = useRef<Array<any>>([]);
+  const bulkCreativeAutofill = useMemo(() => createBulkCreativeAutofillController(), []);
   const isSaveAndExit = useRef<boolean>();
   const router = useRouter();
 
@@ -187,35 +185,11 @@ const CreateCampaign: NextPageWithLayout = () => {
       }
       if (generatedAdItemId) {
         if (isSaveAndExit.current) {
-          if (
-            (isAutoGenerateCreative.current &&
-              adItemInput.type === AdItemType.Product &&
-              selectedProducts.current.length > 0) ||
-            selectedProductCreativeInput.current.length > 0
-          ) {
-            let updatedCreativeData = [];
-            if (selectedProductCreativeInput.current.length === 0) {
-              const creativeData = [...selectedProducts.current];
-              updatedCreativeData = creativeData.map(item => {
-                return getCreativeAutoCompletePayload({
-                  adItem: adItemInput,
-                  product: item,
-                });
-              });
-            } else {
-              const creativeData = [...selectedProductCreativeInput.current];
-              updatedCreativeData = creativeData.map(data => {
-                return {
-                  ...data,
-                  isTargetingSystemGenerated: true,
-                  pageCategories: data.pageCategories.map((data: { sourceId: string }) => data.sourceId),
-                  pageCategoriesExact: data.pageCategoriesExact.map((data: { sourceId: string }) => data.sourceId),
-                };
-              });
-            }
+          const bulkCreativeInput = bulkCreativeAutofill.getCreateBulkCreativePayload(adItemInput);
+          if (bulkCreativeInput?.length) {
             creativeService.createBulkCreative({
               adItemId: generatedAdItemId,
-              productCreativeInput: updatedCreativeData,
+              productCreativeInput: bulkCreativeInput,
             });
             showAlert({ title: 'Ad Item With Creatives Created Successfully !', variant: 'success' });
           } else {
@@ -320,9 +294,8 @@ const CreateCampaign: NextPageWithLayout = () => {
               progressConfigs={getAdItemProgressArray({ campaign, adItem: values })}
               adItemEstimateData={!adItemId ? values : undefined}
               ActionComponent={() => {
-                const {
-                  targetingState: { autoGenerateCreative, products, productCreativeInput },
-                } = useAutoFillTargeting();
+                const { targetingState } = useAutoFillTargeting();
+                const { autoGenerateCreative } = targetingState;
                 const journeyLabels = getCampaignJourneyLabels(activeStep, 'campaign', {
                   isAutoGenerateCreative: !!autoGenerateCreative,
                 });
@@ -341,9 +314,7 @@ const CreateCampaign: NextPageWithLayout = () => {
                       type="submit"
                       disabled={!dirty}
                       onClick={() => {
-                        isAutoGenerateCreative.current = !!autoGenerateCreative;
-                        selectedProducts.current = products ?? [];
-                        selectedProductCreativeInput.current = productCreativeInput ?? [];
+                        bulkCreativeAutofill.captureFromTargetingState(targetingState);
                         isSaveAndExit.current = true;
                       }}
                     />

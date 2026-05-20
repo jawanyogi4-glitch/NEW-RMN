@@ -2,7 +2,7 @@ import { useRouter } from 'next/router';
 import { useMemo, useState, useEffect } from 'react';
 import useSWR from 'swr';
 import { carterColors, CarterTabType, Chip, Typography } from 'shyftlabs-dsl';
-import { DspChannel, OffsiteStatusType } from 'types';
+import { OffsiteStatusType } from 'types';
 import { OctagonAlertIcon } from 'lucide-react';
 import { Dialog } from '@/lib/material-ui';
 import CampaignWarningProvider from '@/contexts/campaign-warning/campaign-warning.provider';
@@ -25,20 +25,22 @@ import { getStatusChipForSocialCampaign } from '@/modules/social-campaigns/helpe
 import useChatAgent from '@/contexts/chat-agent/chat-agent.hook';
 import { AgentContextType } from '@/contexts/chat-agent/chat-agent.helper';
 import { LabelToolTip } from '@/components/tooltip';
+import UnifiedDashboardService from '@/services/unified-dashboard/unified-dashboard.service';
+import TargetingPerformanceTabCommonComponent from '@/layouts/details-page-layout/targeting-performance-tab-common.component';
+import PerformanceTabCommonComponent from '@/layouts/details-page-layout/performance-tab-common.component';
 import SocialCampaignDetailsActions from '../components/social-campaign-details-actions.component';
-import LinkedSocialAdItems from '../components/tabs/linked-social-ad-items.component';
 import styles from '../styles/social-campaign-details.module.scss';
 import SocialSubmitForReview from '../components/social-submit-for-review.component';
-import PerformanceTabComponent from '../components/tabs/performance-tab.component';
 import { ActivityLogTab } from '../components/tabs/activity-log-tab.component';
-import ChannelBreakdownTabComponent from '../components/tabs/channel-breakdown-tab.component';
-import LinkedCampaignSocialCreatives from '../components/tabs/linked-social-creatives.component';
 import ChannelStatusComponent from '../components/tabs/channel-status.component';
+import OptimizationTabComponent from '../components/tabs/optimization-tab/optimization-tab.component';
+import UnifiedAdItemList from '../components/tabs/unified-ad-item-list/unified-ad-item-list.component';
 
 const SocialCampaignDetails: NextPageWithLayout = () => {
   const router = useRouter();
   const socialCampaignId = router.query?.id as string;
   const socialCampaignService = useMemo(() => new UnifiedCampaignService(), []);
+  const socialDashboardService = useMemo(() => new UnifiedDashboardService(), []);
   const { handleSocialCampaignEdit } = useCampaignNavHelper();
   const { setChatContext } = useChatAgent();
   const [warnings, setWarnings] = useState<Array<IWarningBar>>([]);
@@ -49,7 +51,8 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
     mutate: getSocialCampaignDetails,
   } = useSWR(
     { key: 'offsite-campaign-details', socialCampaignId },
-    () => (socialCampaignId ? socialCampaignService.getUnifiedCampaignById(socialCampaignId) : undefined),
+    () =>
+      socialCampaignId ? socialCampaignService.getUnifiedCampaignById(socialCampaignId, { silent: true }) : undefined,
     {
       onSuccess: response => {
         const campaignErrors = response?.data?.getUnifiedCampaign?.errors;
@@ -75,7 +78,36 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
     },
   );
 
-  const { activeChannels } = useSocialChannels();
+  const campaign = data?.data?.getUnifiedCampaign;
+
+  const { data: crossPlatformChannelPerformance } = useSWR(
+    { key: 'social-dashboard-cross-channel', socialCampaignId },
+    payload =>
+      socialDashboardService.CrossPlatformChannelPerformance(
+        {
+          campaignIds: [payload.socialCampaignId],
+        },
+        { silent: true },
+      ),
+  );
+
+  const budgetData = crossPlatformChannelPerformance?.find(item => item?.name === 'BUDGET')?.metrics || {};
+  const spendData = crossPlatformChannelPerformance?.find(item => item?.name === 'SPEND')?.metrics || {};
+  const channels = Object.keys(budgetData);
+
+  // Create Channel Budget Card data based on the channels and their corresponding budget and spend data
+  const channelBudgets = channels.map((channel, index) => {
+    const dspChannel = campaign?.dspChannels?.find(c => c?.code === channel);
+    return {
+      id: `${channel}-${index}`,
+      title: channel,
+      totalBudget: budgetData[channel] || 0,
+      adSpent: spendData[channel] || 0,
+      logoUrl: dspChannel?.logoUrl,
+    };
+  });
+
+  const { activeChannels, isLoading: isLoadingChannels } = useSocialChannels();
 
   const { data: configData } = useSWR(
     {
@@ -83,21 +115,23 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
       channels: data?.data?.getUnifiedCampaign?.dspChannels || [],
     },
     payload =>
-      socialCampaignService.findOffsiteCampaignConfig({
-        channels: Array.from(new Set(payload.channels?.map(adAccount => adAccount?.code as string) || [])),
-        requestedFields: ['ad_type'],
-      }),
+      socialCampaignService.findOffsiteCampaignConfig(
+        {
+          channels: Array.from(new Set(payload.channels?.map(adAccount => adAccount?.code as string) || [])),
+          requestedFields: ['ad_type'],
+        },
+        { silent: true },
+      ),
   );
 
-  const campaign = data?.data?.getUnifiedCampaign;
   const { currentTab, handleTabChange } = useTabChangeHelper();
   const isLoadingCampaign = isLoading || isValidating;
-
 
   useEffect(() => {
     if (!campaign || !campaign?.dspChannels || campaign?.dspChannels?.length === 0) {
       return;
     }
+    if (isLoadingChannels) return;
 
     const inactiveChannelIds = campaign?.dspChannels
       .filter(channel => !activeChannels.some(activeChannel => activeChannel.channelCode === channel?.code))
@@ -105,87 +139,76 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
 
     const hasInactiveChannels = inactiveChannelIds.length > 0;
 
-    if (hasInactiveChannels) {
-      const inactiveWarning = {
-        label:
-          'This campaign is using one or more channels that are currently paused. Please check your DSP channel connections.',
-        variant: 'error' as const,
-      };
+    const inactiveWarning = {
+      label:
+        'This campaign is using one or more channels that are currently paused. Please check your DSP channel connections.',
+      variant: 'error' as const,
+    };
 
-      setWarnings(prevWarnings => {
-        const hasWarning = prevWarnings.some(w => w.label === inactiveWarning.label);
-        if (hasWarning) {
-          return prevWarnings;
-        }
-        return [...prevWarnings, inactiveWarning];
-      });
-    }
-  }, [campaign, campaign?.dspChannels, activeChannels]);
+    setWarnings(prevWarnings => {
+      const filtered = prevWarnings.filter(w => w.label !== inactiveWarning.label);
+      return hasInactiveChannels ? [...filtered, inactiveWarning] : filtered;
+    });
+  }, [campaign, campaign?.dspChannels, activeChannels, isLoadingChannels]);
 
   const [isSubmitModalVisible, setIsSubmitModalVisible] = useState<boolean>(false);
-  const [filteringDSPChannelCode, setFilteringDSPChannelCode] = useState<string | undefined>(undefined);
 
   const handleSubmitModalClose = () => {
     setIsSubmitModalVisible(false);
   };
-
   const tabs: CarterTabType[] = [
     {
-      title: 'Ad Items',
-      component: LinkedSocialAdItems,
+      title: 'Performance',
+      component: PerformanceTabCommonComponent,
+      additionalData: {
+        campaignAdItemID: socialCampaignId,
+        campaignAdItemStartDate: campaign?.derivedStartDate,
+        campaignAdItem: campaign,
+        activeFlow: 'Campaign',
+      },
+    },
+    {
+      title: 'Targeting Performance',
+      component: TargetingPerformanceTabCommonComponent,
+      additionalData: {
+        campaignAdItemID: socialCampaignId,
+        campaignAdItem: campaign,
+        activeFlow: 'Campaign',
+      },
+    },
+    {
+      title: 'Uni. Ad Items',
+      component: UnifiedAdItemList,
       additionalData: {
         campaign,
         configData,
         getSocialCampaignDetails,
-        filteringDSPChannelCode,
       },
     },
     {
       title: 'Channel Status',
       component: ChannelStatusComponent,
+      iconProps:
+        (data?.data?.getUnifiedCampaign?.errors?.length ?? 0) > 0
+          ? {
+              icon: <OctagonAlertIcon color={carterColors['red-500']} size={16} />,
+              verticalAlign: 'top',
+              horizontalAlign: 'right',
+            }
+          : undefined,
       additionalData: {
         campaign,
         campaignId: socialCampaignId,
         configData,
-        filteringDSPChannelCode,
-      },
-    },
-    ...(campaign?.status !== OffsiteStatusType.Inactive && campaign?.status !== OffsiteStatusType.Completed
-      ? [
-          {
-            title: 'Needs Attention',
-            component: ChannelBreakdownTabComponent,
-            iconProps:
-              (data?.data?.getUnifiedCampaign?.errors?.length ?? 0) > 0
-                ? {
-                    icon: <OctagonAlertIcon color={carterColors['red-500']} size={16} />,
-                    verticalAlign: 'top',
-                    horizontalAlign: 'right',
-                  }
-                : undefined,
-            additionalData: {
-              campaignId: campaign?.id ?? '',
-              getSocialCampaignDetails,
-            },
-          } as CarterTabType,
-        ]
-      : []),
-    {
-      title: 'Creatives',
-      component: LinkedCampaignSocialCreatives,
-      additionalData: {
-        campaignId: socialCampaignId,
-        configData,
-        filteringDSPChannelCode,
       },
     },
     {
-      title: 'Performance',
-      component: PerformanceTabComponent,
+      title: 'Optimisations',
+      component: OptimizationTabComponent,
       additionalData: {
-        campaignId: socialCampaignId,
-        socialCampaignId,
-        filteringDSPChannelCode,
+        campaign,
+        campaignStartDate: campaign?.derivedStartDate,
+        campaignEndDate: campaign?.derivedEndDate,
       },
     },
     {
@@ -215,7 +238,7 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
       label: 'Start Date',
       value: (
         <DateTime
-          date={campaign?.startDate}
+          date={campaign?.derivedStartDate}
           dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
           hideTime
           dateStyle={{
@@ -230,7 +253,7 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
       label: 'End Date',
       value: (
         <DateTime
-          date={campaign?.endDate}
+          date={campaign?.derivedEndDate}
           dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
           hideTime
           roundOff
@@ -318,12 +341,15 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
         }}
       />
       <DetailsPageLayout
+        isLoadingDetails={isLoadingCampaign}
         fieldsData={fieldsData}
         tabs={tabs}
         budgetTitle="Campaign Budget"
+        channelBudgets={channelBudgets}
+        campaignAdItemStartDate={campaign?.derivedStartDate ?? undefined}
         budget={{
-          adSpent: budgetDivideByHundred(campaign?.spend),
-          totalBudget: budgetDivideByHundred(campaign?.totalBudget),
+          adSpent: budgetDivideByHundred(Number(campaign?.spend ?? 0)),
+          totalBudget: budgetDivideByHundred(Number(campaign?.campaignAllottedBudget ?? 0)),
         }}
         currentTab={currentTab}
         warnings={warnings}
@@ -333,11 +359,6 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
           updatedWarnings.splice(index, 1);
           setWarnings(updatedWarnings);
         }}
-        channels={campaign?.dspChannels as DspChannel[]}
-        onFilterSelection={(dspCode?: string) => {
-          setFilteringDSPChannelCode(dspCode);
-        }}
-        selectedChannelCode={filteringDSPChannelCode}
       />
 
       <Dialog maxWidth="md" fullWidth open={isSubmitModalVisible} onClose={handleSubmitModalClose}>

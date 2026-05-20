@@ -1,7 +1,7 @@
 import { Advertiser, PlatformScope, StatusType, UserAdvanced } from 'types';
 import { Badge, Button, carterColors, ColumnDef, createColumnHelper, StatusChip, Typography } from 'shyftlabs-dsl';
 import router from 'next/router';
-import { convertToTitleCase, numericHelper, toTitleCase } from '@/common/helpers';
+import { convertToTitleCase, toTitleCase } from '@/common/helpers';
 import MoreMenu from '@/components/menu/menu.component';
 import ROUTES from '@/common/routes';
 import { DATE_FORMAT } from '@/common/constants';
@@ -10,6 +10,7 @@ import { ADVERTISER_TYPES } from '@/common/picker-options';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
 import { LabelToolTip } from '@/components/tooltip';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
+import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 
 type TGetAdvertiserListColumns = {
   hasAdvertiserEditAccess?: boolean;
@@ -75,11 +76,7 @@ export const getAdvertiserListColumns = (config: TGetAdvertiserListColumns = {})
     }),
     columnHelper.accessor('publisherSharePerc', {
       header: 'Revenue Sharing',
-      cell: info => (
-        <Typography>
-          {numericHelper(info.row.original.publisherSharePerc || '', { append: '%', appendPosition: 'end' })}
-        </Typography>
-      ),
+      cell: info => <NumericHelper value={info.row.original.publisherSharePerc} mode="percentage" fallback="--" />,
       size: 120,
       enableSorting: true,
     }),

@@ -377,7 +377,7 @@ const ConfigurationForm: React.FC<ConfigurationFormProps> = ({ onNext }) => {
                 disabled={isViewMode}
                 placeholder="Custom ID for the ad item (optional)"
                 data-testid="custom-id"
-                value={values.customId}
+                value={values.customId ?? ''}
                 onChange={handleChange}
               />
             </Field>
@@ -414,7 +414,7 @@ const ConfigurationForm: React.FC<ConfigurationFormProps> = ({ onNext }) => {
                 <CarterInput
                   disabled={!values.isFreqCapEnabled || isViewMode}
                   name="freqCapPerUser"
-                  value={values.freqCapPerUser}
+                  value={values.freqCapPerUser ?? ''}
                   onChange={handleChange}
                   min={0}
                   onKeyDown={PreventNegative}

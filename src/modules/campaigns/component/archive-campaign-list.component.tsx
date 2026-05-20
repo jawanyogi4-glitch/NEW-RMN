@@ -132,7 +132,7 @@ const ArchiveCampaignList = () => {
       <div className={styles.header_container}>
         <div className={styles.filters_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-archived-campaigns"
             placeholder="Search for Archived Campaigns"
             initialValue={filters.search}
             onSearch={search => updateRegularQuery({ search })}
@@ -221,7 +221,7 @@ const ArchiveCampaignList = () => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.totalCount),
-          sort: [{ id: filters.sortBy ?? 'name', desc: filters.sortType === '-' }],
+          sort: [{ id: filters.sortBy ?? 'status', desc: filters.sortType === '-' }],
         }}
         onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(

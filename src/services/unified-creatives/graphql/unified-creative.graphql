@@ -1,3 +1,16 @@
+fragment VideoCardFields on VideoCard {
+  aspectRatio
+  captionsUrl
+  companionUrl
+  duration
+  skippable
+  socialEligible
+  soundOffReady
+  thumbnailUrl
+  vastVersion
+  videoSourceType
+}
+
 mutation CreateUnifiedCreative($creative: UnifiedCreativeInput!) {
   createUnifiedCreative(creative: $creative) {
     id
@@ -44,12 +57,59 @@ mutation CreateUnifiedCreative($creative: UnifiedCreativeInput!) {
       templateVariables
       creativeStudioTemplateId
     }
+    videoCard {
+      ...VideoCardFields
+    }
     destinationUrl
     callToAction
     status
-    coppaAllowed
     createdAt
     updatedAt
+  }
+}
+
+mutation CreateNativeUnifiedCreative($creative: UnifiedCreativeInput!) {
+  createUnifiedCreative(creative: $creative) {
+    id
+    adItemId
+    name
+    type
+    templateId
+    placementAssets {
+      placementId
+    }
+    nativeCards {
+      nativeCardConfig {
+        templateType
+        variables {
+          name
+          value
+        }
+      }
+    }
+  }
+}
+
+mutation UpdateNativeUnifiedCreative($id: ID!, $creative: UnifiedCreativeInput!) {
+  updateUnifiedCreative(id: $id, creative: $creative) {
+    id
+    adItemId
+    name
+    type
+    templateId
+    placementAssets {
+      placementId
+    }
+    nativeCards {
+      nativeTemplateVariables
+      nativeCardConfig {
+        templateType
+        variables {
+          name
+          value
+        }
+      }
+    }
   }
 }
 
@@ -98,10 +158,12 @@ mutation CreateUnifiedCreativeCarousel($creative: UnifiedCreativeInput!) {
       templateVariables
       creativeStudioTemplateId
     }
+    videoCard {
+      ...VideoCardFields
+    }
     destinationUrl
     callToAction
     status
-    coppaAllowed
     createdAt
     updatedAt
   }
@@ -152,10 +214,12 @@ mutation UpdateUnifiedCreativeCarousel($id: ID!, $creative: UnifiedCreativeInput
       templateVariables
       creativeStudioTemplateId
     }
+    videoCard {
+      ...VideoCardFields
+    }
     destinationUrl
     callToAction
     status
-    coppaAllowed
     createdAt
     updatedAt
   }
@@ -206,10 +270,12 @@ mutation ArchiveUnifiedCreativeCarousel($id: ID!) {
       templateVariables
       creativeStudioTemplateId
     }
+    videoCard {
+      ...VideoCardFields
+    }
     destinationUrl
     callToAction
     status
-    coppaAllowed
     createdAt
     updatedAt
   }
@@ -260,10 +326,12 @@ mutation UpdateUnifiedCreativeStatus($id: ID!, $status: String!) {
       templateVariables
       creativeStudioTemplateId
     }
+    videoCard {
+      ...VideoCardFields
+    }
     destinationUrl
     callToAction
     status
-    coppaAllowed
     createdAt
     updatedAt
   }
@@ -275,8 +343,10 @@ query UnifiedCreative($id: ID!) {
     adItemId
     name
     type
+    templateId
     headline
     description
+    body
     assetUrl
     size
     destinationUrl
@@ -309,6 +379,13 @@ query UnifiedCreative($id: ID!) {
       metadata
       nativeTemplateVariables
       placementId
+      nativeCardConfig {
+        templateType
+        variables {
+          name
+          value
+        }
+      }
     }
     placementAssets {
       placementId
@@ -318,12 +395,23 @@ query UnifiedCreative($id: ID!) {
       templateId
       templateVariables
       creativeStudioTemplateId
+      channelName
+      channelLogoUrl
+      placementName
+    }
+    videoCard {
+      ...VideoCardFields
+    }
+    audioCard {
+      companionUrl
+      script
+      clickUrl
+      duration
     }
     destinationUrl
     callToAction
     status
     secondaryStatus
-    coppaAllowed
     createdAt
     updatedAt
   }
@@ -339,6 +427,7 @@ query UnifiedCreatives($page: Int!, $pageSize: Int!, $filters: UnifiedCreativeFi
       name
       type
       size
+      assetUrl
       destinationUrl
       trackingUrl
       conversionEventType
@@ -375,11 +464,19 @@ query UnifiedCreatives($page: Int!, $pageSize: Int!, $filters: UnifiedCreativeFi
         nativeTemplateVariables
         metadata
       }
+      placementAssets {
+        placementId
+        assetUrl
+        aspectRatio
+        dimensions
+        templateId
+        templateVariables
+        creativeStudioTemplateId
+      }
       destinationUrl
       callToAction
       status
       secondaryStatus
-      coppaAllowed
       createdAt
       updatedAt
     }

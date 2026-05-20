@@ -1,15 +1,18 @@
 import { useMemo } from 'react';
 import useSWR from 'swr';
-import { BulkRequestError, StatusType } from 'types';
-import { ColumnToggle, DataTable, SearchInput } from 'shyftlabs-dsl';
+import { BulkRequest, BulkRequestError, StatusType } from 'types';
+import { Button, ColumnToggle, DataTable, SearchInput } from 'shyftlabs-dsl';
+import { DownloadIcon } from '@/lib/icons';
 import BulkCampaignService from '@/services/bulk/bulk-campaign/bulk-campaign.service';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import { useQueryHelper } from '@/common/query-helper.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import { getBulkRequestErrorsListColumns } from '@/modules/campaigns/helpers/bulk-request-columns.helper';
+import { triggerDownloadByURL } from '@/common/helpers';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from './bulk-request-errors.module.scss';
 
-const BulkRequestErrorList = ({ bulkRequestId }: { bulkRequestId: string }) => {
+const BulkRequestErrorList = ({ bulkRequestId, data: bulkRequest }: { bulkRequestId: string; data: BulkRequest }) => {
   const { enableColumnHiding } = useConfigs();
   const { getQueriesForAPI, updateRegularQuery } = useQueryHelper();
   const { columnVisibility, handleColumnVisibilityChange } = useDataTableVisibilityHelper();
@@ -33,7 +36,7 @@ const BulkRequestErrorList = ({ bulkRequestId }: { bulkRequestId: string }) => {
       {
         page: Number(pageNo),
         pageSize: Number(pageSize),
-        sort: `${sortType}${sortBy}`,
+        sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
         filters: {
           message,
           bulkRequestId,
@@ -42,6 +45,16 @@ const BulkRequestErrorList = ({ bulkRequestId }: { bulkRequestId: string }) => {
       { silent: true },
     );
   });
+
+  const handleDownloadErrorClick = async () => {
+    const response = await bulkCampaignService.exportBulkRequestErrors({ bulkRequestId });
+    if (response?.exportBulkRequestErrors?.downloadUrl) {
+      await triggerDownloadByURL(
+        response.exportBulkRequestErrors.downloadUrl,
+        response.exportBulkRequestErrors?.fileName as string,
+      );
+    }
+  };
 
   const columns = getBulkRequestErrorsListColumns();
 
@@ -56,23 +69,25 @@ const BulkRequestErrorList = ({ bulkRequestId }: { bulkRequestId: string }) => {
             data-testid="Search input"
           />
         </div>
-        <ColumnToggle
-          enableColumnHiding={enableColumnHiding}
-          columns={columns}
-          columnVisibility={columnVisibility}
-          onColumnVisibilityChange={handleColumnVisibilityChange}
-        />
-        {/* will integrate later */}
-        {/* <div className={styles.actions_container}>
-          <Button
-            label="Download"
-            size="small"
-            icon={<HardDriveUploadIcon />}
-            iconPosition="right"
-            variant="secondary"
-            data-testid="creative-new-template-button"
+        <div className={styles.actions_container}>
+          {Number(bulkRequest?.errorCount) > 0 && (
+            <Button
+              label="Download"
+              size="small"
+              icon={<DownloadIcon />}
+              onClick={handleDownloadErrorClick}
+              variant="secondary"
+              iconPosition="left"
+              data-testid="download-bulk-error-button"
+            />
+          )}
+          <ColumnToggle
+            enableColumnHiding={enableColumnHiding}
+            columns={columns}
+            columnVisibility={columnVisibility}
+            onColumnVisibilityChange={handleColumnVisibilityChange}
           />
-        </div> */}
+        </div>
       </div>
       <DataTable
         loading={isLoading || isValidating}

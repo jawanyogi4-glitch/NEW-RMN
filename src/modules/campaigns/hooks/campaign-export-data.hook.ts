@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import useSWR from 'swr';
 import unionBy from 'lodash/unionBy';
 import { Campaign, CampaignFilters, CampaignsQueryVariables } from 'types';
@@ -6,6 +6,7 @@ import CampaignService from '@/services/campaign/campaign.service';
 
 const useCampaignExportData = () => {
   const campaignService = useMemo(() => new CampaignService(), []);
+  const [selectAllLoading, setSelectAllLoading] = useState(false);
 
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [campaignFilters, setCampaignFilters] = useState<CampaignsQueryVariables>({
@@ -58,15 +59,36 @@ const useCampaignExportData = () => {
     }
   };
 
+  const fetchAllCampaigns = useCallback(async (): Promise<Campaign[]> => {
+    const total = Number(data?.totalCount ?? 0);
+    if (total === 0) return [];
+    setSelectAllLoading(true);
+    try {
+      const response = await campaignService.getAllCampaign(
+        { ...campaignFilters, page: 1, pageSize: total },
+        { silent: true },
+      );
+      const allItems = (response?.content as Campaign[]) || [];
+      return allItems;
+    } catch {
+      return campaigns;
+    } finally {
+      setSelectAllLoading(false);
+    }
+  }, [data?.totalCount, campaignFilters, campaignService, campaigns]);
+
   return {
     campaigns,
     loading: isLoading,
+    selectAllLoading,
     error,
+    totalCount: Number(data?.totalCount ?? 0),
     hasNexPage: Number(data?.totalCount) > campaigns.length,
     refetch: getAllCampaign,
     handleSearch,
     handleScroll,
     handleFilterChange,
+    fetchAllCampaigns,
   };
 };
 

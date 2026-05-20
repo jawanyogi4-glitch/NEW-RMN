@@ -84,12 +84,24 @@ fragment CreativeResult on Creative {
   companionAd
   companionAdType
   companionMetadata
-  keywords
   keywordType
-  excludedKeywords
   excludeKeywordType
-  pageCategories
-  pageCategoriesExact
+  keywordsResponse {
+    value
+    targetingSourceType
+  }
+  excludedKeywordsResponse {
+    value
+    targetingSourceType
+  }
+  pageCategoriesResponse {
+    value
+    targetingSourceType
+  }
+  pageCategoriesExactResponse {
+    value
+    targetingSourceType
+  }
   autoUpdatePageCategories
   autoUpdateKeywords
   isTargetingSystemGenerated
@@ -205,11 +217,7 @@ query Creatives($page: Int, $pageSize: Int, $sort: String, $filters: CreativeFil
       productsRequired
       keywordType
       excludeKeywordType
-      keywords
-      excludedKeywords
-      pageCategories
       pageCategoryMapping
-      pageCategoriesExact
       underReview
       adSpent
       adRevenue

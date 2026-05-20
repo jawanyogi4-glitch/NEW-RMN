@@ -11,11 +11,13 @@ import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaig
 import { OffsiteFormLayout } from '@/layouts/offsite-form-layout/offsite-form-layout.component';
 import { OffsiteStepsConfigInitialValue } from '@/layouts/offsite-form-layout/helpers/offsite-steps-config';
 import ROUTES from '@/common/routes';
-import CampaignForm from '../components/campaign-form.component';
+import useAccount from '@/contexts/account/account-data.hook';
+import { DateUtils } from '@/components/date-picker/helper/date-utils';
 import { useCampaignFormQueryHelper } from '../helper/campaign-progress.helper';
 import { UnifiedCampaignFormInput } from '../helper/campaign-form.type';
 import { UnifiedCampaignFormProvider } from '../context/campaign-form.provider';
 import SocialCampaignDetailsProvider from '../../contexts/campaign-details.provider';
+import UnifiedCampaignForm from '../components/unified-campaign-form/unified-campaign-form.component';
 
 const EditCampaignContent: NextPageWithLayout = () => {
   const router = useRouter();
@@ -25,6 +27,7 @@ const EditCampaignContent: NextPageWithLayout = () => {
   const creativeId = query.creativeId as string;
   const campaignService = useMemo(() => new UnifiedCampaignService(), []);
   const { handleCampaignRoute } = useCampaignFormQueryHelper();
+  const { timeZone } = useAccount();
 
   const handleFormSubmit = async (campaign: UnifiedCampaignFormInput) => {
     delete campaign.ownerName;
@@ -33,7 +36,12 @@ const EditCampaignContent: NextPageWithLayout = () => {
     try {
       const editedCampaignResponse = await campaignService.updateUnifiedCampaign({
         id: campaignId,
-        campaign: { ...campaign, totalBudget: budgetMultiplyByHundred(campaign.totalBudget) } as UnifiedCampaignInput,
+        campaign: {
+          ...campaign,
+          totalBudget: budgetMultiplyByHundred(campaign.totalBudget),
+          startDate: DateUtils.getStartDateInUTC(campaign.startDate, timeZone),
+          endDate: DateUtils.getEndDateInUTC(campaign.endDate, timeZone),
+        } as UnifiedCampaignInput,
       });
 
       const hasSuccessfulEdit = editedCampaignResponse?.data?.updateUnifiedCampaign?.id;
@@ -94,7 +102,7 @@ const EditCampaignContent: NextPageWithLayout = () => {
 
   return (
     <UnifiedCampaignFormProvider onSubmit={handleFormSubmit}>
-      {({ values, dirty }) => (
+      {({ values, dirty, isValid }) => (
         <OffsiteFormLayout
           pageTitle={values?.name || ''}
           backTitle="View Campaigns"
@@ -117,11 +125,11 @@ const EditCampaignContent: NextPageWithLayout = () => {
                   });
                 }}
               />
-              <Button size="small" label="Submit Changes" disabled={!dirty} type="submit" />
+              <Button size="small" label="Submit Changes" disabled={!dirty || !isValid} type="submit" />
             </>
           )}
         >
-          <CampaignForm />
+          <UnifiedCampaignForm />
         </OffsiteFormLayout>
       )}
     </UnifiedCampaignFormProvider>

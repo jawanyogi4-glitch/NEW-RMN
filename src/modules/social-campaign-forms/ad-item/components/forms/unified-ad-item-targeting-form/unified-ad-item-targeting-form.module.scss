@@ -1,0 +1,18 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .header_container {
+    margin-bottom: 12px;
+  }
+
+  .navigate_to_next {
+    background-color: $white-100;
+    padding: 16px 24px;
+    border-radius: 6px;
+    border-top: 1px solid $carter-grey-300;
+    display: flex;
+    justify-content: flex-end;
+  }
+}

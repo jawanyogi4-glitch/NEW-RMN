@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Chart, ChartConfiguration, Plugin, registerables } from 'chart.js';
 import { carterColors, Typography } from 'shyftlabs-dsl';
+import { getAppBaseUrl } from '@/common/helpers';
+import ROUTES from '@/common/routes';
 import { DownloadIcon } from '@/lib/icons';
 import { useChartDownload } from './hooks/use-chart-download.hook';
 import styles from './common.module.scss';
@@ -137,7 +139,7 @@ export const ChartRendererComponent = ({
   useEffect(() => {
     const fetchChartConfig = async () => {
       try {
-        const response = await fetch(`/app/api/chart-agent/${encodeURIComponent(src)}`);
+        const response = await fetch(`${getAppBaseUrl()}${ROUTES.API.CHART_AGENT_RESOURCE}/${encodeURIComponent(src)}`);
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }

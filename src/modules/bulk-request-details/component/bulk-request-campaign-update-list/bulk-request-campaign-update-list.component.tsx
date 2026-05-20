@@ -7,6 +7,7 @@ import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import { useQueryHelper } from '@/common/query-helper.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import { getBulkRequestCampaignUpdateListColumns } from '@/modules/campaigns/helpers/bulk-request-columns.helper';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from '../bulk-request-errors/bulk-request-errors.module.scss';
 import { BulkRequestMode, BulkRequestModeEnum, ModuleTypes } from '../../helpers/bulk-request.helper';
 
@@ -70,7 +71,7 @@ const BulkRequestCampaignUpdateList = ({
           {
             page: Number(pageNo),
             pageSize: Number(pageSize),
-            sort: `${sortType}${sortBy}`,
+            sort: getSortBy(columns, sortType as string, sortBy as string, 'updatedAt'),
             filters: filtersPayload,
           },
           opts,
@@ -84,7 +85,7 @@ const BulkRequestCampaignUpdateList = ({
         {
           page: Number(pageNo),
           pageSize: Number(pageSize),
-          sort: `${sortType}${sortBy}`,
+          sort: getSortBy(columns, sortType as string, sortBy as string, 'updatedAt'),
           filters: filtersPayload,
         },
         opts,

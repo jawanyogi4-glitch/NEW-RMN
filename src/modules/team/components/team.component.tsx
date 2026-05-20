@@ -94,7 +94,7 @@ const Team = () => {
       <div className={styles.header_container}>
         <div className={styles.filter_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-team"
             data-testid="search-team"
             placeholder="Search for Teams"
             initialValue={getRegularQuery('search')}

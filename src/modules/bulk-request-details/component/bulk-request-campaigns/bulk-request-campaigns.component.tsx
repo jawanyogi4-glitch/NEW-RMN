@@ -7,6 +7,7 @@ import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import { useQueryHelper } from '@/common/query-helper.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import { getBulkRequestDetailsListColumns } from '@/modules/campaigns/helpers/bulk-request-columns.helper';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from '../bulk-request-errors/bulk-request-errors.module.scss';
 import { ModuleTypes } from '../../helpers/bulk-request.helper';
 
@@ -42,7 +43,7 @@ const BulkRequestCampaignsList = ({
       {
         page: Number(pageNo),
         pageSize: Number(pageSize),
-        sort: `${sortType}${sortBy}`,
+        sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
         filters: {
           bulkRequestId,
           module: module as string,

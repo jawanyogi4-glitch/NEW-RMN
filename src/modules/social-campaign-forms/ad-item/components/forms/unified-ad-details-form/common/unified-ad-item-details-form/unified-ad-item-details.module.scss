@@ -1,0 +1,31 @@
+.container {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+
+  .row_wrapper {
+    display: flex;
+    gap: 32px;
+
+    .immediate_wrapper {
+      margin-top: -4px;
+    }
+  }
+
+  .freq_cap_wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+
+    span {
+      white-space: nowrap;
+    }
+
+    .max_impressions_per_day_input {
+      flex: 0.5;
+      text-align: center;
+    }
+  }
+}

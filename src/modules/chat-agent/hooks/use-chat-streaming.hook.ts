@@ -11,9 +11,9 @@ interface UseChatStreamingProps {
   threadId?: string;
   initialMessages?: ChatMessageType[];
   chatAgentService: ChatAgentService;
-  agentId: string;
   additionalContext?: string;
   userId?: string;
+  canReconnect?: boolean;
 }
 
 interface UseChatStreamingReturn {
@@ -59,9 +59,9 @@ export const useChatStreaming = ({
   threadId: initialThreadId,
   initialMessages = [],
   chatAgentService,
-  agentId,
   additionalContext,
   userId,
+  canReconnect = true,
 }: UseChatStreamingProps): UseChatStreamingReturn => {
   const { timeZone } = useAccount();
   const [state, setState] = useState<StreamingState>({
@@ -252,14 +252,20 @@ export const useChatStreaming = ({
           onToken: (messageId, token) => {
             // Create assistant message if first token
             if (!assistantMessageCreated) {
-              const assistantMessage = ChatStreamingHelper.createStreamingMessage(messageId);
-              setState(prev => ({
-                ...prev,
-                messages: [...prev.messages, assistantMessage],
-                currentStreamingMessageId: messageId,
-                isStreaming: true,
-                isProcessing: false,
-              }));
+              setState(prev => {
+                const existingAssistantMessage = prev.messages.find(msg => msg.id === messageId && msg.role === 'assistant');
+                const nextMessages = existingAssistantMessage
+                  ? prev.messages
+                  : [...prev.messages, ChatStreamingHelper.createStreamingMessage(messageId)];
+
+                return {
+                  ...prev,
+                  messages: nextMessages,
+                  currentStreamingMessageId: messageId,
+                  isStreaming: true,
+                  isProcessing: false,
+                };
+              });
               assistantMessageCreated = true;
               hasReceivedContent = true;
             }
@@ -274,14 +280,20 @@ export const useChatStreaming = ({
 
           onElement: (messageId, elementData) => {
             if (!assistantMessageCreated) {
-              const assistantMessage = ChatStreamingHelper.createStreamingMessage(messageId);
-              setState(prev => ({
-                ...prev,
-                messages: [...prev.messages, assistantMessage],
-                currentStreamingMessageId: messageId,
-                isStreaming: true,
-                isProcessing: false,
-              }));
+              setState(prev => {
+                const existingAssistantMessage = prev.messages.find(msg => msg.id === messageId && msg.role === 'assistant');
+                const nextMessages = existingAssistantMessage
+                  ? prev.messages
+                  : [...prev.messages, ChatStreamingHelper.createStreamingMessage(messageId)];
+
+                return {
+                  ...prev,
+                  messages: nextMessages,
+                  currentStreamingMessageId: messageId,
+                  isStreaming: true,
+                  isProcessing: false,
+                };
+              });
               assistantMessageCreated = true;
               hasReceivedContent = true;
               assistantMessageId = messageId;
@@ -295,7 +307,7 @@ export const useChatStreaming = ({
 
           onTitleUpdate: title => {
             setState(prev => ({
-              ...prev,
+                ...prev,
               threadTitle: title,
             }));
           },
@@ -373,15 +385,13 @@ export const useChatStreaming = ({
   );
 
   const reconnectIfNeeded = useCallback(async () => {
+    if (!canReconnect) return;
     if (hasAttemptedReconnectRef.current) return;
     const pending = readPendingStreamState();
     if (!pending?.threadId || !pending?.messageId) return;
 
-    // Find the last assistant message and ensure it's an "empty" one before reconnecting.
-    const lastAssistantMessage = [...state.messages].reverse().find(msg => msg.role === 'assistant');
-    if (!lastAssistantMessage || lastAssistantMessage.content.trim() !== '') {
-      return;
-    }
+    const pendingAssistantMessage = state.messages.find(msg => msg.id === pending.messageId && msg.role === 'assistant');
+    if (pendingAssistantMessage?.hasAgentError) return;
 
     // Only reconnect when we are viewing the same thread and we're not already streaming.
     if (!state.threadId || pending.threadId !== state.threadId) return;
@@ -401,7 +411,6 @@ export const useChatStreaming = ({
       }));
 
       const response = await chatAgentService.reconnectStream({
-        agentId,
         messageId: pending.messageId,
         signal: abortControllerRef.current.signal,
       });
@@ -419,16 +428,11 @@ export const useChatStreaming = ({
         isStreaming: false,
         isComplete: true,
       };
-      const reader1 = ChatStreamingHelper.createStreamReader(response);
-      await ChatStreamingHelper.processStream(reader1, {
-        onTitleUpdate: title => {
-          setLastUserMessage(title);
-        },
-      });
       await handleStreamingResponse(response, dummyTempUserMessage);
     } catch (err) {
       if ((err as Error).name === 'AbortError') return;
       logger.error('Failed to reconnect stream:', err);
+      hasAttemptedReconnectRef.current = false;
       setState(prev => ({
         ...prev,
         isStreaming: false,
@@ -437,7 +441,7 @@ export const useChatStreaming = ({
       }));
     }
   }, [
-    agentId,
+    canReconnect,
     chatAgentService,
     handleStreamingResponse,
     state.isProcessing,
@@ -516,10 +520,8 @@ export const useChatStreaming = ({
         const tempUserMessage = addUserMessage(message || ' ');
 
         const response = await chatAgentService.invokeAgentStream(
-          agentId,
           {
             message,
-            // Only pass threadId if we have one, otherwise let the API create a new thread
             ...(state.threadId && { threadId: state.threadId }),
             timezone: timeZone,
             ...(additionalContext && { additionalContext }),
@@ -559,13 +561,13 @@ export const useChatStreaming = ({
       state.isStreaming,
       state.isProcessing,
       state.threadId,
-      agentId,
       chatAgentService,
       addUserMessage,
       handleStreamingResponse,
       additionalContext,
       userId,
       handleNetworkError,
+      timeZone,
     ],
   );
 

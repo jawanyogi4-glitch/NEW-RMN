@@ -6,6 +6,7 @@ import useDialog from '@/contexts/dialog/dialog.hook';
 import useAlert from '@/contexts/alert/alert.hook';
 import { AlertVariant } from '@/contexts/alert/alert.provider';
 import AudienceService from '@/services/audience/audience.service';
+import MediaService from '@/services/media/media.service';
 
 interface UseFileUploadProps {
   onFileUpload: (signedUrl: string, fileName: string) => void;
@@ -18,6 +19,7 @@ export const useFileUpload = ({ onFileUpload }: UseFileUploadProps) => {
   const { showDialog } = useDialog();
   const { showAlert } = useAlert();
   const audienceService = new AudienceService();
+  const mediaService = new MediaService();
 
   const processFile = useCallback(
     async (selectedFile: File) => {
@@ -115,7 +117,7 @@ export const useFileUpload = ({ onFileUpload }: UseFileUploadProps) => {
   const deleteFiles = useCallback(async () => {
     if (filesToRemove.current?.length) {
       try {
-        await Promise.all(filesToRemove.current.map(fileUrl => audienceService.deleteCohort(fileUrl)));
+        await Promise.all(filesToRemove.current.map(fileUrl => mediaService.deleteMediaFileById(fileUrl)));
         filesToRemove.current = [];
       } catch (_error) {
         // Silent fail for cleanup

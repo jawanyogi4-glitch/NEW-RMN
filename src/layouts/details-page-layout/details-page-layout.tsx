@@ -1,16 +1,20 @@
-import React from 'react';
-import { Skeleton } from '@mui/material';
-import { CarterTabType, CarterTabs, Tooltip, Typography, carterColors } from 'shyftlabs-dsl';
-import Image from 'next/image';
-import { DspChannel, AdAccount } from 'types';
-import { InfoIcon, Layers2Icon } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Skeleton, IconButton } from '@mui/material';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { CarterCarousel, CarterTabType, CarterTabs, Typography, carterColors } from 'shyftlabs-dsl';
 import FieldItem from '@/components/field-item/field-item.component';
 import WarningBar, { IWarningBar } from '@/components/warning-bar/warning-bar.component';
-import SocialBudgetCard from '@/modules/social-ad-item-details/components/social-budget-card/social-budget-card.component';
+import { convertToTitleCase, numericHelper } from '@/common/helpers';
+import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import styles from './styles/details-page-layout.module.scss';
 
-type ChannelType = DspChannel | AdAccount;
-
+interface IBudgetItem {
+  id: string | number;
+  title?: string;
+  adSpent?: number;
+  totalBudget?: number;
+  logoUrl?: string;
+}
 interface IDetailsLayout {
   isLoadingDetails?: boolean;
   budget: Partial<Record<'adSpent' | 'totalBudget', number>>;
@@ -21,35 +25,76 @@ interface IDetailsLayout {
   budgetTitle?: string;
   warnings?: Array<IWarningBar>;
   onCloseWarning?: (index: number) => void;
-  channels?: ChannelType[];
-  onFilterSelection?: (channelCode?: string) => void;
-  selectedChannelCode?: string;
+  channelBudgets?: IBudgetItem[];
+  campaignAdItemStartDate?: string;
 }
 
 const DetailsPageLayout = (props: IDetailsLayout) => {
   const {
     isLoadingDetails,
     budget,
+    channelBudgets,
     fieldsData,
     tabs,
     currentTab,
     handleTabChange,
-    budgetTitle,
     warnings,
     onCloseWarning,
-    channels,
-    onFilterSelection,
-    selectedChannelCode,
+    campaignAdItemStartDate,
   } = props;
 
-  const getChannelCode = (channel: ChannelType): string | undefined => {
-    if ('code' in channel) {
-      return channel.code;
-    }
-    if ('dspCode' in channel) {
-      return channel.dspCode ?? undefined;
-    }
-    return undefined;
+  const carouselRef = useRef<any>(null);
+  const [navState, setNavState] = useState<any>({
+    canGoPrev: false,
+    canGoNext: true,
+    isTransitioning: false,
+  });
+
+  const daysSinceStart = campaignAdItemStartDate
+    ? Math.max(0, Math.floor((Date.now() - new Date(campaignAdItemStartDate).getTime()) / (1000 * 60 * 60 * 24)))
+    : 0;
+
+  const cardContent = (budget: IBudgetItem) => {
+    const barWidth = budget.totalBudget ? Math.min(((budget.adSpent || 0) / budget.totalBudget) * 100, 100) : 0;
+    return (
+      <div className={styles.channel_budget_card}>
+        <div className={styles.channel_budget_heading}>
+          <Typography variant="caption-bold" color={carterColors['brand-500']}>
+            {budget.title ? convertToTitleCase(budget.title) : 'Campaign Budget'}
+          </Typography>
+        </div>
+        <div className={styles.budget_spend_section}>
+          <div className={styles.budget_section}>
+            <Typography variant="caption-regular" color={carterColors['text-500']}>
+              Budget:
+            </Typography>
+            <Typography variant="caption-bold" color={carterColors['text-800']}>
+              <NumericHelper value={budget.totalBudget || 0} config={{ trimTo: 2 }} showTooltip mode="currency" />
+            </Typography>
+          </div>
+          <div className={styles.spend_section}>
+            <Typography variant="caption-regular" color={carterColors['text-800']}>
+              Spend:
+            </Typography>
+            <Typography variant="caption-regular" color={carterColors['text-800']}>
+              <NumericHelper value={budget.adSpent || 0} config={{ trimTo: 2 }} showTooltip mode="currency" />
+            </Typography>
+          </div>
+        </div>
+        <div className={styles.bar_wrapper}>
+          <div className={styles.bar_container} style={{ width: budget.totalBudget ? `${barWidth}%` : 0 }} />
+        </div>
+        <div className={styles.bar_text_wrapper}>
+          <Typography variant="caption-bold" color={carterColors['green-500']}>
+            {Math.round(barWidth)}%
+          </Typography>
+          <div className={styles.bar_text_dot} />
+          <Typography variant="caption-bold" color={carterColors['green-500']}>
+            On Track
+          </Typography>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -74,66 +119,116 @@ const DetailsPageLayout = (props: IDetailsLayout) => {
             </div>
           ) : (
             <div className={styles.horizontal_row}>
-              <div className={styles.left_section}>
-                <div className={styles.info_section}>
-                  {fieldsData.map(({ key, label, value }) => (
-                    <FieldItem key={key} label={label} value={value} />
-                  ))}
-                </div>
-                <div className={styles.filter_row}>
-                  <div className={styles.filter_section}>
-                    <Typography variant="body-regular" color={carterColors['text-800']}>
-                      Filter Page by Channel{' '}
-                    </Typography>
-                    <Tooltip title="Select a channel to switch between unified campaign details to channel specific details">
-                      <InfoIcon size={16} />
-                    </Tooltip>
-                  </div>
-
-                  <div className={styles.icons_stack}>
-                    {channels && channels?.length > 0
-                      ? channels?.map((data, index) => {
-                          const channelCode = getChannelCode(data);
-                          const isActive = !selectedChannelCode || selectedChannelCode === channelCode;
-                          return (
-                            <div
-                              key={index}
-                              onClick={() => onFilterSelection && onFilterSelection(channelCode)}
-                              className={styles.channel_logo_wrapper}
-                              data-active={isActive}
-                            >
-                              <Image
-                                alt="brand_logos"
-                                src={data?.logoUrl ?? ''}
-                                objectFit="contain"
-                                width={24}
-                                height={24}
-                                className={styles.circular_halo}
-                                data-active={isActive}
-                              />
-                              <div className={styles.indicator_dot} data-active={isActive} />
-                            </div>
-                          );
-                        })
-                      : '--'}
-                    <div
-                      className={styles.channel_logo_wrapper}
-                      data-active={!selectedChannelCode}
-                      onClick={() => onFilterSelection && onFilterSelection(undefined)}
-                    >
-                      {channels && channels?.length > 0 && (
-                        <>
-                          <div className={styles.circular_halo} data-active="neutral">
-                            <Layers2Icon size={16} color={carterColors['text-700']} />
-                          </div>
-                        </>
-                      )}
+              <div className={styles.info_wrapper}>
+                {fieldsData.map(({ key, label, value }) => (
+                  <FieldItem key={key} label={label} value={value} />
+                ))}
+              </div>
+              <div className={styles.budget_wrapper}>
+                <div className={styles.campaign_budget_wrapper}>
+                  <Typography variant="caption-semibold" color={carterColors['text-900']}>
+                    Campaign Budget
+                  </Typography>
+                  <Typography variant="h2-bold" color={carterColors['text-900']}>
+                    {numericHelper(budget.totalBudget || 0, { append: '$' })}
+                  </Typography>
+                  <div className={styles.campaign_stat_wrapper}>
+                    <div className={styles.campaign_spend_left_wrapper}>
+                      <div className={styles.campaign_spend_wrapper}>
+                        <Typography variant="body-regular" color={carterColors['text-700']}>
+                          Spend:
+                        </Typography>
+                        <Typography variant="body-bold" color={carterColors['text-800']}>
+                          <NumericHelper
+                            value={budget.adSpent || 0}
+                            config={{ trimTo: 2 }}
+                            showTooltip
+                            mode="currency"
+                          />
+                        </Typography>
+                      </div>
+                      <div className={styles.campaign_spend_wrapper}>
+                        <Typography variant="body-regular" color={carterColors['text-700']}>
+                          Left:
+                        </Typography>
+                        <Typography variant="body-bold" color={carterColors['orange-700']}>
+                          <NumericHelper
+                            value={(budget.totalBudget || 0) - (budget.adSpent || 0)}
+                            config={{ trimTo: 2 }}
+                            showTooltip
+                            mode="currency"
+                          />
+                        </Typography>
+                      </div>
                     </div>
+                    <div className={styles.bar_wrapper}>
+                      <div
+                        className={styles.bar_container}
+                        style={{
+                          background: carterColors['brand-400'],
+                          width: budget.totalBudget
+                            ? `${
+                                budget.totalBudget
+                                  ? Math.min(((budget.adSpent || 0) / budget.totalBudget) * 100, 100)
+                                  : 0
+                              }%`
+                            : 0,
+                        }}
+                      />
+                    </div>
+                    <Typography variant="caption-regular" color={carterColors['text-500']}>
+                      Indicator on the bar shows expected spend at day {daysSinceStart}
+                    </Typography>
+                  </div>
+                </div>
+                <div className={styles.channel_budget_wrapper}>
+                  <div className={styles.channel_budget_heading}>
+                    <Typography variant="caption-semibold" color={carterColors['text-900']}>
+                      Budget Pacing by Channel
+                    </Typography>
+                    {channelBudgets && channelBudgets.length > 0 && (
+                      <div className={styles.carousel_nav_buttons}>
+                        <IconButton
+                          size="small"
+                          disabled={!navState.canGoPrev || navState.isTransitioning}
+                          onClick={() => carouselRef.current?.goToPrevious()}
+                          aria-label="Previous channel"
+                        >
+                          <ArrowLeft size={16} />
+                        </IconButton>
+                        <IconButton
+                          size="small"
+                          disabled={!navState.canGoNext || navState.isTransitioning}
+                          onClick={() => carouselRef.current?.goToNext()}
+                          aria-label="Next channel"
+                        >
+                          <ArrowRight size={16} />
+                        </IconButton>
+                      </div>
+                    )}
+                  </div>
+                  <div className={styles.channel_card_wrapper}>
+                    {channelBudgets && channelBudgets.length > 0 ? (
+                      <CarterCarousel
+                        ref={carouselRef}
+                        items={channelBudgets}
+                        height="120px"
+                        showIndicators={false}
+                        showNavigation={false}
+                        showCounter={false}
+                        renderItem={item => cardContent(item)}
+                        getItemId={item => item.id}
+                        visibleItemsCount={6}
+                        onNavigationStateChange={setNavState}
+                      />
+                    ) : (
+                      <div className={styles.no_data}>
+                        <Typography>No Data Found</Typography>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
-
-              <SocialBudgetCard title={budgetTitle} budget={budget} />
             </div>
           )}
         </div>

@@ -1,6 +1,6 @@
 import { FormikHelpers, FormikProps } from 'formik';
-import { CampaignObjective } from 'types';
 import { DateTimeType } from '@/lib/date-time-parser';
+import { CampaignObjective } from '../../helpers/campaign-objectives.config';
 
 export type UnifiedCampaignFormInput = {
   brandId?: string;

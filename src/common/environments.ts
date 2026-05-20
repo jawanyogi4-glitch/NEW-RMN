@@ -18,16 +18,14 @@ export type ENVIRONMENT = {
   ALLOW_INSECURE?: boolean;
   AUTH_PROVIDER?: string;
   BUCKET_URL?: string;
-  CARTER_AI_API_KEY?: string;
   AUTHENTIK_DOMAIN?: string;
   AUTHENTIK_CLIENT_ID?: string;
   AUTHENTIK_CLIENT_SECRET?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_PUBLIC_KEY?: string;
-  CARTER_AI_BASE_URL?: string;
-  NAVIOS_BASE_URL?: string;
-  NAVIOS_EMAIL?: string;
-  NAVIOS_PASSWORD?: string;
+  NAVIOS_USER_API_KEY?: string;
+  NAVIOS_CHAT_BASE_URL?: string;
+  NAVIOS_CHAT_AGENT_ID?: string;
 };
 
 /* Client Side Variables */
@@ -58,12 +56,9 @@ const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
 const STRIPE_PUBLIC_KEY = process.env.STRIPE_PUBLIC_KEY || '';
 const DATA_WEAVER_BASE_URL = process.env.DATA_WEAVER_BASE_URL || '';
 const DATA_WEAVER_API_KEY = process.env.DATA_WEAVER_API_KEY || '';
-const CARTER_AI_BASE_URL = process.env.CARTER_AI_BASE_URL || '';
-const CARTER_AI_API_KEY = process.env.CARTER_AI_API_KEY || '';
-const NAVIOS_BASE_URL = process.env.NAVIOS_BASE_URL || '';
-const NAVIOS_EMAIL = process.env.NAVIOS_EMAIL || '';
-const NAVIOS_PASSWORD = process.env.NAVIOS_PASSWORD || '';
-
+const NAVIOS_USER_API_KEY = process.env.NAVIOS_USER_API_KEY || '';
+const NAVIOS_CHAT_BASE_URL = process.env.NAVIOS_CHAT_BASE_URL || '';
+const NAVIOS_CHAT_AGENT_ID = process.env.NAVIOS_CHAT_AGENT_ID || '';
 const environments: ENVIRONMENT = {
   API_BASE_URL,
   APP_BASE_URL,
@@ -84,16 +79,14 @@ const environments: ENVIRONMENT = {
   ALLOW_INSECURE,
   AUTH_PROVIDER,
   BUCKET_URL,
-  CARTER_AI_API_KEY,
   AUTHENTIK_DOMAIN,
   AUTHENTIK_CLIENT_ID,
   AUTHENTIK_CLIENT_SECRET,
   STRIPE_SECRET_KEY,
   STRIPE_PUBLIC_KEY,
-  CARTER_AI_BASE_URL,
-  NAVIOS_BASE_URL,
-  NAVIOS_EMAIL,
-  NAVIOS_PASSWORD,
+  NAVIOS_USER_API_KEY,
+  NAVIOS_CHAT_BASE_URL,
+  NAVIOS_CHAT_AGENT_ID,
 };
 
 export default environments;

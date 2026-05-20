@@ -1,0 +1,337 @@
+.ad_item_section_inner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.creatives_header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: $carter-grey-200;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.cards_row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 16px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.summary_card {
+  flex: 1 1 200px;
+  max-width: 280px;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $carter-grey-300;
+  border-radius: 8px;
+  background: $white-100;
+  padding: 12px;
+  gap: 10px;
+  cursor: pointer;
+
+  &[data-selected='true'] {
+    border-color: $carter-brand-400;
+  }
+}
+
+.summary_card_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.summary_card_title_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.summary_card_heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.placement_size_chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: $carter-grey-100;
+}
+
+.thumb_audio {
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: transparent;
+  display: block;
+}
+
+.thumb_img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb_placeholder {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: $carter-grey-100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/** Native / copy-only snapshot when the API omits media URLs (e.g. TikTok Native). */
+.thumb_native_copy {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: $carter-grey-100;
+  border: 1px dashed $carter-grey-300;
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.thumb_native_copy_text {
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-align: left;
+  line-height: 1.35;
+  word-break: break-word;
+  width: 100%;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.toggle_footer {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid $carter-grey-200;
+  background: transparent;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  cursor: pointer;
+  width: 100%;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.detail_panel {
+  margin-top: 16px;
+  border: 1px solid $carter-grey-200;
+  border-radius: 8px;
+  overflow: hidden;
+  background: $white-100;
+}
+
+.detail_header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: $carter-brand-100;
+}
+
+.detail_header_main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.detail_header_text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.detail_creative_name {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: $carter-text-900;
+  display: block;
+  min-width: 0;
+}
+
+.creative_card_name {
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  color: $carter-text-900;
+  display: block;
+  min-width: 0;
+}
+
+.close_btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  color: $carter-text-800;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.06);
+  }
+}
+
+.detail_body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+/** Header above main audio player: title + spot / skippable chips (ref. placement preview strip). */
+.audio_publish_preview_section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.audio_publish_preview_header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.audio_publish_preview_title {
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.audio_publish_preview_chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.audio_publish_chip_duration {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: $carter-orange-200;
+}
+
+.audio_publish_chip_skip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: $carter-grey-100;
+  border: 1px solid $carter-grey-200;
+}
+
+.asset_preview {
+  max-width: 200px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid $carter-grey-200;
+}
+
+/** Wider container when the detail preview is a playable video */
+.asset_preview_playable {
+  width: 100%;
+}
+
+/** Dark strip behind expanded audio player (aligned with placement preview band). */
+.asset_preview_audio_publish {
+  width: 100%;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.asset_preview_img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.asset_preview_playable .asset_preview_img {
+  max-height: min(50vh, 420px);
+}
+
+.asset_preview_native_copy {
+  max-width: min(480px, 100%);
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: $carter-grey-100;
+  border: 1px solid $carter-grey-200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.native_copy_body {
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.detail_fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px 24px;
+  background-color: $carter-grey-200;
+  padding: 16px;
+  border-radius: 6px;
+}

@@ -12,6 +12,7 @@ import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import { linkedTeamColumns } from '@/modules/wallet/helpers/linked-team-column.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from './wallet-tabs.module.scss';
 
 const LinkedTeamWallet = () => {
@@ -36,7 +37,7 @@ const LinkedTeamWallet = () => {
     { key: 'pageNo', defaultValue: 1 },
     { key: 'pageSize', defaultValue: 10 },
     { key: 'search' },
-    { key: 'size', defaultValue: 'all' },
+    { key: 'teamSizeId', defaultValue: 'all' },
     { key: 'sortType', defaultValue: '-' },
     { key: 'sortBy', defaultValue: 'createdAt' },
   ] as const);
@@ -48,15 +49,16 @@ const LinkedTeamWallet = () => {
       walletId,
     },
     payload => {
-      const { pageNo, pageSize, search, sortType, sortBy, size } = payload.filters;
+      const { pageNo, pageSize, search, sortType, sortBy, teamSizeId } = payload.filters;
+
       return walletService.getAllLinkedTeams(
         {
           page: Number(pageNo),
           pageSize: Number(pageSize),
-          sort: `${sortType}${sortBy}`,
+          sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
           filters: {
             search,
-            size: size !== 'all' ? Number(size) : undefined,
+            size: teamSizeId !== 'all' ? Number(teamSizeId) : undefined,
             walletId: payload.walletId,
           },
         },
@@ -91,7 +93,7 @@ const LinkedTeamWallet = () => {
       <div className={styles.header_container}>
         <div className={styles.filter_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-linked-team"
             data-testid="search-linked-team"
             placeholder="Search for Users/Teams"
             initialValue={getRegularQuery('search')}

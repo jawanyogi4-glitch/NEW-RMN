@@ -90,7 +90,17 @@ export const clearAllFilters = (
 };
 
 export const getCommonFilterConfigs = (
-  types: ('parent' | 'advertiser' | 'status' | 'adType' | 'bidType' | 'user' | 'wallet' | 'sharedWallet')[],
+  types: (
+    | 'parent'
+    | 'advertiser'
+    | 'status'
+    | 'adType'
+    | 'bidType'
+    | 'goalType'
+    | 'user'
+    | 'wallet'
+    | 'sharedWallet'
+  )[],
 ): FilterConfig[] => {
   const configMap: Record<string, FilterConfig> = {
     parent: { key: 'parent', mode: 'single' },
@@ -98,6 +108,7 @@ export const getCommonFilterConfigs = (
     status: { key: 'status', mode: 'single' },
     adType: { key: 'adType', mode: 'multiple' },
     bidType: { key: 'bidType', mode: 'single' },
+    goalType: { key: 'goalType', mode: 'single' },
     user: { key: 'user', mode: 'single' },
     wallet: { key: 'wallet', mode: 'single' },
     sharedWallet: { key: 'sharedWallet', mode: 'single' },

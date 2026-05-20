@@ -1,6 +1,7 @@
 import { Button, carterColors } from 'shyftlabs-dsl';
 import { useFormikContext } from 'formik';
-import { useRef } from 'react';
+import { useRef, useMemo } from 'react';
+import isEqual from 'lodash/isEqual';
 import { BookUser, ChevronRight, ImagePlus, PanelsLeftBottom } from 'lucide-react';
 import { useAdItemDetails } from '@/modules/social-campaign-forms/contexts/ad-item-details.provider';
 import UnifiedTargetingFormField from '@/modules/social-campaign-forms/common/unified-taregting-form-field/unified-taregting-form-field.component';
@@ -29,8 +30,15 @@ const SocialCreativeForm: React.FC = () => {
     handleChange,
     submitForm,
     isValid,
-    dirty,
+    initialValues,
   } = useFormikContext<UnifiedCreativeFormInput>();
+
+  const isUserDirty = useMemo(() => {
+    const { generatePlacements: _v, ...restValues } = values as any;
+    const { generatePlacements: _i, ...restInitial } = initialValues as any;
+    return !isEqual(restValues, restInitial);
+  }, [values, initialValues]);
+
   const { adItem } = useAdItemDetails();
   const templatePanelRef = useRef<StudioTemplatePanelRef>(null);
 
@@ -91,6 +99,9 @@ const SocialCreativeForm: React.FC = () => {
     values,
     setValues,
     setFieldTouched,
+    adTypeOptions,
+    isEditMode: isEditMode ?? false,
+    restrictAdTypesToAdItem: Number(adItem?.adTypes?.length) > 0,
   });
 
   // Manage tab switching
@@ -172,7 +183,7 @@ const SocialCreativeForm: React.FC = () => {
                 icon={<ChevronRight color={carterColors['brand-600']} />}
                 variant="tertiary"
                 label="Review & Submit"
-                disabled={isViewMode || !isTemplateFlowValid || !dirty}
+                disabled={isViewMode || !isTemplateFlowValid || !isUserDirty}
                 onClick={async () => {
                   if (templatePanelRef.current) {
                     await templatePanelRef.current.triggerReview();
@@ -186,7 +197,7 @@ const SocialCreativeForm: React.FC = () => {
                 icon={<ChevronRight color={carterColors['brand-600']} />}
                 variant="tertiary"
                 label="Save & Proceed"
-                disabled={isViewMode || !isValid || !dirty}
+                disabled={isViewMode || !isValid || !isUserDirty}
                 onClick={submitForm}
               >
                 Save & Proceed

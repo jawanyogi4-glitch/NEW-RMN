@@ -30,6 +30,18 @@ import {
   OffsiteCampaignTargetingPerformanceDocument,
   OffsiteCampaignTargetingPerformanceQuery,
   OffsiteCampaignTargetingPerformanceQueryVariables,
+  OffsiteChannelListingDocument,
+  OffsiteChannelListingQuery,
+  OffsiteChannelListingQueryVariables,
+  OffsiteTargetingPerformanceDocument,
+  OffsiteTargetingPerformanceQuery,
+  OffsiteTargetingPerformanceQueryVariables,
+  TopPerformingGeoDocument,
+  TopPerformingGeoQuery,
+  TopPerformingGeoQueryVariables,
+  UnifiedCampaignInsightsDocument,
+  UnifiedCampaignInsightsQuery,
+  UnifiedCampaignInsightsQueryVariables,
   UnifiedCampaignResponse,
   UpdateOffsiteCampaignByIdDocument,
   UpdateOffsiteCampaignByIdMutation,
@@ -140,11 +152,15 @@ export default class UnifiedCampaignService {
     }
   }
 
-  async getUnifiedCampaignById(id: string): Promise<FetchResult<GetUnifiedCampaignQuery> | undefined> {
+  async getUnifiedCampaignById(
+    id: string,
+    context?: AdvanceApolloContext,
+  ): Promise<FetchResult<GetUnifiedCampaignQuery> | undefined> {
     try {
       const response = await GRAPHQL_CLIENT.query({
         query: GetUnifiedCampaignDocument,
         variables: { id },
+        context,
       });
       return response;
     } catch (err) {
@@ -172,6 +188,24 @@ export default class UnifiedCampaignService {
     }
   }
 
+  async getPerformanceTrendInsights(
+    variables: UnifiedCampaignInsightsQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<FetchResult<UnifiedCampaignInsightsQuery> | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: UnifiedCampaignInsightsDocument,
+        variables,
+        context,
+      });
+      return response;
+    } catch (err) {
+      logger.error('Error while fetching offsite campaign insights');
+      logger.error(err);
+      return undefined;
+    }
+  }
+
   async getOffsiteCampaignTargetingPerformance(
     variables: OffsiteCampaignTargetingPerformanceQueryVariables,
     context?: AdvanceApolloContext,
@@ -183,6 +217,60 @@ export default class UnifiedCampaignService {
         context,
       });
       return response?.data?.offsiteCampaignTargetingPerformance;
+    } catch (error) {
+      logger.error('Error while fetching offsite campaign targeting performance');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async OffsiteChannelListing(
+    variables: OffsiteChannelListingQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<OffsiteChannelListingQuery['offsiteChannelListing'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: OffsiteChannelListingDocument,
+        variables,
+        context,
+      });
+      return response?.data?.offsiteChannelListing;
+    } catch (error) {
+      logger.error('Error while fetching offsite channel listing');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async TopPerformingGeo(
+    variables: TopPerformingGeoQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<TopPerformingGeoQuery['topPerformingGeo'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: TopPerformingGeoDocument,
+        variables,
+        context,
+      });
+      return response?.data?.topPerformingGeo;
+    } catch (error) {
+      logger.error('Error while fetching offsite targeting performing geo');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async getOffsiteTargetingPerformance(
+    variables: OffsiteTargetingPerformanceQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<OffsiteTargetingPerformanceQuery['offsiteTargetingPerformance'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: OffsiteTargetingPerformanceDocument,
+        variables,
+        context,
+      });
+      return response?.data?.offsiteTargetingPerformance;
     } catch (error) {
       logger.error('Error while fetching offsite campaign targeting performance');
       logger.error(error);

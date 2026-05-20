@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
 import { CarterInput, CarterSelect, CarterRadioGroup, CarterCheckbox, Typography } from 'shyftlabs-dsl';
 import Field from '@/components/field/field.component';
 import FieldItem from '@/components/field-item/field-item.component';
-
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { DATE_FORMAT } from '@/common/constants';
 import DateRangePicker from '@/components/date-picker/date-range-picker/date-range-picker.component';
@@ -23,19 +25,56 @@ const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
 }) => {
   const { timeZone } = useAccount();
 
-  // Check if this is a date field that's part of a date range pair
-  const isDateRangeField = field.key === 'startDate' || field.key === 'endDate';
-  const hasStartDate = allFields.some(f => f.key === 'startDate' && f.valueType === 'DATE');
-  const hasEndDate = allFields.some(f => f.key === 'endDate' && f.valueType === 'DATE');
-  const shouldRenderAsDateRange = isDateRangeField && hasStartDate && hasEndDate;
+  const datePairInfo = useMemo(() => {
+    if (field.valueType !== 'DATE') return { isStart: false, isEnd: false, pairedKey: null };
 
-  // If this is endDate and we have both dates, skip rendering (will be handled by startDate)
-  if (field.key === 'endDate' && shouldRenderAsDateRange) {
+    const key = field.key;
+    const startEndPairs: [string, string][] = [
+      ['startDate', 'endDate'],
+      ['startTime', 'endTime'],
+    ];
+
+    for (const [s, e] of startEndPairs) {
+      if (key === s || key === e) {
+        const hasStart = allFields.some(f => f.key === s && f.valueType === 'DATE');
+        const hasEnd = allFields.some(f => f.key === e && f.valueType === 'DATE');
+        if (hasStart && hasEnd) {
+          return { isStart: key === s, isEnd: key === e, pairedKey: key === s ? e : s, startKey: s, endKey: e };
+        }
+      }
+    }
+
+    const suffixes = ['StartDate', 'EndDate', 'StartTime', 'EndTime'];
+    for (const suffix of suffixes) {
+      if (key.endsWith(suffix)) {
+        const prefix = key.slice(0, -suffix.length);
+        const isStartSuffix = suffix.startsWith('Start');
+        const counterSuffix = isStartSuffix ? suffix.replace('Start', 'End') : suffix.replace('End', 'Start');
+        const startKey = isStartSuffix ? key : `${prefix}${counterSuffix}`;
+        const endKey = isStartSuffix ? `${prefix}${counterSuffix}` : key;
+
+        const hasStart = allFields.some(f => f.key === startKey && f.valueType === 'DATE');
+        const hasEnd = allFields.some(f => f.key === endKey && f.valueType === 'DATE');
+        if (hasStart && hasEnd) {
+          return { isStart: key === startKey, isEnd: key === endKey, pairedKey: key === startKey ? endKey : startKey, startKey, endKey };
+        }
+        break;
+      }
+    }
+
+    return { isStart: false, isEnd: false, pairedKey: null };
+  }, [field.key, field.valueType, allFields]);
+
+  const shouldRenderAsDateRange = datePairInfo.isStart || datePairInfo.isEnd;
+
+  if (datePairInfo.isEnd && shouldRenderAsDateRange) {
     return null;
   }
 
-  // Determine the label based on whether it's a date range
-  const label = shouldRenderAsDateRange && field.key === 'startDate' ? 'Date Range' : formatFieldLabel(field.key);
+  const displayName = (field.label?.trim() && field.label.trim()) || formatFieldLabel(field.key);
+  const label = datePairInfo.isStart
+    ? displayName.replace(/Start\s*(Date|Time)/, 'Start and End Date')
+    : displayName;
 
   // Render read-only field if not editable
   if (!field.isEditable) {
@@ -189,9 +228,9 @@ const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
     }
 
     if (field.valueType === 'DATE') {
-      if (shouldRenderAsDateRange && field.key === 'startDate') {
-        const startDateValue = formValues['startDate'] || null;
-        const endDateValue = formValues['endDate'] || null;
+      if (datePairInfo.isStart && datePairInfo.startKey && datePairInfo.endKey) {
+        const startDateValue = formValues[datePairInfo.startKey] || null;
+        const endDateValue = formValues[datePairInfo.endKey] || null;
 
         return (
           <DateRangePicker
@@ -208,32 +247,29 @@ const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
               },
             }}
             onChange={dates => {
-              onChange('startDate', dates.startDate);
-              onChange('endDate', dates.endDate);
+              onChange(datePairInfo.startKey!, dates.startDate);
+              onChange(datePairInfo.endKey!, dates.endDate);
             }}
             disabled={disabled}
           />
         );
       }
 
-      // If only one date field exists (either startDate or endDate), render single date picker
       if (!shouldRenderAsDateRange) {
+        const dateValue = value ? DateTimeParser.tz(value, timeZone) : null;
         return (
-          <DateRangePicker
-            value={{
-              startDate: value || null,
-              endDate: null,
-            }}
-            calendarProps={{
-              startDatePicker: {
-                minDateTime: DateTimeParser.tz(timeZone),
-              },
-            }}
-            onChange={dates => {
-              onChange(field.key, dates.startDate);
-            }}
-            disabled={disabled}
-          />
+          <LocalizationProvider dateAdapter={AdapterMoment} dateLibInstance={DateTimeParser}>
+            <DateTimePicker
+              value={dateValue}
+              onChange={date => onChange(field.key, date)}
+              minDateTime={DateTimeParser.tz(timeZone)}
+              format={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
+              disabled={disabled}
+              slotProps={{ field: { readOnly: true }, toolbar: { hidden: true }, textField: { error: false } }}
+              views={['year', 'day', 'hours']}
+              ampmInClock
+            />
+          </LocalizationProvider>
         );
       }
     }
@@ -278,17 +314,22 @@ const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
       );
     }
 
-    // BOOLEAN
+    // BOOLEAN — Yes / No (horizontal radios under the field label)
     if (field.valueType === 'BOOLEAN') {
       return (
         <CarterRadioGroup
+          radioFirst
           options={[
-            { label: 'True', value: true },
-            { label: 'False', value: false },
+            { label: 'No', value: 'false' },
+            { label: 'Yes', value: 'true' },
           ]}
-          value={value}
-          onValueChange={val => onChange(field.key, val)}
+          value={value === true || value === 'true' ? 'true' : 'false'}
+          onValueChange={val => onChange(field.key, val === 'true')}
           disabled={disabled}
+          textProps={{
+            fontWeight: '500',
+            fontSize: '14px',
+          }}
         />
       );
     }

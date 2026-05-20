@@ -23,7 +23,7 @@ const EncryptedDownloadContainer: NextPageWithLayout = () => {
       id: resourceId as string,
     });
     if (response?.generatePreSignedUrlFromEmailLink) {
-      triggerDownloadByURL(response.generatePreSignedUrlFromEmailLink);
+      await triggerDownloadByURL(response.generatePreSignedUrlFromEmailLink);
     }
   };
 

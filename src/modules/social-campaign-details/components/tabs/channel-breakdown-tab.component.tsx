@@ -32,12 +32,15 @@ const ChannelBreakdownTabComponent: React.FC<LinkedChannelBreakdownInterface> = 
     async payload => {
       const { errorsPageNo, errorsPageSize, errorsSortType, errorsSortBy } = payload.errorsFilters;
       return payload.campaignId
-        ? socialCampaignService.getOffsiteErrors({
+        ? socialCampaignService.getOffsiteErrors(
+          {
             unifiedCampaignId: Number(payload.campaignId),
             page: Number(errorsPageNo),
             pageSize: Number(errorsPageSize),
             sort: `${errorsSortType}${errorsSortBy}`,
-          })
+          },
+          { silent: true },
+        )
         : undefined;
     },
   );
@@ -56,6 +59,8 @@ const ChannelBreakdownTabComponent: React.FC<LinkedChannelBreakdownInterface> = 
           <DataTable
             columns={errorColumns as any}
             hideFoundInfo
+            fixedColumns={{ left: 0, right: 0 }}
+            enableColumnHiding={false}
             data={(errorsList?.content ?? []).filter((item): item is NonNullable<typeof item> => item !== null)}
             pagination={{
               pageNo: Number(errorsFilters.errorsPageNo),

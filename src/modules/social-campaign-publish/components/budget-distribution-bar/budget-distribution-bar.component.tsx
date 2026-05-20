@@ -1,4 +1,4 @@
-import { Tooltip, Typography } from 'shyftlabs-dsl';
+import { carterColors, Tooltip, Typography } from 'shyftlabs-dsl';
 import { numericHelper } from '@/common/helpers';
 import styles from './budget-distribution-bar.module.scss';
 
@@ -12,7 +12,6 @@ type BudgetItem = {
 type BudgetDistributionProps = {
   data: BudgetItem[];
   total?: number;
-  currency?: boolean;
   showLabels?: boolean;
   showLegend?: boolean;
 };
@@ -20,15 +19,13 @@ type BudgetDistributionProps = {
 export const BudgetDistributionBar: React.FC<BudgetDistributionProps> = ({
   data,
   total,
-  currency = true,
   showLabels = true,
   showLegend = true,
 }) => {
   const calculatedTotal = total || data.reduce((sum, item) => sum + item.value, 0);
-
   if (!calculatedTotal) {
     return (
-      <Typography variant="caption-regular" textAlign="center">
+      <Typography variant="caption-regular" textAlign="center" verticalPadding="24px">
         There was some error calculating total budget
       </Typography>
     );
@@ -36,10 +33,10 @@ export const BudgetDistributionBar: React.FC<BudgetDistributionProps> = ({
   return (
     <div className={styles.wrapper}>
       <div className={styles.barContainer}>
-        {data.map((item, _index) => {
+        {data.map((item, index) => {
           return (
             <div
-              key={item.label}
+              key={`${item.label}-${index}`}
               className={styles.segment}
               style={{
                 width: `${item.value}%`,
@@ -50,7 +47,7 @@ export const BudgetDistributionBar: React.FC<BudgetDistributionProps> = ({
                 <div className={styles.content}>
                   {showLabels && (
                     <div className={styles.label}>
-                      <Typography variant="body-bold" color="white">
+                      <Typography variant="body-medium" color="white">
                         {numericHelper(item.amount, {
                           shorten: true,
                           trimTo: 1,
@@ -71,24 +68,16 @@ export const BudgetDistributionBar: React.FC<BudgetDistributionProps> = ({
       <>
         {showLegend && (
           <div className={styles.legend}>
-            {data.map(item => (
-              <div key={item.label} className={styles.legendItem}>
+            {data.map((item, index) => (
+              <div key={`${item.label}-${index}`} className={styles.legendItem}>
                 <div className={styles.legendColor} style={{ backgroundColor: item.color }} />
-                <Typography variant="body-medium" color="black">
+                <Typography variant="body-semibold" color={carterColors['text-600']}>
                   {item.label}
                 </Typography>
               </div>
             ))}
           </div>
         )}
-        <div className={styles.totalBudget}>
-          <Typography variant="body-bold" color="black">
-            Total Budget{' '}
-            {currency
-              ? numericHelper(calculatedTotal, { shorten: true, trimTo: 1, append: 'M', appendPosition: 'end' })
-              : calculatedTotal}
-          </Typography>
-        </div>
       </>
     </div>
   );

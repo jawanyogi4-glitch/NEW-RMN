@@ -1,0 +1,23 @@
+query LedgerEntries($page: Int, $pageSize: Int, $filters: LedgerEntryFilters!, $sort: String) {
+  ledgerEntries(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      createdAt
+      correlationId
+      eventType
+      entityId
+      entityType
+      direction
+      amount
+      description
+    }
+  }
+}
+
+mutation CreateLedgerExportReport($report: ReportInput!) {
+  createLedgerExportReport(report: $report) {
+    id
+    name
+    url
+  }
+}

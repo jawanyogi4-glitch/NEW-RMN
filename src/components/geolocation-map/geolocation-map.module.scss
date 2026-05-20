@@ -3,6 +3,7 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
+  padding: 24px;
 }
 
 .searchContainer {
@@ -467,7 +468,7 @@
   border: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
-  overflow: scroll;
+  overflow: auto;
 }
 
 .sidebarHeader {
@@ -536,7 +537,6 @@
   }
 }
 
-
 .areaControls {
   display: flex;
   gap: 12px;
@@ -553,7 +553,6 @@
     flex: 0.8;
   }
 }
-
 
 .radio_box {
   display: flex;

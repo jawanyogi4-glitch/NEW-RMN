@@ -1,6 +1,6 @@
 import React, { RefObject, useContext, useMemo, useRef, useState } from 'react';
 import { Formik, FormikHelpers, FormikProps, yupToFormErrors } from 'formik';
-import { Creative, CreativeInput, PageCategory, Maybe, Product } from 'types';
+import { Creative, CreativeInput, PageCategory, Maybe, Product, TargetingSourceType, KeywordInput } from 'types';
 import * as yup from 'yup';
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
@@ -8,7 +8,6 @@ import { CopyIcon } from '@/lib/icons';
 import CreativeService from '@/services/creative/creative.service';
 import { creativeSchema } from '@/common/schemas/creative-schema.yup';
 import useAccount from '@/contexts/account/account-data.hook';
-import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import { closeDialog, showDialog } from '@/redux/actions';
 import useUser from '@/contexts/user-data/user-data.hook';
 import useCarterFormTracking from '@/contexts/form-tracking/carter-form-tracking.hook';
@@ -24,10 +23,23 @@ import {
 import { useAdItemDetails } from '../../contexts/ad-item-details.provider';
 import styles from '../styles/creative-form.module.scss';
 
-export type CreativeFormInput = Omit<CreativeInput, 'productIdList' | 'pageCategories' | 'pageCategoriesExact'> & {
+export type CreativeFormInput = Omit<
+  CreativeInput,
+  | 'productIdList'
+  | 'pageCategories'
+  | 'pageCategoriesExact'
+  | 'pageCategoriesInput'
+  | 'pageCategoriesExactInput'
+  | 'keywordsInput'
+  | 'excludedKeywordsInput'
+  | 'keywords'
+  | 'excludedKeywords'
+> & {
   productIdList?: Array<Product>;
-  pageCategories: Array<PageCategory>;
-  pageCategoriesExact: Array<PageCategory>;
+  keywordsInput: Array<KeywordInput>;
+  excludedKeywordsInput: Array<KeywordInput>;
+  pageCategoriesInput: Array<{ category: PageCategory; targetingSourceType: TargetingSourceType }>;
+  pageCategoriesExactInput: Array<{ category: PageCategory; targetingSourceType: TargetingSourceType }>;
 };
 
 interface ICreativeFormProvider {
@@ -58,7 +70,6 @@ export const CreativeFormProvider: React.FC<ICreativeFormProvider> = props => {
   const { adItem } = useAdItemDetails();
   const [initialValues, setInitialValues] = useState<CreativeFormInput>(CREATIVE_FORM_INITIAL_VALUES);
   const formRef = useRef<FormikProps<CreativeFormInput>>(null);
-  const { enableKeywordBroadMatch } = useConfigs();
 
   const isViewMode = router.pathname.includes('view-creative') && !!router.query.creativeId;
   const isEditMode = router.pathname.includes('edit-creative') && !!router.query.creativeId;
@@ -85,10 +96,13 @@ export const CreativeFormProvider: React.FC<ICreativeFormProvider> = props => {
           timeZone,
           isAdvertiser,
         });
-        setInitialValues(prev => ({
-          ...prev,
-          ...creativeInput,
-        }));
+        setInitialValues(
+          prev =>
+            ({
+              ...prev,
+              ...creativeInput,
+            } as any),
+        );
         setChatContext({
           id: response?.data?.creativeById?.id ?? '',
           name: response?.data?.creativeById?.name ?? '',
@@ -101,7 +115,7 @@ export const CreativeFormProvider: React.FC<ICreativeFormProvider> = props => {
   const handleCreativeSubmit = async (values: CreativeFormInput, formikHelpers: FormikHelpers<CreativeFormInput>) => {
     try {
       const creativeValues: any = await creativeSchema.validate(values);
-      const payload = await constructCreativePayload(creativeValues, adItem, timeZone, enableKeywordBroadMatch);
+      const payload = await constructCreativePayload(creativeValues, adItem, timeZone);
       const { isActiveUnderReviewAllowed, isDraftAllowed, isPopUpNeeded } = await getCreativeApprovalRules(
         { id: creativeId, creativeInput: payload },
         { isEditMode },

@@ -1,0 +1,43 @@
+.container {
+  background-color: $carter-grey-200;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .header_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .grid_container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(273px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .pagination_container {
+    background-color: $carter-grey-300;
+    border-radius: 0 0 8px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 4px 16px;
+    gap: 12px;
+
+    .nav_button {
+      background-color: $carter-grey-100;
+      svg {
+        color: $carter-text-900;
+      }
+      &:disabled {
+        background-color: $carter-grey-200;
+        svg {
+          color: $carter-grey-600;
+        }
+      }
+    }
+  }
+}

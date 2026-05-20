@@ -141,6 +141,7 @@ const ReportCarterCreativeLevel: React.FC<IReportCarterCreativeLevel> = props =>
             [reportType]: {
               ...prev[reportType],
               ...getAdvertiserCoverageDefaults(value),
+              ...(value === false ? { coverAllAdvertiser: true } : {}),
               coverAllAdItem: value,
               coverageAdItemIds: [],
               coverAllCreative: true,
@@ -169,6 +170,7 @@ const ReportCarterCreativeLevel: React.FC<IReportCarterCreativeLevel> = props =>
             [reportType]: {
               ...prev[reportType],
               ...getAdvertiserCoverageDefaults(value),
+              ...(value === false ? { coverAllAdvertiser: true } : {}),
               coverAllCreative: value,
               coverageCreativeIds: [],
             },

@@ -1,23 +1,22 @@
 import React, { useMemo, useState } from 'react';
-import { carterColors, Typography } from 'shyftlabs-dsl';
+import { carterColors, DateRangeFilter, Typography } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { Skeleton } from '@mui/material';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { DATE_FORMAT } from '@/common/constants';
 import PerformanceCard from '@/modules/dashboard/components/common/performance-card.component';
-import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
+import DateTimeParser from '@/lib/date-time-parser';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
 import { formatNumber, numericHelper } from '@/common/helpers';
-import DateRangePicker from '@/components/date-picker/date-range-picker/date-range-picker.component';
+import useAccount from '@/contexts/account/account-data.hook';
+import DateService from '@/services/date-service/date.service';
 import styles from '../styles/social-campaigns.module.scss';
 import { SocialCampaignPerformanceHelper } from '../helpers/campaign-performance.helper';
 
 interface ISocialCampaignPerformance {
   title?: string;
-  dates: Record<'startDate' | 'endDate', DateTimeType>;
   id?: string;
   channelCode?: string;
-  onDateChange?: (dates: Record<'startDate' | 'endDate', DateTimeType>) => void;
 }
 
 interface CustomizedLabelProps {
@@ -35,10 +34,18 @@ const CustomizedAxisTick = (props: CustomizedLabelProps) => {
 };
 
 const SocialCampaignOverview: React.FC<ISocialCampaignPerformance> = props => {
-  const { dates, channelCode, onDateChange } = props;
+  const { channelCode } = props;
   const [activeNetworkFilter, setActiveNetworkFilter] = useState('totalImpressions');
 
   const socialService = useMemo(() => new UnifiedCampaignService(), []);
+  const { timeZone } = useAccount();
+  const dateService = useMemo(() => new DateService(), []);
+  const last7Days = dateService.getDateRange('last_7_days', timeZone);
+  const last30Days = dateService.getDateRange('last_30_days', timeZone);
+  const [filterDates, setFilterDates] = useState({
+    startDate: last7Days.startDate?.format(DATE_FORMAT.DEFAULT) ?? '',
+    endDate: last7Days.endDate?.format(DATE_FORMAT.DEFAULT) ?? '',
+  });
   const maxDateTime = useMemo(() => DateTimeParser(), []);
   const minDateTime = useMemo(() => DateTimeParser().subtract(1, 'year'), []);
 
@@ -46,21 +53,16 @@ const SocialCampaignOverview: React.FC<ISocialCampaignPerformance> = props => {
     data: networkPerformanceData,
     isLoading,
     isValidating,
-  } = useSWR(
-    [
-      'social-campaign-insights',
-      dates.startDate?.format(DATE_FORMAT.DEFAULT),
-      dates.endDate?.format(DATE_FORMAT.DEFAULT),
-      channelCode ?? 'all',
-    ],
-    () => {
-      return socialService.getUnifiedCampaignInsights({
-        startDate: dates.startDate?.format(DATE_FORMAT.DEFAULT),
-        endDate: dates.endDate?.format(DATE_FORMAT.DEFAULT),
+  } = useSWR(['social-campaign-insights', filterDates.startDate, filterDates.endDate, channelCode ?? 'all'], () => {
+    return socialService.getUnifiedCampaignInsights(
+      {
+        startDate: filterDates.startDate,
+        endDate: filterDates.endDate,
         channelType: channelCode || undefined,
-      });
-    },
-  );
+      },
+      { silent: true },
+    );
+  });
 
   const performanceLoading = isLoading || isValidating;
 
@@ -78,30 +80,22 @@ const SocialCampaignOverview: React.FC<ISocialCampaignPerformance> = props => {
         <Typography variant="body-large-semibold" color={carterColors['text-900']}>
           Overall Performance
         </Typography>
-        {onDateChange && (
-          <DateRangePicker
-            value={dates}
-            withTimezone
-            onChange={value => {
-              if (value.startDate && value.endDate) {
-                onDateChange({
-                  startDate: value.startDate as DateTimeType,
-                  endDate: value.endDate as DateTimeType,
-                });
-              }
-            }}
-            calendarProps={{
-              startDatePicker: {
-                minDateTime,
-                disableFuture: true,
-              },
-              endDatePicker: {
-                maxDateTime,
-                disableFuture: true,
-              },
+        <div>
+          <DateRangeFilter
+            label="Show data for"
+            initialPreset="last_7_days"
+            inceptionDate={last30Days.startDate?.format(DATE_FORMAT.DEFAULT)}
+            timezone={timeZone}
+            minDate={minDateTime?.format(DATE_FORMAT.DEFAULT)}
+            maxDate={maxDateTime?.format(DATE_FORMAT.DEFAULT)}
+            onChange={({ startDate, endDate }) => {
+              setFilterDates({
+                startDate: startDate ? startDate : '',
+                endDate: endDate ? endDate : '',
+              });
             }}
           />
-        )}
+        </div>
       </div>
       <div className={styles.cards_container}>
         {performanceCards.map(({ key, ...item }) => (

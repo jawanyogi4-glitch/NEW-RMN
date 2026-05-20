@@ -1,7 +1,12 @@
 import { Creative } from 'types';
 import { useMemo } from 'react';
 import useChangeRequestDetailsHelper from '@/modules/change-requests/provider/change-request-details.hook';
-import { annotateApprovalChanges } from '@/modules/change-requests/helpers/change-request.helper';
+import {
+  annotateKeywordTargetingApprovalChanges,
+  annotatePageCategoryTargetingApprovalChanges,
+  buildPageCategoryMetaBySourceId,
+  getUpdatedValueTargetingResponses,
+} from '@/modules/change-requests/helpers/change-request.helper';
 import ApprovalAudienceTargeting from '../../../common/approval-audience-targeting/approval-audience-targeting.component';
 import styles from './approval-creative-targeting.module.scss';
 
@@ -15,35 +20,36 @@ const ApprovalCreativeTargeting: React.FC<IApprovalCreativeTargeting> = props =>
   const updatedFields = getItemUpdatedFields(Number(creative?.id), 'creative');
 
   const { excludedKeywords, keywords, pageCategories, pageCategoriesExact } = useMemo(() => {
-    const originalPageCategoriesExact = creative.pageCategoryMapping?.filter(item => item.isPageCategoryExact) ?? [];
-    const originalPageCategories = creative.pageCategoryMapping?.filter(item => !item.isPageCategoryExact) ?? [];
-
-    const updatedPageCategoriesExact = updatedFields?.pageCategoryMapping?.filter(item => item.isPageCategoryExact);
-    const updatedPageCategories = updatedFields?.pageCategoryMapping?.filter(item => !item.isPageCategoryExact);
     const shouldConsiderUpdate = isDynamicApproval && updatedFields !== undefined;
+    const updatedRecord = updatedFields as Record<string, unknown> | undefined;
 
-    const pageCategoriesExact = annotateApprovalChanges({
-      original: originalPageCategoriesExact,
-      updated: updatedPageCategoriesExact,
-      key: 'id',
+    const categoryMetaBySourceId = buildPageCategoryMetaBySourceId(
+      creative.pageCategoryMapping as Array<{ id?: string; name?: string }> | undefined,
+      (updatedRecord as { pageCategoryMapping?: Array<{ id?: string; name?: string }> } | undefined)
+        ?.pageCategoryMapping,
+    );
+
+    const pageCategories = annotatePageCategoryTargetingApprovalChanges({
+      original: creative.pageCategoriesResponse ?? [],
+      updated: getUpdatedValueTargetingResponses(updatedRecord, 'broad'),
       shouldConsiderUpdate,
+      categoryMetaBySourceId,
+    });
+    const pageCategoriesExact = annotatePageCategoryTargetingApprovalChanges({
+      original: creative.pageCategoriesExactResponse ?? [],
+      updated: getUpdatedValueTargetingResponses(updatedRecord, 'exact'),
+      shouldConsiderUpdate,
+      categoryMetaBySourceId,
     });
 
-    const pageCategories = annotateApprovalChanges({
-      original: originalPageCategories,
-      updated: updatedPageCategories,
-      key: 'id',
+    const keywords = annotateKeywordTargetingApprovalChanges({
+      original: creative.keywordsResponse ?? [],
+      updated: getUpdatedValueTargetingResponses(updatedRecord, 'included'),
       shouldConsiderUpdate,
     });
-
-    const keywords = annotateApprovalChanges({
-      original: (creative.keywords as Array<string>) ?? [],
-      updated: updatedFields?.keywords as Array<string>,
-      shouldConsiderUpdate,
-    });
-    const excludedKeywords = annotateApprovalChanges({
-      original: (creative.excludedKeywords as Array<string>) ?? [],
-      updated: updatedFields?.excludedKeywords as Array<string>,
+    const excludedKeywords = annotateKeywordTargetingApprovalChanges({
+      original: creative.excludedKeywordsResponse ?? [],
+      updated: getUpdatedValueTargetingResponses(updatedRecord, 'excluded'),
       shouldConsiderUpdate,
     });
 

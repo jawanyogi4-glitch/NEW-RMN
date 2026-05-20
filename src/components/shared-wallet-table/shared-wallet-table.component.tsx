@@ -47,7 +47,7 @@ const SharedWalletTable = ({
       <div className={styles.shared_wallet_table_header}>
         <div className={styles.shared_wallet_table_filters}>
           <SearchInput
-            key={`search-${filters.key}`}
+            key="search-shared-wallets"
             placeholder="Search for Shared Wallets"
             type="text"
             onSearch={filters.handleSearch}
@@ -117,17 +117,22 @@ const SharedWalletTable = ({
         />
       </Dialog>
 
-      <SharedWalletDialog
+      <Dialog
         open={dialog.visibleType === VisibleDialogType.CreateFromCampaign}
         onClose={dialog.handleClose}
-        onComplete={() => {
-          dialog.handleApply();
-          if (onActionComplete) {
-            onActionComplete(VisibleDialogType.CreateFromCampaign);
-          }
-        }}
-        eligibleWallets={eligibleWallets ?? []}
-      />
+        maxWidth="md"
+      >
+        <SharedWalletDialog
+          onClose={dialog.handleClose}
+          onComplete={() => {
+            dialog.handleApply();
+            if (onActionComplete) {
+              onActionComplete(VisibleDialogType.CreateFromCampaign);
+            }
+          }}
+          eligibleWallets={eligibleWallets ?? []}
+        />
+      </Dialog>
 
       <Drawer open={dialog.visibleType === VisibleDialogType.Details} anchor="right" onClose={dialog.handleClose}>
         <SharedWalletDetails

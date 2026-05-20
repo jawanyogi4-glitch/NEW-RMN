@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
   EXPORT_BULK_JOB_ID: 'exportBulkJobId',
   CHAT_MESSAGE_ID: 'chat_message_id',
   JOB_ID_NOTIFIED: 'JOB_ID_NOTIFIED_',
+  EXPORT_BULK_JOB_ID_NOTIFIED: 'EXPORT_BULK_JOB_ID_NOTIFIED_',
 };
 
 export default class StorageService {

@@ -15,6 +15,7 @@ import {
   getPlacementSelectionState,
   computeEditModeChannelToggle,
   computeEditModePlacementToggle,
+  formatPlacementName,
 } from '../../helpers/unified-placement-form-v2.helper';
 import { IUnifiedPlacementFormV2, FormValues, PlacementAssetItem } from '../../creative/types/placement-form-v2.type';
 import {
@@ -316,7 +317,7 @@ const UnifiedPlacementFormV2: React.FC<IUnifiedPlacementFormV2> = ({ data, actio
 
         <div className={styles.placement_info}>
           <div className={styles.placement_name}>
-            <Typography variant="body-regular">{placement.placementName}</Typography>
+            <Typography variant="body-regular">{formatPlacementName(placement.placementName)}</Typography>
           </div>
           <div className={styles.placement_details}>
             {!(isEditMode && editOpen) && (

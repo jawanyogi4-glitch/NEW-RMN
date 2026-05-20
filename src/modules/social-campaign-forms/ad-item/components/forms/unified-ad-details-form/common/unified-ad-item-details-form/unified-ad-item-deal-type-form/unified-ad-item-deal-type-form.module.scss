@@ -1,0 +1,14 @@
+.container {
+  padding: 16px;
+  display: flex;
+  gap: 16px;
+  flex-direction: column;
+  background-color: #fafafb;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-200;
+
+  .row_wrapper {
+    display: flex;
+    gap: 16px;
+  }
+}

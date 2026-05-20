@@ -41,7 +41,9 @@ const EntityRowSelector: React.FC<TEntityRowSelector> = props => {
           {entity}
         </Typography>
       </div>
-      {!!status?.status && <StatusChip label={status.status} isLive={!!status.isLive} />}
+      {!!status?.status && (
+        <StatusChip label={status.status} {...(status.isLive !== undefined && { isLive: !!status.isLive })} />
+      )}
       {onExpandClick && (
         <div className={styles.expand_button}>
           <ChevronRightIcon size={18} />

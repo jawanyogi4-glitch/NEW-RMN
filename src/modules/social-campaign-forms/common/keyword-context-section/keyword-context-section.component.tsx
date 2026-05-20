@@ -160,7 +160,7 @@ const TargetingKeywordsContextSection: React.FC<ITargetingKeywordsForm> = props 
                   containerProps: {
                     className: styles.chips_wrapper,
                   },
-                  getChipStyle: item =>
+                  getStyle: item =>
                     generatedKeywords.includes(item)
                       ? {
                           color: carterColors['indigo-700'],

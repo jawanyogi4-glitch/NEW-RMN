@@ -1,0 +1,32 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .chip_item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 16px;
+    border-radius: 16px;
+    border: 1px solid $carter-grey-400;
+    background-color: $white-100;
+
+    &:not(:disabled):hover {
+      cursor: pointer;
+      border-color: $carter-brand-500;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    &[data-active='true'] {
+      border-color: $carter-brand-500;
+      background-color: $carter-brand-100;
+      color: $carter-brand-700;
+    }
+  }
+}

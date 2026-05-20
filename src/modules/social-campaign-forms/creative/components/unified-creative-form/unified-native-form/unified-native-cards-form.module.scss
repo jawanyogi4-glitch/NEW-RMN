@@ -1,0 +1,229 @@
+.cards_form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.boolean_field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 24px 0;
+
+  .toolbar_row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 50%;
+
+    .toolbar_field_label {
+      display: flex;
+      align-items: center;
+    }
+  }
+}
+
+.linked_placements {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 24px;
+  margin-top: 12px;
+
+  .chip_row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .placement_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background-color: $carter-grey-200;
+    border: 1px solid $carter-grey-300;
+
+    img,
+    svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.dsp_warning {
+  margin-top: 4px;
+}
+
+/* Bordered card: tab strip (grey) + panel (white) read as one control (matches pill CarterTabs). */
+.cards_tabs_shell {
+  margin-top: 16px;
+  margin-left: 24px;
+  margin-right: 24px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $carter-grey-300;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: $carter-grey-200;
+}
+
+.tabs_container {
+  margin-top: 0;
+  padding: 0;
+  border-bottom: none;
+
+  /*
+   * `CarterTabs` always mounts a `TabPanel` for the active tab’s `component`. We render real
+   * fields in `tab_panel` below to avoid remounting on each keystroke — hide the empty panel
+   * so the form sits flush under the tab strip inside the shell.
+   */
+  > :last-child {
+    display: none !important;
+  }
+}
+
+.tab_dot_row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  .tab_dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: $carter-red-500;
+    flex-shrink: 0;
+
+    &[data-complete='true'] {
+      background-color: $carter-green-500;
+    }
+  }
+}
+
+.tab_panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: $white-100;
+  flex: 1;
+  min-width: 0;
+}
+
+.tab_panel_header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid $carter-grey-200;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: $white-100;
+
+  &[data-variant='surface'] {
+    background-color: $carter-grey-200;
+  }
+
+  .section_title {
+    margin-bottom: 4px;
+  }
+}
+
+.fields_grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  padding: 16px;
+}
+
+/*
+ * Brand-tinted dropzone treatment used inside the native cards panels (image/video variables).
+ * `FilePickerDropzone` applies `className` to both its shell wrapper and the inner label/container,
+ * so the brand tones render on both — since the shell exactly wraps the label and uses
+ * `overflow: hidden`, the duplicated styles visually collapse into a single soft brand surface
+ * with one dashed brand outline. The doubled selector bumps specificity over the global
+ * `.container:hover` rule that ships with the dropzone.
+ */
+.creative_dropzone {
+  &.creative_dropzone {
+    background-color: $carter-brand-100;
+    border-color: $carter-brand-300;
+
+    &:hover {
+      border-color: $carter-brand-500;
+    }
+
+    &[data-active='true'] {
+      border-color: $carter-brand-500;
+    }
+
+    &[data-disabled='true'] {
+      border-color: $carter-brand-300;
+    }
+  }
+}
+
+.questions_list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.question_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: $white-100;
+  border: 1px solid $carter-grey-300;
+
+  .question_label_block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .question_index_chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: $carter-grey-200;
+    color: $carter-grey-700;
+  }
+
+  .question_required_chip {
+    background-color: $carter-red-200;
+    color: $carter-red-700;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+}
+
+.empty_state {
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}

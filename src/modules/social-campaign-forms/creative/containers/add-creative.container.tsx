@@ -12,10 +12,12 @@ import { OffsiteFormLayout } from '@/layouts/offsite-form-layout/offsite-form-la
 import ROUTES from '@/common/routes';
 import { useCampaignDetails } from '../../contexts/campaign-details.provider';
 import AdItemDetailsProvider from '../../contexts/ad-item-details.provider';
+import { sanitizePlacementAssetsForGraphQL } from '../../helpers/unified-creative-form.helper';
 import { CreativeFormProvider } from '../context/creative-form.provider';
-import SocialCreativeForm from '../components/forms/social-creative-form.component';
+// import SocialCreativeForm from '../components/forms/social-creative-form.component';
 import SocialCampaignDetailsProvider from '../../contexts/campaign-details.provider';
 import { useAdItemDetails } from '../../contexts/ad-item-details.provider';
+import UnifiedCreativeForm from '../components/unified-creative-form/unified-creative-form.component';
 
 const AddSocialCreativeContainer: NextPageWithLayout = () => {
   const socialCreativeService = useMemo(() => new UnifiedCreativeService(), []);
@@ -25,9 +27,16 @@ const AddSocialCreativeContainer: NextPageWithLayout = () => {
 
   const handleFormSubmit = async (values: UnifiedCreativeInput) => {
     try {
-      const creativeResponse = await socialCreativeService.createUnifiedCreative({
-        creative: values,
-      });
+      // Route Native creatives that use the cards-config flow through the dedicated mutation
+      // (it returns `nativeCardConfig` in the selection set so we can round-trip on edit).
+      const isNativeCardsMode = (values.nativeCards ?? []).some(card => Boolean(card?.nativeCardConfig));
+      const creativePayload = {
+        ...values,
+        placementAssets: sanitizePlacementAssetsForGraphQL(values.placementAssets),
+      };
+      const creativeResponse = isNativeCardsMode
+        ? await socialCreativeService.createNativeUnifiedCreative({ creative: creativePayload })
+        : await socialCreativeService.createUnifiedCreative({ creative: creativePayload });
 
       const hasSuccessfulCreation = creativeResponse?.id;
 
@@ -111,7 +120,8 @@ const AddSocialCreativeContainer: NextPageWithLayout = () => {
               </>
             )}
           >
-            <SocialCreativeForm />
+            <UnifiedCreativeForm />
+            {/* <SocialCreativeForm /> */}
           </OffsiteFormLayout>
         );
       }}

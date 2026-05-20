@@ -1,0 +1,51 @@
+$file-picker-drop-zone-default-block-height: 120px;
+
+%file_picker_dropzone_control_base {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  flex: 0 0 auto;
+  height: var(--file-picker-dropzone-block-height, #{$file-picker-drop-zone-default-block-height});
+  min-height: var(--file-picker-dropzone-block-height, #{$file-picker-drop-zone-default-block-height});
+  max-height: var(--file-picker-dropzone-block-height, #{$file-picker-drop-zone-default-block-height});
+}
+
+.control_shell {
+  @extend %file_picker_dropzone_control_base;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.loading_skeleton {
+  width: 100%;
+}
+
+.container {
+  @extend %file_picker_dropzone_control_base;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  gap: 10px;
+  border-radius: 8px;
+  border: 1px dashed $carter-grey-600;
+  background-color: $white-300;
+  .hidden_input {
+    display: none;
+  }
+  &:hover {
+    cursor: pointer;
+    border-color: $carter-grey-900;
+  }
+
+  &[data-active='true'] {
+    border-color: $carter-grey-900;
+  }
+
+  &[data-disabled='true'] {
+    cursor: not-allowed;
+    border-color: $carter-grey-600;
+  }
+}

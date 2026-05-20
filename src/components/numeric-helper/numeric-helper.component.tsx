@@ -1,9 +1,13 @@
 import { Tooltip } from 'shyftlabs-dsl';
 import { Maybe } from 'types';
 import { formatNumberWithSuffix } from '@/common/helpers';
+import styles from './numeric-helper.module.scss';
+
+type SignPolarity = 'negative' | 'positive';
 
 type TConfig = {
   trimTo: number;
+  signed?: SignPolarity;
 };
 
 interface INumericHelper {
@@ -19,9 +23,14 @@ const defaultConfig: TConfig = {
   trimTo: 2,
 };
 
-const convertNumber = (value: string | number, config = defaultConfig) => {
-  const allConfigs = { ...defaultConfig, ...config };
-  const { trimTo } = allConfigs;
+const getSignPrefix = (signed?: SignPolarity) => {
+  if (signed === 'negative') return '−';
+  if (signed === 'positive') return '+';
+  return '';
+};
+
+const convertNumber = (value: string | number, config: TConfig) => {
+  const { trimTo } = { ...defaultConfig, ...config };
   return formatNumberWithSuffix(value, trimTo);
 };
 
@@ -37,12 +46,11 @@ const appendUnit = (value: string, mode: 'currency' | 'percentage' | 'none') => 
 
 const getTooltipNumericString = (value: string | number, trimTo: number): string => {
   const n = Number(value);
-  if (isNaN(n)) return String(value);
+  if (Number.isNaN(n)) return String(value);
   const str = n.toString();
   const decimalIndex = str.indexOf('.');
   const actualDecimals = decimalIndex === -1 ? 0 : str.length - decimalIndex - 1;
-  const decimals =
-    actualDecimals === 0 ? 0 : Math.min(Math.max(trimTo, actualDecimals), 6);
+  const decimals = actualDecimals === 0 ? 0 : Math.min(Math.max(trimTo, actualDecimals), 6);
   return decimals === 0 ? String(Math.round(n)) : n.toFixed(decimals);
 };
 
@@ -62,9 +70,13 @@ const NumericHelper: React.FC<INumericHelper> = props => {
   }
   const trimTo = config?.trimTo ?? defaultConfig.trimTo;
   const tooltipText = showTooltip ? getTooltipNumericString(value, trimTo) : '';
+  const signedPrefix = getSignPrefix(config?.signed);
   return (
     <Tooltip title={tooltipText ? appendUnit(tooltipText, mode) : undefined}>
-      <span className={className}>{appendUnit(convertNumber(value, config), mode)}</span>
+      <span className={`${styles.container} ${className}`} data-signed={config?.signed}>
+        {signedPrefix}
+        {appendUnit(convertNumber(value, config), mode)}
+      </span>
     </Tooltip>
   );
 };

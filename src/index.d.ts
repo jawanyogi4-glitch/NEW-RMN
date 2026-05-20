@@ -29,9 +29,11 @@ declare type TMediaType = {
   fileName: string;
   fileSize: any;
   contentType: any;
-  rowCount: any;
+  rowCount?: any;
   downloadUrl: string;
   signedUrl: string;
 };
+
+declare type AssetType = 'image' | 'video' | 'audio' | 'other';
 
 declare type AdvanceApolloContext = DefaultContext & { silent: boolean };

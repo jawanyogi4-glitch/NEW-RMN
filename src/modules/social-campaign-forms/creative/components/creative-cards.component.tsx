@@ -18,10 +18,10 @@ import { CALL_TO_ACTIONS_OPTIONS } from '@/common/picker-options';
 import { CreativeFieldConfig, isAdType } from '@/modules/social-campaign-forms/helpers/unified-creative-form.helper';
 import UnifiedCreativeService from '@/services/unified-creatives/unified-creatives.service';
 import { TrashIcon, GripVerticalIcon, ImagePlus, InfoIcon } from '@/lib/icons';
-import { UnifiedCarouselCardInput, UnifiedCreativeFormInput } from '../../helpers/creative-form-type';
+import { UnifiedCreativeFormInput, UnifiedNativeCardInput } from '../../helpers/creative-form-type';
 import styles from '../styles/creative-cards.module.scss';
 import { useUnifiedCreativeTemplates } from '../../helpers/use-unified-creative-templates.hook';
-import { UNIFIED_VIDEO_CREATIVE_HELPER } from '../../helpers/constants';
+import { isUnifiedVideoLikeAdType, UNIFIED_VIDEO_CREATIVE_HELPER } from '../../helpers/constants';
 import PlacementMediaPicker from './placement-media-picker.component';
 
 interface CreativeCardsProps {
@@ -35,7 +35,7 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
-  const isVideoAd = adType === AdItemType.Video;
+  const isVideoAd = isUnifiedVideoLikeAdType(adType);
 
   const { isLoading, templateList, handleSearch, handleScroll, hasMore } = useUnifiedCreativeTemplates({
     platformIds: [],
@@ -96,29 +96,10 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
 
   const hasMoreProducts = Number(productsData?.totalCount) > productList.length;
 
-  // Determine card types
-  const isCarouselMode = fieldConfig.showCarouselCards;
   const isNativeMode = fieldConfig.showNativeCard;
-  const isMultiCardMode = isCarouselMode || isNativeMode;
+  const isMultiCardMode = isNativeMode;
 
-  // Get appropriate cards based on ad type
   const getCards = () => {
-    if (isCarouselMode) {
-      return values.carouselCards && values.carouselCards.length > 0
-        ? values.carouselCards
-        : [
-            {
-              assetUrl: '',
-              callToAction: '',
-              clickUrl: '',
-              description: '',
-              destinationUrl: '',
-              displayOrder: 0,
-              headline: '',
-            },
-          ];
-    }
-
     if (isNativeMode) {
       return values.nativeCards && values.nativeCards.length > 0
         ? values.nativeCards
@@ -143,18 +124,7 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
   const addNewCard = () => {
     if (!isMultiCardMode) return;
 
-    if (isCarouselMode) {
-      const newCard: UnifiedCarouselCardInput = {
-        assetUrl: '',
-        callToAction: '',
-        clickUrl: '',
-        description: '',
-        destinationUrl: '',
-        displayOrder: cards.length,
-        headline: '',
-      };
-      setFieldValue('carouselCards', [...cards, newCard]);
-    } else if (isNativeMode) {
+    if (isNativeMode) {
       const newCard: NativeCardInput = {
         templateId: '',
         templateName: '',
@@ -170,13 +140,13 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
   };
 
   const removeCard = (index: number) => {
-    if (cards.length > 1) {
-      const updatedCards = cards.filter((_, i) => i !== index);
-      if (isCarouselMode) {
-        setFieldValue('carouselCards', updatedCards);
-      } else if (isNativeMode) {
-        setFieldValue('nativeCards', updatedCards);
-      }
+    if (isNativeMode) {
+      const cur = values.nativeCards ?? [];
+      if (cur.length <= 1) return;
+      setFieldValue(
+        'nativeCards',
+        cur.filter((_: UnifiedNativeCardInput, i: number) => i !== index),
+      );
     }
   };
 
@@ -222,9 +192,7 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
     const adjustedDropIndex = draggedIndex < dropIndex ? dropIndex - 1 : dropIndex;
     newCards.splice(adjustedDropIndex, 0, draggedCard);
 
-    if (isCarouselMode) {
-      setFieldValue('carouselCards', newCards);
-    } else if (isNativeMode) {
+    if (isNativeMode) {
       setFieldValue('nativeCards', newCards);
     }
 
@@ -234,10 +202,6 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
 
   // Helper functions for field management
   const getFieldName = (index: number, fieldName: string, cardType?: string) => {
-    if (isCarouselMode) {
-      return `carouselCards[${index}].${fieldName}`;
-    }
-
     if (isNativeMode) {
       return `nativeCards[${index}].${fieldName}`;
     }
@@ -250,10 +214,6 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
   };
 
   const getFieldValue = (index: number, fieldName: string, cardType?: string) => {
-    if (isCarouselMode) {
-      return (values.carouselCards?.[index] as any)?.[fieldName] || '';
-    }
-
     if (isNativeMode) {
       return (values.nativeCards?.[index] as any)?.[fieldName] || '';
     }
@@ -266,13 +226,6 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
   };
 
   const getFieldError = (index: number, fieldName: string, cardType?: string) => {
-    if (isCarouselMode) {
-      return (
-        ((touched?.carouselCards as any)?.[index]?.[fieldName] || submitCount > 0) &&
-        (errors.carouselCards as any)?.[index]?.[fieldName]
-      );
-    }
-
     if (isNativeMode) {
       return (
         ((touched?.nativeCards as any)?.[index]?.[fieldName] || submitCount > 0) &&
@@ -601,8 +554,9 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
   };
 
   const renderMultiCards = () => {
-    const cardType = isCarouselMode ? 'Carousel' : 'Native';
-    const maxCards = isCarouselMode ? 11 : 10; // Allow up to 10 native cards
+    const cardType = 'Native';
+    const maxCards = 10;
+    const itemsForRender = getCards() as UnifiedNativeCardInput[];
 
     return (
       <>
@@ -620,7 +574,7 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
           </div>
         )}
 
-        {cards?.map((_, index) => (
+        {itemsForRender.map((_, index) => (
           <div
             key={`${cardType.toLowerCase()}-card-${index}`}
             className={`${styles.creative_card} ${dragOverIndex === index ? styles.drag_over : ''} ${
@@ -671,7 +625,7 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
                 </>
               )}
 
-              {/* Common Fields for both Carousel and Native */}
+              {/* Common fields for native cards */}
               <Field label="Headline" fullWidth required errorMessage={getFieldError(index, 'headline')}>
                 <CarterInput
                   id={getFieldName(index, 'headline')}
@@ -695,79 +649,21 @@ const CreativeCards: React.FC<CreativeCardsProps> = ({ fieldConfig, adType }) =>
                 />
               </Field>
 
-              {/* Call to Action (Carousel only) */}
-              {isCarouselMode && (
-                <Field label="Call to Action" fullWidth required errorMessage={getFieldError(index, 'callToAction')}>
-                  <CarterRadioGroup
-                    options={CALL_TO_ACTIONS_OPTIONS}
-                    radioFirst
-                    value={getFieldValue(index, 'callToAction')}
-                    onValueChange={newValue => setFieldValue(getFieldName(index, 'callToAction'), newValue)}
-                  />
-                </Field>
-              )}
-
               {/* Asset URL */}
               <Field label="Creative Asset" required errorMessage={getFieldError(index, 'assetUrl')}>
                 <PlacementMediaPicker
-                  contentUrl={getFieldValue(index, 'assetUrl') || getFieldValue(index, 'imageUrl')}
+                  contentUrl={getFieldValue(index, 'assetUrl')}
                   onMediaSelect={mediaUrl => {
                     const fieldName = getFieldName(index, 'assetUrl');
-                    // Force validation to show/hide errors immediately
                     setFieldValue(fieldName, mediaUrl, true).then(() => {
                       if (!mediaUrl) {
                         setFieldTouched(fieldName, true, true);
                       }
                     });
-                    // For backward compatibility with carousel
-                    if (isCarouselMode) {
-                      setFieldValue(getFieldName(index, 'imageUrl'), mediaUrl);
-                    }
                   }}
                   mediaType={fieldConfig.mediaType}
                 />
               </Field>
-
-              {/* Carousel specific fields */}
-              {isCarouselMode && (
-                <>
-                  <Field
-                    label="Landing Page URL"
-                    fullWidth
-                    required
-                    errorMessage={getFieldError(index, 'destinationUrl')}
-                    moreInfo="Specify the final destination URL for users after click."
-                  >
-                    <CarterInput
-                      id={getFieldName(index, 'destinationUrl')}
-                      name={getFieldName(index, 'destinationUrl')}
-                      value={getFieldValue(index, 'destinationUrl')}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      placeholder="Redirect user to this link"
-                    />
-                  </Field>
-
-                  {/* Optional click URL for carousel */}
-                  {fieldConfig.showClickUrl && (
-                    <Field
-                      label="Click URL"
-                      fullWidth
-                      errorMessage={getFieldError(index, 'clickUrl')}
-                      moreInfo="Enter the URL where users will land after clicking the ad."
-                    >
-                      <CarterInput
-                        id={getFieldName(index, 'clickUrl')}
-                        name={getFieldName(index, 'clickUrl')}
-                        value={getFieldValue(index, 'clickUrl')}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        placeholder="Enter click URL (optional)"
-                      />
-                    </Field>
-                  )}
-                </>
-              )}
             </div>
           </div>
         ))}

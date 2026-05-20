@@ -73,6 +73,9 @@ query GetUnifiedCampaign($id: ID!) {
     createdAt
     canCreateMediaPlan
     updatedAt
+    derivedStartDate
+    derivedEndDate
+    campaignAllottedBudget
   }
 }
 
@@ -210,17 +213,8 @@ mutation ArchiveUnifiedCampaign($id: ID!) {
   }
 }
 
-query GetUnifiedCampaignHierarchy($id: ID!) {
-  getUnifiedCampaignHierarchy(id: $id) {
-    id
-    name
-    status
-    adItems
-  }
-}
-
-query FindOffsiteCampaignConfig($channels: [String!]!, $requestedFields: [String!]) {
-  findOffsiteCampaignConfig(criteria: { channels: $channels, requestedFields: $requestedFields }) {
+query FindOffsiteCampaignConfig($channels: [String!]!, $requestedFields: [String!], $context: [FieldValueInput!]) {
+  findOffsiteCampaignConfig(criteria: { channels: $channels, requestedFields: $requestedFields, context: $context }) {
     fields {
       field
       label
@@ -232,10 +226,23 @@ query FindOffsiteCampaignConfig($channels: [String!]!, $requestedFields: [String
         value
         name
         dspMappings
+        metadata {
+          tags
+          iconId
+          info
+        }
+      }
+      validationRules {
+        min
+        max
+        pattern
+        minLength
+        maxLength
       }
     }
     includedChannels
     mode
+    __typename
   }
 }
 
@@ -318,22 +325,94 @@ query offsiteCampaignInsights($campaignIds: [ID], $channelType: String, $startDa
       previousTotalValue
       trend
     }
+    reach {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    frequency {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    conversion {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+    cpa {
+      currentPeriodValues {
+        value
+        timestamp
+      }
+      currentTotalValue
+      previousTotalValue
+      trend
+    }
+  }
+}
+
+query unifiedCampaignInsights(
+  $campaignIds: [ID]
+  $adItemId: ID
+  $channelType: String
+  $metric: EnumUnifiedInsightMetric
+  $startDate: String!
+  $endDate: String!
+) {
+  unifiedCampaignInsights(
+    campaignIds: $campaignIds
+    adItemId: $adItemId
+    channelType: $channelType
+    startDate: $startDate
+    endDate: $endDate
+    metric: $metric
+  ) {
+    insight {
+      channel
+      currentPeriodValues {
+        value
+        timestamp
+      }
+    }
   }
 }
 
 query OffsiteCampaignTargetingPerformance(
-  $campaignIds: [ID!]!
-  $startDate: String!
-  $endDate: String!
+  $campaignIds: [ID]
+  $adItemId: ID
+  $startDate: String
+  $endDate: String
   $channelType: String
+  $metric: String
+  $targetingDimensions: [EnumOffsiteTargetingDimension!]
+  $search: String
 ) {
   offsiteCampaignTargetingPerformance(
     campaignIds: $campaignIds
+    adItemId: $adItemId
     startDate: $startDate
     endDate: $endDate
     channelType: $channelType
+    metric: $metric
+    targetingDimensions: $targetingDimensions
+    search: $search
   ) {
     geoLocations {
+      weight
+      actualValue
       geography {
         city
         state
@@ -341,7 +420,6 @@ query OffsiteCampaignTargetingPerformance(
         rangeInKms
         zipcode
       }
-      weight
     }
     devices {
       name
@@ -353,6 +431,125 @@ query OffsiteCampaignTargetingPerformance(
       weight
       actualValue
     }
+    ageGroups {
+      name
+      weight
+      actualValue
+    }
+    operatingSystems {
+      name
+      weight
+      actualValue
+    }
+    placements {
+      name
+      weight
+      actualValue
+    }
+    channelsDevice {
+      name
+      weight
+      actualValue
+    }
+    channelsOs {
+      name
+      weight
+      actualValue
+    }
+    channelsAgeGroups {
+      ageLabel
+      channels {
+        name
+        weight
+        actualValue
+      }
+    }
+  }
+}
+
+query OffsiteChannelListing(
+  $campaignIds: [ID]
+  $adItemId: ID
+  $startDate: String
+  $endDate: String
+  $channelType: String
+  $sortBy: String
+) {
+  offsiteChannelListing(
+    campaignIds: $campaignIds
+    adItemId: $adItemId
+    startDate: $startDate
+    endDate: $endDate
+    channelType: $channelType
+    sortBy: $sortBy
+  ) {
+    channel
+    budget
+    spend
+    pacing
+    impressions
+    clicks
+    ctr
+    cpm
+    cpc
+    roas
+    conversions
+    frequency
+    reach
+  }
+}
+
+query TopPerformingGeo($campaignIds: [ID], $adItemId: ID, $startDate: String, $endDate: String, $channelType: String) {
+  topPerformingGeo(
+    campaignIds: $campaignIds
+    adItemId: $adItemId
+    startDate: $startDate
+    endDate: $endDate
+    channelType: $channelType
+  ) {
+    data {
+      name
+      channels {
+        channelCode
+        actualValue
+        weight
+      }
+    }
+  }
+}
+
+query OffsiteTargetingPerformance(
+  $unifiedCampaignId: ID
+  $adItemId: ID
+  $query: EnumTargeting!
+  $channelType: String
+  $page: Int!
+  $pageSize: Int
+  $sortBy: String
+) {
+  offsiteTargetingPerformance(
+    unifiedCampaignId: $unifiedCampaignId
+    adItemId: $adItemId
+    query: $query
+    channelType: $channelType
+    page: $page
+    pageSize: $pageSize
+    sortBy: $sortBy
+  ) {
+    query
+    content {
+      label
+      channelLogoUrl
+      impressions
+      clicks
+      ctr
+      cpm
+      spend
+      roas
+    }
+    totalCount
+    page
+    pageSize
   }
 }
 
@@ -402,6 +599,10 @@ query getOffsiteCampaigns(
       clicks
       spend
       ctr
+      objective {
+        possibleValues
+        currentValue
+      }
       unifiedAdItemNames
       adItemCount
       ecpm

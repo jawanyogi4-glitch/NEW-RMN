@@ -1,0 +1,154 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid $carter-grey-200;
+}
+
+.headerBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.headerTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.audioMetaChips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.audioMetaChip_duration {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: $carter-brand-100;
+}
+
+.audioMetaChip_skippable {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: $carter-grey-100;
+}
+
+.subtitle {
+  margin: 0;
+}
+
+.titleUpper {
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.track {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 140px;
+  min-width: 140px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-200;
+  background: $white-100;
+}
+
+/** Narrow card for portrait (e.g. 9:16) frames — matches reference reels/story strip */
+.cardPortrait {
+  width: 112px;
+  min-width: 112px;
+}
+
+/** Wide enough for UnifiedCreativeAudioPreview default (horizontal player card). */
+.cardAudio {
+  width: min(280px, 92vw);
+  min-width: min(280px, 92vw);
+}
+
+.newBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+}
+
+.previewThumbWrap {
+  position: relative;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.previewThumb {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: $carter-grey-100;
+}
+
+.previewThumbAudio {
+  aspect-ratio: auto;
+  background: transparent;
+}
+
+.previewImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/** Inline players in narrow cards: avoid cropping the control strip */
+.previewVideo {
+  object-fit: contain;
+  background: $carter-grey-900;
+}
+
+.previewPlaceholder {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: $carter-grey-100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}

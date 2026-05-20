@@ -21,6 +21,9 @@ import {
   CancelBackgroundJobByIdDocument,
   CancelBackgroundJobByIdMutation,
   CancelBackgroundJobByIdMutationVariables,
+  ExportBulkRequestErrorsDocument,
+  ExportBulkRequestErrorsMutation,
+  ExportBulkRequestErrorsMutationVariables,
 } from 'types';
 import logger from '@/common/logger';
 import { AdvanceApolloContext } from '@/index';
@@ -218,6 +221,23 @@ export default class BulkCampaignService {
       logger.error('Error while fetching bulk request campaign update list');
       logger.error(err);
       throw err;
+    }
+  }
+
+  async exportBulkRequestErrors(
+    variables: ExportBulkRequestErrorsMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<ExportBulkRequestErrorsMutation | null | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.mutate({
+        mutation: ExportBulkRequestErrorsDocument,
+        variables,
+        context,
+      });
+      return response.data;
+    } catch (error) {
+      logger.error('Error Exporting File', error);
+      return undefined;
     }
   }
 }

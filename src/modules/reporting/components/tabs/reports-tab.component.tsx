@@ -14,8 +14,9 @@ import { colors } from '@/lib/material-ui/theme';
 import useDialog from '@/contexts/dialog/dialog.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
-import { getAppBaseUrl, triggerDownloadByURL } from '@/common/helpers';
-import { removeAlert, showAlert, showLoader } from '@/redux/actions';
+import { triggerDownloadByURL } from '@/common/helpers';
+import { getSortBy } from '@/common/data-table.helper';
+import { removeAlert, showAlert } from '@/redux/actions';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
 import ROUTES from '@/common/routes';
 import logger from '@/common/logger';
@@ -62,7 +63,7 @@ const ReportsTab: React.FC<ReportsTabProps> = props => {
         {
           page: Number(pageNo),
           pageSize: Number(pageSize),
-          sort: `${sortType}${sortBy}`,
+          sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
           reportFilters: {
             search,
             campaignType: payload.campaignType,
@@ -82,109 +83,36 @@ const ReportsTab: React.FC<ReportsTabProps> = props => {
     try {
       showAlert({ title: 'Download is in progress...', variant: 'info', id: DOWNLOAD_PROGRESS_ALERT_ID });
       const reportResponse = await reportService.downloadCsv(id);
+      if (reportResponse.errors?.length) {
+        removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
+        showAlert({
+          title: reportResponse.errors[0].message || 'Download failed. Please try again.',
+          variant: 'danger',
+        });
+        return;
+      }
       if (!reportResponse.data?.generateCsvFileUrl) {
         removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
         showAlert({ title: 'Your report is being prepared. Please try again soon', variant: 'danger' });
         return;
       }
-      const isCsv = reportResponse.data.generateCsvFileUrl.includes('.csv');
-      const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-      if (isCsv && isSafari) {
-        showLoader(true);
-
-        const downloadUrl = `${getAppBaseUrl() || ''}/api/download-csv-safari/${id}`;
-        const response = await fetch(downloadUrl);
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          showLoader(false);
-          removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
-          showAlert({ title: errorData.error || 'Download failed. Please try again.', variant: 'danger' });
-          return;
-        }
-
-        const contentType = response.headers.get('content-type');
-        if (!contentType || !contentType.includes('text/csv')) {
-          showLoader(false);
-          removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
-          showAlert({
-            title: 'Report generation failed. The file is not a valid CSV format. Please try again or contact support.',
-            variant: 'danger',
-          });
-          return;
-        }
-
-        const csvContent = await response.text();
-
-        // Validate CSV content
-        if (
-          csvContent.trim().startsWith('<!DOCTYPE html') ||
-          csvContent.trim().startsWith('<html') ||
-          csvContent.includes('<style') ||
-          csvContent.includes('<script')
-        ) {
-          showLoader(false);
-          removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
-          showAlert({
-            title:
-              'Report generation failed. The CSV file contains invalid content. Please try again or contact support.',
-            variant: 'danger',
-          });
-          return;
-        }
-
-        if (!csvContent.includes(',') && !csvContent.includes('\n')) {
-          showLoader(false);
-          removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
-          showAlert({
-            title:
-              'Report generation failed. The file does not contain valid CSV data. Please try again or contact support.',
-            variant: 'danger',
-          });
-          return;
-        }
-
-        // Extract filename from Content-Disposition header
-        const contentDisposition = response.headers.get('content-disposition');
-        let filename = 'report.csv';
-
-        if (contentDisposition) {
-          const filenameMatch = contentDisposition.match(/filename="?([^"]+)"?/);
-          if (filenameMatch) {
-            filename = filenameMatch[1];
-          }
-        }
-
-        // Create a Blob from the CSV content and use blob URL for download
-        // This ensures Safari downloads instead of opening in a new tab
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const blobUrl = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = blobUrl;
-        link.download = filename;
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        // Clean up the blob URL after download
-        window.URL.revokeObjectURL(blobUrl);
-        showLoader(false);
+      const csvUrl = reportResponse.data.generateCsvFileUrl;
+      try {
+        await triggerDownloadByURL(csvUrl);
+      } catch (downloadError) {
         removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
         showAlert({
-          title: 'Downloaded Successfully',
-          variant: 'success',
-          testId: 'reporting-download-success-message',
-        });
-      } else {
-        triggerDownloadByURL(reportResponse.data.generateCsvFileUrl);
-        removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
-        showAlert({
-          title: 'Downloaded Successfully',
-          variant: 'success',
-          testId: 'reporting-download-success-message',
+          title: downloadError instanceof Error ? downloadError.message : 'Download failed. Please try again.',
+          variant: 'danger',
         });
         return;
       }
+      removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
+      showAlert({
+        title: 'Downloaded Successfully',
+        variant: 'success',
+        testId: 'reporting-download-success-message',
+      });
     } catch (error) {
       console.error('Download failed:', error);
       removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
@@ -264,7 +192,7 @@ const ReportsTab: React.FC<ReportsTabProps> = props => {
       <div className={styles.header_container}>
         <div className={styles.filter_container}>
           <SearchInput
-            key={`${prefix}-search-${router.asPath}`}
+            key="reports-search"
             placeholder={`Search ${isOffsite ? 'Offsite' : 'Onsite'} Reports`}
             initialValue={getRegularQuery('search')}
             onSearch={search => updateRegularQuery({ search })}

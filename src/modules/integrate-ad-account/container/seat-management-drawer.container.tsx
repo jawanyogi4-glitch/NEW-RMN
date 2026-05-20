@@ -1,8 +1,6 @@
 import { useMemo } from 'react';
 import useSWR from 'swr';
-import { Typography } from 'shyftlabs-dsl';
-import { X } from 'lucide-react';
-import { DspAccount } from 'types';
+import { ChannelCode, DspAccount } from 'types';
 import InfoSupportTip from '@/modules/social-campaign-forms/common/info-support-tip/info-support-tip.component';
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
 import { AlertVariant } from '@/contexts/alert/alert.provider';
@@ -72,6 +70,22 @@ const SeatManagementDrawer: React.FC<SeatManagementDrawerProps> = ({
             variant: AlertVariant.SUCCESS,
             title: `Seat updated successfully`,
           });
+
+          const normalizedCode = (channelCode?.toUpperCase?.() ?? '') as ChannelCode;
+          const oauthChannels: ChannelCode[] = [
+            ChannelCode.Snapchat,
+            ChannelCode.Tiktok,
+            ChannelCode.MetaFacebook,
+            ChannelCode.MetaInstagram,
+          ];
+          if (oauthChannels.includes(normalizedCode)) {
+            const auth = await dspAccountService.oauth2LoginProvider(normalizedCode, values.seatId as string);
+            if (auth?.completeRedirectUrl) {
+              window.location.href = auth.completeRedirectUrl;
+              return;
+            }
+          }
+
           onSuccess?.();
           onClose();
         }
@@ -86,6 +100,22 @@ const SeatManagementDrawer: React.FC<SeatManagementDrawerProps> = ({
             variant: AlertVariant.SUCCESS,
             title: `Seat added successfully`,
           });
+
+          const normalizedCode = (channelCode?.toUpperCase?.() ?? '') as ChannelCode;
+          const oauthChannels: ChannelCode[] = [
+            ChannelCode.Snapchat,
+            ChannelCode.Tiktok,
+            ChannelCode.MetaFacebook,
+            ChannelCode.MetaInstagram,
+          ];
+          if (oauthChannels.includes(normalizedCode)) {
+            const auth = await dspAccountService.oauth2LoginProvider(normalizedCode, values.seatId as string);
+            if (auth?.completeRedirectUrl) {
+              window.location.href = auth.completeRedirectUrl;
+              return;
+            }
+          }
+
           onSuccess?.();
           onClose();
         }
@@ -103,12 +133,6 @@ const SeatManagementDrawer: React.FC<SeatManagementDrawerProps> = ({
 
   return (
     <div className={styles.drawer_container}>
-      <div className={styles.drawer_header}>
-        <Typography variant="subtitle-semibold">
-          {isEditMode ? 'Edit' : 'Add'} {channelName} Seat
-        </Typography>
-        <X size={20} onClick={onClose} />
-      </div>
       <AdAccountProvider onSubmit={handleAdAccountSubmit} channelCode={channelCode} editData={editData}>
         <section>
           <AdAccountHeader logoUrl={selectedDSPLogo} selectedDSP={channelName} />

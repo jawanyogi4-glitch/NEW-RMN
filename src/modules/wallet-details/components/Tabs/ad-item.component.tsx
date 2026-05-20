@@ -12,6 +12,7 @@ import { walletAdItemColumns } from '@/modules/wallet/helpers/wallet-ad-items-co
 import { getStatusWithLiveFilter } from '@/modules/campaign/helpers/campaign-navigation.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from './wallet-tabs.module.scss';
 
 const WalletAddItems = () => {
@@ -45,7 +46,7 @@ const WalletAddItems = () => {
         {
           page: Number(pageNo),
           pageSize: Number(pageSize),
-          sort: `${sortType}${sortBy}`,
+          sort: getSortBy(columns, sortType as string, sortBy as string, 'updatedAt'),
           filters: {
             ...(status !== 'all' && {
               ...getStatusWithLiveFilter(status as any),
@@ -74,7 +75,7 @@ const WalletAddItems = () => {
       <div className={styles.header_container}>
         <div className={styles.filter_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-ad-item"
             data-testid="search-ad-item"
             placeholder="Search for Ad Item"
             initialValue={getRegularQuery('search')}

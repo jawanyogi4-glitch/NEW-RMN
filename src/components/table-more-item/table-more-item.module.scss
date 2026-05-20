@@ -19,6 +19,13 @@
     @include typography('xxs');
     color: $carter-text-800;
     font-weight: 500;
+
+    &[data-variant='compact'] {
+      background-color: transparent;
+      border: 1px solid $carter-grey-300;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
   }
 }
 

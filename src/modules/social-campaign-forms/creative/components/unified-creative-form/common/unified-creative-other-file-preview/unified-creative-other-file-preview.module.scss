@@ -1,0 +1,78 @@
+.other_file_preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+  line-height: normal;
+}
+
+.other_file_preview_card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  height: 88px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-300;
+  background-color: $white-100;
+  overflow: hidden;
+}
+
+.other_file_preview_icon_wrap {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  background-color: $carter-grey-200;
+}
+
+.other_file_preview_main {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.other_file_preview_title_row {
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.other_file_preview_dismiss_btn {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid $carter-grey-400;
+  background-color: $white-100;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $carter-brand-600;
+    outline-offset: 2px;
+  }
+
+  &:hover {
+    background-color: $carter-grey-100;
+  }
+}

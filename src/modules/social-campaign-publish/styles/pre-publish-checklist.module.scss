@@ -1,0 +1,119 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  border-radius: 8px;
+  background-color: $white-100;
+  border: 1px solid $carter-grey-200;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.titleSection {
+  display: flex;
+  gap: 12px;
+}
+
+.summaryBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.scoreSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid $carter-grey-200;
+  padding: 24px 16px;
+  border-radius: 6px;
+  gap: 8px;
+  min-width: 120px;
+}
+
+.scoreRing {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  padding: 6px;
+  box-sizing: border-box;
+  background: conic-gradient(
+    var(--score-color, #{$carter-brand-500}) calc(var(--score, 0) * 3.6deg),
+    #{$carter-grey-200} 0
+  );
+}
+
+.scoreInner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: $white-100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.scoreDenom {
+  font-size: 0.65em;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.content {
+  display: flex;
+  gap: 12px;
+}
+
+.checksList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(min(140px, 100%), 1fr));
+  gap: 12px;
+  flex: 1;
+}
+
+.checkItem {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  background-color: $carter-grey-100;
+  border: 1px solid $carter-grey-200;
+}
+
+.checkIcon {
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.checkContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.checkHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.checkIconPassed {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: $carter-green-200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

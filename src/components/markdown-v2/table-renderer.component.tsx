@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { carterColors, Typography, Button } from 'shyftlabs-dsl';
+import { getAppBaseUrl } from '@/common/helpers';
+import ROUTES from '@/common/routes';
 import { Column } from '@/components/data-grid/types';
 import DataGrid from '@/components/data-grid/data-grid.component';
 import { CopyIcon, Table2Icon } from '@/lib/icons';
@@ -111,7 +113,7 @@ export const TableRenderer: React.FC<{ src: string; styles: any }> = ({ src, sty
         setIsLoading(true);
         setError(null);
 
-        const response = await fetch(`/app/api/chart-agent/${encodeURIComponent(src)}`);
+        const response = await fetch(`${getAppBaseUrl()}${ROUTES.API.CHART_AGENT_RESOURCE}/${encodeURIComponent(src)}`);
 
         if (!response.ok) {
           throw new Error(`Failed to fetch table data: ${response.statusText}`);

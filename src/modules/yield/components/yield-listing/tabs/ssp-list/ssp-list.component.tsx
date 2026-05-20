@@ -12,6 +12,7 @@ import { showAlert, showDialog } from '@/redux/actions';
 import useUser from '@/contexts/user-data/user-data.hook';
 import ROUTES from '@/common/routes';
 import { convertToTitleCase } from '@/common/helpers';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from './ssp-list.module.scss';
 
 const SSPList = () => {
@@ -50,7 +51,7 @@ const SSPList = () => {
             search,
             status,
           },
-          sort: `${filters.sortType}${filters.sortBy}`,
+          sort: getSortBy(columns, filters.sortType as string, filters.sortBy as string, 'createdAt'),
         },
         { silent: true },
       );

@@ -1,15 +1,16 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import useSWR from 'swr';
 import { Row } from '@tanstack/react-table';
-import { OffsiteCampaign, OffsiteAdItem, OffsiteStatusType, UnifiedCampaign } from 'types';
+import { DataTable, StatusChip, Typography } from 'shyftlabs-dsl';
+import { OffsiteCampaign, OffsiteAdItem, OffsiteStatusType, UnifiedCampaign, ChannelCode } from 'types';
 import { useQueryHelper } from '@/common/query-helper.hook';
-import { SOCIAL_CAMPAIGN_STATUS } from '@/common/picker-options';
-import useSocialChannels from '@/contexts/social-channels/social-channels.hook';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
 import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
 import DynamicTableLayout from '@/layouts/details-page-layout/dynamic-table-layout';
 import { getUnifiedFieldsAndValues } from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form.helper';
+import { RequiresAttentionComponent } from '@/modules/social-dashboard/component/requires-attention/requires-attention.component';
 import { getChannelStatusColumns, OffsiteCampaignWithAdItems } from '../../helpers/channel-status.helper';
+import { getOffsiteErrorsColumns } from '../../helpers/channels.helper';
 import CampaignOverviewDrawer from '../campaign-overview-drawer.component';
 import AdItemDrawer from '../ad-item-drawer.component';
 import styles from '../../styles/channel-status.module.scss';
@@ -18,13 +19,18 @@ interface ChannelStatusComponentProps {
   campaignId?: string;
   configData?: any;
   campaign?: UnifiedCampaign;
+  filteringDSPChannelCode?: ChannelCode;
 }
 
-const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({ campaignId, campaign, configData }) => {
+const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({
+  campaignId,
+  campaign,
+  configData,
+  filteringDSPChannelCode,
+}) => {
   const socialCampaignService = useMemo(() => new UnifiedCampaignService(), []);
   const adItemService = useMemo(() => new UnifiedAdItemService(), []);
-  const { getQueriesForAPI, getFilterQuery } = useQueryHelper();
-  const { channels } = useSocialChannels();
+  const { getQueriesForAPI, getFilterQuery, updateRegularQuery } = useQueryHelper();
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
   const [loadingRows, setLoadingRows] = useState<Record<string, boolean>>({});
   const [adItemsCache, setAdItemsCache] = useState<Record<string, OffsiteAdItem[]>>({});
@@ -42,21 +48,19 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({ campaig
     { key: 'pageSize', defaultValue: 10 },
     { key: 'search' },
     { key: 'statusId' },
-    { key: 'channelId' },
     { key: 'adTypeId', defaultValue: '' },
     { key: 'sortType', defaultValue: '+' },
     { key: 'sortBy', defaultValue: 'dspChannel' },
   ] as const);
 
+  const errorsFilters = getQueriesForAPI([
+    { key: 'errorsPageNo', defaultValue: 1 },
+    { key: 'errorsPageSize', defaultValue: 10 },
+    { key: 'errorsSortType', defaultValue: '-' },
+    { key: 'errorsSortBy', defaultValue: 'occurredAt' },
+  ] as const);
+
   const filtersOptions = [
-    {
-      mode: 'single',
-      options: SOCIAL_CAMPAIGN_STATUS,
-      placeholder: 'Status',
-      fallback: 'All',
-      initialValue: getFilterQuery('status'),
-      operationKey: 'status',
-    },
     {
       mode: 'single',
       options:
@@ -68,18 +72,6 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({ campaig
       fallback: '',
       initialValue: getFilterQuery('adType'),
       operationKey: 'adType',
-    },
-    {
-      mode: 'single',
-      options:
-        Array.from(new Set(channels.map(item => item.channelCode))).map(code => ({
-          label: channels.find(c => c.channelCode === code)?.channelName || code,
-          value: code,
-        })) ?? [],
-      placeholder: 'Channel',
-      fallback: '',
-      initialValue: getFilterQuery('channel'),
-      operationKey: 'channel',
     },
   ];
 
@@ -96,7 +88,7 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({ campaig
           filters: {
             search: filters.search,
             statusId: filters.statusId,
-            channelId: filters.channelId,
+            channelId: filteringDSPChannelCode,
             adTypeId: filters.adTypeId,
           },
           sort: `${filters.sortType}${filters.sortBy}`,
@@ -123,25 +115,49 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({ campaig
         apiFilters.adTypes = [payload.filters.adTypeId];
       }
 
-      return socialCampaignService.getOffsiteCampaigns({
-        campaignId: Number(payload.campaignId),
-        page: Number(filters.pageNo) || 1,
-        pageSize: Number(filters.pageSize) || 100,
-        filters: Object.keys(apiFilters).length > 0 ? apiFilters : undefined,
-        sort: `${filters.sortType}${filters.sortBy}`,
-      });
+      return socialCampaignService.getOffsiteCampaigns(
+        {
+          campaignId: Number(payload.campaignId),
+          page: Number(filters.pageNo) || 1,
+          pageSize: Number(filters.pageSize) || 100,
+          filters: Object.keys(apiFilters).length > 0 ? apiFilters : undefined,
+          sort: `${filters.sortType}${filters.sortBy}`,
+        },
+        { silent: true },
+      );
+    },
+  );
+
+  const { data: errorsList } = useSWR(
+    campaignId && errorsFilters ? { key: 'social-campaign-errors', errorsFilters, campaignId } : null,
+    async payload => {
+      const { errorsPageNo, errorsPageSize, errorsSortType, errorsSortBy } = payload.errorsFilters;
+      return payload.campaignId
+        ? socialCampaignService.getOffsiteErrors(
+            {
+              unifiedCampaignId: Number(payload.campaignId),
+              page: Number(errorsPageNo),
+              pageSize: Number(errorsPageSize),
+              sort: `${errorsSortType}${errorsSortBy}`,
+            },
+            { silent: true },
+          )
+        : undefined;
     },
   );
 
   const fetchAdItems = useCallback(
     async (offsiteCampaignId: string) => {
-      const response = await adItemService.getOffsiteAdItems({
-        filters: {
-          campaignLinkId: offsiteCampaignId,
+      const response = await adItemService.getOffsiteAdItems(
+        {
+          filters: {
+            campaignLinkId: offsiteCampaignId,
+          },
+          page: 1,
+          pageSize: 100,
         },
-        page: 1,
-        pageSize: 100,
-      });
+        { silent: true },
+      );
       return response?.content || [];
     },
     [adItemService],
@@ -314,6 +330,8 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({ campaig
     [handleChannelStatus, handleAdItemStatus, handleExpandRow, handleOpenDrawer, handleOpenAdItemDrawer],
   );
 
+  const errorColumns = useMemo(() => getOffsiteErrorsColumns(), []);
+  const totalErrors = errorsList?.totalCount || 0;
   const totalCount = offsiteCampaigns?.totalCount || tableData.length;
 
   const getRowStyle = useCallback((row: any) => {
@@ -336,15 +354,17 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({ campaig
         loading={isLoading || isValidating}
         tableFallback={{
           title: 'No Campaigns Found',
-          description: 'There are no offsite campaigns to display.',
         }}
         rowStyle={getRowStyle}
+        defaultSort={{ sortBy: 'dspChannel', sortType: '+' }}
+        channelMsg="Auto Syncs Every 1 Hour"
       />
 
       <CampaignOverviewDrawer
         open={drawerOpen}
         onClose={handleCloseDrawer}
         campaignId={selectedCampaignId}
+        unifiedCampaignId={campaignId}
         configData={configData}
         isActionable={
           ![OffsiteStatusType.Inactive, OffsiteStatusType.Completed].includes(campaign?.status as OffsiteStatusType)
@@ -360,12 +380,56 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({ campaig
         onClose={handleCloseAdItemDrawer}
         adItemId={selectedAdItemId}
         campaignId={selectedAdItemCampaignId}
+        unifiedCampaignId={campaignId}
         campaignName={selectedAdItemCampaignName}
         onCampaignClick={handleAdItemCampaignClick}
         isActionable={
           ![OffsiteStatusType.Inactive, OffsiteStatusType.Completed].includes(campaign?.status as OffsiteStatusType)
         }
       />
+      <div className={styles.errors_wrapper}>
+        <div className={styles.errors_heading}>
+          <Typography variant="body-large-semibold">Action Required</Typography>
+        </div>
+        {totalErrors > 0 ? (
+          <div className={styles.errors_section}>
+            <div className={styles.errors_header}>
+              <Typography variant="body-large-semibold">Errors</Typography>
+              <StatusChip label={`${totalErrors} Errors`} variant="deleted" />
+            </div>
+            <DataTable
+              columns={errorColumns as any}
+              hideFoundInfo
+              fixedColumns={{ left: 1, right: 0 }}
+              data={(errorsList?.content ?? []).filter((item): item is NonNullable<typeof item> => item !== null)}
+              pagination={{
+                pageNo: Number(errorsFilters.errorsPageNo),
+                pageSize: Number(errorsFilters.errorsPageSize),
+                totalCount: totalErrors,
+              }}
+              onPaginationChange={(pageNo, pageSize) => {
+                updateRegularQuery(
+                  {
+                    errorsPageNo: pageNo,
+                    errorsPageSize: pageSize,
+                  },
+                  { resetPage: false },
+                );
+              }}
+            />
+          </div>
+        ) : (
+          <div className={styles.no_errors_section}>
+            <RequiresAttentionComponent
+              status="good"
+              message="Everything Looks Good! No Issues Found."
+              startDate={null}
+              endDate={null}
+              showLabel={false}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 };

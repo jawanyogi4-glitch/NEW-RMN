@@ -95,8 +95,8 @@ const VideoAdForm = () => {
             onMediaSelect={imageUrl => {
               setFieldValue('contentUrl', imageUrl);
               if (imageUrl) {
-                mediaService.getVideoDurationFromURL(imageUrl).then(({ duration }) => {
-                  setFieldValue('duration', duration);
+                mediaService.getVideoMetadataFromUrl(imageUrl).then(meta => {
+                  setFieldValue('duration', meta?.durationSeconds ?? '');
                 });
               } else {
                 setFieldValue('duration', '');

@@ -4,7 +4,11 @@ import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import useChangeRequestDetailsHelper from '@/modules/change-requests/provider/change-request-details.hook';
 import {
   annotateApprovalChanges,
+  annotateKeywordTargetingApprovalChanges,
+  annotatePageCategoryTargetingApprovalChanges,
   annotateKeyValuesApprovalChanges,
+  buildPageCategoryMetaBySourceId,
+  getUpdatedValueTargetingResponses,
 } from '@/modules/change-requests/helpers/change-request.helper';
 import ApprovalAudienceTargeting from '../../../common/approval-audience-targeting/approval-audience-targeting.component';
 
@@ -29,34 +33,38 @@ const ApprovalAdItemTargeting: React.FC<IApprovalAdItemTargeting> = props => {
     keyValuesMapping,
   } = useMemo(() => {
     const shouldConsiderUpdate = isDynamicApproval && updatedFields !== undefined;
-    const originalPageCategoriesExact = adItem.pageCategoryMapping?.filter(item => item.isPageCategoryExact) ?? [];
-    const originalPageCategories = adItem.pageCategoryMapping?.filter(item => !item.isPageCategoryExact) ?? [];
+    const updatedRecord = updatedFields as Record<string, unknown> | undefined;
 
-    const updatedPageCategoriesExact = updatedFields?.pageCategoryMapping?.filter(item => item.isPageCategoryExact);
-    const updatedPageCategories = updatedFields?.pageCategoryMapping?.filter(item => !item.isPageCategoryExact);
+    const categoryMetaBySourceId = buildPageCategoryMetaBySourceId(
+      adItem.pageCategoryMapping as Array<{ id?: string; name?: string }> | undefined,
+      (updatedRecord as { pageCategoryMapping?: Array<{ id?: string; name?: string }> } | undefined)
+        ?.pageCategoryMapping,
+    );
 
-    const pageCategoriesExact = annotateApprovalChanges({
-      original: originalPageCategoriesExact,
-      updated: updatedPageCategoriesExact,
-      key: 'id',
+    const pageCategories = annotatePageCategoryTargetingApprovalChanges({
+      original: adItem.pageCategoriesResponse ?? [],
+      updated: getUpdatedValueTargetingResponses(updatedRecord, 'broad'),
       shouldConsiderUpdate,
+      categoryMetaBySourceId,
+    });
+    const pageCategoriesExact = annotatePageCategoryTargetingApprovalChanges({
+      original: adItem.pageCategoriesExactResponse ?? [],
+      updated: getUpdatedValueTargetingResponses(updatedRecord, 'exact'),
+      shouldConsiderUpdate,
+      categoryMetaBySourceId,
     });
 
-    const pageCategories = annotateApprovalChanges({
-      original: originalPageCategories,
-      updated: updatedPageCategories,
-      key: 'id',
-      shouldConsiderUpdate,
-    });
+    const originalKeywords = adItem.keywordsResponse ?? [];
+    const originalExcludedKeywords = adItem.excludedKeywordsResponse ?? [];
 
-    const keywords = annotateApprovalChanges({
-      original: (adItem.keywords as Array<string>) ?? [],
-      updated: updatedFields?.keywords as Array<string>,
+    const keywords = annotateKeywordTargetingApprovalChanges({
+      original: originalKeywords,
+      updated: getUpdatedValueTargetingResponses(updatedRecord, 'included'),
       shouldConsiderUpdate,
     });
-    const excludedKeywords = annotateApprovalChanges({
-      original: (adItem.excludedKeywords as Array<string>) ?? [],
-      updated: updatedFields?.excludedKeywords as Array<string>,
+    const excludedKeywords = annotateKeywordTargetingApprovalChanges({
+      original: originalExcludedKeywords,
+      updated: getUpdatedValueTargetingResponses(updatedRecord, 'excluded'),
       shouldConsiderUpdate,
     });
 

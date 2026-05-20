@@ -20,6 +20,7 @@ import useSocialCampaignPermission from '@/contexts/social-campaign-permission/s
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
 import DateRangeFilter from '@/components/date-range-filter/DateRangeFilter.component';
 import { DATE_FORMAT } from '@/common/constants';
+import { getSortBy } from '@/common/data-table.helper';
 import { getSocialCampaignColumns } from '../helpers/social-campaign-columns.helper';
 import {
   getSocialStatusFilter,
@@ -51,6 +52,17 @@ const SocialCampaignList: React.FC<ISocialCampaignList> = props => {
   const [parentFilterKey, setParentFilterKey] = useState(0);
 
   const [dateFilterKey, setDateFilterKey] = useState(0);
+  const [tableResetKey, setTableResetKey] = useState(0);
+
+  useEffect(() => {
+    const params = new URLSearchParams(router.asPath.split('?')[1] ?? '');
+    const filterKeys = Array.from(params.keys()).filter(k => k !== 'tab');
+    if (filterKeys.length === 0) {
+      setTableResetKey(prev => prev + 1);
+      setDateFilterKey(prev => prev + 1);
+      setParentFilterKey(prev => prev + 1);
+    }
+  }, [router.asPath]);
 
   const filters = getQueriesForAPI([
     { key: 'pageNo', defaultValue: 1 },
@@ -98,7 +110,7 @@ const SocialCampaignList: React.FC<ISocialCampaignList> = props => {
       {
         page: Number(pageNo),
         pageSize: Number(pageSize),
-        sort: `${sortType}${sortBy}`,
+        sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
         filters: {
           statuses: getSocialStatusFilter(statusId, SOCIAL_CAMPAIGN_STATUS),
           ...(parent && { parentCompanyId: parent }),
@@ -305,6 +317,7 @@ const SocialCampaignList: React.FC<ISocialCampaignList> = props => {
         </div>
       </div>
       <DataTable
+        key={tableResetKey}
         loading={isLoading || isValidating}
         columns={columns}
         data={(data?.content as UnifiedCampaign[]) ?? []}
@@ -316,7 +329,7 @@ const SocialCampaignList: React.FC<ISocialCampaignList> = props => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.totalCount),
-          sort: [{ id: filters.sortBy ?? 'name', desc: filters.sortType === '-' }],
+          sort: [{ id: filters.sortBy ?? 'createdAt', desc: filters.sortType === '-' }],
         }}
         onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(

@@ -12,7 +12,6 @@ export const budgetMultiplyByHundred = (value: any): number => {
     return 0;
   }
 
-  // Handle decimal precision properly by using parseFloat and toFixed
   const preciseValue = parseFloat(numValue.toFixed(2));
   return Math.round(preciseValue * 100);
 };

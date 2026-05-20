@@ -17,6 +17,7 @@ import { getKeyValueColumns } from '@/modules/audiences/helper/key-value-column.
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from '../../styles/key-values-comp.module.scss';
 
 const KeyValuesComponent: React.FC = () => {
@@ -51,7 +52,7 @@ const KeyValuesComponent: React.FC = () => {
         status: status !== 'all' ? status : undefined,
         type: type !== 'all' ? type?.toUpperCase() : undefined,
       },
-      sort: `${sortType}${sortBy}`,
+      sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
     });
   });
 
@@ -178,7 +179,7 @@ const KeyValuesComponent: React.FC = () => {
       <div className={styles.header}>
         <div className={styles.filters}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-key-value"
             data-testid="search-key-value"
             debounceTime={1000}
             placeholder="Search for Key/values"

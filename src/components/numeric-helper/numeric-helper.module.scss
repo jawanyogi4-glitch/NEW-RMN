@@ -1,0 +1,12 @@
+.container {
+  flex: 1;
+  // justify-content: flex-end;
+  // display: flex;
+  &[data-signed='negative'] {
+    color: $carter-red-500;
+  }
+
+  &[data-signed='positive'] {
+    color: $carter-green-500;
+  }
+}

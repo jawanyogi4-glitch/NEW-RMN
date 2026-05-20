@@ -4,7 +4,7 @@ import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { AdvertisersQueryVariables } from 'types';
 import { unionBy } from 'lodash';
 import useSWR from 'swr';
-import { useFormikContext } from 'formik';
+import { getIn, useFormikContext } from 'formik';
 import { useRouter } from 'next/router';
 import Field from '@/components/field/field.component';
 import { getAdvertiserSelect } from '@/modules/users/helper/user-column.helper';
@@ -123,6 +123,22 @@ const AdAccountForm = () => {
     return [];
   }, [pathname, sitemapConfig, values?.isCarterAdAccount]);
 
+  const getFieldValue = (id: string) => {
+    if (
+      pathname.includes('edit') &&
+      values?.isCarterAdAccount &&
+      id !== 'orgName' &&
+      id !== 'seatId' &&
+      id !== 'seatDescription'
+    ) {
+      return '*************';
+    }
+    if (id.startsWith('metadata.')) {
+      return String(values.metadata?.[id.split('.')[1] as keyof typeof values.metadata] || '');
+    }
+    return values[id as keyof DspAccountFormInput] || '';
+  };
+
   return (
     <div className={styles.form_container}>
       <div className={styles.content}>
@@ -132,22 +148,12 @@ const AdAccountForm = () => {
             label={label}
             fullWidth
             required={!optional}
-            errorMessage={touched[id as keyof DspAccountFormInput] && errors[id as keyof DspAccountFormInput]}
+            errorMessage={getIn(touched, id) && getIn(errors, id)}
           >
             <CarterInput
               id={id}
               type={id === 'adAccountSecret' ? (isPasswordVisible ? 'text' : 'password') : 'text'}
-              value={
-                pathname.includes('edit') &&
-                values?.isCarterAdAccount &&
-                id !== 'orgName' &&
-                id !== 'seatId' &&
-                id !== 'seatDescription'
-                  ? '*************'
-                  : id.startsWith('metadata.')
-                  ? String(values.metadata?.[id.split('.')[1] as keyof typeof values.metadata] || '')
-                  : String(values[id as keyof DspAccountFormInput])
-              }
+              value={getFieldValue(id) as string}
               disabled={
                 pathname.includes('edit') && values?.isCarterAdAccount && id !== 'seatId' && id !== 'seatDescription'
               }

@@ -2,6 +2,9 @@ import {
   ArchiveUnifiedCreativeCarouselDocument,
   ArchiveUnifiedCreativeCarouselMutation,
   ArchiveUnifiedCreativeCarouselMutationVariables,
+  CreateNativeUnifiedCreativeDocument,
+  CreateNativeUnifiedCreativeMutation,
+  CreateNativeUnifiedCreativeMutationVariables,
   CreateUnifiedCreativeDocument,
   CreateUnifiedCreativeMutation,
   CreateUnifiedCreativeMutationVariables,
@@ -32,6 +35,9 @@ import {
   UnifiedTemplatesDocument,
   UnifiedTemplatesQuery,
   UnifiedTemplatesQueryVariables,
+  UpdateNativeUnifiedCreativeDocument,
+  UpdateNativeUnifiedCreativeMutation,
+  UpdateNativeUnifiedCreativeMutationVariables,
   UpdateUnifiedCreativeCarouselDocument,
   UpdateUnifiedCreativeCarouselMutation,
   UpdateUnifiedCreativeCarouselMutationVariables,
@@ -85,6 +91,41 @@ export default class UnifiedCreativeService {
     try {
       const response = await GRAPHQL_CLIENT.mutate({
         mutation: UpdateUnifiedCreativeCarouselDocument,
+        variables,
+        context,
+      });
+      return response.data?.updateUnifiedCreative;
+    } catch (error) {
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  /** NATIVE-specific mutation that returns `nativeCards.nativeCardConfig` (template-driven card flow). */
+  async createNativeUnifiedCreative(
+    variables: CreateNativeUnifiedCreativeMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<CreateNativeUnifiedCreativeMutation['createUnifiedCreative'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.mutate({
+        mutation: CreateNativeUnifiedCreativeDocument,
+        variables,
+        context,
+      });
+      return response.data?.createUnifiedCreative;
+    } catch (error) {
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async updateNativeUnifiedCreative(
+    variables: UpdateNativeUnifiedCreativeMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<UpdateNativeUnifiedCreativeMutation['updateUnifiedCreative'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.mutate({
+        mutation: UpdateNativeUnifiedCreativeDocument,
         variables,
         context,
       });

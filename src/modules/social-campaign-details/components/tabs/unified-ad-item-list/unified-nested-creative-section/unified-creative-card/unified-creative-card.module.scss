@@ -1,0 +1,58 @@
+.container {
+  background-color: $carter-grey-100;
+  border-radius: 6px;
+
+  .body_container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 8px 12px;
+
+    .creative_id_container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      .creative_id_chip {
+        padding: 4px;
+        font-size: 14px;
+        border-radius: 4px;
+        color: $carter-text-800;
+      }
+    }
+
+    .status_type_container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .metrics_container {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(80px, 1fr));
+      row-gap: 16px;
+      column-gap: 12px;
+    }
+  }
+
+  .footer_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-top: 1px solid $carter-grey-300;
+    .footer_item {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+
+      span {
+        font-size: 10px;
+        color: $carter-text-300;
+
+        &:last-child {
+          font-weight: 700;
+        }
+      }
+    }
+  }
+}

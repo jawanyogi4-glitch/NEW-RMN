@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useRouter } from 'next/router';
 import { Button as CarterButton, CarterTabType, CarterTabs as Tabs } from 'shyftlabs-dsl';
 
@@ -6,6 +6,7 @@ import { PlusIcon } from '@/lib/icons';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import useUser from '@/contexts/user-data/user-data.hook';
 import PageHeader from '@/components/page-header/page-header.component';
+import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import styles from '../styles/wallet.module.scss';
 import WalletComponent from '../components/wallet.component';
 import Team from '../../team/components/team.component';
@@ -13,8 +14,9 @@ import Archive from '../../archieve-wallet/components/archive-wallet.component';
 import WalletSummary from '../components/wallet-summary.component';
 import { WalletLayout } from '../helpers/wallet-styled.component';
 import { WalletTabs, WalletTabTitle } from '../common/wallet.common';
+import WalletInvoices from '../components/wallet-invoices/wallet-invoices.component';
 
-const tabs: CarterTabType[] = [
+const allWalletTabs: CarterTabType[] = [
   {
     title: WalletTabs.WALLET,
     component: WalletComponent,
@@ -32,6 +34,21 @@ const tabs: CarterTabType[] = [
 const Wallet = () => {
   const router = useRouter();
   const { permission, isPublisher } = useUser();
+  const { enableWalletInvoices } = useFeatureFlag();
+  const canViewWalletInvoices = Boolean(permission?.WALLET.fullAccess || permission?.WALLET.manageWallet);
+
+  const walletTabs = useMemo(() => {
+    if (canViewWalletInvoices && enableWalletInvoices) {
+      return [
+        ...allWalletTabs,
+        {
+          title: WalletTabs.INVOICES,
+          component: WalletInvoices,
+        },
+      ];
+    }
+    return allWalletTabs;
+  }, [canViewWalletInvoices, enableWalletInvoices]);
 
   const getCurrentTab = () => {
     const activeTab = router?.query?.tab as string;
@@ -48,7 +65,7 @@ const Wallet = () => {
         ActionComponent={() => {
           if (permission?.WALLET.fullAccess || permission?.WALLET.manageWallet) {
             const { title, buttonLabel, route } = pageInfo;
-            if (title === WalletTabs.ARCHIVED) return null;
+            if (title === WalletTabs.ARCHIVED || title === WalletTabs.INVOICES) return null;
             return (
               <CarterButton
                 variant="primary"
@@ -74,7 +91,7 @@ const Wallet = () => {
       <div className={styles.container}>
         <Tabs
           variant="pill"
-          tabs={tabs}
+          tabs={walletTabs}
           activeTab={getCurrentTab()}
           onChange={(tabId: string) => {
             router.push(`?tab=${tabId}`);

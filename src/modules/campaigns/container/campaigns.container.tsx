@@ -24,7 +24,11 @@ import CampaignList from '../component/campaign-list.component';
 import AdItemList from '../component/ad-items-list.component';
 import ArchiveCampaignList from '../component/archive-campaign-list.component';
 import BulkRequestListComponent from '../component/bulk-request-list.component';
-import { isBackgroundJobInProgress, uploadStatusMsg } from '../helpers/bulk-campaign-import.helper';
+import {
+  isBackgroundJobInProgress,
+  isTerminalBackgroundJobStatus,
+  uploadStatusMsg,
+} from '../helpers/bulk-campaign-import.helper';
 import BulkCampaignImportContainer from './bulk-campaign-import.container';
 
 const Campaign: NextPageWithLayout = () => {
@@ -33,7 +37,7 @@ const Campaign: NextPageWithLayout = () => {
   const { hasFullAccess } = useCampaignPermission();
   const { currentTab, handleTabChange } = useTabChangeHelper();
   const dateService = useMemo(() => new DateService(), []);
-  const last30Days = dateService.getDateRange('last_30_days', timeZone);
+  const last30Days = useMemo(() => dateService.getDateRange('last_30_days', timeZone), [timeZone]);
   const [optionAnchorEl, setOptionAnchorEl] = useState<null | HTMLElement>(null);
   const [jobData, setJobData] = useState<BackgroundJob>();
   const [exportJobData, setExportJobData] = useState<BackgroundJob>();
@@ -97,14 +101,7 @@ const Campaign: NextPageWithLayout = () => {
           setJobData(job);
           const status = job?.status;
 
-          const isTerminalStatus = [
-            BackgroundJobStatusType.Completed,
-            BackgroundJobStatusType.Failed,
-            BackgroundJobStatusType.Error,
-            BackgroundJobStatusType.Cancelled,
-          ].includes(status);
-
-          if (isTerminalStatus && jobId) {
+          if (isTerminalBackgroundJobStatus(status) && jobId) {
             const notificationKey = STORAGE_KEYS.JOB_ID_NOTIFIED + jobId;
             const hasNotified = storageService.getStorage(notificationKey);
 
@@ -116,14 +113,13 @@ const Campaign: NextPageWithLayout = () => {
         }
       },
       refreshInterval: latestData => {
-        const status = latestData?.backgroundJobById?.status;
-        return status === BackgroundJobStatusType.Completed ? 0 : 5000;
+        return isTerminalBackgroundJobStatus(latestData?.backgroundJobById?.status) ? 0 : 5000;
       },
     },
   );
 
   useSWR(
-    exportCampaignJobId && exportJobData?.status !== BackgroundJobStatusType.Completed
+    exportCampaignJobId && !isTerminalBackgroundJobStatus(exportJobData?.status)
       ? { key: 'export-bulk-background-job', exportCampaignJobId, setExportJobData }
       : null,
     payload =>
@@ -131,92 +127,102 @@ const Campaign: NextPageWithLayout = () => {
     {
       onSuccess: response => {
         if (response) {
-          setExportJobData(response?.backgroundJobById as BackgroundJob);
-          const status = response.backgroundJobById?.status;
-          if (status === BackgroundJobStatusType.Completed) {
-            return showAlert({ title: 'Bulk Campaign Exported Successfully !', variant: 'success' });
-          } else if (status === BackgroundJobStatusType.Failed || status === BackgroundJobStatusType.Error) {
-            return showAlert({ title: 'Bulk Campaign Export Failed.', variant: 'danger' });
-          } else if (status === BackgroundJobStatusType.Cancelled) {
-            return showAlert({ title: 'Bulk Campaign Export Cancelled.', variant: 'danger' });
+          const job = response?.backgroundJobById as BackgroundJob;
+          setExportJobData(job);
+          const status = job?.status;
+
+          if (isTerminalBackgroundJobStatus(status) && exportCampaignJobId) {
+            const notificationKey = STORAGE_KEYS.EXPORT_BULK_JOB_ID_NOTIFIED + exportCampaignJobId;
+            const hasNotified = storageService.getStorage(notificationKey);
+
+            if (!hasNotified) {
+              if (status === BackgroundJobStatusType.Completed) {
+                showAlert({ title: 'Bulk Campaign Exported Successfully !', variant: 'success' });
+              } else if (status === BackgroundJobStatusType.Failed || status === BackgroundJobStatusType.Error) {
+                showAlert({ title: 'Bulk Campaign Export Failed.', variant: 'danger' });
+              } else if (status === BackgroundJobStatusType.Cancelled) {
+                showAlert({ title: 'Bulk Campaign Export Cancelled.', variant: 'danger' });
+              }
+              storageService.setStorage(notificationKey, 'true');
+            }
           }
         }
       },
       refreshInterval: latestData => {
-        const status = latestData?.backgroundJobById?.status;
-        return status === BackgroundJobStatusType.Completed ? 0 : 2000;
+        return isTerminalBackgroundJobStatus(latestData?.backgroundJobById?.status) ? 0 : 2000;
       },
     },
   );
 
   const clearExportJobData = () => {
+    if (exportCampaignJobId) {
+      storageService.removeStorage(STORAGE_KEYS.EXPORT_BULK_JOB_ID_NOTIFIED + exportCampaignJobId);
+    }
     storageService.removeStorage('EXPORT_BULK_JOB_ID');
     setExportJobData(undefined);
   };
 
   return (
-    <>
-      <div className={styles.container}>
-        <div className={styles.header_container}>
-          <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-            Campaigns Overview
-          </Typography>
-          {hasFullAccess && (
-            <div className={styles.action_buttons}>
-              {enableBulkUploadCampaign && (
-                <Button
-                  label="Bulk Campaign"
-                  size="small"
-                  icon={
-                    isBackgroundJobInProgress(jobData?.status) ? (
-                      <LoadingDots text="" className={styles.animate_fade} />
-                    ) : (
-                      (jobId || exportCampaignJobId) && <CheckCircle2Icon size={16} />
-                    )
-                  }
-                  iconPosition="right"
-                  variant="secondary"
-                  onClick={e => setOptionAnchorEl(e.currentTarget)}
-                  data-testid="bulk-campaign-button"
-                />
-              )}
+    <div className={styles.container}>
+      <div className={styles.header_container}>
+        <Typography variant="body-large-semibold" color={carterColors['text-900']}>
+          Campaigns Overview
+        </Typography>
+        {hasFullAccess && (
+          <div className={styles.action_buttons}>
+            {enableBulkUploadCampaign && (
               <Button
-                onClick={() => router.push(ROUTES.CAMPAIGN.ADD)}
+                label="Bulk Campaign"
                 size="small"
-                icon={<PlusIcon />}
-                iconPosition="left"
-                label="Create Campaign"
-                data-testid="campaign-create-button"
+                icon={
+                  isBackgroundJobInProgress(jobData?.status) ? (
+                    <LoadingDots text="" className={styles.animate_fade} />
+                  ) : (
+                    (jobId || exportCampaignJobId) && <CheckCircle2Icon size={16} />
+                  )
+                }
+                iconPosition="right"
+                variant="secondary"
+                onClick={e => setOptionAnchorEl(e.currentTarget)}
+                data-testid="bulk-campaign-button"
               />
-            </div>
-          )}
-        </div>
-        <div className={styles.body_container}>
-          <NetworkPerformance title="Campaign Performance (Last 30 Days)" isCampaignPerformance dates={last30Days} />
-          <CarterTabs tabs={tabs} noPadding variant="pill" onChange={handleTabChange} activeTab={currentTab} />
-        </div>
-        <Popover
-          anchorEl={optionAnchorEl}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right',
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'right',
-          }}
-          open={Boolean(optionAnchorEl)}
-          onClose={() => setOptionAnchorEl(null)}
-        >
-          <BulkCampaignImportContainer
-            jobId={jobId}
-            jobData={jobData as BackgroundJob}
-            exportJobData={exportJobData as BackgroundJob}
-            clearExportJobData={clearExportJobData}
-          />
-        </Popover>
+            )}
+            <Button
+              onClick={() => router.push(ROUTES.CAMPAIGN.ADD)}
+              size="small"
+              icon={<PlusIcon />}
+              iconPosition="left"
+              label="Create Campaign"
+              data-testid="campaign-create-button"
+            />
+          </div>
+        )}
       </div>
-    </>
+      <div className={styles.body_container}>
+        <NetworkPerformance title="Campaign Performance (Last 30 Days)" isCampaignPerformance dates={last30Days} />
+        <CarterTabs tabs={tabs} noPadding variant="pill" onChange={handleTabChange} activeTab={currentTab} />
+      </div>
+      <Popover
+        anchorEl={optionAnchorEl}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+        open={Boolean(optionAnchorEl)}
+        onClose={() => setOptionAnchorEl(null)}
+      >
+        <BulkCampaignImportContainer
+          jobId={jobId}
+          jobData={jobData as BackgroundJob}
+          exportJobData={exportJobData as BackgroundJob}
+          clearExportJobData={clearExportJobData}
+        />
+      </Popover>
+    </div>
   );
 };
 

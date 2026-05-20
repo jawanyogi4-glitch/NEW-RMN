@@ -188,14 +188,14 @@ const AdItemConfigTabComponent = ({ adItem, configData }: { adItem: UnifiedAdIte
                     <Chip
                       label={
                         adItem?.minAge && adItem?.maxAge
-                          ? `${adItem?.minAge} - ${adItem?.maxAge}`
+                          ? `${adItem?.minAge} - ${adItem?.maxAge === 75 ? '75+' : adItem?.maxAge}`
                           : adItem?.minAge
                           ? `${adItem?.minAge}`
-                          : `${adItem?.maxAge}`
+                          : `${adItem?.maxAge === 75 ? '75+' : adItem?.maxAge}`
                       }
                     />
                   ) : (
-                    '13-75'
+                    '13-75+'
                   )}
                 </div>
               </div>

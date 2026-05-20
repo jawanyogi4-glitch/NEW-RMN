@@ -37,10 +37,20 @@
           width: 24px;
           height: 24px;
         }
-      }
-      .warning_icon {
-        background-color: $carter-yellow-200;
-        color: $carter-yellow-700;
+        &[data-type='success'] {
+          background-color: $carter-green-200;
+          color: $carter-green-700;
+        }
+
+        &[data-type='danger'] {
+          background-color: $carter-red-200;
+          color: $carter-red-700;
+        }
+
+        &[data-type='warning'] {
+          background-color: $carter-yellow-200;
+          color: $carter-yellow-700;
+        }
       }
     }
     .header_right_wrap {

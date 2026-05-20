@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Typography,
   carterColors,
@@ -57,12 +57,14 @@ const AdItemsCreativesSelectionComponent: React.FC<AdItemsCreativesSelectionProp
     adItems,
     removeFilter,
     loading: adItemsLoading,
+    selectAllLoading: adItemsSelectAllLoading,
     totalCount: adItemsTotalCount,
     searchQuery: adItemSearchQuery,
     handleAddAdItems,
     handleRemoveAdItem,
     handleAdItemSearchChange,
     handleAdItemScroll,
+    fetchAllAdItems,
   } = useAdItemsExportData({
     campaignIds,
     advertiserIds,
@@ -76,12 +78,14 @@ const AdItemsCreativesSelectionComponent: React.FC<AdItemsCreativesSelectionProp
     creatives,
     removeFilter: removeCreativeFilter,
     loading: creativesLoading,
+    selectAllLoading: creativesSelectAllLoading,
     totalCount: creativesTotalCount,
     searchQuery: creativeSearchQuery,
     handleAddCreatives,
     handleRemoveCreative,
     handleCreativeSearchChange,
     handleCreativeScroll,
+    fetchAllCreatives,
   } = useCreativesExportData({
     campaignIds,
     advertiserIds,
@@ -97,6 +101,49 @@ const AdItemsCreativesSelectionComponent: React.FC<AdItemsCreativesSelectionProp
   // Creative columns
   const creativeSearchColumns = getCreativeTableColumns();
   const selectedCreativeColumns = getCreativeTableColumns({ handleRemoveCreative });
+
+  const adItemsAllSelected = adItemsTotalCount > 0 && exportState.selectedAdItems.length >= adItemsTotalCount;
+  const adItemsSomeSelected =
+    exportState.selectedAdItems.length > 0 && exportState.selectedAdItems.length < adItemsTotalCount;
+
+  const hasActiveFilters = useMemo(
+    () =>
+      campaignIds.length > 0 ||
+      advertiserIds.length > 0 ||
+      selectedDate.startDate !== null ||
+      selectedDate.endDate !== null,
+    [campaignIds, advertiserIds, selectedDate],
+  );
+
+  const handleSelectAllAdItems = async () => {
+    if (adItemsAllSelected) {
+      onExportStateChange({ selectedAdItems: [] });
+    } else {
+      const allItems = await fetchAllAdItems();
+      onExportStateChange({ selectedAdItems: allItems });
+    }
+  };
+
+  const handleClearAdItems = () => {
+    onExportStateChange({ selectedAdItems: [] });
+  };
+
+  const creativesAllSelected = creativesTotalCount > 0 && exportState.selectedCreatives.length >= creativesTotalCount;
+  const creativesSomeSelected =
+    exportState.selectedCreatives.length > 0 && exportState.selectedCreatives.length < creativesTotalCount;
+
+  const handleSelectAllCreatives = async () => {
+    if (creativesAllSelected) {
+      onExportStateChange({ selectedCreatives: [] });
+    } else {
+      const allItems = await fetchAllCreatives();
+      onExportStateChange({ selectedCreatives: allItems });
+    }
+  };
+
+  const handleClearCreatives = () => {
+    onExportStateChange({ selectedCreatives: [] });
+  };
 
   return (
     <div className={styles.container}>
@@ -176,10 +223,50 @@ const AdItemsCreativesSelectionComponent: React.FC<AdItemsCreativesSelectionProp
           <div className={styles.export_content}>
             <div className={styles.export_divider} />
             <div className={styles.selection_content}>
-              <Typography variant="body-regular" color={carterColors['text-800']}>
-                Select Ad item
-              </Typography>
-
+              {hasActiveFilters && (
+                <div className={styles.selection_header}>
+                  <div className={styles.selection_header_left}>
+                    <CarterCheckbox
+                      checked={adItemsAllSelected}
+                      indeterminate={adItemsSomeSelected}
+                      onChange={handleSelectAllAdItems}
+                      disabled={adItemsTotalCount === 0 || adItemsSelectAllLoading}
+                    />
+                    <Typography variant="body-regular" color={carterColors['text-800']}>
+                      Select Ad item
+                    </Typography>
+                  </div>
+                  {adItemsTotalCount > 0 && (
+                    <div className={styles.select_all_row}>
+                      <Typography variant="caption-regular" color={carterColors['text-600']}>
+                        {adItemsTotalCount} ad item{adItemsTotalCount !== 1 ? 's' : ''} found
+                        {exportState.selectedAdItems.length > 0 && ` · ${exportState.selectedAdItems.length} selected`}
+                      </Typography>
+                      <button
+                        className={styles.select_all_button}
+                        onClick={handleSelectAllAdItems}
+                        type="button"
+                        disabled={adItemsSelectAllLoading}
+                      >
+                        <Typography variant="caption-semibold" color={carterColors['brand-600']}>
+                          {adItemsSelectAllLoading
+                            ? 'Loading...'
+                            : adItemsAllSelected
+                            ? 'Deselect All'
+                            : `Select All (${adItemsTotalCount})`}
+                        </Typography>
+                      </button>
+                    </div>
+                  )}
+                  {exportState.selectedAdItems.length > 0 && (
+                    <button className={styles.clear_button} onClick={handleClearAdItems} type="button">
+                      <Typography variant="caption-semibold" color={carterColors['brand-600']}>
+                        Clear selection ({exportState.selectedAdItems.length})
+                      </Typography>
+                    </button>
+                  )}
+                </div>
+              )}
               <TabularAutocomplete
                 options={adItems as AdItemWithId[]}
                 selectedOptions={exportState.selectedAdItems as AdItemWithId[]}
@@ -210,10 +297,6 @@ const AdItemsCreativesSelectionComponent: React.FC<AdItemsCreativesSelectionProp
                   ) : null
                 }
               />
-
-              <Typography variant="body-regular" color={carterColors['text-800']}>
-                {adItemsTotalCount} Ad Items found
-              </Typography>
 
               {exportState.selectedAdItems.length > 0 && (
                 <div className={styles.table_wrapper}>
@@ -248,9 +331,51 @@ const AdItemsCreativesSelectionComponent: React.FC<AdItemsCreativesSelectionProp
           <div className={styles.export_content}>
             <div className={styles.export_divider} />
             <div className={styles.selection_content}>
-              <Typography variant="body-regular" color={carterColors['text-800']}>
-                Select Creatives
-              </Typography>
+              {hasActiveFilters && (
+                <div className={styles.selection_header}>
+                  <div className={styles.selection_header_left}>
+                    <CarterCheckbox
+                      checked={creativesAllSelected}
+                      indeterminate={creativesSomeSelected}
+                      onChange={handleSelectAllCreatives}
+                      disabled={creativesTotalCount === 0 || creativesSelectAllLoading}
+                    />
+                    <Typography variant="body-regular" color={carterColors['text-800']}>
+                      Select Creatives
+                    </Typography>
+                  </div>
+                  {creativesTotalCount > 0 && (
+                    <div className={styles.select_all_row}>
+                      <Typography variant="caption-regular" color={carterColors['text-600']}>
+                        {creativesTotalCount} creative{creativesTotalCount !== 1 ? 's' : ''} found
+                        {exportState.selectedCreatives.length > 0 &&
+                          ` · ${exportState.selectedCreatives.length} selected`}
+                      </Typography>
+                      <button
+                        className={styles.select_all_button}
+                        onClick={handleSelectAllCreatives}
+                        type="button"
+                        disabled={creativesSelectAllLoading}
+                      >
+                        <Typography variant="caption-semibold" color={carterColors['brand-600']}>
+                          {creativesSelectAllLoading
+                            ? 'Loading...'
+                            : creativesAllSelected
+                            ? 'Deselect All'
+                            : `Select All (${creativesTotalCount})`}
+                        </Typography>
+                      </button>
+                    </div>
+                  )}
+                  {exportState.selectedCreatives.length > 0 && (
+                    <button className={styles.clear_button} onClick={handleClearCreatives} type="button">
+                      <Typography variant="caption-semibold" color={carterColors['brand-600']}>
+                        Clear selection ({exportState.selectedCreatives.length})
+                      </Typography>
+                    </button>
+                  )}
+                </div>
+              )}
 
               <TabularAutocomplete
                 options={creatives as CreativeWithId[]}
@@ -283,9 +408,6 @@ const AdItemsCreativesSelectionComponent: React.FC<AdItemsCreativesSelectionProp
                 }
               />
 
-              <Typography variant="body-regular" color={carterColors['text-800']}>
-                {creativesTotalCount} Creatives found
-              </Typography>
               {/* Filter creatives by selected ad items checkbox */}
               {exportState.exportAdItems && exportState.selectedAdItems.length > 0 && (
                 <div className={styles.filter_checkbox}>

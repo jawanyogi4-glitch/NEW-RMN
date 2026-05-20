@@ -7,7 +7,7 @@ import { MoreHorizontalIcon, CheckIcon } from '@/lib/icons';
 import optionSelectStyles from '../roles-permissions-component/permissions.module.scss';
 
 const MoreMenu: React.FC<MoreMenuProps> = props => {
-  const { options = [], Icon, activeOption, stopPropagation, fallback = '' } = props;
+  const { options = [], Icon, activeOption, stopPropagation, fallback = '', className = '' } = props;
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const [selectedOption, setSelectedOption] = useState<string | null | undefined>(activeOption);
@@ -37,7 +37,7 @@ const MoreMenu: React.FC<MoreMenuProps> = props => {
   }
 
   return (
-    <div data-testid="campaign-more-options-button">
+    <div data-testid="campaign-more-options-button" className={className}>
       {Icon ? (
         <div onClick={handleClick}>
           <Icon />
@@ -94,6 +94,7 @@ interface MoreMenuProps {
   Icon?: React.ElementType | null;
   stopPropagation?: boolean;
   fallback?: string;
+  className?: string;
 }
 
 MoreMenu.defaultProps = {

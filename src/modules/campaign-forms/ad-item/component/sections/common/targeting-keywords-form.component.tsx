@@ -8,6 +8,7 @@ import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import { toTitleCase } from '@/common/helpers';
 import AutoTargetingLockTooltip from '@/modules/campaign-forms/creative/components/common/auto-targeting-lock-tooltip.component';
 import TargetingFormHelperCard from '@/modules/campaign-forms/common/targeting-form-helper-card/targeting-form-helper-card.component';
+import { AI_TOOLTIP_TITLE } from '@/common/constants';
 import styles from '../../../styles/sections/common/targeting-keywords-form.module.scss';
 import { useKeywordsForAdItem } from '../../../helper/ad-item-form-list.helper';
 import { getKeywordsTargetingInfoContent } from '../../../helper/ad-item-form.helper';
@@ -141,26 +142,19 @@ const TargetingKeywordsForm: React.FC<ITargetingKeywordsForm> = props => {
                       handleChange('keywords', selected);
                     }
                   }}
-                  renderItem={item => (
-                    <Typography
-                      trimLength={30}
-                      {...(generatedKeywords.includes(item) && { color: carterColors['indigo-700'] })}
-                    >
-                      {item}
-                    </Typography>
-                  )}
+                  renderItem={item => <Typography trimLength={30}>{item}</Typography>}
                   maxLength={2048}
                   chipProps={{
                     containerProps: {
                       className: styles.chips_wrapper,
                     },
-                    getChipStyle: item =>
-                      generatedKeywords.includes(item)
-                        ? {
-                            color: carterColors['indigo-700'],
-                            backgroundColor: carterColors['purple-100'],
-                          }
-                        : {},
+                    aiGenerated: (option: string | null) => generatedKeywords.includes(option),
+                    aiTooltipTitle: AI_TOOLTIP_TITLE.KEYWORD,
+                    getLabel: (item: string | null) => (
+                      <Typography trimLength={30} color={carterColors['brand-600']}>
+                        {item}
+                      </Typography>
+                    ),
                   }}
                   inputProps={{
                     helperText: !keywordsList.length ? 'Press Enter to Insert this keyword' : '',
@@ -227,6 +221,13 @@ const TargetingKeywordsForm: React.FC<ITargetingKeywordsForm> = props => {
                       containerProps: {
                         className: styles.chips_wrapper,
                       },
+                      // aiGenerated: (option: string | null) => generatedKeywords.includes(option),
+                      // aiTooltipTitle: AI_TOOLTIP_TITLE.KEYWORD,
+                      // getLabel: (item: string | null) => (
+                      //   <Typography trimLength={30} color={carterColors['brand-600']}>
+                      //     {item}
+                      //   </Typography>
+                      // ),
                     }}
                     inputProps={{
                       helperText: !excludedKeywordList.length ? 'Press Enter to Insert this keyword' : '',

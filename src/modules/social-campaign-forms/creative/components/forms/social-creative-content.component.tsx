@@ -1,6 +1,7 @@
 import { Image as ImageIcon } from 'lucide-react';
 import { AdItemType, UnifiedCreativeSize } from 'types';
 import UnifiedTargetingFormField from '@/modules/social-campaign-forms/common/unified-taregting-form-field/unified-taregting-form-field.component';
+import { isUnifiedAudioAdType, isUnifiedVideoLikeAdType } from '@/modules/social-campaign-forms/helpers/constants';
 import { isAdType } from '@/modules/social-campaign-forms/helpers/unified-creative-form.helper';
 import CreativeCards from '../creative-cards.component';
 import CreativeStudio from '../creative-studio.component';
@@ -115,7 +116,13 @@ const SocialCreativeContent: React.FC<SocialCreativeContentProps> = ({
                 selectedPlacements={selectedPlacements}
                 showIndicators={true}
                 showCounter={true}
-                format={values?.adType === AdItemType.Video ? 'VIDEO' : 'IMAGE'}
+                format={
+                  isUnifiedVideoLikeAdType(values?.adType)
+                    ? 'VIDEO'
+                    : isUnifiedAudioAdType(values?.adType)
+                      ? 'AUDIO'
+                      : 'IMAGE'
+                }
                 adType={values?.adType}
                 unifiedCreativeSizes={(unifiedCreativeSizesData?.content ?? []).filter(
                   (item: any): item is UnifiedCreativeSize => Boolean(item),

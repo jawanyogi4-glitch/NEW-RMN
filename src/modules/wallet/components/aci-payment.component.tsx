@@ -7,6 +7,7 @@ import { numericHelper } from '@/common/helpers';
 import ROUTES from '@/common/routes';
 import environments from '@/common/environments';
 import PageHeader from '@/components/page-header/page-header.component';
+import WarningBar from '@/components/warning-bar/warning-bar.component';
 import { CloseIcon } from '@/lib/icons';
 import rmnLogo from '@/assets/images/rmn_login_logo.svg';
 import styles from '../styles/wallet.module.scss';
@@ -17,30 +18,60 @@ const AciPayment = () => {
   const { baseCSS, baseJS, overrideCSS } = aci;
   const [isPetcoAciPaymentLoaded, setIsPetcoAciPaymentLoaded] = useState(false);
   const [scriptLoader, setScriptLoader] = useState(true);
+  const [scriptLoadError, setScriptLoadError] = useState<string | null>(null);
   const [statusLoader, setStatusLoader] = useState(false); // need to show loader when user click confirm payment
   const router = useRouter();
   const { walletId, amount } = router.query;
 
   useEffect(() => {
-    if (baseJS) {
-      const script: any = document.createElement('script');
-      script.src = baseJS;
-      script.mode = 'no-cors';
-      script.cache = 'no-cache';
-      script.credentials = 'same-origin';
-      script.async = true;
-      script.addEventListener('load', () => setIsPetcoAciPaymentLoaded(true));
-      document.body.appendChild(script);
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = overrideCSS;
-      document.body.appendChild(link);
-      return () => {
-        document.body.removeChild(script);
-      };
+    if (!baseJS) {
+      return () => {};
     }
-    return () => {};
-  }, [paymentGateway]);
+
+    setScriptLoadError(null);
+    setIsPetcoAciPaymentLoaded(false);
+    setScriptLoader(true);
+
+    let cancelled = false;
+    const script: any = document.createElement('script');
+    script.src = baseJS;
+    script.mode = 'no-cors';
+    script.cache = 'no-cache';
+    script.credentials = 'same-origin';
+    script.async = true;
+
+    const onLoad = () => {
+      if (!cancelled) {
+        setIsPetcoAciPaymentLoaded(true);
+      }
+    };
+
+    const onError = () => {
+      if (!cancelled) {
+        setScriptLoader(false);
+        setScriptLoadError(
+          'The payment form could not be loaded. Check your connection, then refresh the page or try again later.',
+        );
+      }
+    };
+
+    script.addEventListener('load', onLoad);
+    script.addEventListener('error', onError);
+    document.body.appendChild(script);
+
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = overrideCSS;
+    document.body.appendChild(link);
+
+    return () => {
+      cancelled = true;
+      script.removeEventListener('load', onLoad);
+      script.removeEventListener('error', onError);
+      script.remove();
+      link.remove();
+    };
+  }, [paymentGateway, baseJS, overrideCSS]);
 
   useEffect(() => {
     if (!isPetcoAciPaymentLoaded) return;
@@ -103,7 +134,17 @@ const AciPayment = () => {
               <p>Please wait, script is loading...</p>
             </div>
           )}
+          {scriptLoadError && (
+            <WarningBar variant="error" containerClass={styles.card_network_notice} label={scriptLoadError} />
+          )}
           <div id="petco-aci-payment" />
+          {!scriptLoader && !scriptLoadError && (
+            <WarningBar
+              variant="info"
+              containerClass={styles.card_network_notice}
+              label="Credit card payments are restricted to US networks only."
+            />
+          )}
         </div>
         <div className={styles.right_section}>
           <h2>Order Total</h2>

@@ -170,7 +170,7 @@ const CreativesList = () => {
       <div className={styles.header_container}>
         <div className={styles.filters_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-key-creative-list"
             initialValue={getRegularQuery('search')}
             onSearch={search => updateRegularQuery({ search })}
             placeholder="Search for Creatives"

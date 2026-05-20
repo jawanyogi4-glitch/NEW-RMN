@@ -13,10 +13,12 @@ import {
   GetAdItemApprovalRulesMutationVariables,
   GoalType,
   Maybe,
+  PageCategory,
   PacingWeight,
   Product,
   ProductCreativeInput,
   ProductItemGroup,
+  TargetingSourceType,
 } from 'types';
 import { keyBy, mergeWith, values } from 'lodash';
 import BigNumber from 'bignumber.js';
@@ -67,12 +69,8 @@ const budgetKeys: Array<keyof AdItem> = [
   'sharedWalletId',
 ];
 const targetAudienceKeys: Array<keyof AdItem> = [
-  'pageCategories',
-  'pageCategoriesExact',
   'demographics',
   'keywordType',
-  'keywords',
-  'excludedKeywords',
   'excludeKeywordType',
   'keyValues',
   'cohortList',
@@ -133,15 +131,15 @@ export const getAdItemInitialValues = async (
     maxBidAmount: '',
     goalTarget: 10,
 
-    pageCategories: [],
-    pageCategoriesExact: [],
+    pageCategoriesInput: [],
+    pageCategoriesExactInput: [],
     demographics: [],
     keywordType: isAdvertiser
       ? AudienceTargetIncludeKeywordType.PhraseMatch
       : AudienceTargetIncludeKeywordType.BroadMatch,
-    keywords: null,
+    keywordsInput: [],
+    excludedKeywordsInput: [],
     excludeKeywordType: AudienceTargetExcludeKeywordType.ExactMatch,
-    excludedKeywords: null,
     keyValues: [createDefaultKeyValue()],
     autoUpdatePageCategories: false,
     autoUpdateKeywords: false,
@@ -186,9 +184,17 @@ export const getAdItemInitialValues = async (
   );
 
   let targetAudienceValues: any = targetAudienceKeys.reduce(
-    (curr, item) => ({ ...curr, [item]: prevData?.[item] ?? InitialValues[item as keyof typeof InitialValues] }),
+    (curr, item) => ({
+      ...curr,
+      [item]: prevData?.[item] ?? InitialValues[item as keyof typeof InitialValues],
+    }),
     {},
   );
+
+  targetAudienceValues.pageCategoriesInput = [];
+  targetAudienceValues.pageCategoriesExactInput = [];
+  targetAudienceValues.keywordsInput = [];
+  targetAudienceValues.excludedKeywordsInput = [];
 
   if (budgetValues.walletId) {
     const walletService = new WalletService();
@@ -205,28 +211,56 @@ export const getAdItemInitialValues = async (
     targetAudienceValues.cohortList = prevData?.cohortMapping?.map(item => ({ ...item, id: `${item.id}` })) ?? [];
   }
 
-  if (targetAudienceValues.pageCategories?.length || targetAudienceValues.pageCategoriesExact?.length) {
+  if (Number(prevData?.pageCategoriesResponse?.length) > 0 || Number(prevData?.pageCategoriesExactResponse?.length)) {
     const pageCategoryService = new PageCategoryService();
-    if (Number(targetAudienceValues.pageCategories?.length) > 0) {
+    if (Number(prevData?.pageCategoriesResponse?.length) > 0) {
       const pageCategoriesResponse = await pageCategoryService.getPageCategories({
         page: 1,
-        pageSize: targetAudienceValues.pageCategories.length,
+        pageSize: prevData?.pageCategoriesResponse?.length,
         filters: {
-          sourceIds: targetAudienceValues.pageCategories ?? [],
+          sourceIds: prevData?.pageCategoriesResponse?.map(item => item.value) ?? [],
         },
       });
-      targetAudienceValues.pageCategories = pageCategoriesResponse.data?.pageCategories.content ?? [];
+      targetAudienceValues.pageCategoriesInput =
+        pageCategoriesResponse.data?.pageCategories.content.map(item => ({
+          category: item as PageCategory,
+          targetingSourceType: prevData?.pageCategoriesResponse?.find(response => response.value === item?.sourceId)
+            ?.targetingSourceType,
+        })) ?? [];
     }
-    if (Number(targetAudienceValues.pageCategoriesExact?.length > 0)) {
+
+    if (Number(prevData?.pageCategoriesExactResponse?.length) > 0) {
       const pageCategoryExactResponse = await pageCategoryService.getPageCategories({
         page: 1,
-        pageSize: targetAudienceValues.pageCategoriesExact.length,
+        pageSize: prevData?.pageCategoriesExactResponse?.length,
         filters: {
-          sourceIds: targetAudienceValues.pageCategoriesExact ?? [],
+          sourceIds: prevData?.pageCategoriesExactResponse?.map(item => item.value) ?? [],
         },
       });
-      targetAudienceValues.pageCategoriesExact = pageCategoryExactResponse.data?.pageCategories.content ?? [];
+      targetAudienceValues.pageCategoriesExactInput =
+        pageCategoryExactResponse.data?.pageCategories.content.map(item => ({
+          category: item as PageCategory,
+          targetingSourceType: prevData?.pageCategoriesExactResponse?.find(
+            response => response.value === item?.sourceId,
+          )?.targetingSourceType,
+        })) ?? [];
     }
+  }
+
+  if (Number(prevData?.keywordsResponse?.length) > 0) {
+    targetAudienceValues.keywordsInput =
+      prevData?.keywordsResponse?.map(item => ({
+        value: item.value,
+        targetingSourceType: item.targetingSourceType,
+      })) ?? [];
+  }
+
+  if (Number(prevData?.excludedKeywordsResponse?.length) > 0) {
+    targetAudienceValues.excludedKeywordsInput =
+      prevData?.excludedKeywordsResponse?.map(item => ({
+        value: item.value,
+        targetingSourceType: item.targetingSourceType,
+      })) ?? [];
   }
 
   if (!targetAudienceValues.keyValues?.length) {
@@ -275,21 +309,23 @@ export const getAdItemEstimatesPanelState = (
     return { payload: undefined, warning: 'Budget exceeds allowed maximum. Please reduce budget to view estimates.' };
   }
 
+  if (!Number(values.goalTarget)) {
+    return { payload: undefined, warning: 'Please enter Goal Target to view Ad Item Estimates.' };
+  }
+
   return {
     payload: {
       type: values.type,
-      startDate: startDateUTC as string,
-      endDate: endDateUTC as string,
+      startDate: startDateUTC,
+      endDate: endDateUTC,
       totalBudget,
       goalType: values.goalType,
       pacingWeight: values.pacingWeight,
       bidType: values.bidType,
       budgetType: values.budgetType,
-      ...(Number(values.goalTarget) > 0 && {
-        goalTarget: Number(values.goalTarget),
-      }),
-      ...(values.keywords?.length && {
-        keywords: values.keywords,
+      goalTarget: Number(values.goalTarget),
+      ...(values.keywordsInput?.length && {
+        keywords: values.keywordsInput.map(item => item.value),
       }),
     },
     warning: undefined,
@@ -449,9 +485,9 @@ const getAdItemTotalBudget = (values: {
 export const getAdItemPayload = (
   values: AdItemFormInput,
   campaign?: Campaign,
-  configs: { enableKeywordBroadMatch?: boolean; timeZone?: string } = {},
+  configs: { timeZone?: string } = {},
 ): AdItemInput => {
-  const { enableKeywordBroadMatch, timeZone } = configs;
+  const { timeZone } = configs;
   const payload: AdItemInput = {
     // base payload
     campaignId: campaign?.id as string,
@@ -504,12 +540,14 @@ export const getAdItemPayload = (
       }),
 
     // targeting payload
-    ...(values.pageCategories?.length && {
-      pageCategories: values.pageCategories.map(item => item.sourceId),
-    }),
-    ...(values.pageCategoriesExact?.length && {
-      pageCategoriesExact: values.pageCategoriesExact.map(item => item.sourceId),
-    }),
+    pageCategoriesInput: (values.pageCategoriesInput ?? []).map(item => ({
+      value: item.category.sourceId,
+      targetingSourceType: item.targetingSourceType,
+    })),
+    pageCategoriesExactInput: (values.pageCategoriesExactInput ?? []).map(item => ({
+      value: item.category.sourceId,
+      targetingSourceType: item.targetingSourceType,
+    })),
     ...(values.demographics?.length && {
       demographics: values.demographics.map(item => ({
         city: item.city,
@@ -517,11 +555,24 @@ export const getAdItemPayload = (
         country: item.country,
       })),
     }),
-    keywordType: values.keywordType,
-    keywords: values.keywords,
-    excludeKeywordType: values.excludeKeywordType,
-    ...(!enableKeywordBroadMatch && { excludeKeywordType: null }),
-    excludedKeywords: values.excludedKeywords,
+    ...(values.keywordsInput?.length
+      ? {
+          keywordsInput: values.keywordsInput,
+          keywordType: values.keywordType,
+        }
+      : {
+          keywordsInput: null,
+          keywordType: null,
+        }),
+    ...(values.excludedKeywordsInput?.length
+      ? {
+          excludedKeywordsInput: values.excludedKeywordsInput,
+          excludeKeywordType: values.excludeKeywordType,
+        }
+      : {
+          excludedKeywordsInput: null,
+          excludeKeywordType: null,
+        }),
     ...(values.keyValues?.length && {
       keyValues: values.keyValues
         .filter(item => item.name)
@@ -755,6 +806,28 @@ const mergeBySourceId = (local: PageCategoryWithExact[], server: PageCategoryWit
   return values(mergedMap);
 };
 
+export type AdItemPageCategoryInputRow = {
+  category: PageCategory;
+  targetingSourceType: TargetingSourceType;
+};
+
+export const pageCategoryInputRowToWithExact = (
+  row: AdItemPageCategoryInputRow,
+  isExact: boolean,
+): PageCategoryWithExact => ({
+  ...row.category,
+  isExact,
+  isGenerated: row.targetingSourceType === TargetingSourceType.Auto,
+});
+
+export const pageCategoryWithExactToInputRow = (item: PageCategoryWithExact): AdItemPageCategoryInputRow => {
+  const { isExact: _e, isGenerated, ...category } = item;
+  return {
+    category: category as PageCategory,
+    targetingSourceType: isGenerated ? TargetingSourceType.Auto : TargetingSourceType.Manual,
+  };
+};
+
 type TPageCategories = Partial<{
   generatedExactMatches: Maybe<Array<Maybe<ProductItemGroup>>>;
   generatedBroadMatches: Maybe<Array<Maybe<ProductItemGroup>>>;
@@ -820,7 +893,12 @@ export const validateVideoInput = async (
 
   try {
     const mediaService = new MediaService();
-    const { duration: videoDuration } = await mediaService.getVideoDurationFromURL(creativeInput.contentUrl);
+    const videoMeta = await mediaService.getVideoMetadataFromUrl(creativeInput.contentUrl);
+    const videoDuration = videoMeta?.durationSeconds;
+    if (videoDuration == null) {
+      console.error('Error validating video: missing duration from URL');
+      return { isValid: false };
+    }
 
     // Validate duration
     if (creativeInput.duration && creativeInput.duration > videoDuration) {

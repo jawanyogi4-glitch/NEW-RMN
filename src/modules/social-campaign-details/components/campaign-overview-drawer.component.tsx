@@ -33,7 +33,10 @@ import AdItemDrawer from './ad-item-drawer.component';
 interface ICampaignOverviewDrawerProps {
   open: boolean;
   onClose: () => void;
+  /** Offsite / DSP campaign link id (row id) for API and ad-item context */
   campaignId: string;
+  /** Unified parent campaign id for return navigation after offsite edit */
+  unifiedCampaignId?: string;
   configData?: any;
   isActionable?: boolean;
   onAdItemClick?: (id: string, campaignId?: string, campaignName?: string) => void;
@@ -47,6 +50,7 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
   onClose,
   isActionable,
   campaignId,
+  unifiedCampaignId,
   configData,
   onAdItemClick
 }) => {
@@ -119,11 +123,12 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
   }, [onAdItemClick, campaignId, campaignData?.name]);
 
   const handleEditCampaign = useCallback(() => {
+    const unifiedId = unifiedCampaignId ?? (Array.isArray(router.query.id) ? router.query.id[0] : router.query.id);
     router.push({
       pathname: ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_OFFSITE_EDIT,
-      query: { id: router?.query?.id, campaignId },
+      query: { id: unifiedId as string, campaignId },
     });
-  }, [router, campaignId]);
+  }, [router, campaignId, unifiedCampaignId]);
 
   const columns = useMemo(() => getCampaignAdItemsColumns(handleAdItemClick), [handleAdItemClick]) as ColumnDef<
     OffsiteAdItem | null,
@@ -262,6 +267,7 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
         onClose={() => setAdItemDrawerOpen(false)}
         adItemId={selectedAdItemId}
         campaignId={campaignId}
+        unifiedCampaignId={unifiedCampaignId}
         campaignName={campaignData?.name || '--'}
         onCampaignClick={() => setAdItemDrawerOpen(false)}
         isActionable={isActionable}
@@ -276,7 +282,7 @@ const InfoValue = ({ item }: { item: any }) => {
   if (item.isNumeric)
     return (
       <Typography variant="body-semibold" color={carterColors['text-900']}>
-        <NumericHelper value={budgetDivideByHundred(item.value || 0)} config={{ trimTo: 2 }} />
+        <NumericHelper value={budgetDivideByHundred(item.value || 0)} config={{ trimTo: 2 }} showTooltip />
       </Typography>
     );
 
@@ -303,7 +309,11 @@ const drawerStyle = {
   mx: 2,
   mt: 2,
   mb: 2,
+  height: 'calc(100vh - 32px)',
   maxHeight: 'calc(100vh - 32px)',
+  overflow: 'hidden',
+  display: 'flex',
+  flexDirection: 'column',
   boxSizing: 'border-box' as const,
 };
 

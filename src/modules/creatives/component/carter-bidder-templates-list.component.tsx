@@ -5,7 +5,7 @@ import useSWR from 'swr';
 import { DspChannel, OffsiteTemplateDto, StatusType } from 'types';
 import { createFilterManager } from '@/common/helpers/filter-helper';
 import { useQueryHelper } from '@/common/query-helper.hook';
-import useDataTableVisibilityHelper from '@/common/data-table.helper';
+import useDataTableVisibilityHelper, { getSortBy } from '@/common/data-table.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useUser from '@/contexts/user-data/user-data.hook';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
@@ -136,7 +136,7 @@ const CarterBidderTemplatesList = () => {
       {
         page: Number(pageNo),
         pageSize: Number(pageSize),
-        sort: `${sortType}${sortBy}`,
+        sort: getSortBy(columns, sortType as string, sortBy, 'createdAt'),
         filters: {
           search,
           channels: channelsArray,
@@ -153,7 +153,7 @@ const CarterBidderTemplatesList = () => {
       <div className={styles.header_container}>
         <div className={styles.filters_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-creative-templates"
             placeholder="Search for Offsite Templates"
             initialValue={getRegularQuery('search')}
             onSearch={search => {

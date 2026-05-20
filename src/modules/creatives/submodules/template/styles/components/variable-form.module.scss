@@ -1,6 +1,9 @@
 .container {
   background-color: $carter-layout-background;
-  min-height: 100dvh;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
   min-width: 494px;
 
   svg {
@@ -11,7 +14,12 @@
     display: flex;
     flex-direction: column;
     gap: 24px;
-    margin: 24px;
+    border-top: 1px solid $grey-200;
+    background-color: $white-100;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    justify-content: space-between;
     .card {
       border-radius: 6px;
       background-color: $white-100;
@@ -21,10 +29,107 @@
       gap: 24px;
     }
 
+    .placeholder_wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .variable_group_row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .variable_group_segment {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid $grey-300;
+      background: $white-100;
+      cursor: pointer;
+      text-align: center;
+
+      &[data-selected='true'] {
+        border-color: $brand-600;
+        background: $carter-brand-100;
+      }
+    }
+
+    .field_type_grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field_type_button {
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid $grey-300;
+      background: $white-100;
+      cursor: pointer;
+      text-align: left;
+
+      &[data-selected='true'] {
+        border-color: $brand-600;
+        background: $carter-brand-100;
+
+        .field_type_icon {
+          color: $brand-600;
+        }
+      }
+    }
+
+    .field_type_button_inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .field_type_icon {
+      flex-shrink: 0;
+      color: $carter-text-700;
+    }
+
+    .configure_block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mcq_list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mcq_row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .boolean_row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
     .actions_container {
       display: flex;
       gap: 12px;
+      padding: 16px 24px;
       justify-content: flex-end;
+      border-top: 1px solid $grey-300;
+      width: 100%;
     }
   }
 }

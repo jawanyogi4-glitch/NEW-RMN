@@ -1,6 +1,7 @@
 import { Typography, CarterAccordion, carterColors, Chip } from 'shyftlabs-dsl';
 import styles from '../styles/missing-placements-notice.module.scss';
 import { MissingPlacementsNoticeProps } from '../types/creative-studio';
+import { formatPlacementName } from '../../helpers/unified-placement-form-v2.helper';
 
 const MissingPlacementsNotice: React.FC<MissingPlacementsNoticeProps> = ({ groups }) => {
   if (!groups || groups.length === 0) return null;
@@ -37,7 +38,7 @@ const MissingPlacementsNotice: React.FC<MissingPlacementsNoticeProps> = ({ group
             {group.placements.map((p, index) => (
               <Chip
                 key={p.id || `placement-${index}`}
-                label={p.name || 'Unnamed Placement'}
+                label={formatPlacementName(p.name || 'Unnamed Placement')}
                 color={carterColors['white']}
               />
             ))}

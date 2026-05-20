@@ -14,7 +14,7 @@ import { createFilterManager } from '@/common/helpers/filter-helper';
 import {
   AD_PRIORITY_FILTER_OPTIONS,
   AD_TYPE_OPTIONS,
-  BID_TYPE_OPTIONS,
+  GOAL_OPTIONS,
   STATUS_OPTIONS_WITH_LIVE_AND_UNDER_REVIEW,
 } from '@/common/picker-options';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
@@ -52,6 +52,8 @@ const LinkedAdItems: React.FC<LinkedAdItemInterface> = props => {
   }>({ startDate: null, endDate: null });
   const [dateFilterKey, setDateFilterKey] = useState(0);
 
+  const GOAL_PICKER_OPTIONS = [GOAL_OPTIONS.CPC, GOAL_OPTIONS.CPM, GOAL_OPTIONS.FLAT_RATE];
+
   const selectedAdItem = useRef<AdItem>();
   const [isDrawerVisible, setIsDrawerVisible] = useState<boolean>(false);
 
@@ -65,7 +67,7 @@ const LinkedAdItems: React.FC<LinkedAdItemInterface> = props => {
     { key: 'sortType', defaultValue: '+' },
     { key: 'sortBy', defaultValue: 'updatedAt' },
     { key: 'sharedWalletId' },
-    { key: 'bidTypeId' },
+    { key: 'goalTypeId' },
   ] as const);
 
   const {
@@ -92,7 +94,7 @@ const LinkedAdItems: React.FC<LinkedAdItemInterface> = props => {
         sortType,
         sortBy,
         adTypeId: adType,
-        bidTypeId,
+        goalTypeId: goalType,
         sharedWalletId,
       } = payload.filters;
       const startDateFilter = selectedDate.startDate ? selectedDate.startDate : undefined;
@@ -114,7 +116,7 @@ const LinkedAdItems: React.FC<LinkedAdItemInterface> = props => {
                 sharedWalletId,
                 startDateFilter,
                 endDateFilter,
-                bidType: bidTypeId,
+                goalType,
               },
             },
             { silent: true },
@@ -179,7 +181,7 @@ const LinkedAdItems: React.FC<LinkedAdItemInterface> = props => {
       { key: 'priority', mode: 'multiple' },
       { key: 'status', mode: 'single' },
       { key: 'adType', mode: 'single' },
-      { key: 'bidType', mode: 'single' },
+      { key: 'goalType', mode: 'single' },
       { key: 'sharedWallet', mode: 'single' },
     ],
     filters,
@@ -214,7 +216,7 @@ const LinkedAdItems: React.FC<LinkedAdItemInterface> = props => {
       <div className={styles.header_container}>
         <div className={styles.filters_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-linked-ad-items"
             placeholder="Search for Ad items"
             initialValue={filters.search}
             onSearch={search => updateRegularQuery({ search })}
@@ -253,13 +255,13 @@ const LinkedAdItems: React.FC<LinkedAdItemInterface> = props => {
             onChange={value => updateFilterQuery('adType', value)}
           />
           <PriorityFilters
-            key={`bidType-${router.asPath}`}
+            key={`goalType-${router.asPath}`}
             mode="single"
             placeholder="Bidding Strategy"
-            initialValue={getFilterQuery('bidType')}
-            options={BID_TYPE_OPTIONS}
+            initialValue={getFilterQuery('goalType')}
+            options={GOAL_PICKER_OPTIONS}
             isOptionEqualToValue={(opt, value) => opt.value === value?.value}
-            onChange={value => updateFilterQuery('bidType', value)}
+            onChange={value => updateFilterQuery('goalType', value)}
           />
         </div>
 
@@ -295,7 +297,7 @@ const LinkedAdItems: React.FC<LinkedAdItemInterface> = props => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.data?.adItems?.totalCount),
-          sort: [{ id: filters.sortBy ?? 'updatedAt', desc: filters.sortType === '-' }],
+          sort: [{ id: filters.sortBy ?? 'status', desc: filters.sortType === '-' }],
         }}
         onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(

@@ -12,6 +12,7 @@ import { OffsiteStepsConfigInitialValue } from '@/layouts/offsite-form-layout/he
 import { OffsiteFormLayout } from '@/layouts/offsite-form-layout/offsite-form-layout.component';
 import { getSocialCampaignJourneyLabels } from '@/modules/campaign/helpers/campaign-navigation.helper';
 import ROUTES from '@/common/routes';
+import SocialChannelProvider from '@/contexts/social-channels/social-channels.provider';
 import AdItemFormProvider from '../context/ad-item-form.provider';
 import CampaignDetailsProvider, { useCampaignDetails } from '../../contexts/campaign-details.provider';
 import SocialAdItemForm from '../components/ad-item-form.component';
@@ -96,6 +97,13 @@ const EditAdItem: NextPageWithLayout = () => {
     if (adItemInput?.cohorts) {
       updateValues.cohorts = adItemInput.cohorts.map((cohort: any) => Number(cohort.id));
     }
+
+    if (adItemInput.audience) {
+      updateValues.audience = adItemInput.audience;
+    } else {
+      delete updateValues.audience;
+    }
+    delete (updateValues as any).audienceUi;
 
     if (typeof adItemInput?.platforms === 'string' && adItemInput.platforms === 'ALL') {
       updateValues.platforms = null;
@@ -263,6 +271,17 @@ const EditAdItem: NextPageWithLayout = () => {
                     disabled={!canSave}
                     type="submit"
                     onClick={async () => {
+                      if (
+                        Object.keys(formikProps.errors).length > 0 &&
+                        Object.values(formikProps.errors).some(error => error !== undefined)
+                      ) {
+                        showAlert({
+                          title: Object.values(formikProps.errors)
+                            .filter(error => error !== undefined)
+                            .join(', '),
+                          variant: 'danger',
+                        });
+                      }
                       const validationResult = canSaveWithPartialPlacements(
                         formikProps.values as FormValuesWithInventory,
                         progress as FormProgress,
@@ -347,9 +366,11 @@ const EditAdItem: NextPageWithLayout = () => {
 
 EditAdItem.getLayout = page => (
   <DataLayout title="Edit Unified Ad Item">
-    <CampaignDetailsProvider>
-      <AdItemDetailsProvider>{page}</AdItemDetailsProvider>
-    </CampaignDetailsProvider>
+    <SocialChannelProvider>
+      <CampaignDetailsProvider>
+        <AdItemDetailsProvider>{page}</AdItemDetailsProvider>
+      </CampaignDetailsProvider>
+    </SocialChannelProvider>
   </DataLayout>
 );
 

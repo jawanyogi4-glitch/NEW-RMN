@@ -1,4 +1,4 @@
-import { Chip, ColumnDef, createColumnHelper, Tooltip } from 'shyftlabs-dsl';
+import { carterColors, Chip, ColumnDef, createColumnHelper, Tooltip } from 'shyftlabs-dsl';
 import { UnifiedCreative } from 'types';
 import { LabelToolTip } from '@/components/tooltip';
 import MoreMenu from '@/components/menu/menu.component';
@@ -32,6 +32,9 @@ export const getLinkedSocialCreativeColumns = (options: TLinkedSocialCreativeCol
           onClick={() => onViewDetailsClick(row.original)}
           label={row.original.name as string}
           trimLength={20}
+          buttonProps={{
+            style: { color: carterColors['links-blue'], textDecorationLine: 'underline' },
+          }}
         />
       ),
     }),

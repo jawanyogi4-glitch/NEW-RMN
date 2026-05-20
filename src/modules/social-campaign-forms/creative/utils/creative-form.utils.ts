@@ -73,17 +73,20 @@ export const useCreativeFormConfig = ({
     return getCreativeFieldConfig(values?.adType);
   }, [values?.adType]);
 
-  // Ad type options
+  // Ad type options — when the ad item has explicit ad types, only those appear in Creative (not the full list with disabled rows).
   const adTypeOptions = useMemo(() => {
-    const allAdTypes = getUnifiedFieldsAndValues(campaignConfig, 'ad_type').map((item: any) => ({
-      label: item.label,
-      value: item.value.toUpperCase(),
-    }));
-    if (Number(adItem?.adTypes.length) > 0) {
-      return allAdTypes.map((item: any) => ({
-        ...item,
-        disabled: !adItem?.adTypes.includes(item.value),
-      }));
+    const allAdTypes = getUnifiedFieldsAndValues(campaignConfig, 'ad_type')
+      .map((item: any) => ({
+        label: item.label,
+        value: item.value.toUpperCase(),
+      }))
+      .filter((item: any) => item.value !== 'CAROUSEL');
+    const selectedOnAdItem = adItem?.adTypes;
+    if (Number(selectedOnAdItem?.length) > 0) {
+      const allowed = new Set(
+        (selectedOnAdItem as string[]).map((t: string) => String(t).toUpperCase()),
+      );
+      return allAdTypes.filter((item: any) => allowed.has(item.value));
     }
     return allAdTypes;
   }, [adItem, campaignConfig]);

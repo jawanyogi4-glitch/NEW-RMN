@@ -10,6 +10,7 @@ interface ChannelsSectionProps {
   selectedChannels: Array<string>;
   onChannelToggle: (channelId: string) => void;
   isLoading?: boolean;
+  channelsError?: string;
 }
 
 export const ChannelsSection: React.FC<ChannelsSectionProps> = ({
@@ -17,6 +18,7 @@ export const ChannelsSection: React.FC<ChannelsSectionProps> = ({
   selectedChannels = [],
   onChannelToggle,
   isLoading = false,
+  channelsError,
 }) => {
   return (
     <section className={styles.section}>
@@ -67,6 +69,11 @@ export const ChannelsSection: React.FC<ChannelsSectionProps> = ({
           })
         )}
       </div>
+      {channelsError && (
+        <div className={styles.channels_error}>
+          <Typography color={carterColors['red-700']}>{channelsError}</Typography>
+        </div>
+      )}
     </section>
   );
 };

@@ -12,6 +12,7 @@ import { transactionColumns } from '@/modules/wallet/helpers/transaction-column.
 import UsersDropdown from '@/components/dropdowns/user-dropdown.component';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
+import { getSortBy } from '@/common/data-table.helper';
 import styles from './wallet-tabs.module.scss';
 
 interface TransactionProps {
@@ -58,7 +59,7 @@ const WalletTransaction = ({ walletInfo }: TransactionProps) => {
         {
           page: Number(pageNo),
           pageSize: Number(pageSize),
-          sort: `${sortType}${sortBy}`,
+          sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
           filters: {
             userId: userId === 'all' ? undefined : userId,
             walletId: walletInfo.id,

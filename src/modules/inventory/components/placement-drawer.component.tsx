@@ -68,7 +68,14 @@ const PlacementDrawer: React.FC<IPlacementDrawerProps> = props => {
   const handleFormSubmit = async () => {
     try {
       if (user) {
-        const response = await placementService.createPlacement(addPlacementForm);
+        const response = await placementService.createPlacement({
+          placement: {
+            name: addPlacementForm.name,
+            platformId: addPlacementForm.platformId,
+            slotType: addPlacementForm.slotType,
+            adSlotIds: [],
+          },
+        });
         if (response) {
           showAlert('Placement Created Successfully', AlertVariant.SUCCESS);
         }

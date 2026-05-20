@@ -297,7 +297,7 @@ const CampaignList: React.FC = () => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.totalCount),
-          sort: [{ id: filters.sortBy ?? 'name', desc: filters.sortType === '-' }],
+          sort: [{ id: filters.sortBy ?? 'status', desc: filters.sortType === '-' }],
         }}
         onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(

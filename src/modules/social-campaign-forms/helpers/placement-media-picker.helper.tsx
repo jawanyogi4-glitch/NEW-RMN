@@ -174,3 +174,46 @@ interface ImageValidators {
   adSize?: string;
   aspectRatio?: string;
 }
+
+/**
+ * Reads width/height from the local file. Prefer over probing the post-upload CDN URL, which can fail
+ * for some PNGs/signed URLs (CORS, decode, or Image onerror).
+ */
+export async function readImageDimensionsFromFile(
+  file: File,
+): Promise<{ width: number; height: number } | null> {
+  if (!file.type.startsWith('image/')) {
+    return null;
+  }
+  try {
+    if (typeof createImageBitmap === 'function') {
+      const bitmap = await createImageBitmap(file);
+      const w = bitmap.width;
+      const h = bitmap.height;
+      bitmap.close();
+      if (w > 0 && h > 0) {
+        return { width: w, height: h };
+      }
+    }
+  } catch {
+    // fall through
+  }
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error('load'));
+      img.src = objectUrl;
+    });
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    URL.revokeObjectURL(objectUrl);
+    if (w > 0 && h > 0) {
+      return { width: w, height: h };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}

@@ -42,3 +42,21 @@
     gap: 16px;
   }
 }
+
+.targeting_name_container {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  .sparkle_container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 4px;
+    background-color: $carter-grey-200;
+    &:hover {
+      cursor: pointer;
+    }
+  }
+}

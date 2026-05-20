@@ -75,10 +75,12 @@ export const OffsiteCampaignPerformanceChannelComponent = ({
 
   const channelOptions = useMemo(
     () =>
-      socialChannels?.map(adAccount => ({
-        label: adAccount?.channelName ?? '',
-        value: adAccount?.channelCode,
-      })) || [],
+      Array.isArray(socialChannels)
+        ? socialChannels.map(adAccount => ({
+            label: adAccount?.channelName ?? '',
+            value: adAccount?.channelCode,
+          }))
+        : [],
     [socialChannels],
   );
 

@@ -52,6 +52,10 @@ deployment:
         value: "{{ gitlab.env.NEXT_PUBLIC_FAVICON_URL }}"
       - name: NEXT_PUBLIC_CARTER_AI_API_KEY
         value: "{{ gitlab.env.NEXT_PUBLIC_CARTER_AI_API_KEY }}"
+      - name: NAVIOS_CHAT_BASE_URL
+        value: "{{ gitlab.env.NAVIOS_CHAT_BASE_URL }}"
+      - name: NAVIOS_CHAT_AGENT_ID
+        value: "{{ gitlab.env.NAVIOS_CHAT_AGENT_ID }}"
 
   startupProbe:
     enabled: false
@@ -94,6 +98,7 @@ secret:
     AWS_APP_CONFIG_APPLICATION_ID: "{{ aws.secret.terraform.appconfig.ad_platform_dashboard.application.id }}"
     AWS_APP_CONFIG_ENVIRONMENT_ID: "{{ aws.secret.terraform.appconfig.ad_platform_dashboard.environment.environment_id }}"
     AWS_APP_CONFIG_CONFIGURATION: "{{ aws.secret.terraform.appconfig.ad_platform_dashboard.configuration.configuration_profile_id }}"
+    NAVIOS_USER_API_KEY: "{{ aws.secret.others.applications.ad_platform_dashboard.navios.user_api_key }}"
 
 job:
   enabled: false

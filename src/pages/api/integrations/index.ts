@@ -4,6 +4,7 @@ import { setCookie } from 'cookies-next';
 import logger from '@/common/logger';
 import { getAppBaseUrl } from '@/common/helpers';
 import { ACCESS_TOKEN_COOKIE } from '@/common/constants';
+import { parseOAuthCallbackState } from '@/pages/api/lib/parse-oauth-callback-state';
 
 const OAUTH2_CALLBACK_MUTATION = `
   mutation oAuth2Callback($oAuthData: OAuthCallbackInput!) {
@@ -17,11 +18,12 @@ const OAUTH2_CALLBACK_MUTATION = `
 const GRAPHQL_ENDPOINT = `${process.env.NEXT_PUBLIC_API_BASE_URL}/graphql`;
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { code, state, seatId } = req.query;
+  const { code, state, seatId: seatIdQuery } = req.query;
 
   const baseRedirectURL = getAppBaseUrl() + '/integrations';
 
-  if (!code || !state) {
+  const statePayload = parseOAuthCallbackState(state);
+  if (!code || !statePayload.oauthState) {
     logger.error(`Missing OAuth parameters: code=${code}, state=${state}`);
     res.redirect(`${baseRedirectURL}`);
     return;
@@ -32,13 +34,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       'Content-Type': 'application/json',
     };
 
-    const token = req.cookies[ACCESS_TOKEN_COOKIE] || (state as string);
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+    const bearerToken =
+      req.cookies[ACCESS_TOKEN_COOKIE] || statePayload.embeddedSessionToken;
+    if (bearerToken) {
+      headers['Authorization'] = `Bearer ${bearerToken}`;
     }
 
     headers['X-OAuth-Callback'] = 'true';
     headers['X-Service-Type'] = 'oauth-callback';
+
+    const resolvedSeatId = statePayload.embeddedSeatId ?? (seatIdQuery as string | undefined);
 
     const response = await axios({
       method: 'POST',
@@ -49,9 +54,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         variables: {
           oAuthData: {
             dspName: 'SNAPCHAT',
-            state: state as string,
+            state: statePayload.oauthState,
             token: code as string,
-            ...(seatId && { seatId: seatId as string }),
+            ...(resolvedSeatId && { seatId: resolvedSeatId }),
           },
         },
       },
@@ -60,8 +65,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
 
     // Set the access token cookie before redirecting to maintain authentication
-    if (token) {
-      setCookie(ACCESS_TOKEN_COOKIE, token, { req, res, httpOnly: true });
+    if (bearerToken) {
+      setCookie(ACCESS_TOKEN_COOKIE, bearerToken, { req, res, httpOnly: true });
     }
 
     if (!response.data?.data?.oAuth2Callback?.success) {
@@ -73,7 +78,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return;
   } catch (error) {
     res.redirect(`${baseRedirectURL}`);
-    logger.error(`OAuth callback processing failed', ${error}`);
+    logger.error(`OAuth callback processing failed`, error);
     return;
   }
 }

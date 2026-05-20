@@ -1,37 +1,49 @@
 .media_container {
   display: flex;
+  flex-direction: column;
   background: linear-gradient(49deg, rgba(255, 194, 133, 0.08) 0%, rgba(98, 122, 228, 0.08) 76.41%), #fbfbfb;
   padding: 24px;
-  gap: 16px;
   overflow-y: auto;
   flex: 1;
   margin-top: 60px; // Add margin to account for fixed header
+  min-width: 0;
+
   .content_container {
     // background-color: $carter-brand-100;
 
-    height: 100%;
-    display: flex;
+    min-width: 0;
     flex: 1;
+    display: flex;
     flex-direction: column;
     gap: 16px;
     .description_container {
       padding: 16px;
       border-radius: 6px;
       display: flex;
-      justify-content: space-between;
+      gap: 16px;
+      justify-content: flex-start;
       background-color: $carter-yellow-200;
+      align-items: center;
+      .info_icon {
+        width: 24px;
+        height: 24px;
+        fill: $carter-yellow-700;
+        color: $carter-yellow-200;
+        cursor: pointer;
+      }
       .close_icon {
         cursor: pointer;
       }
     }
 
     .budget_container {
-      padding: 24px;
-      border-radius: 6px;
-      background-color: $white-100;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      align-items: center;
+      align-self: stretch;
+      border-radius: 8px;
+      background: $carter-grey-100;
+      @include boxShadow;
       .budget_constraint_note {
         display: flex;
         align-items: flex-start;
@@ -43,31 +55,18 @@
       }
       .budget_header {
         display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 8px;
+        padding: 16px 24px;
+        align-items: center;
+        gap: 6px;
+        align-self: stretch;
         .budget_header_text {
           display: flex;
           flex-direction: column;
-          gap: 8px;
+          align-items: flex-start;
+          gap: 6px;
+          flex: 1 0 0;
         }
       }
-    }
-  }
-  .activity_logs {
-    flex: 1;
-    overflow-y: auto;
-    min-width: 300px;
-    border-radius: 6px;
-    container-type: size;
-    max-height: 80vh;
-
-    @container (height > 600px) {
-      max-height: calc(100vh - 150px);
-    }
-
-    @container (height <= 600px) {
-      max-height: calc(100vh - 120px);
     }
   }
 }
@@ -148,13 +147,111 @@
 .details_container {
   background-color: $white-100;
   padding-bottom: 24px;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
   .summary_head {
     padding-top: 16px;
     padding-left: 24px;
   }
   .ad_summary_head {
-    padding-left: 24px;
-    padding-bottom: 16px;
+    padding: 0px 16px 16px 16px;
+    background-color: $carter-grey-200;
+    border: 1px solid $carter-grey-200;
+  }
+  .campaign_accordion_wrapper {
+    // margin: 0px 24px 16px 24px;
+    border-radius: 6px;
+    background: $white-100;
+    box-shadow:
+      0px 4px 8px 3px rgba(0, 0, 0, 0.02),
+      0px 1px 3px 0px rgba(0, 0, 0, 0.02);
+
+    // Default border-left color for closed accordions
+    border-left: 4px solid $carter-brand-200;
+
+    // Dynamic border-left color based on data-open attribute
+    &[data-open='true'] {
+      border-left: 4px solid $carter-brand-400;
+    }
+
+    &[data-open='false'] {
+      border-left: 4px solid $carter-brand-200;
+    }
+
+    // Move the accordion icon to the left side
+    :global(.MuiAccordionSummary-root) {
+      flex-direction: row-reverse;
+
+      :global(.MuiAccordionSummary-expandIconWrapper) {
+        margin-right: 12px;
+        margin-left: 0;
+      }
+
+      :global(.MuiAccordionSummary-content) {
+        margin-left: 0;
+        min-width: 0;
+        overflow: hidden;
+      }
+    }
+  }
+
+  .campaign_accordion_title {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    align-items: center;
+    min-width: 0;
+    gap: 16px;
+  }
+
+  .campaign_title_left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .campaign_name_header {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: $carter-text-900;
+    display: block;
+    min-width: 0;
+  }
+
+  .ad_item_name_text {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: $carter-text-900;
+    display: block;
+    min-width: 0;
+  }
+
+  .campaign_title_right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .campaign_title_metrics {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .campaign_metric_item {
+    display: flex;
+    gap: 8px;
+    flex-direction: column;
+    align-items: flex-end;
   }
   .dsp_details {
     padding: 24px;
@@ -169,25 +266,184 @@
     flex-direction: column;
     scroll-behavior: smooth;
     .ad_item_details {
-      padding: 16px;
+      // padding: 16px;
       border-radius: 6px;
-      margin: 0px 24px;
+      // margin: 0px 24px;
       display: flex;
       flex-direction: column;
       gap: 24px;
       background: $white-100;
-      box-shadow: 0px 4px 8px 3px rgba(0, 0, 0, 0.02), 0px 1px 3px 0px rgba(0, 0, 0, 0.02);
+      box-shadow:
+        0px 4px 8px 3px rgba(0, 0, 0, 0.02),
+        0px 1px 3px 0px rgba(0, 0, 0, 0.02);
 
       // Default border-left color for closed accordions
       border-left: 4px solid $carter-brand-200;
 
       // Dynamic border-left color based on data-open attribute
       &[data-open='true'] {
-        border-left: 4px solid $carter-brand-600;
+        border-left: 4px solid $carter-brand-400;
       }
 
       &[data-open='false'] {
         border-left: 4px solid $carter-brand-200;
+      }
+
+      // Move the accordion icon to the left side
+      :global(.MuiAccordionSummary-root) {
+        flex-direction: row-reverse;
+        border-bottom: 1px solid $carter-grey-200;
+
+        :global(.MuiAccordionSummary-expandIconWrapper) {
+          margin-right: 12px;
+          margin-left: 0;
+        }
+
+        :global(.MuiAccordionSummary-content) {
+          margin-left: 0;
+          min-width: 0;
+          overflow: hidden;
+        }
+      }
+
+      .ad_item_accordion_title {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        gap: 32px;
+        min-width: 0;
+      }
+
+      .ad_item_accordion_title_name {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .ad_item_accordion_title_dates {
+        // flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex-wrap: wrap;
+      }
+
+      .ad_item_accordion_title_badges {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .ad_item_content_wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        background-color: $carter-grey-100;
+      }
+
+      .ad_item_bid_targeting_row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        min-width: 0;
+        border-radius: 6px;
+        border: 1px solid $carter-grey-200;
+      }
+
+      .ad_item_creatives_wrapper {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid $carter-grey-200;
+        border-radius: 6px;
+      }
+
+      .ad_item_section {
+        flex: 1;
+        background-color: $white-100;
+        // border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+        &[data-section='bid-budget'] {
+          border-right: 1px solid $carter-grey-200;
+        }
+      }
+
+      .ad_item_bid_targeting_row .ad_item_section {
+        min-width: 0;
+      }
+
+      .ad_item_section_header {
+        background-color: $carter-grey-200;
+        padding: 10px 16px;
+        flex-shrink: 0;
+      }
+
+      .ad_item_section_body {
+        padding: 12px 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .ad_item_creatives_wrapper .ad_item_section {
+        gap: 16px;
+        overflow: visible;
+      }
+
+      .section_fields {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px 24px;
+      }
+
+      .creatives_list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .creative_card {
+        border: 1px solid $carter-grey-200;
+        border-radius: 6px;
+        padding: 12px;
+        background-color: $white-100;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0px 16px;
+      }
+
+      .creative_card_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 8px;
+        border-bottom: 1px solid $carter-grey-200;
+      }
+
+      .creative_card_fields {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px 16px;
+      }
+
+      .creative_header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+        padding: 12px 16px;
+        background-color: $carter-grey-200;
       }
 
       .general_details {
@@ -309,6 +565,8 @@
               border-radius: 4px;
               background-color: transparent;
               transition: background-color 0.2s ease;
+              text-align: left;
+              width: fit-content;
 
               &:hover {
                 background-color: $carter-grey-100;
@@ -393,6 +651,28 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
+}
+
+.field_value_cell {
+  min-width: 0;
+}
+
+.field_value_rich {
+  min-width: 0;
+}
+
+.campaign_id_shrink {
+  flex-shrink: 0;
+}
+
+.field_value_text {
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  color: $carter-text-900;
+  display: block;
+  min-width: 0;
 }
 
 .field_item_horizontal {
@@ -416,6 +696,8 @@
   display: flex;
   gap: 16px;
   flex-direction: column;
+  min-width: 0;
+  width: 100%;
   .budget_section_header {
     display: flex;
     padding: 16px 24px;
@@ -430,21 +712,8 @@
 }
 
 .upper_details {
-  display: flex;
-  gap: 16px;
-  // background-color: $white-100;
+  width: 100%;
   border-radius: 6px;
-  .horizontal_row {
-    display: flex;
-    flex: 2;
-    flex-direction: column;
-    gap: 16px;
-    border-bottom: 1px solid $carter-grey-200;
-
-    &:last-child {
-      border-bottom: none;
-    }
-  }
 }
 
 .field_value {
@@ -466,5 +735,38 @@
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
+  }
+}
+
+/** Hierarchy label in media plan accordion headers (Campaign / Ad Item / Creative). */
+.level_chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background-color: $carter-brand-600;
+  color: $white-100;
+  font-family: Inter, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.row_wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  .url_wrapper {
+    word-break: break-all;
+    color: $carter-brand-600;
+    width: fit-content;
+  }
+  svg {
+    cursor: pointer;
+    width: 14px;
+    height: 14px;
   }
 }

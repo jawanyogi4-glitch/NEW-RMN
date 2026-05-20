@@ -8,7 +8,6 @@ import ReportService from '@/services/reports/reports.service';
 import DateTimeParser from '@/lib/date-time-parser';
 import useAccount from '@/contexts/account/account-data.hook';
 import { triggerDownloadByURL } from '@/common/helpers';
-import useUser from '@/contexts/user-data/user-data.hook';
 import { useAdItemDetailsView } from '../../context/ad-item-details-view.context';
 import styles from './ad-item-targeting-performance-v2.module.scss';
 import AdItemKeyword from './ad-item-keyword/ad-item-keyword.component';
@@ -17,7 +16,6 @@ import AdItemAdTagPerformance from './ad-item-ad-tag/ad-item-ad-tag-performance.
 
 const AdItemTargetingPerformanceV2 = () => {
   const { targetingPerfNote } = useConfigs();
-  const { isPublisher } = useUser();
   const { timeZone } = useAccount();
   const { adItem } = useAdItemDetailsView();
 
@@ -58,7 +56,7 @@ const AdItemTargetingPerformanceV2 = () => {
       },
     });
     if (response?.createAdItemTargetingPerformanceReport?.url) {
-      triggerDownloadByURL(response.createAdItemTargetingPerformanceReport.url);
+      await triggerDownloadByURL(response.createAdItemTargetingPerformanceReport.url);
     }
   };
 
@@ -68,17 +66,15 @@ const AdItemTargetingPerformanceV2 = () => {
         <Typography variant="h3-semibold" color={carterColors['text-900']}>
           Targeting Performance
         </Typography>
-        {isPublisher && (
-          <Button
-            label="Download Report"
-            icon={<DownloadIcon />}
-            onClick={handleDownloadReport}
-            iconPosition="left"
-            variant="secondary"
-            size="small"
-            disabled={startDate.isAfter(today)}
-          />
-        )}
+        <Button
+          label="Download Report"
+          icon={<DownloadIcon />}
+          onClick={handleDownloadReport}
+          iconPosition="left"
+          variant="secondary"
+          size="small"
+          disabled={startDate.isAfter(today)}
+        />
       </div>
       {!!targetingPerfNote && (
         <div className={styles.performance_note}>

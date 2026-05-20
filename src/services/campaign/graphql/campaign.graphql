@@ -106,11 +106,16 @@ query CampaignById($id: ID!) {
         id
         name
         status
+        adType
         advertiserId
         advertiserName
         totalBudget
         adSpent
         initialBudget
+        adSize
+        adType
+        pageType
+        platformIds
       }
     }
   }

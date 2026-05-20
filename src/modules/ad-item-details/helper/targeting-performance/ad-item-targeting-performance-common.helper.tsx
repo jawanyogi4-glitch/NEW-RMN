@@ -1,7 +1,16 @@
-import { ColumnDef, createColumnHelper, StatusChip, Typography } from 'shyftlabs-dsl';
-import { AdItemTargetingPerformance, AdItemTargetingPerformanceByIdQuery, Maybe, PerformanceMatchingType } from 'types';
+import { carterColors, ColumnDef, createColumnHelper, StatusChip, Tooltip, Typography } from 'shyftlabs-dsl';
+import {
+  AdItemTargetingPerformance,
+  AdItemTargetingPerformanceByIdQuery,
+  Maybe,
+  PerformanceMatchingType,
+  TargetingSourceType,
+} from 'types';
+import { Sparkles } from '@/lib/icons';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
+import { AI_TOOLTIP_TITLE } from '@/common/constants';
+import styles from '../../component/ad-item-targeting-performance-v2/ad-item-targeting-performance-v2.module.scss';
 
 export const getAdItemTargetingPerformanceCommonColumns = () => {
   const columnHelper = createColumnHelper<AdItemTargetingPerformance>();
@@ -79,13 +88,46 @@ export const getAdItemTargetingPerformanceCommonColumns = () => {
   return columns;
 };
 
+const TitleWithSparkle: React.FC<{ name?: Maybe<Array<string>>; isGenerated?: boolean; toolTipTitle?: string }> = ({
+  name = [],
+  isGenerated,
+  toolTipTitle = 'System Generated',
+}) => {
+  return (
+    <div className={styles.targeting_name_container}>
+      <TableMoreItem options={(name ?? []).map(item => ({ label: item }))} />
+      {isGenerated && (
+        <Tooltip
+          title={
+            <>
+              <Sparkles size={16} strokeWidth={2} color={carterColors['green-500']} aria-hidden />
+              <Typography>{toolTipTitle}</Typography>
+            </>
+          }
+          variant="system"
+        >
+          <div className={styles.sparkle_container}>
+            <Sparkles size={14} color={carterColors['green-500']} />
+          </div>
+        </Tooltip>
+      )}
+    </div>
+  );
+};
+
 export const getAdItemTargetingPerformanceKeywordColumns = () => {
   const columnHelper = createColumnHelper<AdItemTargetingPerformance>();
   const columns: ColumnDef<AdItemTargetingPerformance, any>[] = getAdItemTargetingPerformanceCommonColumns();
   columns.unshift(
     columnHelper.accessor('name', {
       header: 'Keyword Name',
-      cell: ({ row: { original } }) => <TableMoreItem options={(original.name ?? []).map(item => ({ label: item }))} />,
+      cell: ({ row: { original } }) => (
+        <TitleWithSparkle
+          name={original.name}
+          isGenerated={original.targetingSourceType === TargetingSourceType.Auto}
+          toolTipTitle={AI_TOOLTIP_TITLE.KEYWORD}
+        />
+      ),
     }),
   );
   return columns;
@@ -97,7 +139,13 @@ export const getAdItemTargetingPerformanceCategoryColumns = () => {
   columns.unshift(
     columnHelper.accessor('name', {
       header: 'Category Name',
-      cell: ({ row: { original } }) => <TableMoreItem options={(original.name ?? []).map(item => ({ label: item }))} />,
+      cell: ({ row: { original } }) => (
+        <TitleWithSparkle
+          name={original.name}
+          isGenerated={original.targetingSourceType === TargetingSourceType.Auto}
+          toolTipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
+        />
+      ),
     }),
   );
   return columns;

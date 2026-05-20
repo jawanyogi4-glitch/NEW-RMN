@@ -1,12 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Button, CarterTabs, CarterTabType } from 'shyftlabs-dsl';
 import { useRouter } from 'next/router';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import { PlusIcon } from '@/lib/icons';
 import { NextPageWithLayout } from '@/types/common';
 import CampaignWarningProvider from '@/contexts/campaign-warning/campaign-warning.provider';
-import useAccount from '@/contexts/account/account-data.hook';
-import DateService from '@/services/date-service/date.service';
 import PageHeader from '@/components/page-header/page-header.component';
 import ROUTES from '@/common/routes';
 import useTabChangeHelper from '@/common/hooks/tab-change.hook';
@@ -20,20 +18,9 @@ import SocialCampaignOverview from '../components/social-campaign-performance.co
 import ArchivedSocialCampaigns from '../components/archived-social-campaigns.component';
 
 const Campaign: NextPageWithLayout = () => {
-  const { timeZone } = useAccount();
   const router = useRouter();
   const { hasFullAccess } = useSocialCampaignPermission();
-  const { currentTab } = useTabChangeHelper();
-
-  const handleCustomTabChange = (tab: string) => {
-    router.push({
-      pathname: router.asPath.split('?')[0],
-      query: { ...router.query, tab, pageNo: 1 },
-    });
-  };
-  const dateService = useMemo(() => new DateService(), []);
-  const defaultLast7Days = dateService.getDateRange('last_7_days', timeZone);
-  const [performanceDates, setPerformanceDates] = useState(defaultLast7Days);
+  const { currentTab, handleTabChange } = useTabChangeHelper();
 
   const { seats, activeSeats } = useSocialChannels();
 
@@ -113,13 +100,8 @@ const Campaign: NextPageWithLayout = () => {
         }
       />
       <div className={styles.body_container}>
-        <SocialCampaignOverview
-          title="Overall Performance"
-          dates={performanceDates}
-          channelCode={selectedChannelCode}
-          onDateChange={setPerformanceDates}
-        />
-        <CarterTabs tabs={tabs} noPadding variant="pill" onChange={handleCustomTabChange} activeTab={currentTab} />
+        <SocialCampaignOverview channelCode={selectedChannelCode} />
+        <CarterTabs tabs={tabs} noPadding variant="pill" onChange={handleTabChange} activeTab={currentTab} />
       </div>
     </div>
   );

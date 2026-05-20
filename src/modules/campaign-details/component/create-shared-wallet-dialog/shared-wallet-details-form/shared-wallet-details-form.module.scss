@@ -1,98 +1,92 @@
 .container {
   display: flex;
   flex-direction: column;
-  height: 400px;
-  overflow-y: auto;
 
-  /* Custom scrollbar styling */
-  &::-webkit-scrollbar {
-    width: 6px;
+  .content {
+    background-color: $carter-grey-200;
+    height: 552px;
+    overflow-y: auto;
+    @include themeScrollbar();
+
+    .wallets_container {
+      display: flex;
+      flex-direction: column;
+
+      .empty_state {
+        padding: 16px 24px;
+        background-color: $carter-grey-100;
+      }
+
+      .wallet_section {
+        display: flex;
+        flex-direction: column;
+
+        .wallet_header {
+          background-color: $carter-grey-200;
+          border-bottom: 1px solid $carter-grey-300;
+          padding: 16px 24px;
+        }
+
+        .wallet_form_section {
+          background-color: $carter-grey-100;
+          border-bottom: 1px solid $carter-grey-600;
+          padding: 16px 24px 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+
+          .form_row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 16px 24px;
+
+            .form_field {
+              width: 397px;
+              max-width: 100%;
+            }
+          }
+
+          .ad_items_field {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 200px;
+
+            .selection_meta {
+              display: flex;
+              align-items: center;
+              gap: 12px;
+              min-height: 24px;
+
+              .meta_dot {
+                width: 4px;
+                height: 4px;
+                border-radius: 50%;
+                background-color: $carter-grey-900;
+                flex-shrink: 0;
+              }
+            }
+
+            .chip_list {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              min-height: 32px;
+            }
+          }
+        }
+      }
+    }
   }
 
-  &::-webkit-scrollbar-track {
-    background: transparent;
+  .footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 24px;
+    border-top: 1px solid $carter-grey-300;
+    gap: 16px;
+    background-color: $carter-grey-100;
   }
-
-  &::-webkit-scrollbar-thumb {
-    background: $carter-grey-600;
-    border-radius: 35px;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: $carter-grey-700;
-  }
-}
-
-.wallets_container {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.wallet_section {
-  display: flex;
-  flex-direction: column;
-}
-
-.wallet_header {
-  background-color: $carter-grey-200;
-  padding: 4px 8px;
-  margin: 0 24px;
-  border-radius: 4px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-}
-
-.wallet_form_section {
-  padding: 16px 24px 24px;
-  background-color: white;
-}
-
-.form_group {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.input_group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.input_label {
-  height: 24px;
-  display: flex;
-  align-items: center;
-}
-
-.text_input {
-  height: 40px;
-  border: 1px solid $carter-grey-300;
-  border-radius: 5px;
-  padding: 10px;
-  background-color: white;
-
-  &::placeholder {
-    color: $carter-text-500;
-  }
-
-  &:focus {
-    border-color: $carter-brand-600;
-    outline: none;
-  }
-}
-
-.chips_container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-height: 32px;
-}
-
-.chip_list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }

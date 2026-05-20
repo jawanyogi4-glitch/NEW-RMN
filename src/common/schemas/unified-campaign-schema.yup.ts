@@ -30,34 +30,32 @@ export const unifiedCampaignSchema = yup.object().shape({
   totalBudget: yup
     .number()
     .typeError(MESSAGE.BUDGET.VALID)
-    .min(0, 'Budget must be greater than or equal to 0')
+    .required(MESSAGE.BUDGET.REQUIRED)
+    .positive(MESSAGE.BUDGET.POSITIVE)
     .test('decimal-places', MESSAGE.BUDGET.DECIMAL_PLACES, function (value) {
       if (value === null || value === undefined) return true;
       const decimalString = value.toString();
       const decimalPart = decimalString.split('.')[1];
       return !decimalPart || decimalPart.length <= 2;
-    })
-    .nullable(),
+    }),
   startDate: yup
-    .string()
+    .mixed()
+    .nullable()
+    .test('start-date-required', MESSAGE.START_DATE.REQUIRED, function (value) {
+      return value !== null && value !== undefined && value !== '';
+    })
     .test('start-date-past', MESSAGE.START_DATE.PAST, function (value) {
       const { id } = this.parent;
       if (id || !value) {
         return true;
       }
       return DateTimeParser().subtract(1, 'minutes').isBefore(DateTimeParser(value));
-    })
-    .test('required-with-end-date', 'Start date is required when end date is provided', function (startDate) {
-      const { endDate } = this.parent;
-      if (endDate && !startDate) return false;
-      return true;
     }),
   endDate: yup
-    .string()
-    .test('required-with-start-date', 'End date is required when start date is provided', function (endDate) {
-      const { startDate } = this.parent;
-      if (startDate && !endDate) return false;
-      return true;
+    .mixed()
+    .nullable()
+    .test('end-date-required', MESSAGE.END_DATE.REQUIRED, function (value) {
+      return value !== null && value !== undefined && value !== '';
     })
     .test('future-end-date', MESSAGE.END_DATE.FUTURE, function (value) {
       if (!value) return true;
@@ -87,27 +85,25 @@ export const unifiedCampaignEditSchema = yup.object().shape({
   totalBudget: yup
     .number()
     .typeError(MESSAGE.BUDGET.VALID)
-    .min(0, 'Budget must be greater than or equal to 0')
+    .required(MESSAGE.BUDGET.REQUIRED)
+    .positive(MESSAGE.BUDGET.POSITIVE)
     .test('decimal-places', MESSAGE.BUDGET.DECIMAL_PLACES, function (value) {
       if (value === null || value === undefined) return true;
       const decimalString = value.toString();
       const decimalPart = decimalString.split('.')[1];
       return !decimalPart || decimalPart.length <= 2;
-    })
-    .nullable(),
+    }),
   startDate: yup
-    .string()
-    .test('required-with-end-date', 'Start date is required when end date is provided', function (startDate) {
-      const { endDate } = this.parent;
-      if (endDate && !startDate) return false;
-      return true;
+    .mixed()
+    .nullable()
+    .test('start-date-required', MESSAGE.START_DATE.REQUIRED, function (value) {
+      return value !== null && value !== undefined && value !== '';
     }),
   endDate: yup
-    .string()
-    .test('required-with-start-date', 'End date is required when start date is provided', function (endDate) {
-      const { startDate } = this.parent;
-      if (startDate && !endDate) return false;
-      return true;
+    .mixed()
+    .nullable()
+    .test('end-date-required', MESSAGE.END_DATE.REQUIRED, function (value) {
+      return value !== null && value !== undefined && value !== '';
     })
     .test('end-date-check', MESSAGE.END_DATE.START_DATE, function (endDate) {
       const { startDate } = this.parent;

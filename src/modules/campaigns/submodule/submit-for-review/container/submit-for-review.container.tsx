@@ -76,6 +76,7 @@ const SubmitForReview: React.FC<TSubmitForReview> = props => {
               <EntityRowSelector
                 entity={item?.name as string}
                 disabled={!common.isSelectable(item.status)}
+                status={{ status: item.status }}
                 isActive={adItem.isExpanded(item)}
                 checked={adItem.isChecked(item)}
                 onExpandClick={() => adItem.handleExpand(item)}
@@ -109,6 +110,7 @@ const SubmitForReview: React.FC<TSubmitForReview> = props => {
               <EntityRowSelector
                 entity={item?.name as string}
                 disabled={!common.isSelectable(item.status)}
+                status={{ status: item.status }}
                 checked={creative.isChecked(item)}
                 onCheckChange={() => creative.handleCheck(item)}
               />

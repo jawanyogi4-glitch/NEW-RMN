@@ -177,7 +177,7 @@ const LinkedCreatives: React.FC<LinkedCreativeInterface> = props => {
       <div className={styles.header_container}>
         <div className={styles.filters_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-linked-creatives"
             placeholder="Search for Creatives"
             onSearch={search => updateRegularQuery({ search })}
           />
@@ -230,7 +230,7 @@ const LinkedCreatives: React.FC<LinkedCreativeInterface> = props => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.totalCount),
-          sort: [{ id: filters.sortBy ?? 'updatedAt', desc: filters.sortType === '-' }],
+          sort: [{ id: filters.sortBy ?? 'status', desc: filters.sortType === '-' }],
         }}
         onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(

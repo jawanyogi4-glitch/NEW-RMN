@@ -1,11 +1,50 @@
-query GetIabVariables {
-  getIabVariables {
+query GetOffsiteVariables($category: IabVariableCategory, $search: String) {
+  getOffsiteVariables(category: $category, search: $search) {
     id
+    category
+    name
+    placeholder
+    assetType
+    isRequired
+  }
+}
+
+mutation CreateOffsiteVariable($input: CreateOffsiteVariableInput!) {
+  createOffsiteVariable(input: $input) {
+    id
+    name
+    placeholder
     category
     assetType
     isRequired
+    leadFieldCategory
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateIabVariable($id: ID!, $input: UpdateOffsiteVariableInput!) {
+  updateOffsiteVariable(id: $id, input: $input) {
+    id
     name
-    variable
+    placeholder
+    category
+    assetType
+    isRequired
+    leadFieldCategory
+    createdAt
+    updatedAt
+  }
+}
+
+query OffsiteTemplateChannelAdTypesByDsp {
+  offsiteTemplateChannelAdTypesByDsp {
+    channelCode
+    nativeAdTypes
+    placements {
+      placementId
+      placementName
+    }
   }
 }
 
@@ -13,13 +52,18 @@ mutation CreateOffsiteTemplate($input: OffsiteTemplateInsertDto!) {
   createOffsiteTemplate(input: $input) {
     id
     templateName
+    htmlContent
+    formType
+    enabled
+    cards
+    channelConfiguration
     channels {
       id
       code
       name
-      logoUrl
-      seatIds
     }
+    createdAt
+    updatedAt
   }
 }
 
@@ -28,15 +72,17 @@ mutation UpdateOffsiteTemplate($input: OffsiteTemplateUpdateDto!) {
     id
     templateName
     htmlContent
-    accountId
+    formType
+    enabled
+    cards
+    channelConfiguration
     channels {
       id
       code
       name
-      logoUrl
-      seatIds
     }
-    templateVariables
+    createdAt
+    updatedAt
   }
 }
 
@@ -60,24 +106,26 @@ query GetAccountConfiguration($channelCode: String!) {
   }
 }
 
-query GetOffsiteTemplates($page: Int!, $pageSize: Int!, $filters: OffsiteTemplateFilters, $sort: String) {
-  getOffsiteTemplates(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+query GetOffsiteVariableConstraints {
+  getOffsiteVariableConstraints {
+    variableType
+    allowedConstraints {
+      key
+      valueKind
+    }
+  }
+}
+
+query GetOffsiteTemplates($page: Int, $pageSize: Int, $sort: String, $filters: OffsiteTemplateFilters) {
+  getOffsiteTemplates(page: $page, pageSize: $pageSize, sort: $sort, filters: $filters) {
     totalCount
     content {
       id
       templateName
       enabled
-      accountId
-      htmlContent
-      templateVariables
       createdAt
-      channels {
-        id
-        code
-        name
-        logoUrl
-        seatIds
-      }
+      cards
+      channelConfiguration
     }
   }
 }
@@ -104,6 +152,10 @@ query GetTemplateById($id: ID!) {
   getTemplateById(id: $id) {
     id
     templateName
+    formType
+    enabled
+    cards
+    channelConfiguration
     channels {
       id
       code

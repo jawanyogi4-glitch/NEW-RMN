@@ -56,6 +56,10 @@ deployment:
         value: "{{ gitlab.env.NEXT_PUBLIC_DATA_WEAVER_BASE_URL }}"
       - name: NEXT_PUBLIC_DATA_WEAVER_API_KEY
         value: "{{ gitlab.env.NEXT_PUBLIC_DATA_WEAVER_API_KEY }}"
+      - name: NAVIOS_CHAT_BASE_URL
+        value: "{{ gitlab.env.NAVIOS_CHAT_BASE_URL }}"
+      - name: NAVIOS_CHAT_AGENT_ID
+        value: "{{ gitlab.env.NAVIOS_CHAT_AGENT_ID }}"
 
   startupProbe:
     enabled: false
@@ -100,6 +104,7 @@ secret:
     AWS_APP_CONFIG_CONFIGURATION: "{{ aws.secret.terraform.appconfig.ad_platform_dashboard.configuration.configuration_profile_id }}"
     DATA_WEAVER_BASE_URL: "{{ aws.secret.others.applications.ad_platform_dashboard.dataweaver.base_url }}"
     DATA_WEAVER_API_KEY: "{{ aws.secret.others.applications.ad_platform_dashboard.dataweaver.api_key }}"
+    NAVIOS_USER_API_KEY: "{{ aws.secret.others.applications.ad_platform_dashboard.navios.user_api_key }}"
 
 job:
   enabled: false

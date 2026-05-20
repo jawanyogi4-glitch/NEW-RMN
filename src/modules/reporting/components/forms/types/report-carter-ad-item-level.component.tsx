@@ -117,6 +117,7 @@ const ReportCarterAdItemLevel: React.FC<IReportCarterAdItemLevel> = props => {
             [reportType]: {
               ...prev[reportType],
               ...getAdvertiserCoverageDefaults(value),
+              ...(value === false ? { coverAllAdvertiser: true } : {}),
               coverAllAdItem: value,
               coverageAdItemIds: [],
             },

@@ -17,6 +17,7 @@ import { RoundingTooltip } from '@/components/tooltip';
 import { budgetDivideByHundred } from '@/common/social.helper';
 import SocialChannel from '@/components/social-channel/social-channel.component';
 import styles from '../styles/channel-breakdown-tab.module.scss';
+import channelStatusStyles from '../styles/channel-status.module.scss';
 
 type TGetChannelPerformanceSummaryColumns = {
   handleChannelStatus: (row: OffsiteCampaign, status: string) => void;
@@ -174,7 +175,7 @@ export const getChannelPerformanceSummaryColumns = (config: TGetChannelPerforman
     columnHelper.accessor('ecpm', {
       enableSorting: false,
       header: 'eCPM',
-      cell: info => <NumericHelper value={info.getValue()} config={{ trimTo: 2 }} fallback="--" />,
+      cell: info => <NumericHelper value={info.getValue()} config={{ trimTo: 2 }} fallback="--" mode='currency' />,
       size: 120,
     }),
     columnHelper.accessor('roas', {
@@ -194,47 +195,51 @@ export const getOffsiteErrorsColumns = () => {
 
   columns.push(
     columnHelper.accessor('occurredAt', {
+      id: 'occurredAt',
       header: 'Timestamp',
       enableSorting: true,
       cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />,
       size: 180,
     }),
-    columnHelper.accessor('dspChannel', {
+    columnHelper.display({
+      id: 'channel',
       header: 'Channel',
       enableSorting: false,
+      size: 180,
       cell: ({ row }) => {
         const { dspName, dspLogoUrl } = row.original;
         return (
-          <div className={styles.channel_name_cell}>
+          <div className={channelStatusStyles.channel_name_cell}>
             {dspLogoUrl && <Image alt={dspName || 'channel'} src={dspLogoUrl} width={24} height={24} />}
             <Typography variant="body-semibold" color={carterColors['text-900']}>
-              {dspName}
+              {dspName || row.original.dspChannel || '—'}
             </Typography>
           </div>
         );
       },
-      size: 150,
     }),
-    columnHelper.accessor('severity', {
+    columnHelper.accessor(row => row.severity ?? row.level ?? '', {
+      id: 'errorLevel',
       header: 'Error Level',
       enableSorting: true,
-      cell: ({ getValue }) => {
-        const severity = getValue();
-        return <StatusChip label={severity || ''} />;
+      cell: ({ row }) => {
+        const label = row.original.severity || row.original.level || '';
+        return <StatusChip label={label} />;
       },
-      size: 130,
+      size: 180,
     }),
     columnHelper.accessor('message', {
+      id: 'message',
       header: 'Message',
       enableSorting: false,
       cell: ({ getValue }) => (
-        <div className={styles.error_message_cell}>
+        <div className={channelStatusStyles.error_message_cell}>
           <Typography variant="body-regular" color={carterColors['text-700']}>
             {getValue()}
           </Typography>
         </div>
       ),
-      size: 400,
+      size: 360,
     }),
   );
 

@@ -9,6 +9,7 @@ import { AdItemFormInput } from '@/modules/campaign-forms/ad-item/helper/ad-item
 import styles from './form-layout.module.scss';
 import ProgressPanel, { IProgressPanel } from './components/progress-panel/progress-panel.component';
 import AdItemEstimatesPanel from './components/ad-item-estimates/ad-item-estimates-panel.component';
+import { useFormLayoutStickyOffsets } from './hooks/use-form-layout-sticky-offsets.hook';
 
 interface IFormLayout {
   stepsConfig?: {
@@ -43,6 +44,10 @@ export const FormLayout: React.FC<PropsWithChildren<IFormLayout>> = props => {
   } = props;
 
   const { enableAdItemEstimates } = useFeatureFlag();
+  const estimatesVisible = Boolean(enableAdItemEstimates && adItemEstimateData);
+  const { headerRef, estimatesPanelRef, estimatesStickyTop, progressStickyTop } = useFormLayoutStickyOffsets({
+    estimatesVisible,
+  });
 
   return (
     <Form
@@ -55,7 +60,7 @@ export const FormLayout: React.FC<PropsWithChildren<IFormLayout>> = props => {
         }
       }}
     >
-      <div className={styles.header_container}>
+      <div ref={headerRef} className={styles.header_container}>
         <div className={styles.title_container}>
           <button className={styles.back_actions} type="button" onClick={onBackClick} data-testid={backButtonTestId}>
             <div className={styles.back_button}>
@@ -91,16 +96,13 @@ export const FormLayout: React.FC<PropsWithChildren<IFormLayout>> = props => {
         <div className={styles.panel_container}>
           {enableAdItemEstimates && adItemEstimateData && (
             <AdItemEstimatesPanel
+              ref={estimatesPanelRef}
               adItemEstimateData={adItemEstimateData}
-              hasStepsAbove={Number(stepsConfig?.steps.length) > 0}
+              stickyTop={estimatesStickyTop}
             />
           )}
           {progressConfigs?.title && (
-            <ProgressPanel
-              isEstimatesVisible={adItemEstimateData && enableAdItemEstimates}
-              hasStepsAbove={Number(stepsConfig?.steps.length) > 0}
-              {...progressConfigs}
-            />
+            <ProgressPanel {...progressConfigs} stickyTop={progressStickyTop} />
           )}
         </div>
         {children}

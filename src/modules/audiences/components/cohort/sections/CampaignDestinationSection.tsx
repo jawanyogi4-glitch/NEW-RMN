@@ -1,5 +1,5 @@
 import React from 'react';
-import { CarterRadioGroup } from 'shyftlabs-dsl';
+import { CarterInput, CarterRadioGroup } from 'shyftlabs-dsl';
 import { Grid } from '@/lib/material-ui';
 import { BookUser } from '@/lib/icons/index';
 import Field from '@/components/field/field.component';
@@ -13,14 +13,23 @@ interface CampaignDestinationSectionProps {
   disabled?: boolean;
   section?: string;
   label?: string;
+  values?: any;
+  errors?: Record<string, string>;
+  touched?: Record<string, boolean>;
+  onChangeName?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export const CampaignDestinationSection: React.FC<CampaignDestinationSectionProps> = ({
   value,
   onChange,
   section = 'Audience',
-  label = 'Campaign',
+  values,
+  errors,
+  onChangeName,
+  touched,
 }) => {
+  const showNameField = Boolean(values && onChangeName);
+
   return (
     <section className={styles.section}>
       <FormHeaderSnippet
@@ -31,29 +40,45 @@ export const CampaignDestinationSection: React.FC<CampaignDestinationSectionProp
         noPadding={false}
       />
       <Grid container className={styles.type}>
-        <Grid item xs>
-          <Field label={`${label} Destination *`}>
-            <CarterRadioGroup
-              data-testid="campaign-destination-radio"
-              options={[
-                {
-                  label: 'On Site Campaigns',
-                  value: PlatformScope.OnSite,
-                  mainClass: value === PlatformScope.OnSite ? styles.main_class_active : styles.main_class_inactive,
-                },
+        <Grid container spacing={3}>
+          {showNameField && (
+            <Grid item xs={12} md={6}>
+              <Field label="Template Name" required errorMessage={touched?.name && errors?.name}>
+                <CarterInput
+                  name="name"
+                  value={values.name}
+                  placeholder="Enter name for this template"
+                  onChange={onChangeName}
+                  data-testid="creative-name-input"
+                />
+              </Field>
+            </Grid>
+          )}
 
-                {
-                  label: 'Off Site Campaigns',
-                  value: PlatformScope.OffSite,
-                  mainClass: value === PlatformScope.OffSite ? styles.main_class_active : styles.main_class_inactive,
-                },
-              ]}
-              radioFirst
-              value={value}
-              onValueChange={val => onChange(val)}
-              className={styles.radio_container}
-            />
-          </Field>
+          {/* Template Destination - Right Side */}
+          <Grid item xs={12} md={6}>
+            <Field label="Template Destination *">
+              <CarterRadioGroup
+                data-testid="campaign-destination-radio"
+                options={[
+                  {
+                    label: 'On Site Campaigns',
+                    value: PlatformScope.OnSite,
+                    mainClass: value === PlatformScope.OnSite ? styles.main_class_active : styles.main_class_inactive,
+                  },
+                  {
+                    label: 'Off Site Campaigns',
+                    value: PlatformScope.OffSite,
+                    mainClass: value === PlatformScope.OffSite ? styles.main_class_active : styles.main_class_inactive,
+                  },
+                ]}
+                radioFirst
+                value={value}
+                onValueChange={val => onChange(val)}
+                className={styles.radio_container}
+              />
+            </Field>
+          </Grid>
         </Grid>
       </Grid>
     </section>

@@ -1,6 +1,7 @@
 import { NextRouter } from 'next/router';
 import { ValidationError } from 'yup';
 import { deleteCookie, OptionsType } from 'cookies-next';
+import { saveAs } from 'file-saver';
 import {
   AdItem,
   Campaign,
@@ -264,6 +265,155 @@ export const toTitleCase = (str: string) => {
     .join(' ');
 };
 
+/** Common ad/metric/currency tokens from DSP APIs — normalize mixed casing to uppercase. */
+const MEDIA_PLAN_ABBREV_WORDS = new Set([
+  'USD',
+  'EUR',
+  'GBP',
+  'CAD',
+  'AUD',
+  'CHF',
+  'JPY',
+  'CNY',
+  'INR',
+  'NZD',
+  'SEK',
+  'NOK',
+  'ROAS',
+  'CPA',
+  'CPC',
+  'CPM',
+  'CTR',
+  'CPI',
+  'CPCV',
+  'VCPM',
+  'VTR',
+  'DSP',
+  'ROI',
+  'AOV',
+  'CTV',
+  'OOH',
+  'DOOH',
+  'URL',
+  'TRAFFIC',
+  'AWARENESS',
+  'SALES',
+  'REACH',
+  'ENGAGEMENT',
+  'APP_INSTALLS',
+  'LINK_CLICKS',
+  'VIDEO_VIEWS',
+  'LEAD_GENERATION',
+  'FACEBOOK',
+  'INSTAGRAM',
+  'MESSENGER',
+  'MOBILE',
+  'DESKTOP',
+  'TABLET',
+  'FEMALE',
+  'MALE',
+  'UNKNOWN',
+  'YAHOO',
+  'BANNER',
+  'DISPLAY',
+  'VIDEO',
+  'NATIVE',
+  'AUDIO',
+  'OPENEXCHANGE',
+  'DIRECT',
+  'US',
+  'UK',
+  'EU',
+]);
+
+const titleCaseWord = (word: string): string => {
+  if (!word) return word;
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+};
+
+const splitCamelCaseSegments = (s: string): string[] => {
+  const spaced = s.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').replace(/([a-z\d])([A-Z])/g, '$1 $2');
+  return spaced.split(/\s+/).filter(Boolean);
+};
+
+const formatMediaPlanWord = (word: string): string => {
+  if (!word) return word;
+  const upper = word.toUpperCase();
+  if (MEDIA_PLAN_ABBREV_WORDS.has(upper)) return upper;
+  if (/^[A-Z0-9]{2,}$/.test(word) && /[A-Z]/.test(word)) return word;
+  return titleCaseWord(word);
+};
+
+const formatMediaPlanInnerFragment = (fragment: string): string => {
+  const trimmed = fragment.trim();
+  if (!trimmed) return fragment;
+
+  // Special case for iOS to prevent incorrect splitting
+  if (trimmed.toLowerCase() === 'ios') return 'iOS';
+
+  if (trimmed.includes('_')) {
+    return trimmed
+      .split('_')
+      .map(w => formatMediaPlanWord(w))
+      .join(' ');
+  }
+
+  if (/[a-z]/.test(trimmed) && /[A-Z]/.test(trimmed)) {
+    return splitCamelCaseSegments(trimmed)
+      .map(w => formatMediaPlanWord(w))
+      .join(' ');
+  }
+
+  return formatMediaPlanWord(trimmed);
+};
+
+const shouldSkipMediaPlanStringFormatting = (s: string): boolean => {
+  if (s.includes('://')) return true;
+  if (/^[a-z]{2}_[A-Z]{2}$/i.test(s)) return true;
+  if (/^[A-Za-z][A-Za-z0-9_]*(?:\/[A-Za-z][A-Za-z0-9_]*)+$/.test(s)) return true;
+  return false;
+};
+
+/**
+ * Formats DSP translation strings for the publish Media Plan: keeps abbreviations (USD, ROAS, …)
+ * and API enum codes in capitals while title-casing normal words.
+ */
+export const formatMediaPlanDisplayString = (value: string): string => {
+  const trimmed = value.trim();
+  if (!trimmed) return trimmed;
+
+  if (shouldSkipMediaPlanStringFormatting(trimmed)) return trimmed;
+
+  return trimmed
+    .split(/\s+/)
+    .map(token => {
+      if (token.startsWith('(') && token.endsWith(')')) {
+        const inner = token.slice(1, -1);
+        return `(${formatMediaPlanInnerFragment(inner)})`;
+      }
+      return formatMediaPlanInnerFragment(token);
+    })
+    .join(' ');
+};
+
+/**
+ * Drop-in replacement for media plan field display: handles null/object like legacy formatters.
+ */
+export const formatMediaPlanDisplayValue = (value: unknown): string => {
+  if (value === null || value === undefined) return '-';
+  if (typeof value === 'object') return JSON.stringify(value);
+  if (typeof value !== 'string') return String(value);
+  return formatMediaPlanDisplayString(value);
+};
+
+/** Placement carousel grouping: keep all-caps API tokens; otherwise sentence-case the first segment. */
+export const formatMediaPlanPlacementGroupKey = (token: string): string => {
+  const t = token.trim();
+  if (!t) return 'Placement';
+  if (/^[A-Z0-9]{2,}$/.test(t)) return t;
+  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+};
+
 export const fundType = {
   debit: 'DEBIT',
   credit: 'CREDIT',
@@ -306,6 +456,8 @@ export const parseFileName = (fileURLString: string = '') => {
       if (match) {
         fileName = fileName.replace(timeStampRegex, '$2');
       }
+      // Keep only the leaf filename; browsers may truncate folder-like names (e.g. "petco/...").
+      fileName = fileName.split('/').pop() || fileName;
       return sanitizeHtml(decodeURI(fileName));
     }
   } catch (error) {
@@ -486,14 +638,61 @@ export const getChronJobStatusLabel = (status: BackgroundJobStatusType) => {
   return convertToTitleCase(status);
 };
 
-export const triggerDownloadByURL = (url: string, fileName?: string) => {
-  const downloadBtn: HTMLAnchorElement = document.createElement('a');
-  downloadBtn.setAttribute('href', url);
-  downloadBtn.setAttribute('download', fileName || parseFileName(url));
-  downloadBtn.setAttribute('target', '_blank');
-  document.body.appendChild(downloadBtn);
-  downloadBtn.click();
-  document.body.removeChild(downloadBtn);
+export type TriggerDownloadByURLOptions = {
+  fileName?: string;
+};
+
+function normalizeTriggerDownloadOptions(
+  fileNameOrOptions?: string | TriggerDownloadByURLOptions,
+): TriggerDownloadByURLOptions {
+  if (fileNameOrOptions === undefined) {
+    return {};
+  }
+  if (typeof fileNameOrOptions === 'string') {
+    return { fileName: fileNameOrOptions };
+  }
+  return fileNameOrOptions;
+}
+
+const downloadFromUrl = async (url: string, filename: string): Promise<void> => {
+  const appBase = (getAppBaseUrl() || '').replace(/\/$/, '');
+  const res = await fetch(`${appBase}/api/download-file`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fileUrl: url, fileName: filename }),
+  });
+
+  if (!res.ok) {
+    throw new Error('Download failed. Please try again.');
+  }
+
+  const blob = await res.blob();
+  const contentDisposition = res.headers.get('content-disposition');
+  const downloadedName = contentDisposition?.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i)?.[1];
+  saveAs(blob, decodeURIComponent(downloadedName || filename));
+};
+
+/** Triggers a browser download with `file-saver`. */
+export const triggerDownloadByURL = async (
+  url: string,
+  fileNameOrOptions?: string | TriggerDownloadByURLOptions,
+): Promise<void> => {
+  const options = normalizeTriggerDownloadOptions(fileNameOrOptions);
+
+  if (!url) {
+    throw new Error('Download URL is required');
+  }
+
+  const fileName = options.fileName || parseFileName(url);
+  const isHttpUrl = /^https?:\/\//i.test(url);
+
+  if (isHttpUrl) {
+    await downloadFromUrl(url, fileName || 'download');
+    return;
+  }
+
+  saveAs(url, fileName);
 };
 
 export const clearLocalStorage = () => {
@@ -857,3 +1056,5 @@ export const BASE_PAGINATION = {
   filters: {},
   sort: '',
 };
+
+export const stripParentheticalDetails = (name: string): string => name.replace(/\s*\([^)]*\)/g, '').trim();

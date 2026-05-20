@@ -1,0 +1,13 @@
+.container {
+  display: flex;
+  gap: 32px;
+  padding: 24px;
+}
+.optional_label {
+  color: $carter-text-300;
+  font-family: Roboto;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+}

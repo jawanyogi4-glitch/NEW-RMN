@@ -23,7 +23,7 @@ interface FormHeaderProps {
 }
 
 const OffsiteCampaignFormHeader: React.FC<FormHeaderProps> = ({ campaignData, handleCancel }) => {
-  const { submitForm } = useFormikContext();
+  const { submitForm, isValid, dirty } = useFormikContext();
 
   return (
     <div className={styles.header_container}>
@@ -46,17 +46,21 @@ const OffsiteCampaignFormHeader: React.FC<FormHeaderProps> = ({ campaignData, ha
         </Typography>
         <div className={styles.actions_container}>
           <Button size="small" variant="text-only" label="Back" onClick={handleCancel} />
-          <Button size="small" variant="tertiary" type="button" label="Submit Changes" onClick={() => submitForm()} />
+          <Button size="small" variant="tertiary" type="button" label="Submit Changes" onClick={() => submitForm()} disabled={!dirty || !isValid} />
         </div>
       </div>
     </div>
   );
 };
 
+const toSingleQueryParam = (value: string | string[] | undefined): string | undefined =>
+  Array.isArray(value) ? value[0] : value;
+
 const EditOffsiteCampaignContent: NextPageWithLayout = () => {
   const router = useRouter();
   const { query } = router;
   const campaignId = query.campaignId as string;
+  const unifiedCampaignId = toSingleQueryParam(query.id);
   const campaignService = useMemo(() => new UnifiedCampaignService(), []);
 
   const { data: campaignData } = useSWR(campaignId ? ['offsite-campaign', campaignId] : null, () =>
@@ -80,7 +84,7 @@ const EditOffsiteCampaignContent: NextPageWithLayout = () => {
       if (hasSuccessfulEdit) {
         showAlert({ title: 'Campaign Updated Successfully!', variant: 'success' });
         router.push({
-          pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${router.query?.id}`,
+          pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${unifiedCampaignId}`,
           query: { tab: 'channel status' },
         });
       } else {
@@ -96,7 +100,7 @@ const EditOffsiteCampaignContent: NextPageWithLayout = () => {
 
   const handleCancel = () => {
     router.push({
-      pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${router.query?.id}`,
+      pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${unifiedCampaignId}`,
       query: { tab: 'channel status' },
     });
   };

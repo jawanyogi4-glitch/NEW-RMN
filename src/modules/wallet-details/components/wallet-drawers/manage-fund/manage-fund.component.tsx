@@ -253,7 +253,7 @@ Total Fund refers to the amount of fund within this wallet.`}
                   placeholder="Enter the amount"
                   required
                   width="100%"
-                  errorMessage={errors.amount}
+                  errorMessage={errors.amount as string}
                   value={values.amount}
                   onChange={event => setFieldValue('amount', event.target.value)}
                 />

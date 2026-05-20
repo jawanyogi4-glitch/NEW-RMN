@@ -149,7 +149,7 @@ const PlacementTable = () => {
         <div className={styles.filters_container}>
           <div className={styles.filters_group}>
             <SearchInput
-              key={`search-${router.asPath}`}
+              key="placement-search"
               name="name"
               data-testid="placement-search"
               placeholder="Search placement by name"

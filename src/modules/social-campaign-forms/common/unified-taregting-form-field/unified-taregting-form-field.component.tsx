@@ -6,8 +6,8 @@ import styles from './unified-targeting-form-field.module.scss';
 type THeader = {
   icon?: React.ReactNode;
   title: string;
-  subtitle: string;
-  type?: 'warning';
+  subtitle: React.ReactNode;
+  type?: 'warning' | 'success' | 'info' | 'danger';
 };
 
 type TButtonGroupOption = {
@@ -97,7 +97,11 @@ const UnifiedTargetingFormField: React.FC<PropsWithChildren<IUnifiedTargetingFor
     >
       <div className={styles.header_container}>
         <div className={styles.header_info}>
-          {header.icon && <div className={`${styles.icon} ${header.type === 'warning' && styles.warning_icon}`}>{header.icon}</div>}
+          {header.icon && (
+            <div data-type={header.type} className={styles.icon}>
+              {header.icon}
+            </div>
+          )}
           <div className={styles.title_container}>
             <Typography variant="body-semibold" color={carterColors['text-900']}>
               {header.title}
@@ -135,13 +139,13 @@ const UnifiedTargetingFormField: React.FC<PropsWithChildren<IUnifiedTargetingFor
           <div className={styles.button_group_container}>
             <ButtonGroup
               initialActive={activeOption}
-              buttons={buttonGroupOptions.map((option) => ({
+              buttons={buttonGroupOptions.map(option => ({
                 label: option.title,
                 size: 'small',
                 icon: option.icon,
                 iconPosition: 'left',
                 disabled: option.disabled,
-                onClick: () => !option.disabled && onOptionChange?.(option.title)
+                onClick: () => !option.disabled && onOptionChange?.(option.title),
               }))}
             />
           </div>
@@ -152,7 +156,7 @@ const UnifiedTargetingFormField: React.FC<PropsWithChildren<IUnifiedTargetingFor
         className={styles.body_container}
         data-no-padding={noPadding}
         data-expanded={isExpanded}
-        style={showFullHeight ? undefined:{ maxHeight }}
+        style={showFullHeight ? undefined : { maxHeight }}
       >
         {children}
       </div>

@@ -1,0 +1,117 @@
+.native_forms_stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.upload_section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    padding: 16px 24px;
+    border-bottom: 1px solid $carter-grey-300;
+    background-color: $white-100;
+  }
+
+  .upload_body {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .upload_preview_row {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+
+    .upload_fields_column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .template_details_section {
+    margin: 16px 24px 24px;
+    min-width: 0;
+  }
+
+  .template_accordion_body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .template_empty_state {
+    padding: 16px 24px 24px;
+    margin: 0 24px;
+  }
+
+  .fields_grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    padding: 8px;
+  }
+
+  .img_field {
+    grid-column: 1 / -1;
+  }
+
+  .asset_url_hint {
+    margin-top: 8px;
+  }
+
+  .native_image_preview_stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+}
+
+.placement_section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  .placement_container {
+    display: flex;
+    min-height: 320px;
+    align-items: stretch;
+
+    .placement_list_full {
+      flex: 1;
+      min-width: 0;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid $carter-grey-300;
+    }
+
+    .preview_wrapper {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .error_container {
+    display: flex;
+    align-items: center;
+    padding: 16px 24px;
+    gap: 8px;
+  }
+}

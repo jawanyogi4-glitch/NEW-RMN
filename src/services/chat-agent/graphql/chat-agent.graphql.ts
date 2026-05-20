@@ -1,6 +1,6 @@
 export const CHAT_THREADS_QUERY = `
-  query ChatThreads($pagination: PaginationDto, $sort: SortDto) {
-    chatThreads(pagination: $pagination, sort: $sort) {
+  query ChatThreads($pagination: PaginationDto, $sort: SortDto, $filters: FiltersDto) {
+    chatThreads(pagination: $pagination, sort: $sort, filters: $filters) {
       data {
         id
         title

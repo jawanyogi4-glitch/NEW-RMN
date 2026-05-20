@@ -1,20 +1,27 @@
 import React, { useContext, useMemo, useRef, useState, useEffect } from 'react';
 import { Formik, FormikHelpers, FormikProps } from 'formik';
-import { UnifiedCreative, UnifiedCreativeInput } from 'types';
 import { useRouter } from 'next/router';
+import { UnifiedCreative, UnifiedCreativeInput, VideoSourceType } from 'types';
 import useSWR from 'swr';
 import UnifiedCreativeService from '@/services/unified-creatives/unified-creatives.service';
-import { unifiedCreativeSchema } from '@/common/schemas/social-creative-schema.yup';
+import {
+  DISPLAY_CHECKED_PLACEMENT_NEEDS_IMAGE_MESSAGE,
+  DISPLAY_CHECKED_PLACEMENT_NEEDS_VIDEO_MESSAGE,
+  unifiedCreativeSchema,
+} from '@/common/schemas/social-creative-schema.yup';
+// eslint-disable-next-line max-len
+import { isUnifiedPlacementRowChecked } from '@/modules/social-campaign-forms/creative/components/unified-creative-form/common/unified-creative-placement-selection/unified-creative-placement-selection.helper';
 import useChatAgent from '@/contexts/chat-agent/chat-agent.hook';
 import { AgentContextType } from '@/contexts/chat-agent/chat-agent.helper';
+import { isUnifiedVideoLikeAdType } from '@/modules/social-campaign-forms/helpers/constants';
 import { UnifiedCreativeFormInput } from '../../helpers/creative-form-type';
+import { nativePayloadPlacementRowQualifies } from '../../helpers/native-payload-placement-qualifies.util';
 import {
   getUnifiedCreativeInitialValues,
   getUnifiedCreativePayload,
   UNIFIED_CREATIVE_FORM_INITIAL_VALUES,
 } from '../../helpers/unified-creative-form.helper';
 import { useAdItemDetails } from '../../contexts/ad-item-details.provider';
-import { PlacementAssetItem } from '../types/creative-studio.d';
 
 interface ICreativeFormProvider {
   onSubmit?: (values: UnifiedCreativeInput, formikHelpers: FormikHelpers<UnifiedCreativeInput>) => void;
@@ -94,22 +101,95 @@ export const CreativeFormProvider: React.FC<ICreativeFormProvider> = props => {
   ) => {
     try {
       // Require at least one placement to have an image or template; ignore missing-assets grouping
-      const processedPlacementAssets = (values?.placementAsset as PlacementAssetItem[]) || [];
-      const hasAtLeastOnePlacementAsset = processedPlacementAssets.some(
-        item => !!item?.asset_url && String(item.asset_url).trim().length > 0,
-      );
+      const processedPlacementAssets = values?.placementAssets || [];
 
-      if (!hasAtLeastOnePlacementAsset && values?.adType === 'DISPLAY') {
-        formikHelpers.setFieldError('placementAsset', 'Please add an image to at least one placement');
-        formikHelpers.setSubmitting(false);
-        return;
+      if (values?.adType === 'DISPLAY') {
+        const hasCheckedPlacementWithoutAsset = processedPlacementAssets.some(row => {
+          if (!isUnifiedPlacementRowChecked(row)) return false;
+          const url = typeof row?.assetUrl === 'string' ? row.assetUrl.trim() : '';
+          return !url;
+        });
+        if (hasCheckedPlacementWithoutAsset) {
+          formikHelpers.setFieldError('placementAssets', DISPLAY_CHECKED_PLACEMENT_NEEDS_IMAGE_MESSAGE);
+          formikHelpers.setSubmitting(false);
+          return;
+        }
+
+        const hasAtLeastOnePlacementAsset = processedPlacementAssets.some(
+          item => !!item?.assetUrl && String(item.assetUrl).trim().length > 0,
+        );
+        if (!hasAtLeastOnePlacementAsset) {
+          formikHelpers.setFieldError('placementAssets', 'Please add an image to at least one placement');
+          formikHelpers.setSubmitting(false);
+          return;
+        }
+      }
+
+      const videoSource = values?.videoCard?.videoSourceType;
+      const isVideoFileCreative =
+        isUnifiedVideoLikeAdType(values?.adType) &&
+        (!videoSource || videoSource === VideoSourceType.Video || videoSource === 'VIDEO');
+
+      if (isVideoFileCreative) {
+        const hasCheckedPlacementWithoutAsset = processedPlacementAssets.some(row => {
+          if (!isUnifiedPlacementRowChecked(row)) return false;
+          const url = typeof row?.assetUrl === 'string' ? row.assetUrl.trim() : '';
+          return !url;
+        });
+        if (hasCheckedPlacementWithoutAsset) {
+          formikHelpers.setFieldError('placementAssets', DISPLAY_CHECKED_PLACEMENT_NEEDS_VIDEO_MESSAGE);
+          formikHelpers.setSubmitting(false);
+          return;
+        }
+
+        const hasAtLeastOnePlacementAsset = processedPlacementAssets.some(
+          item => !!item?.assetUrl && String(item.assetUrl).trim().length > 0,
+        );
+        if (!hasAtLeastOnePlacementAsset) {
+          formikHelpers.setFieldError('placementAssets', 'Please add a video to at least one placement');
+          formikHelpers.setSubmitting(false);
+          return;
+        }
+      }
+
+      if (values?.adType === 'NATIVE') {
+        // Cards (templates) mode: imagery/copy lives under `nativeCardsConfig.cardsByKey` and is
+        // serialized to `nativeCards[]` at submit time — so per-placement `assetUrl` is intentionally
+        // empty here. We only require that at least one placement is selected.
+        if (values.nativeAuthoringMode === 'templates') {
+          const hasCheckedPlacement = processedPlacementAssets.some(row => isUnifiedPlacementRowChecked(row));
+          if (!hasCheckedPlacement) {
+            formikHelpers.setFieldError('placementAssets', 'Please select at least one placement');
+            formikHelpers.setSubmitting(false);
+            return;
+          }
+        } else {
+          const hasCheckedPlacementWithoutAsset = processedPlacementAssets.some(row => {
+            if (!isUnifiedPlacementRowChecked(row)) return false;
+            return !nativePayloadPlacementRowQualifies(row);
+          });
+          if (hasCheckedPlacementWithoutAsset) {
+            formikHelpers.setFieldError('placementAssets', DISPLAY_CHECKED_PLACEMENT_NEEDS_IMAGE_MESSAGE);
+            formikHelpers.setSubmitting(false);
+            return;
+          }
+
+          const hasAtLeastOnePlacementAsset = processedPlacementAssets.some(item =>
+            nativePayloadPlacementRowQualifies(item),
+          );
+          if (!hasAtLeastOnePlacementAsset) {
+            formikHelpers.setFieldError('placementAssets', 'Please add an image to at least one placement');
+            formikHelpers.setSubmitting(false);
+            return;
+          }
+        }
       }
 
       const payload = getUnifiedCreativePayload(values, adItemId);
       onSubmit(payload, formikHelpers as FormikHelpers<UnifiedCreativeInput>);
     } catch (error) {
       console.error('Error submitting creative form:', error);
-      formikHelpers.setFieldError('placementAsset', 'Failed to submit creative. Please try again.');
+      formikHelpers.setFieldError('placementAssets', 'Failed to submit creative. Please try again.');
       formikHelpers.setSubmitting(false);
     }
   };

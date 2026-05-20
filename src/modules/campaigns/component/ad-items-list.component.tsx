@@ -8,7 +8,7 @@ import { useQueryHelper } from '@/common/query-helper.hook';
 import { createFilterManager, getCommonFilterConfigs } from '@/common/helpers/filter-helper';
 import AdvertiserDropdown from '@/components/dropdowns/advertiser-dropdown.component';
 import ParentCompanyDropdown from '@/components/dropdowns/parent-company-dropdown.component';
-import { AD_TYPE_OPTIONS, BID_TYPE_OPTIONS, STATUS_OPTIONS_WITH_LIVE_AND_UNDER_REVIEW } from '@/common/picker-options';
+import { AD_TYPE_OPTIONS, GOAL_OPTIONS, STATUS_OPTIONS_WITH_LIVE_AND_UNDER_REVIEW } from '@/common/picker-options';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import AdItemService from '@/services/ad-item/ad-item.service';
 import { getStatusWithLiveFilter, useAdItemHelper } from '@/modules/campaign/helpers/campaign-navigation.helper';
@@ -48,6 +48,8 @@ const AdItemList = () => {
   const [parentFilterKey, setParentFilterKey] = useState(0);
   const [advertiserFilterKey, setAdvertiserFilterKey] = useState(0);
 
+  const GOAL_PICKER_OPTIONS = [GOAL_OPTIONS.CPC, GOAL_OPTIONS.CPM, GOAL_OPTIONS.FLAT_RATE];
+
   const filters = getQueriesForAPI([
     { key: 'pageNo', defaultValue: 1 },
     { key: 'pageSize', defaultValue: 10 },
@@ -58,7 +60,7 @@ const AdItemList = () => {
     { key: 'sortType', defaultValue: '-' },
     { key: 'sortBy', defaultValue: 'updatedAt' },
     { key: 'sharedWalletId' },
-    { key: 'bidTypeId' },
+    { key: 'goalTypeId' },
   ] as const);
 
   const adItemService = useMemo(() => new AdItemService(), []);
@@ -81,7 +83,7 @@ const AdItemList = () => {
       sortBy,
       adTypeId: adType,
       sharedWalletId,
-      bidTypeId,
+      goalTypeId: goalType,
     } = payload;
     const startDateFilter = selectedDate.startDate ? selectedDate.startDate : undefined;
     const endDateFilter = selectedDate.endDate ? selectedDate.endDate : undefined;
@@ -102,7 +104,7 @@ const AdItemList = () => {
           search,
           startDateFilter,
           endDateFilter,
-          bidType: bidTypeId,
+          goalType,
         },
       },
       { silent: true },
@@ -156,7 +158,7 @@ const AdItemList = () => {
 
   const filterManager = createFilterManager(
     getFilterQuery,
-    getCommonFilterConfigs(['parent', 'advertiser', 'status', 'adType', 'bidType', 'sharedWallet']),
+    getCommonFilterConfigs(['parent', 'advertiser', 'status', 'adType', 'goalType', 'sharedWallet']),
     filters,
     selectedDate,
     router,
@@ -187,7 +189,7 @@ const AdItemList = () => {
       <div className={styles.header_container}>
         <div className={styles.filters_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-ad-items"
             placeholder="Search for Ad Items"
             initialValue={filters.search}
             onSearch={search => updateRegularQuery({ search })}
@@ -244,13 +246,13 @@ const AdItemList = () => {
             onChange={value => updateFilterQuery('adType', value)}
           />
           <PriorityFilters
-            key={`bidType-${router.asPath}`}
+            key={`goalType-${router.asPath}`}
             mode="single"
             placeholder="Bidding Strategy"
-            initialValue={getFilterQuery('bidType')}
-            options={BID_TYPE_OPTIONS}
+            initialValue={getFilterQuery('goalType')}
+            options={GOAL_PICKER_OPTIONS}
             isOptionEqualToValue={(opt, value) => opt.value === value?.value}
-            onChange={value => updateFilterQuery('bidType', value)}
+            onChange={value => updateFilterQuery('goalType', value)}
           />
         </div>
 
@@ -285,7 +287,7 @@ const AdItemList = () => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.data?.adItems?.totalCount),
-          sort: [{ id: filters.sortBy ?? 'updatedAt', desc: filters.sortType === '-' }],
+          sort: [{ id: filters.sortBy ?? 'status', desc: filters.sortType === '-' }],
         }}
         onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(

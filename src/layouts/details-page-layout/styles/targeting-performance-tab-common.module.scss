@@ -1,74 +1,540 @@
-.targeting_container {
+// =============================================
+// Parent Container
+// =============================================
+
+.targeting_performance_container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 24px 24px 32px 24px;
-  background: $white-100;
-  border-radius: 12px;
-  @include boxShadow();
-  .heading_section {
+  align-items: flex-start;
+  gap: 8px;
+  align-self: stretch;
+
+  .targeting_performance_header {
     display: flex;
+    padding: 16px 24px;
+    justify-content: space-between;
     align-items: center;
-    padding-bottom: 8px;
+    align-self: stretch;
+    border-bottom: 2px solid $carter-grey-200;
+    background: $carter-grey-100;
+    border-radius: 8px;
+    @include boxShadow;
   }
-  .section {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: flex-start;
-    gap: 24px;
-    .sub_section {
-      border-radius: 8px;
-      border: 1px solid $border-subtle;
-      box-shadow: $elevation-100;
+
+  .targeting_performance_channel_filter {
+    display: flex;
+    padding: 8px 24px;
+    align-items: center;
+    gap: 16px;
+    align-self: stretch;
+    border-radius: 8px;
+    background: $carter-grey-100;
+    @include containerBoxShadow;
+
+    .targeting_performance_filter_label {
       display: flex;
-      padding: 24px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .targeting_performance_channel_icons {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      width: max-content;
+    }
+
+    .targeting_performance_channel_btn {
+      position: relative;
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 2px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .targeting_performance_channel_icon {
+      display: flex;
+      width: 28px;
+      height: 28px;
+      padding: 2px;
       flex-direction: column;
-      align-items: flex-start;
-      gap: 24px;
-      align-self: stretch;
-      .subheading {
-        display: flex;
-        width: 100%;
-        justify-content: space-between;
-      }
-      .no_data {
-        text-align: center;
-        padding: 100px;
-        width: 100%;
-        span {
-          text-align: center;
+      justify-content: center;
+      align-items: center;
+      gap: 4.8px;
+      border-radius: 999px;
+      border: 1.5px solid $grey-500;
+
+      &[data-active='true'] {
+        border: 1.5px solid $green-500;
+
+        &:hover {
+          border: 1.5px solid $green-200;
         }
       }
-      .pieValueWrap {
-        display: flex;
-        justify-content: space-between;
-        width: 100%;
-        .headings {
-          display: flex;
-          align-items: center;
-          .dot {
-            height: 10px;
-            width: 10px;
-            border-radius: 50%;
-            display: inline-block;
-            margin-right: 8px;
-          }
-        }
+
+      &[data-active='neutral'] {
+        border: 1.5px solid $carter-text-700;
       }
-      .language_wrap {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-        width: 100%;
-        .language_items {
-          display: flex;
-          width: 100%;
-          justify-content: space-between;
-          background: var(--Grey-200, #f2f5f7);
-          border-radius: 4px;
-          padding: 20px 10px;
+    }
+
+    .targeting_performance_channel_active_dot {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 8px;
+      height: 8px;
+      background-color: $grey-500;
+      border-radius: 50%;
+      border: 1.5px solid $white-100;
+
+      &[data-active='true'] {
+        background-color: $green-500;
+
+        &:hover {
+          background-color: $green-100;
         }
       }
     }
   }
+
+  .targeting_performance_cohort {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+
+    .targeting_performance_cohort_header {
+      display: flex;
+      padding: 8px 16px;
+      align-items: center;
+      gap: 8px;
+      align-self: stretch;
+      background: $carter-grey-100;
+    }
+
+    .targeting_performance_cohort_table {
+      width: 100%;
+    }
+  }
+}
+
+// =============================================
+// Shared Tab Layout
+// =============================================
+
+.tab_content {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  align-self: stretch;
+}
+
+.tab_panel {
+  display: flex;
+  padding: 16px 20px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 0 0;
+  align-self: stretch;
+  border-radius: 8px;
+  background: $carter-grey-100;
+  @include boxShadow;
+}
+
+.panel_title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+}
+
+.panel_dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--Blue, #004e98);
+}
+
+.pie_stats_row {
+  display: flex;
+  align-items: center;
+  gap: 15.99px;
+  align-self: stretch;
+  height: 100%;
+}
+
+.stat_list {
+  display: flex;
+  padding-bottom: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+}
+
+.cross_channel_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  align-self: stretch;
+}
+
+.no_data {
+  height: 300px;
+  display: flex;
+  align-self: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.no_gender_data {
+  display: flex;
+  align-self: center;
+  justify-content: center;
+  width: 100%;
+}
+
+// =============================================
+// Stat Item
+// =============================================
+
+.stat_item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  align-self: stretch;
+}
+
+.stat_row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  align-self: stretch;
+}
+
+.stat_label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: stretch;
+}
+
+.stat_dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.progress_track {
+  display: flex;
+  height: 5px;
+  overflow: hidden;
+  align-items: center;
+  align-self: stretch;
+  border-radius: 3px;
+  background: $carter-grey-300;
+}
+
+.progress_fill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+// =============================================
+// Audience Panel
+// =============================================
+
+.audience_panel {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 16px;
+  flex: 1 0 0;
+  align-self: stretch;
+  flex-wrap: wrap;
+  border-radius: 8px;
+  background: var(--Grey-100, #fff);
+  @include boxShadow;
+}
+
+.audience_panel_title {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.gender_list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.age_comparison_section {
+  display: flex;
+  padding-top: 2px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 0 0;
+  width: 100%;
+  .no_age_comparison_data {
+    display: flex;
+    align-self: center;
+    justify-content: center;
+    width: 100%;
+    height: 100px;
+    align-items: flex-end;
+  }
+}
+
+.age_comparison_chart {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  align-self: stretch;
+}
+.cohort_wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  .cohort_heading_wrapper {
+    display: flex;
+    padding: 16px 16px;
+    align-items: center;
+    gap: 8px;
+    align-self: stretch;
+    background: $carter-grey-100;
+    .text_dot {
+      width: 2px;
+      height: 2px;
+      border-radius: 5px;
+      background: $carter-text-500;
+    }
+  }
+}
+.table_container {
+  width: 100%;
+  .across_channel_heading {
+    display: flex;
+    padding: 8px 16px;
+    align-items: center;
+    gap: 16px;
+    align-self: stretch;
+    background: $carter-grey-100;
+  }
+}
+
+// =============================================
+// Placement Panel
+// =============================================
+
+.placement_panel {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 8px;
+  flex: 1 0 0;
+  align-self: stretch;
+  flex-wrap: wrap;
+  border-radius: 8px;
+  background: var(--Grey-100, #fff);
+  @include boxShadow;
+}
+
+.placement_panel_header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.placement_panel_title_row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.placement_card_wrapper {
+  width: 100%;
+  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  height: 355px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.placement_card {
+  display: flex;
+  width: 100%;
+  padding: 11px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--8, 8px);
+  border-radius: 10px;
+  border-left: 3px solid var(--Blue, #004e98);
+  background: $carter-grey-200;
+
+  .placement_card_header {
+    display: flex;
+    padding-right: 0.01px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    align-self: stretch;
+  }
+
+  .best_ctr_badge {
+    display: flex;
+    padding: 2px 8px 2px 6px;
+    justify-content: center;
+    align-items: flex-start;
+    border-radius: 20px;
+    gap: 10px;
+    background: $carter-green-200;
+  }
+
+  .placement_metrics {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    align-self: stretch;
+
+    .placement_metric {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      flex: 1 0 0;
+
+      .placement_metric_header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        align-self: stretch;
+      }
+    }
+  }
+}
+
+.name_cell_wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.expand_button {
+  background: none;
+  border: none;
+  height: 20px;
+  width: 20px;
+  // padding: 4px;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: wait;
+  }
+}
+
+// =============================================
+// Channel Across Table
+// =============================================
+
+.channel_table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  position: relative;
+}
+
+.channel_thead_tr {
+  background: $carter-grey-100;
+}
+
+.channel_th {
+  border-bottom: 1px solid #f2f5f7;
+  color: #364c59;
+  padding: 12px 16px;
+  font-weight: 600;
+  line-height: 16px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #ffffff;
+  position: relative;
+  position: -webkit-sticky;
+  position: sticky;
+  left: 0px;
+  z-index: 3;
+  background-color: #ffffff;
+  z-index: 4;
+}
+
+.channel_td {
+  padding: 10px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid $carter-grey-200;
+  background: $white-100;
+}
+
+.channel_expanded_td {
+  padding: 12px 20px;
+  background: $carter-grey-100;
+  border-bottom: 2px solid $carter-grey-200;
+}
+
+// =============================================
+// Expanded Card Row
+// =============================================
+
+.expanded_cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.expanded_cards_title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: $carter-text-700;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.expanded_card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: $white-100;
+  min-width: 100px;
+  @include boxShadow;
+}
+
+.expanded_card_label {
+  font-size: 11px;
+  color: $carter-text-700;
 }

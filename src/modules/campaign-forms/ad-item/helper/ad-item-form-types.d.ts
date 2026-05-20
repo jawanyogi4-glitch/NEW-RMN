@@ -1,47 +1,55 @@
-type FormInput = {
+import {
+  AdItemInput,
+  AdItemType,
+  AudienceTargetExcludeKeywordType,
+  AudienceTargetIncludeKeywordType,
+  BidType,
+  BudgetType,
+  GoalType,
+  PageCategory,
+  TargetingSourceType,
+} from 'types';
+import { SelectList } from '@/types/common';
+
+export type AdItemFormInput = Omit<
+  AdItemInput,
+  | 'adSize'
+  | 'adSlotIds'
+  | 'cohortList'
+  | 'placementIds'
+  | 'platformIds'
+  | 'pageCategories'
+  | 'pageCategoriesExact'
+  | 'pageCategoriesInput'
+  | 'pageCategoriesExactInput'
+  | 'pageCategoriesExactResponse'
+  | 'keywords'
+  | 'excludedKeywords'
+> & {
+  id?: string;
   advertiserId: string;
   adSize: Array<SelectList>;
-  campaignName: string;
   adSlotIds: Array<{ id: number; name: string; status: boolean }>;
   bidType: BidType;
   budgetType: BudgetType;
+  campaignName?: string;
   cohortList: Array<Cohort>;
-  customId: string;
-  dailyUpperLimitAmount: number | null;
-  dailyUpperLimitFlag: boolean;
   demographics: Array<Demographic>;
   endDate: DateTimeType;
-  excludeKeywordType: AudienceTargetExcludeKeywordType | null;
-  excludedKeywords: Array<string> | null;
-  freqCapPerUser: number;
-  goalTarget: number;
+  excludeKeywordType: AudienceTargetExcludeKeywordType;
   goalType: GoalType;
-  id: string;
-  isConquest: boolean;
-  isFreqCapEnabled: boolean;
+  keywordType: AudienceTargetIncludeKeywordType;
   keyValues: Array<AdItemKeyValues>;
-  keywordType: AudienceTargetIncludeKeywordType | null;
-  keywords: Array<string> | null;
-  maxBidAmount: number;
-  name: string;
-  pacingWeight: PacingWeight;
-  pageCategories: Array<PageCategory>;
-  pageCategoriesExact: Array<PageCategory>;
-  pageType: Array<PageType>;
-  perDayBudget: number;
+  pageCategoriesInput: Array<{ category: PageCategory; targetingSourceType: TargetingSourceType }>;
+  pageCategoriesExactInput: Array<{ category: PageCategory; targetingSourceType: TargetingSourceType }>;
+  keywordsInput: Array<TargetingValueWithSourceType<string>>;
+  excludedKeywordsInput: Array<TargetingValueWithSourceType<string>>;
   placementIds: Array<{ id: number; name: string }>;
   platformIds: Array<SelectList>;
-  priority: number;
   startDate: DateTimeType;
-  totalBudget: number;
-  type: AdItemType;
   wallet: Wallet;
-  autoUpdatePageCategories: boolean;
-  autoUpdateKeywords: boolean;
-  isTargetingSystemGenerated: boolean;
+  type: AdItemType;
 };
-
-export type AdItemFormInput = Partial<FormInput> & Pick<FormInput, 'platformIds' | 'pageType' | 'priority'>;
 
 export type AdItemSectionType = 'config' | 'budget' | 'targeting';
 
@@ -51,3 +59,8 @@ export type AdItemFormSectionNextEvent = (
 ) => void;
 
 export type AudienceTargetingOptionType = 'page-category' | 'demographic' | 'keywords' | 'key-values';
+
+export type TargetingValueWithSourceType<T> = {
+  value: T;
+  targetingSourceType: TargetingSourceType;
+};

@@ -21,6 +21,8 @@ const useFeatureFlag = () => {
     enableSharedWalletAtCampaignLevel,
     enableSocialCampaign,
     enableCarterBidderTemplates,
+    enableWalletInvoices,
+    enableLedger,
     showAdItemsInsights,
     showTargetingPerformance,
     showVideoPerformance,
@@ -56,6 +58,8 @@ const useFeatureFlag = () => {
     enableSocialCampaign: getFeatureFlagValue(enableSocialCampaign, false),
     enableOnsiteAudience: getFeatureFlagValue(enableOnsiteAudience, false),
     enableCarterBidderTemplates: getFeatureFlagValue(enableCarterBidderTemplates, false),
+    enableWalletInvoices: getFeatureFlagValue(enableWalletInvoices, false),
+    enableLedger: getFeatureFlagValue(enableLedger, false),
   };
 };
 

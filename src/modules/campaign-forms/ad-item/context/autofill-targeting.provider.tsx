@@ -1,22 +1,27 @@
-import { PropsWithChildren, SetStateAction, createContext, useContext, useState } from 'react';
+import { PropsWithChildren, SetStateAction, createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { Product, ProductCreativeInput } from 'types';
 import { PageCategoryWithExact } from '../helper/ad-unit-placement-field.helper';
+import { TargetingValueWithSourceType } from '../helper/ad-item-form-types';
 
-type TAutoFillTargetingState = Partial<{
+type AutofillTargetingScope = 'none' | 'ad-item' | 'creative';
+
+export type ProductCreativeFormInput = Omit<
+  ProductCreativeInput,
+  'pageCategories' | 'pageCategoriesExact' | 'keywords' | 'pageCategoriesInput' | 'pageCategoriesExactInput'
+> & {
+  pageCategoriesInput: Array<TargetingValueWithSourceType<PageCategoryWithExact>>;
+  pageCategoriesExactInput: Array<TargetingValueWithSourceType<PageCategoryWithExact>>;
+};
+
+export type TAutoFillTargetingState = {
   autoGenerateCreative: boolean;
-  productCreativeInput?: Array<
-    Omit<ProductCreativeInput, 'pageCategories' | 'pageCategoriesExact'> & {
-      pageCategories: Array<PageCategoryWithExact>;
-      pageCategoriesExact: Array<PageCategoryWithExact>;
-    }
-  >;
-  products?: Array<Product>;
-  pageCategoryIds?: Array<PageCategoryWithExact>;
-  pageCategoryExactIds?: Array<PageCategoryWithExact>;
-  keywords?: Array<string>;
-  autoUpdatePageCategories: boolean;
-  autoUpdateKeywords: boolean;
-}>;
+  targetingScope: AutofillTargetingScope;
+  products: Array<Product>;
+  productCreativeInput: Array<ProductCreativeFormInput>;
+  pageCategoryIds: Array<PageCategoryWithExact>;
+  pageCategoryExactIds: Array<PageCategoryWithExact>;
+  keywords: Array<string>;
+};
 
 type TAutoFillTargeting = {
   targetingState: TAutoFillTargetingState;
@@ -26,8 +31,9 @@ type TAutoFillTargeting = {
 
 const initialTargetingState: TAutoFillTargetingState = {
   autoGenerateCreative: false,
-  productCreativeInput: [],
+  targetingScope: 'none',
   products: [],
+  productCreativeInput: [],
   pageCategoryIds: [],
   pageCategoryExactIds: [],
   keywords: [],
@@ -42,21 +48,20 @@ const AutoFillTargetingContext = createContext<TAutoFillTargeting>({
 const AutoFillTargetingProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [targetingState, setTargetingState] = useState<TAutoFillTargetingState>(initialTargetingState);
 
-  const resetTargetingState = () => {
+  const resetTargetingState = useCallback(() => {
     setTargetingState(initialTargetingState);
-  };
+  }, []);
 
-  return (
-    <AutoFillTargetingContext.Provider
-      value={{
-        targetingState,
-        setTargetingState,
-        resetTargetingState,
-      }}
-    >
-      {children}
-    </AutoFillTargetingContext.Provider>
+  const contextValue = useMemo(
+    () => ({
+      targetingState,
+      setTargetingState,
+      resetTargetingState,
+    }),
+    [targetingState, resetTargetingState],
   );
+
+  return <AutoFillTargetingContext.Provider value={contextValue}>{children}</AutoFillTargetingContext.Provider>;
 };
 
 const useAutoFillTargeting = () => useContext(AutoFillTargetingContext);

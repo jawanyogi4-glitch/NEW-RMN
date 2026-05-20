@@ -55,6 +55,9 @@ const OffsiteCohortForm = forwardRef<any, OffsiteCohortFormProps>(({ cohortId },
 
   useImperativeHandle(ref, () => ({
     submit: async () => {
+      const errors = await offsiteCohortForm.validateForm();
+      offsiteCohortForm.setTouched({ name: true, channels: true, uploadedFileUrl: true, advertiserList: [] });
+      if (Object.keys(errors).length > 0) return;
       const success = await onClickCreateOffsiteCohortHandler();
       if (success) {
         await deleteFiles();
@@ -69,12 +72,14 @@ const OffsiteCohortForm = forwardRef<any, OffsiteCohortFormProps>(({ cohortId },
     },
   }));
 
+  const { errors, touched } = offsiteCohortForm;
+
   return (
     <>
       <AudienceDetailsSection
         name={offsiteCohortForm.values.name}
         description={offsiteCohortForm.values.description as string}
-        nameError={offsiteCohortForm.errors.name as string}
+        nameError={touched.name ? (errors.name as string) : undefined}
         onNameChange={offsiteCohortForm.handleChange}
         onDescriptionChange={offsiteCohortForm.handleChange}
         nameFieldName="name"
@@ -86,6 +91,7 @@ const OffsiteCohortForm = forwardRef<any, OffsiteCohortFormProps>(({ cohortId },
         channels={channels.list}
         selectedChannels={offsiteCohortForm.values.channels}
         onChannelToggle={channels.handleChannelToggle}
+        channelsError={touched.channels ? (errors.channels as string) : undefined}
       />
 
       <FileUploadSection
@@ -101,6 +107,7 @@ const OffsiteCohortForm = forwardRef<any, OffsiteCohortFormProps>(({ cohortId },
         onIdentityTypeChange={(value: string) => {
           offsiteCohortForm.setFieldValue('identityType', value);
         }}
+        fileError={touched.uploadedFileUrl ? (errors.uploadedFileUrl as string) : undefined}
       />
 
       <AccessPermissionsSection
@@ -109,8 +116,8 @@ const OffsiteCohortForm = forwardRef<any, OffsiteCohortFormProps>(({ cohortId },
         selectedAdvertisers={offsiteCohortForm.values.advertiserList}
         isLoading={isLoading}
         hasNextPage={hasNextPage}
-        advertiserError={offsiteCohortForm.errors.advertiserList as string}
-        touched={!!offsiteCohortForm.touched.advertiserList}
+        advertiserError={errors.advertiserList as string}
+        touched={!!touched.advertiserList}
         onAccessChange={(newValue: boolean) => {
           offsiteCohortForm.setValues(prevValues => ({
             ...prevValues,

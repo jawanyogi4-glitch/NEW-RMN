@@ -2,16 +2,25 @@ import {
   CreateOffsiteTemplateDocument,
   CreateOffsiteTemplateMutation,
   CreateOffsiteTemplateMutationVariables,
+  CreateOffsiteVariableDocument,
+  CreateOffsiteVariableMutation,
+  CreateOffsiteVariableMutationVariables,
   GetAccountConfigurationDocument,
   GetAccountConfigurationQuery,
-  GetIabVariablesDocument,
-  GetIabVariablesQuery,
   GetOffsiteTemplatesDocument,
   GetOffsiteTemplatesQuery,
   GetOffsiteTemplatesQueryVariables,
+  GetOffsiteVariableConstraintsDocument,
+  GetOffsiteVariableConstraintsQuery,
+  GetOffsiteVariableConstraintsQueryVariables,
+  GetOffsiteVariablesDocument,
+  GetOffsiteVariablesQuery,
+  GetOffsiteVariablesQueryVariables,
   GetTemplateByIdDocument,
   GetTemplateByIdQuery,
   GetTemplateByIdQueryVariables,
+  OffsiteTemplateChannelAdTypesByDspDocument,
+  OffsiteTemplateChannelAdTypesByDspQuery,
   UpdateOffsiteTemplateBulkStatusDocument,
   UpdateOffsiteTemplateBulkStatusMutationVariables,
   UpdateOffsiteTemplateDocument,
@@ -22,15 +31,51 @@ import { AdvanceApolloContext } from '@/index';
 import GRAPHQL_CLIENT from '../network/graphql.service';
 
 export default class OffsiteNativeCreativeService {
-  async getIabVariables(context?: AdvanceApolloContext): Promise<GetIabVariablesQuery['getIabVariables'] | undefined> {
+  async getIabVariables(
+    context?: AdvanceApolloContext,
+  ): Promise<GetOffsiteVariablesQuery['getOffsiteVariables'] | undefined> {
     try {
       const response = await GRAPHQL_CLIENT.query({
-        query: GetIabVariablesDocument,
+        query: GetOffsiteVariablesDocument,
         context,
       });
-      return response.data?.getIabVariables;
+      return response.data?.getOffsiteVariables;
     } catch (error) {
       console.error('Error fetching IAB variables:', error);
+      return undefined;
+    }
+  }
+
+  async getOffsiteVariables(
+    variables: GetOffsiteVariablesQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<GetOffsiteVariablesQuery['getOffsiteVariables'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: GetOffsiteVariablesDocument,
+        variables,
+        context,
+      });
+      return response.data?.getOffsiteVariables;
+    } catch (error) {
+      console.error('Error fetching offsite variables:', error);
+      return undefined;
+    }
+  }
+
+  async createOffsiteVariable(
+    variables: CreateOffsiteVariableMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<CreateOffsiteVariableMutation['createOffsiteVariable'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.mutate({
+        mutation: CreateOffsiteVariableDocument,
+        variables,
+        context,
+      });
+      return response?.data?.createOffsiteVariable;
+    } catch (error) {
+      console.error('Error creating offsite variable:', error);
       return undefined;
     }
   }
@@ -69,6 +114,23 @@ export default class OffsiteNativeCreativeService {
     }
   }
 
+  async getOffsiteVariableConstraints(
+    context?: AdvanceApolloContext,
+    variables?: GetOffsiteVariableConstraintsQueryVariables,
+  ): Promise<GetOffsiteVariableConstraintsQuery['getOffsiteVariableConstraints'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: GetOffsiteVariableConstraintsDocument,
+        variables,
+        context,
+      });
+      return response.data?.getOffsiteVariableConstraints;
+    } catch (error) {
+      console.error('Error fetching offsite variable constraints:', error);
+      return undefined;
+    }
+  }
+
   async getAccountConfiguration(
     channelCode: string,
     context?: AdvanceApolloContext,
@@ -99,6 +161,21 @@ export default class OffsiteNativeCreativeService {
       return response.data?.getTemplateById;
     } catch (error) {
       console.error('Error fetching offsite templates:', error);
+      return undefined;
+    }
+  }
+
+  async getOffsiteTemplateChannelAdTypesByDsp(
+    context?: AdvanceApolloContext,
+  ): Promise<OffsiteTemplateChannelAdTypesByDspQuery['offsiteTemplateChannelAdTypesByDsp'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: OffsiteTemplateChannelAdTypesByDspDocument,
+        context,
+      });
+      return response.data?.offsiteTemplateChannelAdTypesByDsp;
+    } catch (error) {
+      console.error('Error fetching offsite template channel ad types:', error);
       return undefined;
     }
   }

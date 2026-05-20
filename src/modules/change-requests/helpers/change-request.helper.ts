@@ -1,5 +1,20 @@
 import { carterColors } from 'shyftlabs-dsl';
-import { AdItemKeyValues, Maybe } from 'types';
+import { AdItemKeyValues, Maybe, TargetingSourceType, ValueTargetingSourceResponse } from 'types';
+
+type AnnotatedKeywordChip = {
+  label: string;
+  targetingSourceType: TargetingSourceType;
+  added?: true;
+  removed?: true;
+};
+
+type AnnotatedPageCategoryChip = {
+  id: string;
+  name: string;
+  targetingSourceType: TargetingSourceType;
+  added?: true;
+  removed?: true;
+};
 
 type AnnotatedValue = { label: Maybe<string>; removed?: boolean };
 
@@ -263,6 +278,104 @@ function annotatePrimitiveArrayChanges<T extends string | number>(
 
   return result;
 }
+
+const UPDATED_VALUE_TARGETING_FIELD_KEYS = {
+  broad: { response: 'pageCategoriesResponse', input: 'pageCategoriesInput' },
+  exact: { response: 'pageCategoriesExactResponse', input: 'pageCategoriesExactInput' },
+  included: { response: 'keywordsResponse', input: 'keywordsInput' },
+  excluded: { response: 'excludedKeywordsResponse', input: 'excludedKeywordsInput' },
+} as const;
+
+type UpdatedValueTargetingFieldKind = keyof typeof UPDATED_VALUE_TARGETING_FIELD_KEYS;
+
+export const getUpdatedValueTargetingResponses = (
+  updatedFields: Record<string, unknown> | undefined,
+  kind: UpdatedValueTargetingFieldKind,
+): ValueTargetingSourceResponse[] | undefined => {
+  if (!updatedFields) {
+    return undefined;
+  }
+  const { response: responseKey, input: inputKey } = UPDATED_VALUE_TARGETING_FIELD_KEYS[kind];
+
+  const fromResponse = updatedFields[responseKey] as ValueTargetingSourceResponse[] | undefined;
+  if (fromResponse != null) {
+    return fromResponse;
+  }
+
+  const fromInput = updatedFields[inputKey] as
+    | Array<{ value: string; targetingSourceType: TargetingSourceType }>
+    | undefined;
+  if (fromInput != null) {
+    return fromInput.map(row => ({ value: row.value, targetingSourceType: row.targetingSourceType }));
+  }
+
+  return undefined;
+};
+
+/** Keys must match {@link ValueTargetingSourceResponse.value} (same id as page category mapping rows). */
+export const buildPageCategoryMetaBySourceId = (
+  ...sources: Array<Array<{ id?: string; name?: string }> | undefined | null>
+): Map<string, { id: string; name: string }> => {
+  const map = new Map<string, { id: string; name: string }>();
+  for (const rows of sources) {
+    for (const row of rows ?? []) {
+      if (row?.id != null) {
+        const id = String(row.id);
+        map.set(id, { id, name: String(row.name ?? '') });
+      }
+    }
+  }
+  return map;
+};
+
+export const annotateKeywordTargetingApprovalChanges = ({
+  original,
+  updated,
+  shouldConsiderUpdate,
+}: {
+  original: ValueTargetingSourceResponse[];
+  updated?: ValueTargetingSourceResponse[];
+  shouldConsiderUpdate: boolean;
+}): AnnotatedKeywordChip[] => {
+  const annotated = annotateApprovalChanges({
+    original,
+    updated,
+    key: 'value',
+    shouldConsiderUpdate,
+  }) as Array<ValueTargetingSourceResponse & { added?: true; removed?: true }>;
+
+  return annotated.map(item => ({
+    label: item.value,
+    targetingSourceType: item.targetingSourceType,
+    added: item.added,
+    removed: item.removed,
+  }));
+};
+
+export const annotatePageCategoryTargetingApprovalChanges = ({
+  original,
+  updated,
+  shouldConsiderUpdate,
+  categoryMetaBySourceId,
+}: {
+  original: ValueTargetingSourceResponse[];
+  updated?: ValueTargetingSourceResponse[];
+  shouldConsiderUpdate: boolean;
+  categoryMetaBySourceId: Map<string, { id: string; name: string }>;
+}): AnnotatedPageCategoryChip[] => {
+  const chips = annotateKeywordTargetingApprovalChanges({ original, updated, shouldConsiderUpdate });
+  return chips.map(item => {
+    const valueKey = String(item.label);
+    const meta = categoryMetaBySourceId.get(valueKey);
+    return {
+      id: valueKey,
+      name: meta?.name ?? valueKey,
+      targetingSourceType: item.targetingSourceType,
+      added: item.added,
+      removed: item.removed,
+    };
+  });
+};
 
 export const annotateKeyValuesApprovalChanges = ({
   original,

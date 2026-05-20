@@ -40,6 +40,11 @@ export const getLinkedSocialAdItemColumns = (options: TLinkedOffsiteAdItemColumn
   const columns: ColumnDef<UnifiedAdItem, any>[] = [];
 
   columns.push(
+    columnHelper.accessor('id', {
+      header: 'ID',
+      enableSorting: true,
+      cell: ({ getValue }) => <Chip label={getValue()} disabled />,
+    }),
     columnHelper.accessor('name', {
       header: 'Name',
       enableSorting: true,
@@ -50,11 +55,6 @@ export const getLinkedSocialAdItemColumns = (options: TLinkedOffsiteAdItemColumn
           url={`${ROUTES.SOCIAL_CAMPAIGNS.AD_ITEM_BASE}/${row.original.id}`}
         />
       ),
-    }),
-    columnHelper.accessor('id', {
-      header: 'Ad Item ID',
-      enableSorting: true,
-      cell: ({ getValue }) => <Chip label={getValue()} disabled />,
     }),
     columnHelper.accessor('status', {
       header: 'Status',

@@ -42,12 +42,15 @@ export const ChannelMetricsComponent = ({ crossPlatformChannelPerformance }: Cha
   const { data: dspChannelsData } = useSWR(
     'dsp-channels-logos',
     () =>
-      dspChannelsService.getDSPChannels({
-        page: 1,
-        pageSize: 100,
-        filters: {},
-        sort: '',
-      }),
+      dspChannelsService.getDSPChannels(
+        {
+          page: 1,
+          pageSize: 100,
+          filters: {},
+          sort: '',
+        },
+        { silent: true },
+      ),
     { revalidateOnFocus: false },
   );
 

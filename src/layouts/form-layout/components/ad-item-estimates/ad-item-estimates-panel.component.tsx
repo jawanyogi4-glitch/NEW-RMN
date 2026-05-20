@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState, forwardRef } from 'react';
 import useSWR from 'swr';
 import { carterColors, CarterTabs, Typography, Tooltip } from 'shyftlabs-dsl';
 import { Skeleton } from '@/lib/material-ui';
@@ -8,7 +8,7 @@ import AdItemService from '@/services/ad-item/ad-item.service';
 import { AdItemFormInput } from '@/modules/campaign-forms/ad-item/helper/ad-item-form-types';
 import useAccount from '@/contexts/account/account-data.hook';
 import { getAdItemEstimatesPanelState } from '@/modules/campaign-forms/ad-item/helper/ad-item-form.helper';
-import { AD_ITEM_ESTIMATE_PANEL_TOOLTIP, getStickyTopPositionForFormLayout } from '../../helpers/form-layout.helper';
+import { AD_ITEM_ESTIMATE_PANEL_TOOLTIP } from '../../helpers/form-layout.helper';
 import styles from './ad-item-estimates-panel.module.scss';
 
 interface IAdItemEstimatesData {
@@ -54,9 +54,19 @@ const AdItemEstimatesData: React.FC<IAdItemEstimatesData> = ({
               <Skeleton width={60} />
             ) : (
               <div className={styles.range_value}>
-                <NumericHelper className={styles.numeric_value} mode="none" value={item.min} showTooltip />
-                -
-                <NumericHelper className={styles.numeric_value} mode="none" value={item.max} showTooltip />
+                <NumericHelper
+                  className={styles.numeric_value}
+                  mode={item.label === 'Spend' ? 'currency' : 'none'}
+                  value={item.min}
+                  showTooltip
+                />
+                <span className={styles.separator}>-</span>
+                <NumericHelper
+                  className={styles.numeric_value}
+                  mode={item.label === 'Spend' ? 'currency' : 'none'}
+                  value={item.max}
+                  showTooltip
+                />
               </div>
             )}
           </div>
@@ -72,10 +82,13 @@ const AdItemEstimatesData: React.FC<IAdItemEstimatesData> = ({
 
 interface IAdItemEstimatesPanel {
   adItemEstimateData: AdItemFormInput;
-  hasStepsAbove?: boolean;
+  stickyTop: number;
 }
 
-const AdItemEstimatesPanel: React.FC<IAdItemEstimatesPanel> = ({ adItemEstimateData, hasStepsAbove }) => {
+const AdItemEstimatesPanel = forwardRef<HTMLDivElement, IAdItemEstimatesPanel>(function AdItemEstimatesPanel(
+  { adItemEstimateData, stickyTop },
+  ref,
+) {
   const adItemService = useMemo(() => new AdItemService(), []);
   const { timeZone } = useAccount();
   const [estimatesArr, setEstimatesArr] = useState<
@@ -121,16 +134,20 @@ const AdItemEstimatesPanel: React.FC<IAdItemEstimatesPanel> = ({ adItemEstimateD
             max: response?.getAdItemEstimate?.reach?.max,
           });
         }
+        if (response?.getAdItemEstimate?.spend) {
+          arr.push({
+            label: 'Spend',
+            min: response?.getAdItemEstimate?.spend?.min,
+            max: response?.getAdItemEstimate?.spend?.max,
+          });
+        }
         setEstimatesArr(arr);
       },
     },
   );
 
   return (
-    <div
-      className={styles.container}
-      style={{ top: getStickyTopPositionForFormLayout({ positionFor: 'estimates', hasMultiSteps: hasStepsAbove }) }}
-    >
+    <div ref={ref} className={styles.container} style={{ top: stickyTop }}>
       <div className={styles.header_container}>
         <Typography fontWeight="Semibold">Ad Item Estimates</Typography>
         <Tooltip title={AD_ITEM_ESTIMATE_PANEL_TOOLTIP}>
@@ -155,6 +172,6 @@ const AdItemEstimatesPanel: React.FC<IAdItemEstimatesPanel> = ({ adItemEstimateD
       />
     </div>
   );
-};
+});
 
 export default AdItemEstimatesPanel;

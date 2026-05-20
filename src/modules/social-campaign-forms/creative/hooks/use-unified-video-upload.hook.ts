@@ -1,0 +1,124 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useFormikContext } from 'formik';
+import logger from '@/common/logger';
+import { showAlert } from '@/redux/actions';
+import {
+  type UnifiedCreativeFormInput,
+  type UnifiedPlacementAssetFormRow,
+} from '@/modules/social-campaign-forms/helpers/creative-form-type';
+import MediaService from '@/services/media/media.service';
+import { mergePlacementAssetsForVideoDimensions } from '@/modules/social-campaign-forms/creative/utils/video-placement-aspect-sync.util';
+import { UnifiedDisplayChannelGroup } from '../helpers/unified-display-ad.helper';
+
+function extractAssetUrlsFromPlacementAssets(assets: UnifiedCreativeFormInput['placementAssets']): string[] {
+  if (!Array.isArray(assets)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const row of assets) {
+    const u = typeof row?.assetUrl === 'string' ? row.assetUrl.trim() : '';
+    if (!u || seen.has(u)) continue;
+    seen.add(u);
+    out.push(u);
+  }
+  return out;
+}
+
+export function useUnifiedVideoUpload(channelGroups: UnifiedDisplayChannelGroup[]) {
+  const { values, setFieldValue, initialValues } = useFormikContext<UnifiedCreativeFormInput>();
+  const [uploadedUrls, setUploadedUrls] = useState<string[]>(() => {
+    const fromValues = extractAssetUrlsFromPlacementAssets(values?.placementAssets);
+    return fromValues.length > 0 ? fromValues : extractAssetUrlsFromPlacementAssets(initialValues?.placementAssets);
+  });
+
+  useEffect(() => {
+    const existingUrls = extractAssetUrlsFromPlacementAssets(initialValues?.placementAssets);
+    if (existingUrls.length > 0) {
+      setUploadedUrls(existingUrls);
+    }
+  }, [initialValues?.placementAssets]);
+
+  const previewFileList: Array<{ assetUrl: string; type: 'image' | 'video' }> = uploadedUrls.map(assetUrl => ({
+    assetUrl,
+    type: 'video',
+  }));
+
+  const handleFileSelect = async (urls: string[]) => {
+    const newUrls = urls.map(u => (typeof u === 'string' ? u.trim() : '')).filter(Boolean);
+    if (!newUrls.length) return;
+
+    const known = new Set(uploadedUrls);
+    const incoming = Array.from(new Set(newUrls));
+    const urlsToProcess = incoming.filter(url => !known.has(url));
+    const mergedUrls = Array.from(new Set([...uploadedUrls, ...incoming]));
+    setUploadedUrls(mergedUrls);
+
+    const allowed = new Set(mergedUrls);
+    let placementAssets: UnifiedPlacementAssetFormRow[] = (
+      Array.isArray(values?.placementAssets) ? values.placementAssets : []
+    ).filter(a => {
+      const u = typeof a?.assetUrl === 'string' ? a.assetUrl.trim() : '';
+      return !u || allowed.has(u);
+    });
+    const placementIdsTouched = new Set<string>();
+
+    for (const url of urlsToProcess) {
+      try {
+        const meta = await new MediaService().getVideoMetadataFromUrl(url);
+        if (!meta?.width || !meta?.height) {
+          showAlert({ title: 'Could not read video dimensions.', variant: 'warning' });
+          continue;
+        }
+
+        const { placementAssets: next, touchedPlacementIds } = mergePlacementAssetsForVideoDimensions(
+          placementAssets,
+          channelGroups,
+          url,
+          meta.width,
+          meta.height,
+        );
+        placementAssets = next;
+        touchedPlacementIds.forEach(id => placementIdsTouched.add(id));
+      } catch (error) {
+        logger.error('Failed to process uploaded video for placement matching', error);
+        showAlert({
+          title: 'Failed to read one of your videos. Other files were still processed.',
+          variant: 'warning',
+        });
+      }
+    }
+
+    setFieldValue('placementAssets', placementAssets);
+    if (placementIdsTouched.size > 0) {
+      const prevEnabled = new Set((values.displayEnabledPlacementIds ?? []).map(String));
+      placementIdsTouched.forEach(id => prevEnabled.add(id));
+      setFieldValue('displayEnabledPlacementIds', Array.from(prevEnabled));
+    }
+  };
+
+  const removeUploadedAssetByUrl = (assetUrl: string) => {
+    const url = typeof assetUrl === 'string' ? assetUrl.trim() : '';
+    if (!url) return;
+
+    setUploadedUrls(prev => {
+      const next = prev.filter(u => (typeof u === 'string' ? u.trim() : '') !== url);
+      if (next.length === 0) {
+        setFieldValue('videoCard.aspectRatio', '');
+        setFieldValue('videoCard.duration', '');
+        setFieldValue('videoCard.thumbnailUrl', '');
+      }
+      return next;
+    });
+
+    const current = Array.isArray(values?.placementAssets) ? [...values.placementAssets] : [];
+    setFieldValue(
+      'placementAssets',
+      current.filter(a => (typeof a.assetUrl === 'string' ? a.assetUrl.trim() : '') !== url),
+    );
+  };
+
+  const clearUploadedVideos = useCallback(() => {
+    setUploadedUrls([]);
+  }, []);
+
+  return { handleFileSelect, previewFileList, removeUploadedAssetByUrl, clearUploadedVideos };
+}

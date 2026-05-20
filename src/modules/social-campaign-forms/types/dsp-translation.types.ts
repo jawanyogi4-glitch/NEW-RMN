@@ -16,6 +16,8 @@ export interface DspTranslation {
   isEditable: boolean;
   possibleValues: string[] | null;
   isMultiValued: boolean;
+  /** When set (e.g. native offsite template variable `name`), overrides formatted `key` in the UI. */
+  label?: string;
 }
 
 export interface DspTranslationFieldGroup {

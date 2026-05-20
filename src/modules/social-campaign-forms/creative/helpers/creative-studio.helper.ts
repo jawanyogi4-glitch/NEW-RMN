@@ -61,7 +61,15 @@ export const computeImageAspectRatio = async (url: string): Promise<number | nul
 /** Returns dimensions and aspect ratio from URL in one call (for batch assignment). */
 export const getImageDimensionsAndAspectRatio = async (
   url: string,
+  precomputedFromFile?: { width: number; height: number } | null,
 ): Promise<{ width: number; height: number; aspectRatioNum: number } | null> => {
+  if (precomputedFromFile && precomputedFromFile.width > 0 && precomputedFromFile.height > 0) {
+    return {
+      width: precomputedFromFile.width,
+      height: precomputedFromFile.height,
+      aspectRatioNum: precomputedFromFile.width / precomputedFromFile.height,
+    };
+  }
   try {
     const mediaService = new MediaService();
     const dimensions = await mediaService.getImageDimensionFromURL(url);
@@ -137,40 +145,51 @@ export const findPlacementsByDimensions = async (
 export const findPlacementsByAspectRatio = async (
   imageUrl: string,
   allPlacements: PlacementWithSelected[],
+  precomputedDimensions?: { width: number; height: number } | null,
 ): Promise<PlacementWithSelected[]> => {
   try {
-    const mediaService = new MediaService();
-    const imageDimensions = await mediaService.getImageDimensionFromURL(imageUrl);
+    let imageWidth: number;
+    let imageHeight: number;
 
-    if (!imageDimensions || !imageDimensions.width || !imageDimensions.height) {
-      return [];
+    if (precomputedDimensions && precomputedDimensions.width > 0 && precomputedDimensions.height > 0) {
+      imageWidth = precomputedDimensions.width;
+      imageHeight = precomputedDimensions.height;
+    } else {
+      const mediaService = new MediaService();
+      const imageDimensions = await mediaService.getImageDimensionFromURL(imageUrl);
+
+      if (!imageDimensions || !imageDimensions.width || !imageDimensions.height) {
+        return [];
+      }
+
+      imageWidth = imageDimensions.width;
+      imageHeight = imageDimensions.height;
     }
 
-    const { width: imageWidth, height: imageHeight } = imageDimensions;
     const imageAspectRatio = imageWidth / imageHeight;
     const matchingPlacements: PlacementWithSelected[] = [];
 
     for (const placement of allPlacements) {
       let matched = false;
 
-      // Get placement aspect ratio
       const ar = placement.aspectRatio || placement.metadata?.aspect_ratio;
+      const dimTargets = placement.dimensions ? parseDimensions(placement.dimensions) : [];
+      const hasParsedDimensions = dimTargets.length > 0;
 
-      // Handle "Multiple" aspect ratio case - check by dimensions
-      if (ar === 'Multiple' && placement.dimensions) {
-        const targetDimensions = parseDimensions(placement.dimensions);
-        if (matchesDimensions(imageWidth, imageHeight, targetDimensions)) {
-          matched = true;
-        }
-      } else {
-        // Standard aspect ratio matching with tolerance
+      // Any declared size list (including multiple sizes per placement): match by exact pixels first
+      if (hasParsedDimensions && matchesDimensions(imageWidth, imageHeight, dimTargets)) {
+        matched = true;
+      } else if (hasParsedDimensions && ar === 'Multiple') {
+        // Strict: "Multiple" placements only match listed sizes, not loose AR tolerance
+        matched = false;
+      } else if (!hasParsedDimensions || ar !== 'Multiple') {
+        // Standard aspect ratio matching with tolerance (when no size list, or list did not match a non-Multiple placement)
         let placementArNum: number | null = null;
 
         if (ar) {
           placementArNum = aspectRatioToNumber(normalizeAspectRatio(String(ar)));
         }
 
-        // Fallback: derive from metadata width/height
         if (!placementArNum && placement.metadata) {
           const derivedAr = deriveAspectRatioFromMeta(placement.metadata);
           if (derivedAr) {
@@ -406,9 +425,7 @@ export const mergeImageIntoPlacementMap = (
 ): boolean => {
   const imageArNum =
     targetAspectRatioNum ??
-    (imageDimensions?.width && imageDimensions?.height
-      ? imageDimensions.width / imageDimensions.height
-      : null);
+    (imageDimensions?.width && imageDimensions?.height ? imageDimensions.width / imageDimensions.height : null);
   if (imageArNum === null && !(imageDimensions && imageDimensions.width && imageDimensions.height)) {
     return false;
   }
@@ -431,8 +448,11 @@ export const mergeImageIntoPlacementMap = (
       ar =
         fullPlacement?.aspectRatio ??
         fullPlacement?.placement?.aspectRatio ??
-        fullPlacement?.placement?.metadata?.aspect_ratio;
-      dimensions = (fullPlacement?.placement as any)?.dimensions;
+        fullPlacement?.placement?.metadata?.aspect_ratio ??
+        placement.aspectRatio ??
+        placement.metadata?.aspect_ratio;
+      dimensions =
+        (fullPlacement?.placement as { dimensions?: string } | undefined)?.dimensions ?? placement.dimensions;
     } else {
       ar = placement.aspectRatio ?? placement.metadata?.aspect_ratio;
       dimensions = placement.dimensions;
@@ -452,16 +472,18 @@ export const mergeImageIntoPlacementMap = (
       }
     }
 
-    // Strategy 2: Handle 'Multiple' aspect ratio case
-    if (ar === 'Multiple' && dimensions && imageDimensions) {
+    // Strategy 2: Match any listed creative size (supports multiple sizes per placement, not only aspectRatio "Multiple")
+    if (dimensions && imageDimensions) {
       const targetDimensions = parseDimensions(dimensions);
-      if (
-        targetDimensions.length > 0 &&
-        matchesDimensions(imageDimensions.width, imageDimensions.height, targetDimensions)
-      ) {
-        byId.set(pid, { placement_id: pid, asset_url: imageUrl });
-        matchedAny = true;
-        continue;
+      if (targetDimensions.length > 0) {
+        if (matchesDimensions(imageDimensions.width, imageDimensions.height, targetDimensions)) {
+          byId.set(pid, { placement_id: pid, asset_url: imageUrl });
+          matchedAny = true;
+          continue;
+        }
+        if (ar === 'Multiple') {
+          continue;
+        }
       }
     }
 
@@ -495,9 +517,7 @@ export const batchAssignImagesToPlacements = (
   placementAspectRatioById: Map<string, number | null>,
   allPlacements: PlacementWithMultipleIds[] | undefined,
 ): { mergedPlacementAsset: PlacementAssetItem[]; imagesWithNoMatch: string[] } => {
-  const byId = new Map<string, PlacementAssetItem>(
-    (initialPlacementAsset || []).map(a => [String(a.placement_id), a]),
-  );
+  const byId = new Map<string, PlacementAssetItem>((initialPlacementAsset || []).map(a => [String(a.placement_id), a]));
   const imagesWithNoMatch: string[] = [];
 
   for (const { imageUrl, targetAspectRatioNum, imageDimensions } of images) {
@@ -634,6 +654,21 @@ export const normalizeAssetUrl = (assetUrl: string | string[] | undefined | null
   return [];
 };
 
+/** True when two asset URLs refer to the same upload (trim; absolute URLs also match origin+pathname). */
+export const sameAssetUrl = (a: string | undefined, b: string | undefined): boolean => {
+  const x = (a ?? '').trim();
+  const y = (b ?? '').trim();
+  if (!x || !y) return false;
+  if (x === y) return true;
+  try {
+    const ux = new URL(x);
+    const uy = new URL(y);
+    return ux.origin === uy.origin && ux.pathname === uy.pathname;
+  } catch {
+    return false;
+  }
+};
+
 export const updatePlacementAssetsAfterRemoval = (
   removeUrl: string,
   newGallery: string[],
@@ -658,7 +693,7 @@ export const updatePlacementAssetsAfterRemoval = (
     });
   }
 
-  const affected = currentPlacementAssets.filter(e => e?.asset_url === removeUrl);
+  const affected = currentPlacementAssets.filter(e => e?.asset_url && sameAssetUrl(e.asset_url, removeUrl));
 
   if (affected.length === 0) {
     return currentPlacementAssets;
@@ -761,12 +796,12 @@ export const associateExistingImagesWithPlacements = async (
       }
     }
 
-    // Strategy 2: Match by dimensions field (if ar === 'Multiple')
-    if (!matchedImageUrl && ar === 'Multiple' && dimensions) {
+    // Strategy 2: Match by any listed size (multiple sizes per placement)
+    const listedSizes = dimensions ? parseDimensions(dimensions) : [];
+    if (!matchedImageUrl && listedSizes.length > 0) {
       for (const [imageUrl, imageData] of Array.from(imageDataMap.entries())) {
         if (imageData.width > 0 && imageData.height > 0) {
-          const targetDimensions = parseDimensions(dimensions);
-          if (targetDimensions.length > 0 && matchesDimensions(imageData.width, imageData.height, targetDimensions)) {
+          if (matchesDimensions(imageData.width, imageData.height, listedSizes)) {
             matchedImageUrl = imageUrl;
             break;
           }
@@ -774,8 +809,10 @@ export const associateExistingImagesWithPlacements = async (
       }
     }
 
+    const strictMultipleNoListedSizeMatch = !matchedImageUrl && ar === 'Multiple' && listedSizes.length > 0;
+
     // Strategy 3: Match by aspect ratio tolerance
-    if (!matchedImageUrl && placementArNum !== null) {
+    if (!strictMultipleNoListedSizeMatch && !matchedImageUrl && placementArNum !== null) {
       for (const [imageUrl, imageData] of Array.from(imageDataMap.entries())) {
         if (imageData.arNum !== null && areAspectRatiosWithinTolerance(imageData.arNum, placementArNum)) {
           matchedImageUrl = imageUrl;
@@ -785,7 +822,12 @@ export const associateExistingImagesWithPlacements = async (
     }
 
     // Strategy 4: Smart fallback - find best matching image by aspect ratio closeness
-    if (!matchedImageUrl && placementArNum !== null && currentAssetUrls.length > 0) {
+    if (
+      !strictMultipleNoListedSizeMatch &&
+      !matchedImageUrl &&
+      placementArNum !== null &&
+      currentAssetUrls.length > 0
+    ) {
       let bestMatch: { url: string; diff: number } | null = null;
 
       for (const [imageUrl, imageData] of Array.from(imageDataMap.entries())) {
@@ -803,7 +845,7 @@ export const associateExistingImagesWithPlacements = async (
     }
 
     // Strategy 5: Last resort - use first available image only if absolutely no match found
-    if (!matchedImageUrl && currentAssetUrls.length > 0) {
+    if (!strictMultipleNoListedSizeMatch && !matchedImageUrl && currentAssetUrls.length > 0) {
       matchedImageUrl = currentAssetUrls[0];
     }
 

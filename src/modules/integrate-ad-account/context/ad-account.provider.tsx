@@ -25,6 +25,8 @@ export const AdAccountProvider: React.FC<IAdAccountProvider> = props => {
   const { children, onSubmit = () => {}, onReset = () => {}, channelCode: channelCodeProp, editData } = props;
   const { query } = useRouter();
   const channelCode = channelCodeProp || (query?.id as string);
+  /** Aligns with seat drawer edit mode and integrate edit route so `adAccountSecret` stays optional when editing. */
+  const isEditingIntegrationAccount = Boolean(query?.adAccountId || (editData?.id && editData?.seatId));
   const [initialValues, setInitialValues] = useState<DspAccountFormInput>({
     orgName: '',
     adAccountId: '',
@@ -42,12 +44,17 @@ export const AdAccountProvider: React.FC<IAdAccountProvider> = props => {
     },
     seatId: '',
     seatDescription: '',
+    tikTokAdvertiserId: '',
+    seedId: '',
+    walmartOnsiteAdvertiserId: '',
+    walmartOnsiteKeyVersion: '',
+    walmartOnsitePrivateKey: '',
     isCarterAdAccount: false,
   });
 
   const dspService = useMemo(() => new DSPChannelsService(), []);
 
-  const { data: _sitemapConfig } = useSWR(
+  const { data: sitemapConfig, isLoading: isSitemapLoading } = useSWR(
     { key: 'offsite-sitemap-config', channelCode },
     () =>
       dspService.findOffsiteSitemap(
@@ -91,13 +98,18 @@ export const AdAccountProvider: React.FC<IAdAccountProvider> = props => {
           };
         }) as any[],
         metadata: {
-          yahooAdvertiserId: adAccount?.metadata?.yahooAdvertiserId || '',
-          instagramAccountId: adAccount?.metadata?.instagramAccountId || '',
-          facebookPageId: adAccount?.metadata?.facebookPageId || '',
-          snapAdAccount: (adAccount?.metadata as any)?.snapAdAccount || '',
-          snapProfileId: (adAccount?.metadata as any)?.snapProfileId || '',
+          yahooAdvertiserId: adAccount?.metadata?.yahooAdvertiserId || data?.metadata?.yahooAdvertiserId || '',
+          instagramAccountId: adAccount?.metadata?.instagramAccountId || data?.metadata?.instagramAccountId || '',
+          facebookPageId: adAccount?.metadata?.facebookPageId || data?.metadata?.facebookPageId || '',
+          snapAdAccount: (adAccount?.metadata as any)?.snapAdAccount || data?.metadata?.snapAdAccount || '',
+          snapProfileId: (adAccount?.metadata as any)?.snapProfileId || data?.metadata?.snapProfileId || '',
         },
         seatId: adAccount?.seatId || '',
+        seedId: data?.metadata?.seedId || '',
+        tikTokAdvertiserId: data?.metadata?.tikTokAdvertiserId || '',
+        walmartOnsiteAdvertiserId: data?.metadata?.walmartOnsiteAdvertiserId || '',
+        walmartOnsiteKeyVersion: data?.metadata?.walmartOnsiteKeyVersion || '',
+        walmartOnsitePrivateKey: data?.metadata?.walmartOnsitePrivateKey || '',
         seatDescription: adAccount?.seatDescription || '',
         isCarterAdAccount: adAccount?.isCarterAdAccount || false,
       }));
@@ -122,8 +134,8 @@ export const AdAccountProvider: React.FC<IAdAccountProvider> = props => {
         initialValues={initialValues}
         validationSchema={
           channelCode === ChannelCode?.CarterDsp
-            ? getCarterAccountSchema()
-            : getUnifiedAccountSchema(!!query?.adAccountId)
+            ? getCarterAccountSchema(sitemapConfig, isSitemapLoading, isEditingIntegrationAccount)
+            : getUnifiedAccountSchema(isEditingIntegrationAccount, sitemapConfig, isSitemapLoading)
         }
         enableReinitialize
         onSubmit={handleFormSubmit}

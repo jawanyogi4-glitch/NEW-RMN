@@ -83,25 +83,27 @@ export const getCreativesColumns = (
     columnHelper.accessor('impressions', {
       header: 'Impressions',
       size: 120,
-      cell: info => <NumericHelper value={info.getValue()} mode="none" />,
+      cell: info => <NumericHelper value={info.getValue()} mode="none" showTooltip />,
     }),
 
     columnHelper.accessor('clicks', {
       header: 'Clicks',
       size: 100,
-      cell: info => <NumericHelper value={info.getValue()} mode="none" />,
+      cell: info => <NumericHelper value={info.getValue()} mode="none" showTooltip />,
     }),
 
     columnHelper.accessor('ctr', {
       header: 'CTR',
       size: 100,
-      cell: info => <NumericHelper value={info.getValue()} mode="percentage" />,
+      cell: info => <NumericHelper value={info.getValue()} mode="percentage" showTooltip />,
     }),
 
     columnHelper.accessor('spend', {
       header: 'Spend',
       size: 120,
-      cell: info => <NumericHelper value={budgetDivideByHundred(info.getValue())} config={{ trimTo: 2 }} />,
+      cell: info => (
+        <NumericHelper value={budgetDivideByHundred(info.getValue())} config={{ trimTo: 2 }} showTooltip />
+      ),
     }),
 
     columnHelper.accessor('lastSyncedAt', {

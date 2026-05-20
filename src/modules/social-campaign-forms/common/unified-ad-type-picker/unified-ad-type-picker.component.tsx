@@ -1,6 +1,9 @@
-import { CarterCheckbox, CarterRadio } from 'shyftlabs-dsl';
+import { carterColors, Typography } from 'shyftlabs-dsl';
 import Image from 'next/image';
-import useConfigs from '@/contexts/app-configs/app-configs.hooks';
+import { Skeleton } from '@/lib/material-ui';
+import { OffsiteAdType } from '@/common/constants';
+import { UNIFIED_AD_TYPE_CARD_META } from './ad-type-card-content.config';
+import { resolveUnifiedAdTypeImage } from './unified-ad-type-assets.config';
 import styles from './unified-ad-type-picker.module.scss';
 
 type TOption = { label: string; value: string; disabled?: boolean };
@@ -12,11 +15,13 @@ interface IUnifiedAdTypePicker {
   handleAdSelect?: (value: string | Array<string>) => void;
   withMargin?: boolean;
   multiple?: boolean;
+  loading?: boolean;
 }
 
+const CARD_IMAGE_DIM = 96;
+
 const UnifiedAdTypePicker: React.FC<IUnifiedAdTypePicker> = props => {
-  const { disabled, selected, withMargin = true, handleAdSelect, options, multiple = false } = props;
-  const { adAssets } = useConfigs();
+  const { disabled, selected, withMargin = true, handleAdSelect, options, multiple = false, loading = false } = props;
 
   const isChecked = (adType: string) => {
     if (Array.isArray(selected)) {
@@ -28,9 +33,7 @@ const UnifiedAdTypePicker: React.FC<IUnifiedAdTypePicker> = props => {
   const isDisabled = (item: TOption) => {
     if (disabled || item.disabled) return true;
 
-    // For single selection mode (PMP/Preferred Deal)
     if (!multiple && Array.isArray(selected)) {
-      // Disable other options if one is already selected and this isn't the selected one
       return selected.length > 0 && !selected.includes(item.value);
     }
 
@@ -43,57 +46,84 @@ const UnifiedAdTypePicker: React.FC<IUnifiedAdTypePicker> = props => {
         const isPreviouslySelected = selected?.includes(adType);
 
         if (multiple) {
-          // Multiple selection mode
           const newSelection = isPreviouslySelected ? selected.filter(sel => sel !== adType) : selected.concat(adType);
           handleAdSelect(newSelection);
         } else {
-          // Single selection mode - toggle on/off or replace
           const newSelection = isPreviouslySelected ? [] : [adType];
           handleAdSelect(newSelection);
         }
       } else {
-        // Fallback for non-array selected (backwards compatibility)
         handleAdSelect(adType);
       }
     }
   };
 
+  if (loading) {
+    return (
+      <div className={styles.container} data-disabled={disabled} data-space={withMargin}>
+        {new Array(5).fill('').map((_, index) => (
+          <Skeleton variant="rounded" height={220} key={index} />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className={styles.container} data-disabled={disabled} data-space={withMargin}>
-      {options.map(item => (
-        <button
-          type="button"
-          key={item.value}
-          className={styles.ad_type_card}
-          disabled={isDisabled(item)}
-          data-disabled={isDisabled(item)}
-          data-checked={isChecked(item.value)}
-          onClick={() => handleAdSelectLocal(item.value)}
-        >
-          <div className={styles.radio_wrapper}>
-            {multiple ? (
-              <CarterCheckbox label={item.label} disabled={isDisabled(item)} checked={isChecked(item.value)} readOnly />
-            ) : (
-              <CarterRadio label={item.label} disabled={isDisabled(item)} checked={isChecked(item.value)} readOnly />
-            )}
-          </div>
-          <Image
-            alt={item.label}
-            className={styles.ad_type_image}
-            src={
-              item.value === 'DISPLAY'
-                ? adAssets?.displayAd ?? '/placeholder.png'
-                : item.value === 'VIDEO'
-                ? adAssets?.videoAd ?? '/placeholder.png'
-                : item.value === 'PRODUCT'
-                ? adAssets?.productAd ?? '/placeholder.png'
-                : adAssets?.nativeFixed ?? '/placeholder.png'
-            }
-            width={150}
-            height={150}
-          />
-        </button>
-      ))}
+      {options.map(item => {
+        const meta = UNIFIED_AD_TYPE_CARD_META[item.value as OffsiteAdType];
+        const imageSrc = resolveUnifiedAdTypeImage(item.value);
+        const checked = isChecked(item.value);
+        const itemDisabled = isDisabled(item);
+
+        return (
+          <button
+            type="button"
+            key={item.value}
+            className={styles.ad_type_card}
+            disabled={itemDisabled}
+            data-disabled={itemDisabled}
+            data-checked={checked}
+            aria-label={item.label}
+            aria-pressed={checked}
+            onClick={() => handleAdSelectLocal(item.value)}
+          >
+            <div className={styles.card_media} aria-hidden>
+              <Image
+                alt=""
+                className={styles.ad_type_image}
+                src={imageSrc}
+                width={CARD_IMAGE_DIM}
+                height={CARD_IMAGE_DIM}
+                sizes={`${CARD_IMAGE_DIM}px`}
+              />
+            </div>
+
+            <div className={styles.card_title_block}>
+              <Typography variant="body-bold" color={carterColors['text-900']} textAlign="center">
+                {item.label}
+              </Typography>
+            </div>
+
+            <div className={styles.card_description}>
+              <Typography variant="caption-regular" color={carterColors['text-700']} textAlign="center">
+                {meta?.description}
+              </Typography>
+            </div>
+            {meta ? (
+              <div className={styles.tag_row}>
+                {meta.tags.map(tag => (
+                  <div key={tag} className={styles.tag_pill}>
+                    <Typography variant="caption-regular" color={carterColors['brand-700']}>
+                      {tag}
+                    </Typography>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </button>
+        );
+      })}
     </div>
   );
 };

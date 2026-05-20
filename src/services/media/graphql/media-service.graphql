@@ -1,0 +1,7 @@
+query GetPresignedUrlForUpload($key: String, $headers: Headers!) {
+  getPresignedUrlForUpload(key: $key, headers: $headers) {
+    presignedUrl
+    selfSignedUrl
+    requiredHeaders
+  }
+}

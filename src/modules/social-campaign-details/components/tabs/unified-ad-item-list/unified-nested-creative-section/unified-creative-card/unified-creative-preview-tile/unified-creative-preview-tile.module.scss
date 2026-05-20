@@ -1,0 +1,177 @@
+.container {
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 240px;
+  background-color: #e0e1e6;
+  border-radius: 6px;
+  margin: 4px 4px 0 4px;
+  position: relative;
+
+  .image_card {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .video_card {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .audio_card {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: $carter-grey-200;
+    display: flex;
+    flex-direction: column;
+
+    .audio_preview {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .audio_preview_badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      background-color: $carter-orange-700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .audio_media {
+      display: none;
+    }
+
+    .audio_controls_strip {
+      min-height: 58px;
+      background-color: #ececed;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .audio_type_icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background-color: $carter-orange-700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .media_controls {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .media_progress_track {
+      all: unset;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background-color: #dedee2;
+      display: block;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .media_progress_fill {
+      height: 100%;
+      background-color: $carter-orange-700;
+    }
+
+    .media_time_row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .media_play_button {
+      all: unset;
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background-color: $carter-orange-700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  }
+
+  .ratio_chip {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    border-radius: 4px;
+    padding: 4px 8px;
+    background: rgba(18, 41, 125, 0.7);
+    color: $carter-grey-100;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .more_menu {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    svg {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+  }
+
+  .pagination_container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 6px;
+    border-radius: 40px;
+    background-color: $carter-grey-100;
+    position: absolute;
+    bottom: 12px;
+
+    button {
+      all: unset;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      svg {
+        width: 16px;
+        height: 16px;
+        color: $carter-brand-400;
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+        svg {
+          color: $carter-text-200;
+        }
+      }
+    }
+  }
+}

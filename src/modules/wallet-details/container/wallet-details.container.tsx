@@ -26,11 +26,12 @@ import WalletAddItems from '../components/Tabs/ad-item.component';
 import LinkedTeamWallet from '../components/Tabs/linked-team.component';
 import ManageFund from '../components/wallet-drawers/manage-fund/manage-fund.component';
 import SharedWalletTab from '../components/Tabs/shared-wallet.component';
+import WalletLedger from '../components/Tabs/wallet-ledger/wallet-ledger.component';
 
 const WalletDetails: NextPageWithLayout = () => {
   const { query, replace, push } = useRouter();
   const router = useRouter();
-  const { enableSharedWallet } = useFeatureFlag();
+  const { enableSharedWallet, enableLedger } = useFeatureFlag();
   const { currentTab, handleTabChange } = useTabChangeHelper();
   const walletService = useMemo(() => new WalletService(), []);
   const walletId = query.id as string;
@@ -59,11 +60,20 @@ const WalletDetails: NextPageWithLayout = () => {
         title: WalletDetailsTabs.AD_ITEMS,
         component: WalletAddItems,
       },
-      {
-        title: WalletDetailsTabs.LINKED,
-        component: LinkedTeamWallet,
-      },
     ];
+    if (enableLedger) {
+      tabsList.push({
+        title: WalletDetailsTabs.LEDGER,
+        component: WalletLedger,
+        additionalData: {
+          walletInfo: walletInfo?.walletById,
+        },
+      });
+    }
+    tabsList.push({
+      title: WalletDetailsTabs.LINKED,
+      component: LinkedTeamWallet,
+    });
     if (enableSharedWallet) {
       tabsList.push({
         title: WalletDetailsTabs.SHARED_WALLET,
@@ -74,7 +84,7 @@ const WalletDetails: NextPageWithLayout = () => {
       });
     }
     return tabsList;
-  }, [enableSharedWallet, walletInfo]);
+  }, [enableSharedWallet, enableLedger, walletInfo]);
 
   const handleArchive = async () => {
     const payload = {

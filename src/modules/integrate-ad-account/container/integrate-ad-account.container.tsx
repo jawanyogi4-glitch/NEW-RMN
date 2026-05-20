@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { useRouter } from 'next/router';
-import { Typography, DataTable } from 'shyftlabs-dsl';
+import { Typography, DataTable, CarterDrawer } from 'shyftlabs-dsl';
 import Image from 'next/image';
 import { DspAccount, StatusType } from 'types';
 import { NextPageWithLayout } from '@/types/common';
@@ -14,7 +14,6 @@ import useAlert from '@/contexts/alert/alert.hook';
 import { AlertVariant } from '@/contexts/alert/alert.provider';
 import useDialog from '@/contexts/dialog/dialog.hook';
 import logger from '@/common/logger';
-import { Drawer } from '@/lib/material-ui';
 import { AlertCircleIcon } from '@/lib/icons';
 import { colors } from '@/lib/material-ui/theme';
 import styles from '../styles/integrate-ad-account.module.scss';
@@ -30,7 +29,6 @@ const IntegrateAdAccount: NextPageWithLayout = () => {
 
   const router = useRouter();
   const { channelCode } = router.query;
-  const adAccountId = channelCode as string;
 
   // TODO: Replace with actual permission check
   const hasEditAccess = permission?.OFFSITE_CAMPAIGNS?.fullAccess ?? false;
@@ -38,12 +36,20 @@ const IntegrateAdAccount: NextPageWithLayout = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [editSeatData, setEditSeatData] = useState<DspAccount | null>(null);
 
-  const { data, isLoading: isLoadingAdAccountDetails } = useSWR(
-    {
-      key: 'ad-account-details',
-      id: adAccountId,
-    },
-    payload => (payload.id ? dspService.getAdAccountById({ id: payload.id }) : undefined),
+  const { data, isLoading: isLoadingDetails } = useSWR(
+    channelCode
+      ? {
+          key: 'ad-account-details',
+          channelCode: channelCode as string,
+        }
+      : null,
+    payload =>
+      dspService.getDSPChannels({
+        page: 1,
+        pageSize: 1,
+        filters: { channels: [payload.channelCode] },
+        sort: '+name',
+      }),
   );
 
   const {
@@ -51,28 +57,23 @@ const IntegrateAdAccount: NextPageWithLayout = () => {
     isLoading: isLoadingSeats,
     mutate,
   } = useSWR(
-    {
-      key: 'ad-account-seats',
-      adAccountId: adAccountId,
-      channelCode: data?.channelCode,
-    },
+    channelCode
+      ? {
+          key: 'ad-account-seats',
+          channelCode: channelCode as string,
+        }
+      : null,
     payload =>
-      payload.adAccountId && payload.channelCode
-        ? dspService.getAllCarterSeats({
-            filters: {
-              channelCode: payload.channelCode,
-            },
-          })
-        : undefined,
+      dspService.getAllCarterSeats({
+        filters: {
+          channelCode: payload.channelCode,
+        },
+      }),
   );
 
   const handleEdit = (row: DspAccount) => {
     setEditSeatData(row);
     setIsDrawerOpen(true);
-  };
-
-  const handleDuplicate = (row: DspAccount) => {
-    logger.info('Duplicate seat:', row);
   };
 
   const handleDisable = (row: DspAccount) => {
@@ -97,12 +98,14 @@ const IntegrateAdAccount: NextPageWithLayout = () => {
       confirmHandler: async () => {
         try {
           const newStatus = row?.status === StatusType.Active ? StatusType.Inactive : StatusType.Active;
-          await dspService.updateAccountStatus({
+          const response = await dspService.updateAccountStatus({
             id: Number(row.id),
             status: newStatus,
           });
-          showAlert(isActive ? 'Seat disabled successfully' : 'Seat enabled successfully', AlertVariant.SUCCESS);
-          mutate();
+          if (response?.data?.updateAdAccountStatus) {
+            showAlert(isActive ? 'Seat disabled successfully' : 'Seat enabled successfully', AlertVariant.SUCCESS);
+            mutate();
+          }
         } catch (error) {
           logger.error('Error updating seat status:', error);
           showAlert('Failed to update seat status', AlertVariant.ERROR);
@@ -141,65 +144,52 @@ const IntegrateAdAccount: NextPageWithLayout = () => {
   const columns = getSeatsColumn({
     hasEditAccess,
     handleEdit,
-    handleDuplicate,
     handleDisable,
   });
+
+  const channelDetails = data?.content?.[0];
 
   return (
     <>
       <PageHeader
         showBackButton
-        isLoading={isLoadingAdAccountDetails}
+        isLoading={isLoadingDetails}
         title={
           <div className={styles.page_title}>
-            <Image src={data?.logoUrl ?? ''} alt="channel_logo" height={25} width={25} unoptimized />
+            <Image src={channelDetails?.logoUrl ?? ''} alt="channel_logo" height={25} width={25} unoptimized />
             <Typography variant="body-large-semibold" trimLength={30}>
-              {data?.channelName}
+              {channelDetails?.name}
             </Typography>
           </div>
         }
         breadcrumbs={[
           { label: 'Integration Overview', url: ROUTES.OFFSITE_INTEGRATIONS },
-          { label: data?.channelName ?? '' },
+          { label: channelDetails?.name ?? '' },
         ]}
         ActionComponent={() => {
-          return <SocialIntegrationsActions channelCode={data?.channelCode ?? ''} onAddSeat={handleOpenAddDrawer} />;
+          return <SocialIntegrationsActions channelCode={channelDetails?.code ?? ''} onAddSeat={handleOpenAddDrawer} />;
         }}
       />
       <div className={styles.section_content}>
         <div className={styles.upper_heading}>
           <Typography variant="body-large-semibold">Linked Accounts and Seats</Typography>
         </div>
-        {seatsData && (
-          <DataTable columns={columns} loading={isLoadingSeats} data={seatsData ?? []} enableRowSelection={false} />
-        )}
+        <DataTable columns={columns} loading={isLoadingSeats} data={seatsData ?? []} />
       </div>
-      <Drawer
+      <CarterDrawer
         anchor="right"
         onClose={handleCloseDrawer}
         open={isDrawerOpen}
-        sx={{
-          '& .MuiDrawer-paper': {
-            borderRadius: 2,
-            width: '928px',
-            mx: 2,
-            mt: 2,
-            mb: 2,
-            maxHeight: 'calc(100vh - 30px)',
-            boxSizing: 'border-box',
-          },
-        }}
+        headerProps={{ title: `${editSeatData?.seatId ? 'Edit' : 'Add'} ${channelDetails?.name} Seat` }}
       >
-        {isDrawerOpen && (
-          <SeatManagementDrawer
-            channelCode={data?.channelCode ?? ''}
-            channelName={data?.channelName ?? ''}
-            onClose={handleCloseDrawer}
-            onSuccess={handleDrawerSuccess}
-            editData={editSeatData}
-          />
-        )}
-      </Drawer>
+        <SeatManagementDrawer
+          channelCode={channelDetails?.code ?? ''}
+          channelName={channelDetails?.name ?? ''}
+          onClose={handleCloseDrawer}
+          onSuccess={handleDrawerSuccess}
+          editData={editSeatData}
+        />
+      </CarterDrawer>
     </>
   );
 };

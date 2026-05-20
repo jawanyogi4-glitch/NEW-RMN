@@ -1,25 +1,22 @@
 import { carterColors, Typography, CarterAccordion } from 'shyftlabs-dsl';
-import { getStickyTopPositionForFormLayout } from '../../helpers/form-layout.helper';
 import styles from './progress-panel.module.scss';
 
 export interface IProgressPanel {
   title?: string;
-  hasStepsAbove?: boolean;
-  isEstimatesVisible?: boolean;
   data?: Array<{ title: string; data: Array<{ label: string; value: React.ReactNode }> }>;
 }
 
-const ProgressPanel: React.FC<IProgressPanel> = props => {
-  const { title, data, hasStepsAbove, isEstimatesVisible } = props;
+type ProgressPanelProps = IProgressPanel & {
+  stickyTop: number;
+};
+
+const ProgressPanel: React.FC<ProgressPanelProps> = props => {
+  const { title, data, stickyTop } = props;
   return (
     <div
       className={styles.container}
       style={{
-        top: getStickyTopPositionForFormLayout({
-          positionFor: 'summary',
-          hasMultiSteps: hasStepsAbove,
-          hasEstimates: isEstimatesVisible,
-        }),
+        top: stickyTop,
       }}
     >
       <div className={styles.header_title}>

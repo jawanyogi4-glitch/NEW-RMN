@@ -23,9 +23,9 @@ const VersionSelector: React.FC<IVersionSelectorProps> = ({
 }) => {
   const handleChange = (event: any) => {
     const selectedMediaPlanId = event.target.value;
+    if (!selectedMediaPlanId) return;
     onVersionChange(selectedMediaPlanId);
   };
-
 
   // filter array with only one record with .0 version but change its value to top version
   const transformed: { majorVersion: any; versions: any[] }[] = [];

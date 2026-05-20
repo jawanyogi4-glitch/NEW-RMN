@@ -3,8 +3,9 @@ import { useRouter } from 'next/router';
 
 const useTabChangeHelper = () => {
   const router = useRouter();
-  const currentTab = useSearchParams().get('tab') as string;
+  const searchParams = useSearchParams();
 
+  const currentTab = searchParams.get('tab') as string;
 
   const handleTabChange = (tab: string) => {
     const pathname = router.asPath.split('?')[0];
@@ -16,10 +17,7 @@ const useTabChangeHelper = () => {
     });
   };
 
-  return {
-    currentTab,
-    handleTabChange,
-  };
+  return { currentTab, handleTabChange };
 };
 
 export default useTabChangeHelper;

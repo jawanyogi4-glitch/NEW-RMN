@@ -3,7 +3,7 @@ import useSWR from 'swr';
 import { useRouter } from 'next/router';
 import { StatusType, UnifiedAdItem, WarningType } from 'types';
 import { Button, carterColors, CarterTabType, Chip, Typography } from 'shyftlabs-dsl';
-import { isOffsiteCampaignActionAllowed, toTitleCase } from '@/common/helpers';
+import { isOffsiteCampaignActionAllowed } from '@/common/helpers';
 import { NextPageWithLayout } from '@/types/common';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import CampaignWarningProvider from '@/contexts/campaign-warning/campaign-warning.provider';
@@ -24,16 +24,17 @@ import { budgetDivideByHundred } from '@/common/social.helper';
 import { getStatusChipForSocialCampaign } from '@/modules/social-campaigns/helpers/social-campaign-columns.helper';
 import useChatAgent from '@/contexts/chat-agent/chat-agent.hook';
 import { AgentContextType } from '@/contexts/chat-agent/chat-agent.helper';
+import UnifiedDashboardService from '@/services/unified-dashboard/unified-dashboard.service';
+import PerformanceTabCommonComponent from '@/layouts/details-page-layout/performance-tab-common.component';
+import TargetingPerformanceTabCommonComponent from '@/layouts/details-page-layout/targeting-performance-tab-common.component';
 import styles from '../styles/social-ad-item-details.module.scss';
 import LinkedSocialCreatives from '../components/tabs/linked-social-creatives.component';
-import PerformanceTabComponent from '../components/tabs/performance-tab.component';
 import AdItemConfigTabComponent from '../components/tabs/ad-item-config-tab.component';
-import TargetingPerformanceTabComponent from '../components/tabs/targeting-performance-tab.component';
 
 const SocialAdDetails: NextPageWithLayout = () => {
   const socialAdItemService = useMemo(() => new UnifiedAdItemService(), []);
+  const socialDashboardService = useMemo(() => new UnifiedDashboardService(), []);
   const [adItemWarnings, setAdItemWarnings] = useState<WarningType[]>([]);
-  const [filteringDSPChannelCode, setFilteringDSPChannelCode] = useState<string | undefined>(undefined);
   const { setChatContext } = useChatAgent();
   const router = useRouter();
   const { query } = router;
@@ -62,6 +63,34 @@ const SocialAdDetails: NextPageWithLayout = () => {
   );
 
   const adItem = data?.data?.getUnifiedAdItem as UnifiedAdItem;
+
+  const { data: crossPlatformChannelPerformance } = useSWR(
+    { key: 'social-dashboard-cross-channel', socialAdItemId },
+    payload =>
+      socialDashboardService.CrossPlatformChannelPerformance(
+        {
+          adItemId: payload.socialAdItemId,
+        },
+        { silent: true },
+      ),
+  );
+
+  const budgetData = crossPlatformChannelPerformance?.find(item => item?.name === 'BUDGET')?.metrics || {};
+  const spendData = crossPlatformChannelPerformance?.find(item => item?.name === 'SPEND')?.metrics || {};
+  const channels = Object.keys(budgetData);
+
+  // Create Channel Budget Card data based on the channels and their corresponding budget and spend data
+  const channelBudgets = channels.map((channel, index) => {
+    const dspChannel = adItem?.adAccounts?.find(c => c?.dspCode === channel);
+    return {
+      id: `${channel}-${index}`,
+      title: channel,
+      totalBudget: budgetData[channel] || 0,
+      adSpent: spendData[channel] || 0,
+      logoUrl: dspChannel?.logoUrl,
+    };
+  });
+
   const campaignId = adItem?.campaignId ?? '';
 
   const configService = useMemo(() => new UnifiedCampaignService(), []);
@@ -72,19 +101,24 @@ const SocialAdDetails: NextPageWithLayout = () => {
       channels: adItem?.adAccounts?.map(adAccount => adAccount?.dspCode ?? '') ?? [],
     },
     payload =>
-      configService.findOffsiteCampaignConfig({
-        channels: payload.channels,
-        requestedFields: ['ad_type', 'budget_pacing'],
-      }),
+      configService.findOffsiteCampaignConfig(
+        {
+          channels: payload.channels,
+          requestedFields: ['ad_type', 'budget_pacing'],
+        },
+        { silent: true },
+      ),
   );
 
   const tabs: CarterTabType[] = [
     {
       title: 'Performance',
-      component: PerformanceTabComponent,
+      component: PerformanceTabCommonComponent,
       additionalData: {
-        socialAdItemId,
-        filteringDSPChannelCode,
+        campaignAdItemID: socialAdItemId,
+        campaignAdItemStartDate: adItem?.startDate,
+        campaignAdItem: adItem,
+        activeFlow: 'Ad Item',
       },
     },
     {
@@ -97,9 +131,11 @@ const SocialAdDetails: NextPageWithLayout = () => {
     },
     {
       title: 'Targeting Performance',
-      component: TargetingPerformanceTabComponent,
+      component: TargetingPerformanceTabCommonComponent,
       additionalData: {
-        socialAdItemId,
+        campaignAdItemID: socialAdItemId,
+        campaignAdItem: adItem,
+        activeFlow: 'Ad Item',
       },
     },
     {
@@ -108,7 +144,6 @@ const SocialAdDetails: NextPageWithLayout = () => {
       additionalData: {
         adItem,
         configData,
-        filteringDSPChannelCode,
       },
     },
   ];
@@ -121,7 +156,6 @@ const SocialAdDetails: NextPageWithLayout = () => {
   const { isAdvertiser } = useUser();
   const { handleSocialAdItemEdit } = useSocialAdItemHelper();
 
-  const channels = offsiteAdItem?.adAccounts ? offsiteAdItem?.adAccounts?.map(data => data?.logoUrl) : [];
   const fieldsData = [
     {
       key: 'status',
@@ -135,39 +169,6 @@ const SocialAdDetails: NextPageWithLayout = () => {
         <Typography variant="body-semibold" trimLength={30} color={carterColors['text-900']}>
           {adItem?.advertiserName}
         </Typography>
-      ),
-    },
-    {
-      key: 'type',
-      label: 'Ad Item Type',
-      value: (
-        <Typography variant="body-semibold" color={carterColors['text-900']}>
-          {adItem?.adTypes?.map(item => toTitleCase(item ?? '')).join(', ')}
-        </Typography>
-      ),
-    },
-    {
-      key: 'created_by',
-      label: 'Created By',
-      value: (
-        <Typography variant="body-semibold" color={carterColors['text-900']}>
-          {adItem?.ownerName}
-        </Typography>
-      ),
-    },
-    {
-      key: 'created_on',
-      label: 'Created On',
-      value: (
-        <DateTime
-          date={adItem?.createdAt}
-          dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-          hideTime
-          dateStyle={{
-            variant: 'body-semibold',
-            color: carterColors['text-900'],
-          }}
-        />
       ),
     },
     {
@@ -202,16 +203,27 @@ const SocialAdDetails: NextPageWithLayout = () => {
       ),
     },
     {
-      key: 'channel',
-      label: 'Channel',
+      key: 'created_by',
+      label: 'Created By',
       value: (
-        <div className="channel-logo-container">
-          {channels && channels?.length > 0
-            ? channels.map((data, index) => (
-                <img key={index} src={data ?? ''} className="channel-logo channel-logo-large" alt="Channel logo" />
-              ))
-            : '--'}
-        </div>
+        <Typography variant="body-semibold" color={carterColors['text-900']}>
+          {adItem?.ownerName}
+        </Typography>
+      ),
+    },
+    {
+      key: 'created_on',
+      label: 'Created On',
+      value: (
+        <DateTime
+          date={adItem?.createdAt}
+          dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
+          hideTime
+          dateStyle={{
+            variant: 'body-semibold',
+            color: carterColors['text-900'],
+          }}
+        />
       ),
     },
   ];
@@ -288,20 +300,18 @@ const SocialAdDetails: NextPageWithLayout = () => {
         </div>
       )}
       <DetailsPageLayout
+        isLoadingDetails={isLoadingSocialAdItem}
         fieldsData={fieldsData}
         tabs={tabs}
         budgetTitle="Ad Item Budget"
+        channelBudgets={channelBudgets as any}
+        campaignAdItemStartDate={adItem?.startDate ?? undefined}
         budget={{
           adSpent: budgetDivideByHundred(offsiteAdItem?.spend ?? 0),
           totalBudget: budgetDivideByHundred(offsiteAdItem?.lifetimeBudget),
         }}
         currentTab={currentTab}
         handleTabChange={handleTabChange}
-        channels={offsiteAdItem?.adAccounts?.filter(Boolean) as any}
-        onFilterSelection={(dspCode?: string) => {
-          setFilteringDSPChannelCode(dspCode);
-        }}
-        selectedChannelCode={filteringDSPChannelCode}
       />
     </div>
   );
@@ -309,7 +319,7 @@ const SocialAdDetails: NextPageWithLayout = () => {
 
 SocialAdDetails.getLayout = page => {
   return (
-    <InternalLayout>
+    <InternalLayout head={{ title: 'Social Ad Item Details' }}>
       <CampaignWarningProvider>{page}</CampaignWarningProvider>
     </InternalLayout>
   );

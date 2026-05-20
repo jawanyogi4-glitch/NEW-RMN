@@ -61,6 +61,7 @@ export const getUserListColumns = (config: TGetUserListColumn = {}) => {
     }),
     columnHelper.accessor('roleType', {
       header: 'Role',
+      enableSorting: false,
       cell: info => {
         return READABLE_USER_ROLE[info.getValue() as string];
       },

@@ -342,3 +342,16 @@ mutation GenerateUrl($fileId: String!) {
 mutation DeleteOffsiteCohort($id: ID!) {
   deleteOffsiteCohortById(id: $id)
 }
+
+query GetAudienceMatch($input: OffsiteAudienceMatchInput!) {
+  getAudienceMatch(input: $input) {
+    channelLogo
+    channelName
+    matchStatus
+    interests {
+      id
+      catId
+      name
+    }
+  }
+}

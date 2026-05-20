@@ -1,0 +1,225 @@
+$preview-card-radius: 9px;
+$preview-card-shadow: 0 4.5px 4.5px rgba(0, 0, 0, 0.08);
+/** Fixed slot for video/other so large assets never change layout size. */
+$bounded-media-slot-height: 120px;
+
+$composition-card-radius: 8px;
+$composition-thumb: 64px;
+$composition-thumb-radius: 8px;
+
+.compositionCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: $composition-card-radius;
+  border: 1px solid $carter-grey-300;
+  background-color: $white-100;
+}
+
+.compositionThumb {
+  flex-shrink: 0;
+  width: $composition-thumb;
+  height: $composition-thumb;
+  border-radius: $composition-thumb-radius;
+  object-fit: cover;
+  background-color: $carter-grey-100;
+}
+
+.compositionBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+}
+
+.compositionTitle {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.compositionClear {
+  all: unset;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-300;
+  background-color: $white-100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $carter-grey-100;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $carter-brand-600;
+    outline-offset: 2px;
+  }
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  width: 100%;
+}
+
+.panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px dashed $carter-grey-300;
+  background-color: $carter-grey-200;
+  background-image: radial-gradient(circle at 1px 1px, rgba(31, 43, 51, 0.07) 1px, transparent 0);
+  background-size: 14px 14px;
+  border-radius: $preview-card-radius;
+  overflow: hidden;
+}
+
+.canvas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 10px 16px;
+  min-height: 0;
+}
+
+.card {
+  width: 100%;
+  max-width: 280px;
+  min-height: 120px;
+  box-sizing: border-box;
+  border-radius: $preview-card-radius;
+  border: 2px solid $white-100;
+  box-shadow: $preview-card-shadow;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card_empty {
+  background-color: $white-100;
+  background-image: radial-gradient(
+    ellipse 140px 140px at 50% 50%,
+    rgba($carter-grey-200, 0.35) 0%,
+    rgba($carter-grey-200, 0.75) 100%
+  );
+}
+
+.mediaWrap {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.mediaFrame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.clearBtnWrap {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  line-height: 0;
+}
+
+.media {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.root[data-bounded='true'] {
+  .canvas,
+  .mediaWrap {
+    flex: 0 1 auto;
+  }
+
+  .mediaFrame {
+    flex: 0 0 auto;
+    height: $bounded-media-slot-height;
+    max-height: $bounded-media-slot-height;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/** Match `FilePickerDropzone` block height; shrink-wrap chrome so captions row aligns with thumbnail dropzone. */
+.root[data-bounded='true'][data-asset-type='other'] {
+  max-height: var(--file-picker-dropzone-block-height, 150px);
+  flex: 0 0 auto;
+  overflow: hidden;
+
+  .panel,
+  .canvas,
+  .mediaWrap,
+  .mediaFrame {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  .canvas {
+    padding: 4px 8px;
+  }
+
+  .mediaFrame {
+    height: auto;
+    max-height: calc(var(--file-picker-dropzone-block-height, 150px) - 16px);
+  }
+}
+.audio {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  min-height: 40px;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+}

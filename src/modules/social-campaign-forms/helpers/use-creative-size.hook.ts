@@ -17,14 +17,17 @@ export const useCreativeSizes = (
   const creativeService = useMemo(() => new UnifiedCreativeService(), []);
 
   const { data: creativeSizes } = useSWR(adType && adType !== AdItemType.Display ? `creative-sizes-${adType}` : null, () =>
-    creativeService.getUnifiedCreativeSizes({
-      pageSize: 100,
-      page: 1,
-      filters: {
-        adTypes: adType ? [adType] : [],
-        dspCodes: dspCodes || [],
+    creativeService.getUnifiedCreativeSizes(
+      {
+        pageSize: 100,
+        page: 1,
+        filters: {
+          adTypes: adType ? [adType] : [],
+          dspCodes: dspCodes || [],
+        },
       },
-    }),
+      { silent: true },
+    ),
   );
 
   return useMemo(() => {

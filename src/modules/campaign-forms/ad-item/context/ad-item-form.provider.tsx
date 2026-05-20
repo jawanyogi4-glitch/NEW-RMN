@@ -11,7 +11,6 @@ import useAccount from '@/contexts/account/account-data.hook';
 import AdItemService from '@/services/ad-item/ad-item.service';
 import { adItemFormSchema } from '@/common/schemas/ad-item.schema.yup';
 import { closeDialog, showAlert, showDialog } from '@/redux/actions';
-import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ROUTES from '@/common/routes';
 import useCarterFormTracking from '@/contexts/form-tracking/carter-form-tracking.hook';
 import {
@@ -52,12 +51,15 @@ const isEditMode = (router: NextRouter, adItemId?: string): boolean => {
 const AdItemFormProvider: React.FC<IAdItemFormProvider> = props => {
   const { children, onReset, onSubmit = () => {} } = props;
   const router = useRouter();
-  const { enableKeywordBroadMatch } = useConfigs();
   const { adItemId } = useCampaignFormQueryHelper();
   const { isAdvertiser } = useUser();
   const { timeZone } = useAccount();
   const formRef = useRef<FormikProps<AdItemFormInput>>(null);
-  const [initialValues, setInitialValues] = useState<AdItemFormInput>({ pageType: [], platformIds: [], priority: 3 });
+  const [initialValues, setInitialValues] = useState<AdItemFormInput>({
+    pageType: [],
+    platformIds: [],
+    priority: 3,
+  } as any);
 
   const adItemService = useMemo(() => new AdItemService(), []);
   const { campaign } = useCampaignDetails();
@@ -99,9 +101,8 @@ const AdItemFormProvider: React.FC<IAdItemFormProvider> = props => {
       });
       return;
     }
-    const payload = getAdItemPayload(values, campaign, { enableKeywordBroadMatch, timeZone });
+    const payload = getAdItemPayload(values, campaign, { timeZone });
     const initialValue = getAdItemPayload(initialValues, campaign, {
-      enableKeywordBroadMatch,
       timeZone,
     });
     const isEqualValues = isEqual(payload, initialValue);

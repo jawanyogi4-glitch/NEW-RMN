@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import useSWR from 'swr';
 
 import { unionBy } from 'lodash';
@@ -25,8 +25,9 @@ const useAdItemsExportData = ({
 }: UseAdItemsExportDataProps) => {
   const adItemService = useMemo(() => new AdItemService(), []);
   const [adItems, setAdItems] = useState<AdItem[]>([]);
+  const [selectAllLoading, setSelectAllLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState<string | undefined>(undefined);
   const [pagination, setPagination] = useState({
     pageNo: 1,
     pageSize: 10,
@@ -35,7 +36,7 @@ const useAdItemsExportData = ({
   const { isLoading, mutate } = useSWR(
     { key: 'adItemList', pagination, advertiserIds, campaignIds, selectedDate, searchQuery },
     payload => {
-      const { pagination, advertiserIds, campaignIds, selectedDate, searchQuery } = payload;
+      const { pagination, advertiserIds, campaignIds, selectedDate, searchQuery: search } = payload;
       const startDateFilter = selectedDate.startDate ? selectedDate.startDate?.utc() : undefined;
       const endDateFilter = selectedDate.endDate ? selectedDate.endDate?.utc() : undefined;
       return adItemService.getAdItems(
@@ -49,7 +50,7 @@ const useAdItemsExportData = ({
             ...(advertiserIds?.length && {
               advertiserIds: advertiserIds?.map((item: AdvertiserDropDownItem) => item.value),
             }),
-            search: searchQuery,
+            search,
             startDateFilter,
             endDateFilter,
           },
@@ -77,7 +78,7 @@ const useAdItemsExportData = ({
   };
 
   const handleAdItemSearchChange = (search?: string) => {
-    setSearchQuery(search || '');
+    setSearchQuery(search);
     setPagination({ pageNo: 1, pageSize: 10 });
   };
 
@@ -100,9 +101,45 @@ const useAdItemsExportData = ({
     });
   };
 
+  const fetchAllAdItems = useCallback(async (): Promise<AdItem[]> => {
+    if (totalCount === 0) return [];
+    setSelectAllLoading(true);
+    try {
+      const startDateFilter = selectedDate.startDate ? selectedDate.startDate?.utc() : undefined;
+      const endDateFilter = selectedDate.endDate ? selectedDate.endDate?.utc() : undefined;
+      const response = await adItemService.getAdItems(
+        {
+          page: 1,
+          pageSize: totalCount,
+          filters: {
+            ...(campaignIds?.length && {
+              campaignIds: campaignIds?.map((item: Campaign) => String(item.id)),
+            }),
+            ...(advertiserIds?.length && {
+              advertiserIds: advertiserIds?.map((item: AdvertiserDropDownItem) => item.value),
+            }),
+            ...(searchQuery && {
+              search: searchQuery,
+            }),
+            startDateFilter,
+            endDateFilter,
+          },
+        },
+        { silent: true },
+      );
+      const allItems = (response?.data?.adItems?.content as AdItem[]) || [];
+      return allItems;
+    } catch {
+      return adItems;
+    } finally {
+      setSelectAllLoading(false);
+    }
+  }, [totalCount, campaignIds, advertiserIds, selectedDate, searchQuery, adItemService, adItems]);
+
   return {
     adItems,
     loading: isLoading,
+    selectAllLoading,
     totalCount,
     searchQuery: searchQuery,
     refetch: mutate,
@@ -111,6 +148,7 @@ const useAdItemsExportData = ({
     handleAdItemSearchChange,
     handleAdItemScroll,
     removeFilter,
+    fetchAllAdItems,
   };
 };
 

@@ -1,27 +1,49 @@
 import { carterColors, Chips, Typography } from 'shyftlabs-dsl';
-import { AdItemKeyValues, Maybe } from 'types';
+import { AdItemKeyValues, Maybe, TargetingSourceType } from 'types';
 import { convertToTitleCase, sortArrayV2 } from '@/common/helpers';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
-import { BOOLEAN_ENUM } from '@/common/constants';
+import { AI_TOOLTIP_TITLE, BOOLEAN_ENUM } from '@/common/constants';
 import { getChipsStyleForDynamicChanges } from '@/modules/change-requests/helpers/change-request.helper';
 import styles from './approval-audience-targeting.module.scss';
 
 interface IApprovalAudienceTargeting {
   pageCategories: {
-    broadCategories: Array<{ id: string; name: string; removed?: boolean }>;
-    exactCategories: Array<{ id: string; name: string; removed?: boolean }>;
+    broadCategories: Array<{
+      id: string;
+      name: string;
+      removed?: boolean;
+      added?: boolean;
+      targetingSourceType?: TargetingSourceType;
+    }>;
+    exactCategories: Array<{
+      id: string;
+      name: string;
+      removed?: boolean;
+      added?: boolean;
+      targetingSourceType?: TargetingSourceType;
+    }>;
     autoUpdate?: Maybe<boolean>;
     prevAutoUpdate?: Maybe<boolean>;
   };
   keywords: {
     autoUpdate?: Maybe<boolean>;
     prevAutoUpdate?: Maybe<boolean>;
-    includedKeywords?: Array<{ label: string; removed?: boolean }>;
+    includedKeywords?: Array<{
+      label: string;
+      removed?: boolean;
+      added?: boolean;
+      targetingSourceType?: TargetingSourceType;
+    }>;
     keywordType?: Maybe<string>;
     updatedKeywordType?: Maybe<string>;
     excludeKeywordType?: Maybe<string>;
     updatedExcludeKeywordType?: Maybe<string>;
-    excludedKeywords?: Array<{ label: string; removed?: boolean }>;
+    excludedKeywords?: Array<{
+      label: string;
+      removed?: boolean;
+      added?: boolean;
+      targetingSourceType?: TargetingSourceType;
+    }>;
   };
   demographics?: {
     list?: Array<Record<'city' | 'state' | 'country', string> & { removed?: boolean }>;
@@ -73,8 +95,9 @@ const ApprovalAudienceTargeting: React.FC<IApprovalAudienceTargeting> = props =>
     excludedKeywords = [],
   } = keywords;
 
-  const hasNewKeywordType = updatedKeywordType && updatedKeywordType !== keywordType;
-  const hasNewExcludeKeywordType = updatedExcludeKeywordType && updatedExcludeKeywordType !== excludeKeywordType;
+  const hasNewKeywordType = updatedKeywordType !== undefined && updatedKeywordType !== keywordType;
+  const hasNewExcludeKeywordType =
+    updatedExcludeKeywordType !== undefined && updatedExcludeKeywordType !== excludeKeywordType;
 
   const { list: demographicList = [], showDemographics } = demographics;
   const { list: keyValuesList = [], showKeyValues } = keyValues;
@@ -90,29 +113,29 @@ const ApprovalAudienceTargeting: React.FC<IApprovalAudienceTargeting> = props =>
             <Typography variant="body-semibold" color={carterColors['text-900']}>
               Exact Matching
             </Typography>
-            {exactCategories?.length > 0 ? (
-              <Chips
-                options={sortArrayV2(exactCategories, 'name')}
-                getStyle={getChipsStyleForDynamicChanges}
-                getLabel={item => `${item.id} - ${item.name}`}
-              />
-            ) : (
-              '--'
-            )}
+            <Chips
+              fallback="--"
+              options={sortArrayV2(exactCategories, 'name')}
+              getStyle={getChipsStyleForDynamicChanges}
+              getLabel={item => `${item.id} - ${item.name}`}
+              aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
+              strikethrough={item => !!item.removed}
+              aiTooltipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
+            />
           </div>
           <div className={styles.audience_sub_sub_item}>
             <Typography variant="body-semibold" color={carterColors['text-900']}>
               Broad Matching
             </Typography>
-            {broadCategories?.length > 0 ? (
-              <Chips
-                options={sortArrayV2(broadCategories, 'name')}
-                getStyle={getChipsStyleForDynamicChanges}
-                getLabel={item => `${item.id} - ${item.name}`}
-              />
-            ) : (
-              '--'
-            )}
+            <Chips
+              fallback="--"
+              options={sortArrayV2(broadCategories, 'name')}
+              getStyle={getChipsStyleForDynamicChanges}
+              getLabel={item => `${item.id} - ${item.name}`}
+              aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
+              strikethrough={item => !!item.removed}
+              aiTooltipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
+            />
           </div>
           <div className={styles.audience_sub_sub_item}>
             <Typography variant="body-semibold" color={carterColors['text-900']}>
@@ -161,7 +184,7 @@ const ApprovalAudienceTargeting: React.FC<IApprovalAudienceTargeting> = props =>
             <div className={styles.label}>
               {hasNewKeywordType && (
                 <Typography variant="body-semibold" color={carterColors['text-900']}>
-                  {convertToTitleCase(updatedKeywordType)} (Positive Match)
+                  {updatedKeywordType ? convertToTitleCase(updatedKeywordType) : 'Not Selected'} (Positive Match)
                 </Typography>
               )}
               <Typography variant="body-semibold" color={carterColors['text-900']}>
@@ -169,22 +192,25 @@ const ApprovalAudienceTargeting: React.FC<IApprovalAudienceTargeting> = props =>
                 {!hasNewKeywordType ? '(Positive Match)' : ''}
               </Typography>
             </div>
-            {Number(includedKeywords?.length) > 0 ? (
-              <Chips
-                options={sortArrayV2(includedKeywords, 'label')}
-                getStyle={getChipsStyleForDynamicChanges}
-                getLabel={item => item.label}
-              />
-            ) : (
-              '--'
-            )}
+            <Chips
+              fallback="--"
+              options={sortArrayV2(includedKeywords, 'label')}
+              getStyle={getChipsStyleForDynamicChanges}
+              getLabel={item => item.label}
+              aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
+              strikethrough={item => !!item.removed}
+              aiTooltipTitle={AI_TOOLTIP_TITLE.KEYWORD}
+            />
           </div>
 
           <div className={styles.audience_sub_sub_item}>
             <div className={styles.label}>
               {hasNewExcludeKeywordType && (
                 <Typography variant="body-semibold" color={carterColors['text-900']}>
-                  {convertToTitleCase(updatedExcludeKeywordType)} (Negative Match)
+                  {updatedExcludeKeywordType
+                    ? convertToTitleCase(updatedExcludeKeywordType)
+                    : 'Not Selected'}{' '}
+                  (Negative Match)
                 </Typography>
               )}
               <Typography variant="body-semibold" color={carterColors['text-900']}>
@@ -195,15 +221,15 @@ const ApprovalAudienceTargeting: React.FC<IApprovalAudienceTargeting> = props =>
                   : ''}
               </Typography>
             </div>
-            {Number(excludedKeywords?.length) > 0 ? (
-              <Chips
-                options={sortArrayV2(excludedKeywords, 'label')}
-                getStyle={getChipsStyleForDynamicChanges}
-                getLabel={item => item.label}
-              />
-            ) : (
-              '--'
-            )}
+            <Chips
+              fallback="--"
+              options={sortArrayV2(excludedKeywords, 'label')}
+              getStyle={getChipsStyleForDynamicChanges}
+              getLabel={item => item.label}
+              aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
+              strikethrough={item => !!item.removed}
+              aiTooltipTitle={AI_TOOLTIP_TITLE.KEYWORD}
+            />
           </div>
 
           <div className={styles.audience_sub_sub_item}>

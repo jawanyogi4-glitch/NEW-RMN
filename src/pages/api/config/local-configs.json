@@ -67,10 +67,6 @@
     "showPublisher": true,
     "showAdvertiser": true
   },
-  "experimentalChatAPIConfigs": {
-    "agentId": "b12412b8-03e1-428b-96d6-759d4c997e13",
-    "baseUrl": "https://api.shyftos.shyftcommerce.com/api"
-  },
   "enableAdItemEstimates": {
     "showPublisher": true,
     "showAdvertiser": true
@@ -78,5 +74,9 @@
   "enableOnsiteAudience": {
     "showPublisher": true,
     "showAdvertiser": true
+  },
+  "enableWalletInvoices": {
+    "showPublisher": true,
+    "showAdvertiser": false
   }
 }

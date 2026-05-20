@@ -33,6 +33,8 @@ import {
   OffsiteStatusType,
   PerformanceMatchingType,
   TargetingPerfGroupByType,
+  LedgerDirection,
+  LedgerEventType,
 } from 'types';
 import { WalletPaymentOption } from '@/modules/wallet/common/wallet.common';
 import { AudienceType } from '@/models';
@@ -705,17 +707,12 @@ export const SOCIAL_CREATIVE_AD_TYPE_OPTIONS = [
 
 export enum SocialCreativeFormatOptions {
   Image = 'IMAGE',
-  Carousel = 'CAROUSEL',
 }
 
 export const SOCIAL_CREATIVE_FORMAT_OPTIONS = [
   {
     label: 'Image',
     value: SocialCreativeFormatOptions.Image,
-  },
-  {
-    label: 'Carousel',
-    value: SocialCreativeFormatOptions.Carousel,
   },
 ];
 
@@ -799,3 +796,17 @@ export const AD_ITEM_CATEGORY_PERFORMANCE_GROUP_BY_OPTIONS = [
 ];
 
 export const AD_ITEM_AD_TAG_PERFORMANCE_GROUP_BY_OPTIONS = [{ label: 'Ad Tag', value: TargetingPerfGroupByType.AdTag }];
+
+export const LEDGER_DIRECTION_OPTIONS = [
+  { label: 'Credit', value: LedgerDirection.Credit },
+  { label: 'Debit', value: LedgerDirection.Debit },
+];
+
+export const LEDGER_EVENT_TYPE_OPTIONS = [
+  { label: 'Allocate', value: LedgerEventType.Allocate },
+  { label: 'Fund CC', value: LedgerEventType.FundCc },
+  { label: 'Fund IO', value: LedgerEventType.FundIo },
+  { label: 'Refund', value: LedgerEventType.Refund },
+  { label: 'Shared Reallocate', value: LedgerEventType.SharedReallocate },
+  { label: 'Transfer', value: LedgerEventType.Transfer },
+];

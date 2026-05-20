@@ -15,6 +15,7 @@ import AdvertiserDropdown from '@/components/dropdowns/advertiser-dropdown.compo
 import { showDialog } from '@/redux/actions';
 import logger from '@/common/logger';
 import MediaLibraryService from '@/services/bulk/media-library/media-library.service';
+import { getSortBy } from '@/common/data-table.helper';
 import MediaLibraryDetailsDrawerContainer from '../container/media-library-details-drawer.container';
 import { getMediaLibraryColumns } from '../helper/media-library-coulmn.helper';
 import styles from '../styles/template-list.module.scss';
@@ -61,7 +62,7 @@ const MediaLibraryListComponent = () => {
       {
         page: Number(pageNo),
         pageSize: Number(pageSize),
-        sort: `${sortType}${sortBy}`,
+        sort: getSortBy(columns, sortType as string, sortBy as string, 'createdAt'),
         filters: {
           search,
           ...(advertiserId?.split(',').length && {

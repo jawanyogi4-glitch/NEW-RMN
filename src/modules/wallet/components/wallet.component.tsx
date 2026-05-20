@@ -187,7 +187,7 @@ const WalletComponent: React.FC = () => {
       <div className={styles.header_container}>
         <div className={styles.filter_container}>
           <SearchInput
-            key={`search-${router.asPath}`}
+            key="search-wallet"
             data-testid="search-wallet"
             placeholder="Search for Wallet"
             initialValue={getRegularQuery('search')}

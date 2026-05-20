@@ -9,6 +9,7 @@ import {
   WarningType,
   WalletHistoryType,
   KeywordType,
+  EnumDealType,
 } from 'types';
 
 import GoogleIcon from '@/assets/images/google.svg';
@@ -124,15 +125,15 @@ export const channelDisplayNames: Record<OpenChannelCode, string> = {
 
 export const OffsiteDealTypeOptions = [
   {
-    value: 'OPEN_AUCTION',
+    value: EnumDealType.OpenAuction,
     label: 'Open Auction',
   },
   {
-    value: 'PD',
+    value: EnumDealType.Pd,
     label: 'Preferred Deal',
   },
   {
-    value: 'PMP',
+    value: EnumDealType.Pmp,
     label: 'Private Marketplace',
   },
 ];
@@ -493,27 +494,31 @@ export const AD_ITEM_FORM_NOTE = {
   [AdItemType.Video]: 'A Video ad that can be any video',
 };
 
-// Mapping from ad type strings to adAssets keys for channel selector icons
-export const AD_TYPE_ASSET_MAP: Record<string, string> = {
-  DISPLAY: 'displayAd',
-  VIDEO: 'videoAd',
-  NATIVE: 'nativeFixed',
-  PRODUCT: 'productAd',
-};
-
 // All available offsite/social ad types with their display labels
 export enum OffsiteAdType {
   DISPLAY = 'DISPLAY',
   VIDEO = 'VIDEO',
   NATIVE = 'NATIVE',
-  PRODUCT = 'PRODUCT',
+  CTV = 'CTV',
+  AUDIO = 'AUDIO',
 }
+
+// Mapping from ad type strings to adAssets keys for channel selector icons
+export const AD_TYPE_ASSET_MAP: Record<string, string> = {
+  [OffsiteAdType.DISPLAY]: 'displayAd',
+  [OffsiteAdType.VIDEO]: 'videoAd',
+  [OffsiteAdType.NATIVE]: 'nativeFixed',
+  [AdItemType.Product]: 'productAd',
+  [OffsiteAdType.AUDIO]: 'audioAd',
+  [OffsiteAdType.CTV]: 'ctvAd',
+};
 
 export const ALL_OFFSITE_AD_TYPES: Array<{ label: string; value: OffsiteAdType }> = [
   { label: 'Display', value: OffsiteAdType.DISPLAY },
   { label: 'Video', value: OffsiteAdType.VIDEO },
   { label: 'Native', value: OffsiteAdType.NATIVE },
-  { label: 'Product', value: OffsiteAdType.PRODUCT },
+  { label: 'CTV', value: OffsiteAdType.CTV },
+  { label: 'Audio', value: OffsiteAdType.AUDIO },
 ];
 
 export const BUDGET_FORM_NOTE = {
@@ -838,6 +843,10 @@ export interface UserRolePermission {
   showPublisher: boolean;
   showAdvertiser: boolean;
 }
+
+export interface IFirebaseRemoteConfig {
+  configs: IAppConfigs;
+}
 export interface IAppConfigs {
   paymentGateway: {
     creditCardEnabled: boolean;
@@ -867,6 +876,8 @@ export interface IAppConfigs {
     displayAd: string;
     productAd: string;
     videoAd: string;
+    audioAd: string;
+    ctvAd: string;
   }>;
   platformsImgAsset: Partial<{
     app: string;
@@ -912,11 +923,9 @@ export interface IAppConfigs {
     title: string;
     description: string;
   }>;
-  experimentalChatAPIConfigs?: {
-    baseUrl: string;
-    agentId: string;
-  };
   enableCarterBidderTemplates?: UserRolePermission;
+  enableWalletInvoices?: UserRolePermission;
+  enableLedger?: UserRolePermission;
 }
 
 const publicBasePath = environments.BUCKET_URL || `${environments.APP_BASE_URL}${environments.BASE_PATH}`;
@@ -953,6 +962,8 @@ export const defaultConfigs: IAppConfigs = {
     displayAd: `${publicBasePath}/images/display_ad.png`,
     productAd: `${publicBasePath}/images/product_ad.png`,
     videoAd: `${publicBasePath}/images/video_ad.png`,
+    audioAd: `${publicBasePath}/images/audio_ad.png`,
+    ctvAd: `${publicBasePath}/images/ctv_ad.png`,
   },
   platformsImgAsset: {
     app: `${publicBasePath}/images/platform-app.png`,
@@ -1054,16 +1065,20 @@ export const defaultConfigs: IAppConfigs = {
     description:
       'We are working hard behind the scenes to improve your experience. The site is temporarily unavailable, but we will be back online shortly.',
   },
-  experimentalChatAPIConfigs: {
-    baseUrl: '',
-    agentId: '',
-  },
   enableAdItemEstimates: {
     showPublisher: true,
     showAdvertiser: true,
   },
   enableCarterBidderTemplates: {
     showAdvertiser: true,
+    showPublisher: true,
+  },
+  enableWalletInvoices: {
+    showAdvertiser: false,
+    showPublisher: true,
+  },
+  enableLedger: {
+    showAdvertiser: false,
     showPublisher: true,
   },
 };
@@ -1153,3 +1168,8 @@ export enum PlatformScope {
   OnSite = 'onsite',
   OffSite = 'offsite',
 }
+
+export const AI_TOOLTIP_TITLE = {
+  PAGE_CATEGORY: 'System generated Page Category',
+  KEYWORD: 'System generated Keyword',
+};

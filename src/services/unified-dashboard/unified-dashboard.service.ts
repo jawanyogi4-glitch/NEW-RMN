@@ -8,6 +8,9 @@ import {
   RevenueGeneratedForEachChannelDocument,
   RevenueGeneratedForEachChannelQuery,
   RevenueGeneratedForEachChannelQueryVariables,
+  SpendGeneratedForEachChannelDocument,
+  SpendGeneratedForEachChannelQuery,
+  SpendGeneratedForEachChannelQueryVariables,
   TopPerformingCampaignsDocument,
   TopPerformingCampaignsQuery,
   TopPerformingCampaignsQueryVariables,
@@ -30,6 +33,24 @@ export default class UnifiedDashboardService {
       return response?.data?.revenueGeneratedForEachChannel;
     } catch (error) {
       logger.error('Error while fetching offsite revenue generated performance');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async SpendGeneratedForEachChannel(
+    variables: SpendGeneratedForEachChannelQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<SpendGeneratedForEachChannelQuery['spendGeneratedForEachChannel'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: SpendGeneratedForEachChannelDocument,
+        variables,
+        context,
+      });
+      return response?.data?.spendGeneratedForEachChannel;
+    } catch (error) {
+      logger.error('Error while fetching offsite spend generated performance');
       logger.error(error);
       return undefined;
     }

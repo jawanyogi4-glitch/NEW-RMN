@@ -1,0 +1,53 @@
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.more_chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid $carter-grey-400;
+  background: $white-100;
+  @include typography('xxs');
+  color: $carter-text-600;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $carter-grey-600;
+    background: $carter-grey-100;
+  }
+}
+
+.tooltip_popper {
+  background-color: transparent !important;
+  max-width: none;
+  padding: 0;
+}
+
+.tooltip_panel {
+  border-radius: 5px;
+  border: 1px solid $grey-700;
+  background: $white-100;
+  box-shadow: 2px 4px 5px 0px rgba(0, 0, 0, 0.08);
+  max-height: 340px;
+  overflow-y: auto;
+  @include themeScrollbar();
+
+  span {
+    color: $black-400;
+    padding: 10px 12px;
+    min-width: 112px;
+  }
+
+  p + p {
+    border-top: 1px solid $carter-grey-200;
+  }
+}
