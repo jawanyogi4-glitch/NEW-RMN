@@ -12,14 +12,6 @@ import {
   TreePlacementRow,
 } from '../../ad-item/helper/placement.types';
 
-export const UNIFIED_DISPLAY_BEST_PRACTICES = [
-  `Use high-resolution files for best rendering quality. Preferred sizes are - 1080×1080 (1:1), 1080×1920
-                (9:16), 1080×1350 (4:5), and so on. Please carefully review the preferred size mentioned with each
-                placement below.`,
-  'Ensure your creative matches the aspect ratio recommended for your selected placements.',
-  ' For Facebook and Instagram, you can choose different creatives as per the placements with text variations to improve Ad delivery.',
-];
-
 export type UnifiedDisplayPlacementEntry = Omit<PlacementWithSelected, 'channelName' | 'isSelected'> & {
   aspectRatios: string[];
 };
@@ -29,6 +21,43 @@ export type UnifiedPlacementWithChannelGroup = {
   placement: UnifiedDisplayPlacementEntry | null;
   linkedAssetUrl?: string;
 } | null;
+
+/** All parseable WxH sizes for a placement (covers multi-size `dimensions` strings). */
+export function resolvePlacementAdSizes(placement: UnifiedDisplayPlacementEntry): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const add = (s: string) => { if (!seen.has(s)) { seen.add(s); out.push(s); } };
+
+  const { width, height } = placement.metadata ?? {};
+  if (width && height) add(`${width}x${height}`);
+
+  if (placement.dimensions) {
+    const re = /(\d+)\s*[xX×]\s*(\d+)/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(placement.dimensions)) !== null) add(`${m[1]}x${m[2]}`);
+  }
+
+  if (placement.aspectRatio) {
+    const m = placement.aspectRatio.match(/^(\d+)[xX×](\d+)$/);
+    if (m) add(`${m[1]}x${m[2]}`);
+  }
+
+  return out;
+}
+
+/** First parseable WxH size — kept for callers that need a single value. */
+export function resolvePlacementAdSize(placement: UnifiedDisplayPlacementEntry): string | null {
+  return resolvePlacementAdSizes(placement)[0] ?? null;
+}
+
+/** Returns the first size from `selectedSizes` that this placement supports, or null if none match. */
+export function matchPlacementAdSize(
+  placement: UnifiedDisplayPlacementEntry,
+  selectedSizes: string[],
+): string | null {
+  const placementSizes = resolvePlacementAdSizes(placement);
+  return selectedSizes.find(s => placementSizes.indexOf(s) !== -1) ?? null;
+}
 
 export function resolveUnifiedDisplayAspectRatios(placement: Record<string, unknown> | null | undefined): string[] {
   if (!placement) return [];
@@ -135,6 +164,7 @@ const PLACEMENT_ID_PREFIX_TO_CHANNEL_CODE: ReadonlyArray<{
   { prefix: 'snapchat_', channelCode: ChannelCode.Snapchat },
   { prefix: 'tiktok_', channelCode: ChannelCode.Tiktok },
   { prefix: 'ttd_', channelCode: ChannelCode.TradeDesk },
+  { prefix: 'dv360_', channelCode: ChannelCode.Dv360 },
   { prefix: 'yahoo_', channelCode: ChannelCode.YahooDsp },
   { prefix: 'ig_', channelCode: ChannelCode.MetaInstagram },
   { prefix: 'fb_', channelCode: ChannelCode.MetaFacebook },

@@ -1,0 +1,19 @@
+query GetBidMultiplierApprovalRules($bidMultipliersInput: BidMultipliersInput!) {
+  getBidMultiplierApprovalRules(bidMultipliersInput: $bidMultipliersInput) {
+    isPopUpNeeded
+    isDraftAllowed
+    isActiveUnderReviewAllowed
+  }
+}
+
+mutation ApplyBidMultipliers($bidMultipliersInput: BidMultipliersInput!) {
+  applyBidMultipliers(bidMultipliersInput: $bidMultipliersInput) {
+    autoApplied
+    changeRequest {
+      id
+      type
+      changeIntent
+      campaignStatus
+    }
+  }
+}

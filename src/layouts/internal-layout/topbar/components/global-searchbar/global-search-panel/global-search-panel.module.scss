@@ -1,0 +1,66 @@
+.container {
+  width: 100%;
+  overflow: hidden;
+  background-color: $carter-surface-raised;
+  border-radius: $carter-border-radius-large;
+}
+
+.header {
+  padding: 10px $carter-spatial-05;
+  .header_title {
+    color: $carter-text-secondary;
+    padding: 6px $carter-spatial-03;
+  }
+  .entity_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $carter-spatial-04;
+    align-items: center;
+    .entity_button {
+      outline: none;
+      background: transparent;
+      padding: $carter-spatial-02 10px;
+      border: 1px solid $carter-neutral-300;
+      border-radius: 6px;
+
+      &[data-active='true'] {
+        border-color: $carter-brand-800;
+        background-color: $carter-brand-100;
+      }
+
+      .entity_button_text {
+        color: $carter-brand-800;
+        font-weight: 500;
+      }
+
+      &:hover {
+        cursor: pointer;
+        border-color: $carter-brand-800;
+      }
+    }
+  }
+}
+
+.results_header {
+  padding: 10px $carter-spatial-05;
+  background-color: $carter-neutral-100;
+  border-bottom: $carter-border-width-thin solid $carter-border-default;
+  .results_header_title {
+    color: $carter-neutral-500;
+  }
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.loader_container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $carter-spatial-03;
+}

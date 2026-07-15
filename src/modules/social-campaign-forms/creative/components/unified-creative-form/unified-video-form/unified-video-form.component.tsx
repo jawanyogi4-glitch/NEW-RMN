@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutGrid, TriangleAlert, Video as VideoIcon } from 'lucide-react';
-import { CarterInput, CarterRadioGroup, Typography, carterColors } from 'shyftlabs-dsl';
+import { CarterDrawer, CarterInput, CarterRadioGroup, Typography, carterColors } from 'shyftlabs-dsl';
 import { useFormikContext } from 'formik';
 import { VideoSourceType } from 'types';
 import Field from '@/components/field/field.component';
@@ -11,17 +11,14 @@ import FilePickerDropzone, {
 import FileListPreview from '@/components/file-list-preview/file-list-preview.component';
 import MediaService from '@/services/media/media.service';
 import { BOOLEAN_ENUM } from '@/common/constants';
-import { CircularProgress, Dialog } from '@/lib/material-ui';
+import { CircularProgress } from '@/lib/material-ui';
 import { useCreativeFormContext } from '@/modules/social-campaign-forms/creative/context/creative-form.provider';
 import { useUnifiedPlacementSelectionActions } from '@/modules/social-campaign-forms/creative/hooks/use-unified-placement-selection-actions.hook';
 import { useUnifiedVideoUpload } from '@/modules/social-campaign-forms/creative/hooks/use-unified-video-upload.hook';
 import { mergePlacementAssetsForVideoDimensions } from '@/modules/social-campaign-forms/creative/utils/video-placement-aspect-sync.util';
 import { extractVideoUrlFromVast } from '@/modules/social-campaign-forms/creative/utils/vast-parser.util';
 import { captureJpegPosterFromVideoUrl } from '@/modules/social-campaign-forms/creative/utils/video-poster-from-url.util';
-import {
-  UNIFIED_VIDEO_BEST_PRACTICES,
-  UNIFIED_VIDEO_CREATIVE_HELPER,
-} from '@/modules/social-campaign-forms/helpers/constants';
+import { UNIFIED_VIDEO_CREATIVE_HELPER } from '@/modules/social-campaign-forms/helpers/constants';
 import {
   type UnifiedCreativeFormInput,
   type UnifiedPlacementAssetFormRow,
@@ -33,7 +30,14 @@ import {
 } from '../../../helpers/unified-display-ad.helper';
 import CreativeAssetSelectionDialog from '../common/creative-asset-selection-dialog/creative-asset-selection-dialog.component';
 import UnifiedCreativePlacementSelection from '../common/unified-creative-placement-selection/unified-creative-placement-selection.component';
+import { placementNameFieldsForApi } from '../common/unified-creative-placement-selection/unified-creative-placement-selection.helper';
 import UnifiedCreativePreview from '../common/unified-creative-preview/unified-creative-preview.component';
+import BestPracticesAccordion from '../common/best-practices-accordion/best-practices-accordion.component';
+import {
+  UNIFIED_VIDEO_BEST_PRACTICES,
+  UNIFIED_VIDEO_VAST_TAG_BEST_PRACTICES,
+} from '../../../helpers/unified-all-ad.helper';
+import CopiedFromWarning from '../common/copied-from-warning/copied-from-warning.component';
 import styles from './unified-video-form.module.scss';
 
 const VIDEO_SOURCE_OPTIONS = [
@@ -51,7 +55,7 @@ type UnifiedVideoFormProps = {
 };
 
 const UnifiedVideoForm = ({ channelGroups }: UnifiedVideoFormProps) => {
-  const { values, setFieldValue, errors, touched } = useFormikContext<UnifiedCreativeFormInput>();
+  const { values, setFieldValue, setValues, errors, touched } = useFormikContext<UnifiedCreativeFormInput>();
   const { isViewMode } = useCreativeFormContext();
   const mediaService = useMemo(() => new MediaService(), []);
 
@@ -150,13 +154,6 @@ const UnifiedVideoForm = ({ channelGroups }: UnifiedVideoFormProps) => {
         if (!meta) {
           return;
         }
-        if (meta?.durationSeconds) {
-          setFieldValue('videoCard.duration', meta.durationSeconds);
-        }
-        if (meta?.aspectRatio) {
-          setFieldValue('videoCard.aspectRatio', meta.aspectRatio);
-        }
-
         const v = valuesRef.current;
         const base: UnifiedPlacementAssetFormRow[] = Array.isArray(v.placementAssets) ? [...v.placementAssets] : [];
         const { placementAssets, touchedPlacementIds } = mergePlacementAssetsForVideoDimensions(
@@ -167,12 +164,19 @@ const UnifiedVideoForm = ({ channelGroups }: UnifiedVideoFormProps) => {
           meta.height,
         );
         if (!active || signal.aborted) return;
-        setFieldValue('placementAssets', placementAssets);
-        if (touchedPlacementIds.length > 0) {
-          const prevEnabled = new Set((v.displayEnabledPlacementIds ?? []).map(String));
-          touchedPlacementIds.forEach(id => prevEnabled.add(id));
-          setFieldValue('displayEnabledPlacementIds', Array.from(prevEnabled));
-        }
+
+        setValues(currentValues => {
+          const updatedVideoCard = { ...currentValues.videoCard };
+          if (meta?.durationSeconds) updatedVideoCard.duration = meta.durationSeconds;
+          if (meta?.aspectRatio) updatedVideoCard.aspectRatio = meta.aspectRatio;
+          const updated: UnifiedCreativeFormInput = { ...currentValues, videoCard: updatedVideoCard, placementAssets };
+          if (touchedPlacementIds.length > 0) {
+            const prevEnabled = new Set((currentValues.displayEnabledPlacementIds ?? []).map(String));
+            touchedPlacementIds.forEach(id => prevEnabled.add(id));
+            updated.displayEnabledPlacementIds = Array.from(prevEnabled);
+          }
+          return updated;
+        }, true);
 
         if (isVastMode && !isViewMode) {
           const thumb = valuesRef.current.videoCard?.thumbnailUrl;
@@ -213,6 +217,7 @@ const UnifiedVideoForm = ({ channelGroups }: UnifiedVideoFormProps) => {
     vastVideoUrl,
     mediaService,
     setFieldValue,
+    setValues,
     sourceType,
     channelGroups,
     isViewMode,
@@ -300,13 +305,20 @@ const UnifiedVideoForm = ({ channelGroups }: UnifiedVideoFormProps) => {
     const idx = current.findIndex(a => String(a.placementId) === placementId);
 
     if (idx >= 0) {
-      current[idx] = { ...current[idx], placementId, assetUrl: url, isPlacementChecked: true };
+      current[idx] = {
+        ...current[idx],
+        placementId,
+        assetUrl: url,
+        isPlacementChecked: true,
+        ...placementNameFieldsForApi(placement),
+      };
     } else {
       const aspectRatio = placement.aspectRatios?.[0] ?? placement.aspectRatio;
       current.push({
         placementId,
         assetUrl: url,
         isPlacementChecked: true,
+        ...placementNameFieldsForApi(placement),
         ...(aspectRatio ? { aspectRatio } : {}),
       });
     }
@@ -336,6 +348,7 @@ const UnifiedVideoForm = ({ channelGroups }: UnifiedVideoFormProps) => {
           subTitle: 'Source type, main video upload, technical details, playback options, and companion assets',
         }}
       >
+        <CopiedFromWarning />
         <div className={styles.technical_section}>
           <Field label="Upload options" fullWidth>
             <CarterRadioGroup
@@ -485,7 +498,6 @@ const UnifiedVideoForm = ({ channelGroups }: UnifiedVideoFormProps) => {
                             removeUploadedAssetByUrl(item.assetUrl);
                             setFieldValue('videoCard.aspectRatio', '');
                             setFieldValue('videoCard.duration', '');
-                            setFieldValue('videoCard.thumbnailUrl', '');
                           }}
                           onItemClick={item => setPreviewSelectionUrl(item.assetUrl)}
                         />
@@ -500,43 +512,11 @@ const UnifiedVideoForm = ({ channelGroups }: UnifiedVideoFormProps) => {
                     </div>
                   ) : null}
                 </div>
-                <div className={styles.helper_notes}>
-                  {sourceType === VideoSourceType.Video ? (
-                    <>
-                      <Typography variant="body-semibold" color="#000">
-                        Best practices
-                      </Typography>
-                      <ul>
-                        {UNIFIED_VIDEO_BEST_PRACTICES.map(item => (
-                          <li key={item}>
-                            <Typography variant="body-regular" color="#000">
-                              {item}
-                            </Typography>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : (
-                    <>
-                      <Typography variant="body-semibold" color="#000">
-                        VAST tag tips
-                      </Typography>
-                      <ul>
-                        <li>
-                          <Typography variant="body-regular" color="#000">
-                            Use a tag that returns an inline or wrapped linear MP4 when possible.
-                          </Typography>
-                        </li>
-                        <li>
-                          <Typography variant="body-regular" color="#000">
-                            Thumbnail is generated from the first frame of the linear file when the CDN allows it
-                            (CORS).
-                          </Typography>
-                        </li>
-                      </ul>
-                    </>
-                  )}
-                </div>
+                {sourceType === VideoSourceType.Video ? (
+                  <BestPracticesAccordion items={UNIFIED_VIDEO_BEST_PRACTICES} />
+                ) : (
+                  <BestPracticesAccordion items={UNIFIED_VIDEO_VAST_TAG_BEST_PRACTICES} />
+                )}
               </div>
             </div>
 
@@ -705,7 +685,7 @@ const UnifiedVideoForm = ({ channelGroups }: UnifiedVideoFormProps) => {
             )}
           </div>
 
-          <Dialog open={assetDialogOpen} onClose={closeAssetDialog} fullWidth maxWidth="lg">
+          <CarterDrawer anchor="right" open={assetDialogOpen} onClose={closeAssetDialog}>
             <CreativeAssetSelectionDialog
               availableAssets={availableAssetUrls}
               placementWithChannel={assetDialogContextRef.current}
@@ -713,8 +693,9 @@ const UnifiedVideoForm = ({ channelGroups }: UnifiedVideoFormProps) => {
               onApply={onApplyAssetSelection}
               onImportNewAsset={() => filePickerRef.current?.openFilePicker()}
               previewMediaType="video"
+              adType={values.adType ?? undefined}
             />
-          </Dialog>
+          </CarterDrawer>
         </FormCardLayout>
       )}
     </>

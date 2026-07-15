@@ -1,0 +1,118 @@
+// Text styling (size/weight/family/color) lives on the DSL <Typography>.
+// These classes only carry the button reset + link decoration.
+.getHelp {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+// Inline text links: "Not you?", "Forgot Password ?", "Use a different method",
+// "Sign in as someone else", "Back to login". Underline; colour = the inner
+// Typography colour (currentColor) so the underline matches.
+.inlineLink {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: $carter-light-blue;
+  text-decoration: underline;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  text-align: left;
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .formField {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .submit {
+    width: 100%;
+    margin-top: 4px;
+    justify-content: space-between;
+  }
+
+  // --- User chip (avatar + email + "Not you?") -------------------------------
+  .userChip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .avatar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: #7c5cdb;
+      color: $white-100;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .chipEmail {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // --- Links -----------------------------------------------------------------
+  .centerLink {
+    align-self: center;
+    margin-top: 4px;
+  }
+
+  .troubleRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  // --- Success progress bar --------------------------------------------------
+  .progressTrack {
+    width: 100%;
+    height: 4px;
+    border-radius: 4px;
+    background-color: $grey-200;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progressBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 40%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #f5a623 0%, #4f6ef7 60%, rgba(79, 110, 247, 0) 100%);
+    animation: authentik-indeterminate 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes authentik-indeterminate {
+  0% {
+    transform: translateX(-60%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}

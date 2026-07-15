@@ -48,50 +48,60 @@ export const getSSPListColumns = ({
       enableSorting: false,
       cell: ({ getValue }) => <StatusChip label={getValue()} />,
     }),
-    columnHelper.accessor('totalImpressions', {
-      header: 'Total Impressions',
-      enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper showTooltip mode="none" value={getValue()} />,
-    }),
-    columnHelper.accessor('totalAdSpend', {
-      header: 'Total Ad Spent',
-      enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper showTooltip value={getValue()} />,
-    }),
-    columnHelper.accessor('cpm', {
-      header: 'eCPM',
-      enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper showTooltip mode='currency' value={getValue()} />,
-    }),
-    columnHelper.accessor('cpc', {
-      header: 'CPC',
-      enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper showTooltip mode="none" value={getValue()} />,
-    }),
     columnHelper.accessor('totalRequest', {
-      header: 'Total Requests',
+      header: 'Bid Requests Sent',
       enableSorting: false,
       cell: ({ getValue }) => <NumericHelper showTooltip mode="none" value={getValue()} />,
     }),
     columnHelper.accessor('totalResponse', {
-      header: 'Total Bid Response',
-      enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper showTooltip mode="none" value={getValue()} />,
-    }),
-    columnHelper.accessor('bidsWon', {
-      header: 'Bids Won',
+      header: 'Bid Responses Received',
       enableSorting: false,
       cell: ({ getValue }) => <NumericHelper showTooltip mode="none" value={getValue()} />,
     }),
     columnHelper.accessor('fillRate', {
       header: 'Fill Rate',
       enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper showTooltip mode="percentage" value={getValue()} />,
+    }),
+    columnHelper.accessor('bidsWon', {
+      header: 'Bids Won',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper showTooltip mode="none" value={getValue()} />,
+    }),
+    columnHelper.accessor('totalImpressions', {
+      header: 'Total Impressions',
+      enableSorting: false,
       cell: ({ getValue }) => <NumericHelper showTooltip mode="none" value={getValue()} />,
     }),
     columnHelper.accessor('renderRate', {
       header: 'Render Rate',
       enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper showTooltip mode="percentage" value={getValue()} />,
+    }),
+    columnHelper.accessor('totalClicks', {
+      header: 'Total Clicks',
+      enableSorting: false,
       cell: ({ getValue }) => <NumericHelper showTooltip mode="none" value={getValue()} />,
+    }),
+    columnHelper.accessor('ctr', {
+      header: 'CTR',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper showTooltip mode="percentage" value={getValue()} />,
+    }),
+    columnHelper.accessor('totalAdSpend', {
+      header: 'Total Ad Spend',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper showTooltip value={getValue()} />,
+    }),
+    columnHelper.accessor('eCPM', {
+      header: 'eCPM',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper showTooltip value={getValue()} />,
+    }),
+    columnHelper.accessor('eCPC', {
+      header: 'eCPC',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper showTooltip value={getValue()} />,
     }),
   );
   if (actionable) {

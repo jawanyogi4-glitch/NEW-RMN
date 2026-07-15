@@ -1,5 +1,62 @@
 import { carterColors } from 'shyftlabs-dsl';
-import { AdItemKeyValues, Maybe, TargetingSourceType, ValueTargetingSourceResponse } from 'types';
+import {
+  AdItemKeyValues,
+  ChangeRequest,
+  ChangeRequestType,
+  Maybe,
+  StatusType,
+  TargetingSourceType,
+  ValueTargetingSourceResponse,
+} from 'types';
+import {
+  isBidMultiplierChangeRequest,
+  parseAdItemTargetingMultiplierMapping,
+} from './bid-multiplier-change-request.helper';
+
+export type ChangeRequestCreativeMapping = {
+  id: number;
+  name: string;
+  status: StatusType;
+};
+
+export type ChangeRequestItemMapping = {
+  id: number;
+  name: string;
+  status: StatusType;
+  creativeMapping?: Array<ChangeRequestCreativeMapping>;
+};
+
+export const getChangeRequestAdItemMapping = (
+  changeRequest?: Maybe<ChangeRequest>,
+): Array<ChangeRequestItemMapping> | undefined => {
+  if (!changeRequest) {
+    return undefined;
+  }
+
+  const isDynamicApproval = changeRequest.type === ChangeRequestType.ActiveUnderReview;
+  const isArchived = isDynamicApproval ? !!changeRequest.underReviewApproved : changeRequest.archived ?? false;
+
+  if (isArchived) {
+    return (changeRequest.initialAdItemMapping ?? undefined) as Array<ChangeRequestItemMapping> | undefined;
+  }
+
+  if (isBidMultiplierChangeRequest(changeRequest)) {
+    return parseAdItemTargetingMultiplierMapping(changeRequest.adItemTargetingMultiplierMapping).map(item => ({
+      id: Number(item.adItemId),
+      name: item.adItemName ?? '',
+      status: (item.adItemStatus as StatusType) ?? StatusType.Pending,
+      creativeMapping: item.creativeTargetingMultiplierMapping
+        ?.filter(item => item.newBidMultiplier != null || item.newBidMultiplier !== item.oldBidMultiplier)
+        .map(creative => ({
+          id: Number(creative.creativeId),
+          name: creative.creativeName ?? `Creative ${creative.creativeId}`,
+          status: (creative.creativeStatus as StatusType) ?? StatusType.Pending,
+        })),
+    }));
+  }
+
+  return (changeRequest.adItemMapping ?? undefined) as Array<ChangeRequestItemMapping> | undefined;
+};
 
 type AnnotatedKeywordChip = {
   label: string;
@@ -138,6 +195,12 @@ export const CREATIVE_CHANGE_KEYS = {
     'adSize',
     'clickThroughUrl',
     'productIdList',
+    'contentUrl',
+    'impressionUrl',
+    'clickUrl',
+    'conversionUrl',
+    'htmlContent',
+    'subtitleUrl',
   ],
   targetingKeys: [
     'autoUpdatePageCategories',

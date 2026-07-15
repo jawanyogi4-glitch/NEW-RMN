@@ -16,6 +16,7 @@ import {
   Currency,
   AudienceTargetIncludeKeywordType,
   AudienceTargetExcludeKeywordType,
+  WalletKind,
   WalletType,
   SspDealType,
   AuctionType,
@@ -306,7 +307,7 @@ export const TIME_PICKER_START_DATE = new Array(24).fill('').map((_, index) => (
 
 export const NON_ZERO_TIME_PICKER_END_DATE = [
   ...TIME_PICKER_START_DATE.filter(option => option.value !== '00:00'),
-  { label: '23:59', value: '23:59' },
+  { label: '23: 59', value: '23:59' },
 ];
 
 export const TIME_PICKER_END_DATE = new Array(24).fill('').map((_, index) => {
@@ -348,7 +349,7 @@ export const GENDER_OPTIONS = [
 export const PLACEMENT_DATA_FILTER_OPTIONS = [
   { label: 'All Data', value: 'all' },
   { label: 'Open', value: 'open' },
-  { label: 'Advertiser Specific', value: 'advertiser' },
+  { label: 'Advertiser-Specific', value: 'advertiser' },
 ];
 
 export const STATUS_FILTER_MENU = [
@@ -570,7 +571,7 @@ export const WALLET_CHANNELS = [
 
 export const WALLET_TYPE_OPTIONS = [
   {
-    label: 'Advertiser Specific',
+    label: 'Advertiser-Specific',
     value: WalletType.AdvertiserSpecific,
   },
   {
@@ -580,6 +581,17 @@ export const WALLET_TYPE_OPTIONS = [
   {
     label: 'Open',
     value: WalletType.Open,
+  },
+];
+
+export const WALLET_KIND_OPTIONS = [
+  {
+    label: 'On-Site Wallet',
+    value: WalletKind.Onsite,
+  },
+  {
+    label: 'Off-Site Wallet',
+    value: WalletKind.Offsite,
   },
 ];
 

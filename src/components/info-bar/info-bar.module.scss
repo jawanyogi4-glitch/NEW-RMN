@@ -1,0 +1,36 @@
+.container {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 6px;
+  border: 1px solid $carter-grey-300;
+  background-color: $carter-brand-100;
+  @include infoBoxShadow();
+
+  &[data-hide-shadow='true'] {
+    box-shadow: none;
+  }
+
+  .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    svg {
+      width: 16px;
+      height: 16px;
+      color: $carter-brand-400;
+    }
+  }
+
+  .content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cta {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+}

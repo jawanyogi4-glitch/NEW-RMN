@@ -1,3 +1,3 @@
-import Account from '@/modules/account/container/account.container';
+import AccountSettings from '@/modules/account/container/account-settings.container';
 
-export default Account;
+export default AccountSettings;

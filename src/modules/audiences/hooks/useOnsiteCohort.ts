@@ -186,7 +186,15 @@ export const useOnsiteCohort = (cohortId?: string, audienceParsedData?: any, dra
           showAlert(`Audience updated successfully.`, AlertVariant.SUCCESS);
         }
         sessionStorageService.removeItem(SESSION_STORAGE_KEYS.AUDIENCE_WORKFLOW_DATA);
-        router.replace(ROUTES.AUDIENCE.BASE);
+        router.replace({
+          pathname: ROUTES.AUDIENCE.BASE,
+          query: {
+            pageNo: 1,
+            pageSize: 10,
+            sortBy: 'createdAt',
+            sortType: '-',
+          },
+        });
         return true;
       } else if (res.status === 409) {
         showAlert(res.data.detail, AlertVariant.WARNING);

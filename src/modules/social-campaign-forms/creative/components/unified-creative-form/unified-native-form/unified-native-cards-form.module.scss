@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  gap: 16px;
+  padding: 16px 24px;
 }
 
 .boolean_field {
@@ -15,7 +17,6 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 16px 24px 0;
 
   .toolbar_row {
     display: flex;
@@ -34,8 +35,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 0 24px;
-  margin-top: 12px;
 
   .chip_row {
     display: flex;
@@ -67,9 +66,6 @@
 
 /* Bordered card: tab strip (grey) + panel (white) read as one control (matches pill CarterTabs). */
 .cards_tabs_shell {
-  margin-top: 16px;
-  margin-left: 24px;
-  margin-right: 24px;
   display: flex;
   flex-direction: column;
   border: 1px solid $carter-grey-300;
@@ -114,7 +110,7 @@
 .tab_panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  // gap: 16px;
   background-color: $white-100;
   flex: 1;
   min-width: 0;
@@ -128,10 +124,15 @@
   border-bottom: 1px solid $carter-grey-200;
 }
 
+.lead_panel {
+  display: flex;
+  flex-direction: column;
+}
+
 .section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   padding: 16px;
   border-radius: 8px;
   background-color: $white-100;
@@ -140,8 +141,13 @@
     background-color: $carter-grey-200;
   }
 
-  .section_title {
-    margin-bottom: 4px;
+  &[data-section-spacing='relaxed'] {
+    gap: 12px;
+  }
+
+  .fields_grid {
+    padding: 0;
+    gap: 24px;
   }
 }
 
@@ -150,6 +156,119 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 16px;
   padding: 16px;
+}
+
+.mcq_card_list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.mcq_option_card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid $grey-300;
+  background: $white-100;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &[data-selected='true'] {
+    border-color: $carter-brand-600;
+    background: $carter-brand-100;
+  }
+
+  &:hover:not(:disabled):not([data-selected='true']) {
+    border-color: $carter-brand-600;
+    background: $carter-brand-100;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.mcq_option_card_content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mcq_option_index_chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: $carter-brand-100;
+  color: $brand-600;
+}
+
+.mcq_option_check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mcq_field_span {
+  grid-column: 1 / -1;
+}
+
+.mcq_configure_list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.mcq_configure_row {
+  display: grid;
+  grid-template-columns: 28px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcq_configure_remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.mcq_configure_remove_spacer {
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.mcq_configure_add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 8px 0 0;
+  width: fit-content;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }
 
 /*
@@ -187,18 +306,29 @@
 
 .question_row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 12px;
   padding: 12px 16px;
   border-radius: 8px;
   background-color: $white-100;
   border: 1px solid $carter-grey-300;
 
+  .question_row_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .question_field {
+    width: 100%;
+  }
+
   .question_label_block {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
   }
 
   .question_index_chip {
@@ -208,20 +338,30 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background-color: $carter-grey-200;
-    color: $carter-grey-700;
+    flex-shrink: 0;
+    background-color: $carter-brand-100;
+    color: $brand-600;
   }
 
   .question_required_chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     background-color: $carter-red-200;
     color: $carter-red-700;
     padding: 4px 10px;
     border-radius: 999px;
+    border: none;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
   }
 }
 
 .empty_state {
-  padding: 32px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;

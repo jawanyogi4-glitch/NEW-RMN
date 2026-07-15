@@ -1,5 +1,5 @@
 import capitalize from 'lodash/capitalize';
-import { Button, carterColors, ColumnDef, createColumnHelper, Tooltip, Typography } from 'shyftlabs-dsl';
+import { Button, carterColors, ColumnDef, createColumnHelper, StatusChip, Tooltip, Typography } from 'shyftlabs-dsl';
 import {
   AdItem,
   AdSlot,
@@ -32,7 +32,6 @@ import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { LabelToolTip } from '@/components/tooltip';
 import { UserPermissionType } from '@/types/users';
 import { DATE_FORMAT } from '@/common/constants';
-import StatusChip from '@/components/status-chip/status-chip.component';
 import { DownloadIcon } from '@/lib/icons';
 import MoreMenu from '@/components/menu/menu.component';
 import styles from '../styles/report-list.module.scss';
@@ -51,10 +50,10 @@ const offsiteCampaignType = [
   { label: 'Unified Campaign', value: ReportType.UnifiedCampaign },
   { label: 'Unified Ad Item', value: ReportType.UnifiedAdItem },
   { label: 'Unified Creative', value: ReportType.UnifiedCreative },
-  { label: 'Campaign Level Daily Report (Carter Channel)', value: ReportType.CarterCampaignLevel },
-  { label: 'Ad Item Level Daily Report (Carter Channel)', value: ReportType.CarterAdItemLevel },
-  { label: 'Creative Level Daily Report (Carter Channel)', value: ReportType.CarterCreativeLevel },
-  { label: 'Deal ID Report (Carter Channel)', value: ReportType.Deal },
+  // { label: 'Campaign Level Daily Report (Carter Channel)', value: ReportType.CarterCampaignLevel },
+  // { label: 'Ad Item Level Daily Report (Carter Channel)', value: ReportType.CarterAdItemLevel },
+  // { label: 'Creative Level Daily Report (Carter Channel)', value: ReportType.CarterCreativeLevel },
+  // { label: 'Deal ID Report (Carter Channel)', value: ReportType.Deal },
 ];
 
 const allReportTypes = [...offsiteCampaignType, ...COMPREHENSIVE_LEVEL_REPORT_OPTIONS];
@@ -143,16 +142,13 @@ export const getReportListColumns = (options: TColumnOptions) => {
       enableSorting: false,
       cell: ({ row }) => {
         const report = row.original;
-        if (report.backgroundJob?.status && report.backgroundJob?.status !== BackgroundJobStatusType.Completed) {
+        const backgroundJobStatus = report.backgroundJob?.status;
+        if (backgroundJobStatus && backgroundJobStatus !== BackgroundJobStatusType.Completed) {
           return (
             <Tooltip title={report.backgroundJob?.message}>
-              <span>
-                <StatusChip
-                  centerAlign
-                  variant={report.backgroundJob?.status?.toLowerCase()}
-                  label={getChronJobStatusLabel(report.backgroundJob?.status)}
-                />
-              </span>
+              <div className={styles.status_chip_container}>
+                <StatusChip centerAlign label={getChronJobStatusLabel(backgroundJobStatus)} />
+              </div>
             </Tooltip>
           );
         }

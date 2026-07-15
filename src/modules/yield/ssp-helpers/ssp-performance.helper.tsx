@@ -17,85 +17,98 @@ const getInitialDates = (timeZone?: string) => {
   };
 };
 
-enum PerformanceTitle {
-  eCPM = 'CPM',
-  totalImpressions = 'Impressions',
-  totalClicks = 'Clicks',
-  ctr = 'Click-through Rate',
-  adRevenue = 'Ad Revenue',
-  overallAdSpend = 'Overall Ad Spend',
-}
-type PerformanceCardType = {
-  key: string;
-  title: string;
-  value?: string;
-  growthPercentage?: number;
-  // icon: React.ReactNode;
+const PERFORMANCE_CARD_KEYS = [
+  'totalRequests',
+  'fillRate',
+  'totalImpressions',
+  'bidsWon',
+  'totalClicks',
+  'eCPC',
+  'totalResponses',
+  'ctr',
+  'overallAdSpend',
+  'renderRate',
+  'eCPM',
+] as const;
+
+type PerformanceCardKey = (typeof PERFORMANCE_CARD_KEYS)[number];
+
+const getPerformanceTitle = (key: PerformanceCardKey): string => {
+  switch (key) {
+    case 'totalRequests':
+      return 'Bid Requests';
+    case 'totalResponses':
+      return 'Bid Requests Received';
+    case 'fillRate':
+      return 'Fill Rate';
+    case 'ctr':
+      return 'CTR';
+    case 'totalImpressions':
+      return 'Impressions';
+    case 'overallAdSpend':
+      return 'Ad Spend';
+    case 'totalClicks':
+      return 'Clicks';
+    case 'bidsWon':
+      return 'Bids Won';
+    case 'renderRate':
+      return 'Render Rate';
+    case 'eCPC':
+      return 'eCPC';
+    case 'eCPM':
+      return 'eCPM';
+    default:
+      return '';
+  }
+};
+
+const getPerformanceValue = (key: PerformanceCardKey, performance?: SspNetworkPerformanceResponse): string => {
+  const metric = performance?.[key];
+  const value = metric?.currentTotalValue;
+
+  switch (key) {
+    case 'totalRequests':
+    case 'totalResponses':
+    case 'bidsWon':
+      return numericHelper(Number(value), { trimTo: 5 });
+    case 'fillRate':
+    case 'ctr':
+    case 'renderRate':
+      return numericHelper(Number(value), {
+        append: '%',
+        appendPosition: 'end',
+        trimTo: 5,
+      });
+    case 'overallAdSpend':
+      return numericHelper(value ?? '', { append: '$', trimTo: 5 });
+    case 'eCPC':
+    case 'eCPM':
+      return numericHelper(value ?? '', { append: '$' });
+    case 'totalImpressions':
+    case 'totalClicks':
+      return numericHelper(value ?? '');
+    default:
+      return numericHelper(value ?? '');
+  }
 };
 
 export const getPerformanceCards = (
   performance?: SspNetworkPerformanceResponse,
-  config: Partial<{ isLoading: boolean }> = {
-    isLoading: false,
-  },
-): Array<PerformanceCardType> => {
-  const { isLoading } = config;
-  const cards: Array<PerformanceCardType> = [];
-
-  if (isLoading) {
-    return new Array(6).fill('skeleton').map((item, index) => ({ key: `${item}_${index}`, title: item }));
-  }
-  cards.push({
-    key: 'eCPM',
-    title: PerformanceTitle.eCPM,
-    value: numericHelper(performance?.eCPM?.currentTotalValue ?? '', {
-      append: '$',
-      defaultValue: `${performance?.eCPM?.currentTotalValue ?? ''}`,
-    }),
-    growthPercentage: performance?.eCPM?.trend ?? 0,
-    // icon: <ImageElement src={DollarPositive} alt="dlr_ps" className={className} />,
+): Array<{
+  key: string;
+  title: string;
+  value?: string;
+  growth: number;
+}> => {
+  return PERFORMANCE_CARD_KEYS.map(key => {
+    const metric = performance?.[key];
+    return {
+      key,
+      title: getPerformanceTitle(key),
+      value: getPerformanceValue(key, performance),
+      growth: metric?.trend ?? 0,
+    };
   });
-  cards.push({
-    key: 'overallAdSpend',
-    title: PerformanceTitle.overallAdSpend,
-    value: numericHelper(performance?.overallAdSpend?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.overallAdSpend?.currentTotalValue ?? ''}`,
-      append: '$',
-      appendPosition: 'start',
-    }),
-    growthPercentage: performance?.overallAdSpend?.trend ?? 0,
-    // icon: <ImageElement src={WalletNegative} alt="wallet_negative" className={className} />,
-  });
-  cards.push({
-    key: 'totalImpressions',
-    title: PerformanceTitle.totalImpressions,
-    value: numericHelper(performance?.totalImpressions?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.totalImpressions?.currentTotalValue ?? ''}`,
-    }),
-    growthPercentage: performance?.totalImpressions?.trend ?? 0,
-    // icon: <ImageElement src={EyeWarning} alt="eye_warning" className={className} />,
-  });
-
-  cards.push({
-    key: 'totalClicks',
-    title: PerformanceTitle.totalClicks,
-    value: numericHelper(performance?.totalClicks?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.totalClicks?.currentTotalValue ?? ''}`,
-    }),
-    growthPercentage: performance?.totalClicks?.trend ?? 0,
-    // icon: <ImageElement src={ArrowPositive} alt="arrow_positive" className={className} />,
-  });
-  cards.push({
-    key: 'ctr',
-    title: PerformanceTitle.ctr,
-    value: numericHelper(performance?.ctr?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.ctr?.currentTotalValue ?? ''}`,
-    }),
-    growthPercentage: performance?.ctr?.trend ?? 0,
-    // icon: <ImageElement src={ArrowWarning} alt="arrow_warning" className={className} />,
-  });
-
-  return cards;
 };
 
 export const useSSPPerformanceHelper = (options: { sspId: string }) => {
@@ -160,9 +173,7 @@ export const useSSPPerformanceHelper = (options: { sspId: string }) => {
     }),
   );
 
-  const performanceCards = getPerformanceCards(data?.sspPerformanceById as SspNetworkPerformanceResponse, {
-    isLoading,
-  });
+  const performanceCards = getPerformanceCards(data?.sspPerformanceById as SspNetworkPerformanceResponse);
 
   return {
     data,

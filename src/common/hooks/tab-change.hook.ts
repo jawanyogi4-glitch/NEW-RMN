@@ -20,4 +20,23 @@ const useTabChangeHelper = () => {
   return { currentTab, handleTabChange };
 };
 
+export const useSubTabChangeHelper = (paramKey = 'subTab') => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const currentSubTab = searchParams.get(paramKey) as string;
+
+  const handleSubTabChange = (subTab: string) => {
+    router.push({
+      pathname: router.pathname,
+      query: {
+        ...router.query,
+        [paramKey]: subTab,
+      },
+    });
+  };
+
+  return { currentSubTab, handleSubTabChange };
+};
+
 export default useTabChangeHelper;

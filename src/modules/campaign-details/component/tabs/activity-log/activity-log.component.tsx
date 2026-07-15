@@ -45,6 +45,11 @@ export const ActivityLog: React.FC<ActivityLogInterface> = props => {
     ActivityType.EditCreative,
     ActivityType.CampaignApproved,
     ActivityType.CampaignDenied,
+    ActivityType.EditAdItemKeywordBidMultiplier,
+    ActivityType.EditAdItemCategoryBidMultiplier,
+    ActivityType.EditCreativeKeywordBidMultiplier,
+    ActivityType.EditCreativeCategoryBidMultiplier,
+    ActivityType.EditCreativeBidMultiplier,
     ActivityType.SharedWalletTransfer,
   ].map(item => ({
     label: toTitleCase(item),

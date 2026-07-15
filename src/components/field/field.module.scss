@@ -27,6 +27,10 @@
     align-items: center;
     margin-bottom: 8px;
     justify-content: space-between;
+
+    &[data-compact='true'] {
+      margin-bottom: 0px;
+    }
   }
 
   .title_container {
@@ -52,7 +56,7 @@
     margin-top: 6px;
   }
 
-  &[data-fullWidth='true'] {
+  &[data-full-width='true'] {
     flex: 1;
   }
 }

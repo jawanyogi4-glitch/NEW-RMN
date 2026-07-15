@@ -1,4 +1,7 @@
 import {
+  ApplyOffsiteRecommendationDocument,
+  ApplyOffsiteRecommendationMutation,
+  ApplyOffsiteRecommendationMutationVariables,
   ArchiveUnifiedCampaignDocument,
   ArchiveUnifiedCampaignMutation,
   ArchiveUnifiedCampaignMutationVariables,
@@ -17,22 +20,43 @@ import {
   GetOffsiteErrorsDocument,
   GetOffsiteErrorsQuery,
   GetOffsiteErrorsQueryVariables,
+  GetOffsiteOptimisationCampaignSettingsDocument,
+  GetOffsiteOptimisationCampaignSettingsQuery,
+  GetOffsiteOptimisationCampaignSettingsQueryVariables,
   GetUnifiedAdItemsDocument,
   GetUnifiedAdItemsQuery,
   GetUnifiedAdItemsQueryVariables,
   GetUnifiedCampaignDocument,
   GetUnifiedCampaignQuery,
+  GetUnifiedCampaignsByWalletIdDocument,
+  GetUnifiedCampaignsByWalletIdQuery,
+  GetUnifiedCampaignsByWalletIdQueryVariables,
   GetUnifiedCampaignsDocument,
   GetUnifiedCampaignsQueryVariables,
+  OffsiteCampaignAlertsDocument,
+  OffsiteCampaignAlertsQuery,
+  OffsiteCampaignAlertsQueryVariables,
   OffsiteCampaignInsightsDocument,
   OffsiteCampaignInsightsQuery,
   OffsiteCampaignInsightsQueryVariables,
+  OffsiteCampaignOptimisationsDocument,
+  OffsiteCampaignOptimisationsQuery,
+  OffsiteCampaignOptimisationsQueryVariables,
+  OffsiteCampaignRecommendationsDocument,
+  OffsiteCampaignRecommendationsQuery,
+  OffsiteCampaignRecommendationsQueryVariables,
   OffsiteCampaignTargetingPerformanceDocument,
   OffsiteCampaignTargetingPerformanceQuery,
   OffsiteCampaignTargetingPerformanceQueryVariables,
   OffsiteChannelListingDocument,
   OffsiteChannelListingQuery,
   OffsiteChannelListingQueryVariables,
+  OffsiteOptimisationAuditLogsDocument,
+  OffsiteOptimisationAuditLogsQuery,
+  OffsiteOptimisationAuditLogsQueryVariables,
+  OffsitePerformingCampaignHierarchyDocument,
+  OffsitePerformingCampaignHierarchyQuery,
+  OffsitePerformingCampaignHierarchyQueryVariables,
   OffsiteTargetingPerformanceDocument,
   OffsiteTargetingPerformanceQuery,
   OffsiteTargetingPerformanceQueryVariables,
@@ -49,6 +73,9 @@ import {
   UpdateOffsiteCampaignStatusDocument,
   UpdateOffsiteCampaignStatusMutation,
   UpdateOffsiteCampaignStatusMutationVariables,
+  UpdateOffsiteOptimisationCampaignSettingsDocument,
+  UpdateOffsiteOptimisationCampaignSettingsMutation,
+  UpdateOffsiteOptimisationCampaignSettingsMutationVariables,
   UpdateUnifiedCampaignDocument,
   UpdateUnifiedCampaignMutation,
   UpdateUnifiedCampaignMutationVariables,
@@ -72,7 +99,7 @@ export default class UnifiedCampaignService {
         variables,
         context,
       });
-      return response.data.getUnifiedCampaigns;
+      return response.data.getUnifiedCampaigns as UnifiedCampaignResponse;
     } catch (err) {
       logger.error('Error while fetching campaigns');
       logger.error(err);
@@ -395,6 +422,170 @@ export default class UnifiedCampaignService {
     } catch (err) {
       logger.error('Error while updating offsite campaign by id', err);
       throw err;
+    }
+  }
+
+  // Optimization related APIs
+
+  async GetOffsiteOptimisationCampaignSettings(
+    variables: GetOffsiteOptimisationCampaignSettingsQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<GetOffsiteOptimisationCampaignSettingsQuery['getOffsiteOptimisationCampaignSettings'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: GetOffsiteOptimisationCampaignSettingsDocument,
+        variables,
+        context,
+      });
+      return response?.data?.getOffsiteOptimisationCampaignSettings;
+    } catch (error) {
+      logger.error('Error while fetching offsite campaign settings');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async UpdateOffsiteOptimisationCampaignSettings(
+    variables: UpdateOffsiteOptimisationCampaignSettingsMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<FetchResult<UpdateOffsiteOptimisationCampaignSettingsMutation> | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.mutate({
+        mutation: UpdateOffsiteOptimisationCampaignSettingsDocument,
+        variables,
+        context,
+      });
+      return response;
+    } catch (err) {
+      logger.error('Error while updating offsite campaign settings');
+      logger.error(err);
+      return undefined;
+    }
+  }
+
+  async offsiteCampaignAlerts(
+    variables: OffsiteCampaignAlertsQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<OffsiteCampaignAlertsQuery['offsiteCampaignAlerts'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: OffsiteCampaignAlertsDocument,
+        variables,
+        context,
+      });
+      return response?.data?.offsiteCampaignAlerts;
+    } catch (error) {
+      logger.error('Error while fetching offsite campaign alerts');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async offsitePerformingCampaignHierarchy(
+    variables: OffsitePerformingCampaignHierarchyQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<OffsitePerformingCampaignHierarchyQuery['offsitePerformingCampaignHierarchy'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: OffsitePerformingCampaignHierarchyDocument,
+        variables,
+        context,
+      });
+      return response?.data?.offsitePerformingCampaignHierarchy;
+    } catch (error) {
+      logger.error('Error while fetching offsite performing campaign hierarchy');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async ApplyOffsiteRecommendation(
+    variables: ApplyOffsiteRecommendationMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<FetchResult<ApplyOffsiteRecommendationMutation> | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.mutate({
+        mutation: ApplyOffsiteRecommendationDocument,
+        variables,
+        context,
+      });
+      return response;
+    } catch (err) {
+      logger.error('Error while applying offsite recommendation');
+      logger.error(err);
+      return undefined;
+    }
+  }
+
+  async offsiteCampaignRecommendations(
+    variables: OffsiteCampaignRecommendationsQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<OffsiteCampaignRecommendationsQuery['offsiteCampaignRecommendations'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: OffsiteCampaignRecommendationsDocument,
+        variables,
+        context,
+      });
+      return response?.data?.offsiteCampaignRecommendations;
+    } catch (error) {
+      logger.error('Error while fetching offsite campaign recommendations');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async offsiteCampaignOptimisations(
+    variables: OffsiteCampaignOptimisationsQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<OffsiteCampaignOptimisationsQuery['offsiteCampaignOptimisations'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: OffsiteCampaignOptimisationsDocument,
+        variables,
+        context,
+      });
+      return response?.data?.offsiteCampaignOptimisations;
+    } catch (error) {
+      logger.error('Error while fetching offsite campaign optimisations');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async getOffsiteOptimisationAuditLogs(
+    variables: OffsiteOptimisationAuditLogsQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<OffsiteOptimisationAuditLogsQuery['offsiteOptimisationAuditLogs'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: OffsiteOptimisationAuditLogsDocument,
+        variables,
+        context,
+      });
+      return response?.data?.offsiteOptimisationAuditLogs;
+    } catch (error) {
+      logger.error('Error while fetching offsite optimisation audit logs');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async getUnifiedCampaignsByWalletId(
+    variables: GetUnifiedCampaignsByWalletIdQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<GetUnifiedCampaignsByWalletIdQuery | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: GetUnifiedCampaignsByWalletIdDocument,
+        variables,
+        context,
+      });
+      return response?.data;
+    } catch (error) {
+      logger.error('Error while fetching unified campaigns by wallet id');
+      logger.error(error);
+      return undefined;
     }
   }
 }

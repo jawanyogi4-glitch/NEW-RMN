@@ -29,6 +29,11 @@
     "privacyPolicy": "https://advertising.petco.com/privacy-policy/",
     "tag": "Carter"
   },
+  "loginPageConfig": {
+    "primaryTitle": "Your unified era",
+    "secondaryTitle": "Starts here.",
+    "description": "One workspace for every channel, every agent, every signal - orchestrated by Carter."
+  },
   "enableAPIExpose": {
     "showPublisher": true,
     "showAdvertiser": true
@@ -57,7 +62,7 @@
   },
   "enableReleaseNotes": {
     "showAdvertiser": false,
-    "showPublisher": false
+    "showPublisher": true
   },
   "enableSharedWallet": {
     "showPublisher": true,
@@ -78,5 +83,26 @@
   "enableWalletInvoices": {
     "showPublisher": true,
     "showAdvertiser": false
-  }
+  },
+  "enableBidMultiplier": {
+    "showPublisher": true,
+    "showAdvertiser": true
+  },
+  "bidMultiplierConfig": {
+    "minMultiplierValue": 0.5,
+    "maxMultiplierValue": 3
+  },
+  "enableAudiex": {
+    "showPublisher": true,
+    "showAdvertiser": true
+  },
+  "enableOffsiteWallet": {
+    "showPublisher": true,
+    "showAdvertiser": false
+  },
+  "enableMediaPlansEmbedding": {
+    "showPublisher": true,
+    "showAdvertiser": true
+  },
+  "mediaPlansEmbedUrl": "https://ac-frontend-961562534457.us-central1.run.app/campaigns/media-plans"
 }

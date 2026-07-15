@@ -91,6 +91,8 @@ export default class MediaService {
         { silent: true },
       );
 
+      showLoader(true);
+
       const info = data?.getPresignedUrlForUpload;
       const presignedUrl = info?.presignedUrl;
       const selfSignedUrl = info?.selfSignedUrl ?? '';
@@ -207,7 +209,6 @@ export default class MediaService {
       }
 
       const video = document.createElement('video');
-      video.crossOrigin = 'anonymous';
       video.preload = 'metadata';
 
       let settled = false;

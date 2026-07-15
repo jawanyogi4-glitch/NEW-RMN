@@ -5,7 +5,6 @@ import { AdvertisersQueryVariables } from 'types';
 import { unionBy } from 'lodash';
 import useSWR from 'swr';
 import { getIn, useFormikContext } from 'formik';
-import { useRouter } from 'next/router';
 import Field from '@/components/field/field.component';
 import { getAdvertiserSelect } from '@/modules/users/helper/user-column.helper';
 
@@ -18,8 +17,7 @@ import { DspAccountFormInput } from '../helper/ad-account-form.types';
 import { useAdAccountContext } from '../context/ad-account.provider';
 
 const AdAccountForm = () => {
-  const { pathname } = useRouter();
-  const { channelCode } = useAdAccountContext();
+  const { channelCode, isEditingIntegrationAccount } = useAdAccountContext();
   const advertiserColumns = getAdvertiserSelect();
   const advertiserService = useMemo(() => new AdvertiserService(), []);
   const { user } = useUser();
@@ -96,16 +94,19 @@ const AdAccountForm = () => {
   );
 
   const mappedFields = useMemo(() => {
-    const mode = pathname.includes('add') ? 'add' : 'edit';
-
     if (sitemapConfig && sitemapConfig.length > 0) {
       return sitemapConfig.map(config => {
         let fieldId = config.fieldValue;
 
         if (
-          ['facebookPageId', 'instagramAccountId', 'yahooAdvertiserId', 'snapAdAccount', 'snapProfileId'].includes(
-            config.fieldValue || '',
-          )
+          [
+            'facebookPageId',
+            'instagramAccountId',
+            'yahooAdvertiserId',
+            'snapAdAccount',
+            'snapProfileId',
+            'dv360AdvertiserId',
+          ].includes(config.fieldValue || '')
         ) {
           fieldId = `metadata.${config.fieldValue}`;
         }
@@ -114,18 +115,19 @@ const AdAccountForm = () => {
           id: fieldId || config.fieldValue || '',
           label: config.fieldName || 'Unknown Field',
           placeholder: `Enter ${config.fieldName || 'value'}`,
-          disabled: mode === 'edit' && fieldId === 'adAccountId',
-          optional: !config.isRequired || (mode === 'edit' && fieldId === 'adAccountSecret'),
+          disabled: isEditingIntegrationAccount && fieldId === 'adAccountId',
+          optional:
+            !config.isRequired || (isEditingIntegrationAccount && fieldId === 'adAccountSecret'),
         };
       });
     }
 
     return [];
-  }, [pathname, sitemapConfig, values?.isCarterAdAccount]);
+  }, [isEditingIntegrationAccount, sitemapConfig, values?.isCarterAdAccount]);
 
   const getFieldValue = (id: string) => {
     if (
-      pathname.includes('edit') &&
+      isEditingIntegrationAccount &&
       values?.isCarterAdAccount &&
       id !== 'orgName' &&
       id !== 'seatId' &&
@@ -155,7 +157,10 @@ const AdAccountForm = () => {
               type={id === 'adAccountSecret' ? (isPasswordVisible ? 'text' : 'password') : 'text'}
               value={getFieldValue(id) as string}
               disabled={
-                pathname.includes('edit') && values?.isCarterAdAccount && id !== 'seatId' && id !== 'seatDescription'
+                isEditingIntegrationAccount &&
+                values?.isCarterAdAccount &&
+                id !== 'seatId' &&
+                id !== 'seatDescription'
               }
               onChange={handleNestedChange(id)}
               placeholder={placeholder}

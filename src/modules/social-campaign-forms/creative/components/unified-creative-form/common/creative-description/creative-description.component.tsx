@@ -12,7 +12,8 @@ const BODY_MAX = 125;
 
 const CreativeDescription = () => {
   const { isViewMode } = useCreativeFormContext();
-  const { touched, errors, values, setFieldValue, handleChange } = useFormikContext<UnifiedCreativeFormInput>();
+  const { touched, errors, values, setFieldValue, setFieldTouched, handleChange, handleBlur } =
+    useFormikContext<UnifiedCreativeFormInput>();
 
   const bodyLen = (values.body ?? '').length;
 
@@ -70,6 +71,8 @@ const CreativeDescription = () => {
               name="destinationUrl"
               value={values.destinationUrl ?? ''}
               onChange={handleChange}
+              onFocus={() => setFieldTouched('destinationUrl', true, false)}
+              onBlur={handleBlur}
               placeholder="https://"
               disabled={isViewMode}
               width="100%"

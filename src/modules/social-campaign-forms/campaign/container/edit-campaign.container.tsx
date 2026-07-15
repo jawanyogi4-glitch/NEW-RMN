@@ -13,6 +13,8 @@ import { OffsiteStepsConfigInitialValue } from '@/layouts/offsite-form-layout/he
 import ROUTES from '@/common/routes';
 import useAccount from '@/contexts/account/account-data.hook';
 import { DateUtils } from '@/components/date-picker/helper/date-utils';
+import DateTimeParser from '@/lib/date-time-parser';
+import { DATE_FORMAT } from '@/common/constants';
 import { useCampaignFormQueryHelper } from '../helper/campaign-progress.helper';
 import { UnifiedCampaignFormInput } from '../helper/campaign-form.type';
 import { UnifiedCampaignFormProvider } from '../context/campaign-form.provider';
@@ -32,7 +34,8 @@ const EditCampaignContent: NextPageWithLayout = () => {
   const handleFormSubmit = async (campaign: UnifiedCampaignFormInput) => {
     delete campaign.ownerName;
     delete campaign.userType;
-
+    delete campaign.campaignAllottedBudget;
+    delete campaign.id;
     try {
       const editedCampaignResponse = await campaignService.updateUnifiedCampaign({
         id: campaignId,
@@ -40,7 +43,7 @@ const EditCampaignContent: NextPageWithLayout = () => {
           ...campaign,
           totalBudget: budgetMultiplyByHundred(campaign.totalBudget),
           startDate: DateUtils.getStartDateInUTC(campaign.startDate, timeZone),
-          endDate: DateUtils.getEndDateInUTC(campaign.endDate, timeZone),
+          endDate: DateTimeParser.utc(campaign.endDate).format(`${DATE_FORMAT.DEFAULT}.SSS[Z]`),
         } as UnifiedCampaignInput,
       });
 

@@ -1,42 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import { CircularProgress } from '@mui/material';
-import { WalletPaymentMethod } from 'types';
-import { validateAndSanitizeUrl } from '@/common/helpers';
-import WalletService from '@/services/wallet/wallet.service';
 import { CheckCircle2Icon, CloseCircleIcon } from '@/lib/icons';
 import Button from '@/components/button/button.component';
 import ROUTES from '@/common/routes';
+import { PaymentDetailsPageProps } from '@/pages/wallet/credit-card/payment-details';
 import styles from '../styles/wallet.module.scss';
 
-const PaymentDetails = () => {
+const PaymentDetails = ({ walletId }: PaymentDetailsPageProps) => {
   const [responseType, setResponseType] = useState('loading');
-
+  const hasCalledUpdate = useRef(false);
   const router = useRouter();
-  const { id, walletId, amount } = router.query as Record<string, string>;
 
-  const walletService = new WalletService();
   useEffect(() => {
+    if (hasCalledUpdate.current || !walletId) return;
+    hasCalledUpdate.current = true;
+
     const fetchData = async () => {
       try {
-        await walletService.updateWalletBalance({
-          id: walletId || '',
-          walletBalanceInput: {
-            paymentMethod: WalletPaymentMethod.CreditCard,
-            actionType: 'FUNDS_ADDED_WITH_CREDIT_CARD',
-            amount: Number(amount) || 0,
-            paymentServiceToken: id,
-          },
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/api/stripe/finalize-payment`, {
+          method: 'POST',
+          credentials: 'same-origin',
         });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data?.message || 'Payment finalization failed');
+        }
+
         setResponseType('success');
-      } catch (_error) {
+      } catch {
         setResponseType('failure');
       }
     };
-    if (id) {
-      fetchData();
-    }
-  }, [id]);
+
+    fetchData();
+  }, [walletId]);
 
   useEffect(() => {
     const handleRouteChange = () => {
@@ -51,19 +50,7 @@ const PaymentDetails = () => {
   }, [router]);
 
   const handleRetryPayment = () => {
-    try {
-      const paymentUrl = `${ROUTES.WALLET.PAYMENT}?walletId=${encodeURIComponent(
-        walletId || '',
-      )}&amount=${encodeURIComponent(amount || '')}`;
-
-      // Validate the URL to prevent open redirect
-      const validatedUrl = validateAndSanitizeUrl(paymentUrl, true); // Allow internal URLs for payment
-      router.replace(validatedUrl);
-    } catch (error) {
-      console.error('Invalid payment URL:', error);
-      // Fallback to a safe route
-      router.replace(ROUTES.WALLET.BASE);
-    }
+    router.replace(ROUTES.WALLET.PAYMENT);
   };
 
   return (

@@ -1,4 +1,5 @@
 import { HierarchicalMediaPlanSaveResult } from 'types';
+import { getOffsiteChannelBrandColor } from '@/common/offsite.helper';
 import { getAdItemDayDifference } from '@/modules/campaign-forms/ad-item/helper/ad-item-form.helper';
 import { BudgetSummary, ChannelBudgetAllocation } from './media-plan-types';
 import { calculateReadyScore, generatePrePublishChecks } from './pre-publish-validator.helper';
@@ -8,23 +9,6 @@ type DspChannelLite = {
   name: string;
   logoUrl: string;
   isEnabled: boolean;
-};
-
-const getBrandColor = (code: string | undefined | null): string => {
-  const brandColors: Record<string, string> = {
-    META_ADS: '#438FF4',
-    META_FACEBOOK: '#1877F2',
-    META_INSTAGRAM: '#E1306C',
-    YAHOO_DSP: '#9355FE',
-    GOOGLE_ADS: '#4285F4',
-    DV360: '#4285F4',
-    SNAPCHAT: '#FFE135',
-    PINTEREST: '#E60023',
-    TIKTOK: '#69C9DF',
-    TRADE_DESK: '#FF4500',
-  };
-  if (!code) return '#6B7280';
-  return brandColors[code] || '#6B7280';
 };
 
 function computeDurationDays(mediaPlanData: HierarchicalMediaPlanSaveResult): number {
@@ -83,7 +67,7 @@ export function generateOverviewTabData(mediaPlanData: HierarchicalMediaPlanSave
     return {
       channelCode: code,
       channelName: name,
-      channelColor: getBrandColor(code),
+      channelColor: getOffsiteChannelBrandColor(code),
       minBudget: 0,
       currentBudget: current,
       percentage: Math.round((current / totalForPct) * 100),

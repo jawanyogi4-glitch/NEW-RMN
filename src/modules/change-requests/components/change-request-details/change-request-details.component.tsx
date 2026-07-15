@@ -18,8 +18,10 @@ const ChangeRequestDetails: React.FC<TChangeRequestDetails> = () => {
   const router = useRouter();
   const {
     isDynamicApproval,
+    isBidMultiplierChangeRequest,
     isArchived,
     originalRequest,
+    adItemMapping,
     expandedAdItems,
     isSubmitDisabled,
     updateItemStatus,
@@ -33,10 +35,9 @@ const ChangeRequestDetails: React.FC<TChangeRequestDetails> = () => {
 
   const isAllActionable =
     !isArchived &&
-    !isDynamicApproval &&
-    originalRequest?.adItemMapping?.some(item => item.status === StatusType.Pending);
-
-  const adItemMapping = isArchived ? originalRequest?.initialAdItemMapping : originalRequest?.adItemMapping;
+    (isBidMultiplierChangeRequest
+      ? !!originalRequest?.underReview
+      : !isDynamicApproval && adItemMapping?.some(item => item.status === StatusType.Pending));
 
   return (
     <div className={styles.container} data-testid="change-request-drawer">
@@ -44,8 +45,8 @@ const ChangeRequestDetails: React.FC<TChangeRequestDetails> = () => {
         title="Request Details"
         breadcrumbs={[{ url: ROUTES.APPROVAL_REQUEST.BASE, label: 'Approval Request' }, { label: 'Campaign' }]}
         showBackButton
-        ActionComponent={() =>
-          !isArchived ? (
+        {...(!isArchived && {
+          ActionComponent: () => (
             <div className={styles.header_actions}>
               <Button
                 label="Cancel"
@@ -61,13 +62,21 @@ const ChangeRequestDetails: React.FC<TChangeRequestDetails> = () => {
                 onClick={handleSubmitChangeRequest}
               />
             </div>
-          ) : null
-        }
+          ),
+        })}
       />
       <div className={styles.body_container}>
         <ApprovalCampaignDetails />
         <div className={styles.sections_container}>
           {!isDynamicApproval && !isArchived && (
+            <div className={styles.notes_container}>
+              <Typography color={carterColors['text-800']} variant="caption-regular">
+                Note: This section lists all Ad Items and the creatives linked to them. Approve or reject each Ad item
+                and Creative manually, or use Approve All / Reject All for quick action.
+              </Typography>
+            </div>
+          )}
+          {isBidMultiplierChangeRequest && !isArchived && (
             <div className={styles.notes_container}>
               <Typography color={carterColors['text-800']} variant="caption-regular">
                 Note: This section lists all Ad Items and the creatives linked to them. Approve or reject each Ad item
@@ -92,12 +101,12 @@ const ChangeRequestDetails: React.FC<TChangeRequestDetails> = () => {
             <ApprovalAccordion
               {...item}
               key={item.id}
-              isExpanded={expandedAdItems.includes(item.id)}
+              isExpanded={expandedAdItems.includes(String(item.id))}
               actionable={isAdItemActionable(item)}
               approved={isAdItemInStatus(item, StatusType.Active)}
               rejected={isAdItemInStatus(item, StatusType.Denied)}
               handleActionClick={status => updateItemStatus({ adItemId: item.id, status })}
-              handleExpandClick={() => toggleAdItemExpansionState({ type: 'toggle', id: item.id })}
+              handleExpandClick={() => toggleAdItemExpansionState({ type: 'toggle', id: String(item.id) })}
             >
               <ApprovalAdItemDetails {...item} />
             </ApprovalAccordion>

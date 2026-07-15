@@ -102,7 +102,7 @@ const IntegrateAdAccount: NextPageWithLayout = () => {
             id: Number(row.id),
             status: newStatus,
           });
-          if (response?.data?.updateAdAccountStatus) {
+          if (response?.data?.updateAdAccountStatus?.length && response?.data?.updateAdAccountStatus?.length > 0) {
             showAlert(isActive ? 'Seat disabled successfully' : 'Seat enabled successfully', AlertVariant.SUCCESS);
             mutate();
           }

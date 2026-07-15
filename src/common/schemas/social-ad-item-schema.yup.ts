@@ -181,14 +181,18 @@ export const createBaseFieldSchemas = (campaign?: UnifiedCampaign, timeZone?: st
         ? DateTimeParser(campaign.endDate).tz(timeZone)
         : DateTimeParser(campaign.endDate);
 
-      // Compare at minute precision to avoid millisecond differences
-      if (!adItemEndDate.clone().startOf('minute').isSameOrBefore(campaignEndDate.clone().startOf('minute'))) {
+      // End dates are stored 1s before the UI value (see getEndDateInUTC); compare against the displayed minute.
+      const campaignEndForCompare = campaignEndDate.clone();
+      const isCampaignEOD = campaignEndForCompare.hours() === 23 && campaignEndForCompare.minutes() === 59;
+      if (!isCampaignEOD) {
+        campaignEndForCompare.add(1, 'second');
+      }
+
+      if (!adItemEndDate.clone().startOf('minute').isSameOrBefore(campaignEndForCompare.clone().startOf('minute'))) {
         const campaignStartFormatted = timeZone
           ? DateTimeParser(campaign.startDate).tz(timeZone).format(DATE_FORMAT.MMM_DD_YYYY_HH_MM)
           : DateTimeParser(campaign.startDate).format(DATE_FORMAT.MMM_DD_YYYY_HH_MM);
-        const campaignEndFormatted = timeZone
-          ? DateTimeParser(campaign.endDate).tz(timeZone).format(DATE_FORMAT.MMM_DD_YYYY_HH_MM)
-          : DateTimeParser(campaign.endDate).format(DATE_FORMAT.MMM_DD_YYYY_HH_MM);
+        const campaignEndFormatted = campaignEndForCompare.format(DATE_FORMAT.MMM_DD_YYYY_HH_MM);
 
         return this.createError({
           message: `End date must be within the campaign start and end dates (${campaignStartFormatted} - ${campaignEndFormatted})`,
@@ -349,6 +353,7 @@ export const createBaseFieldSchemas = (campaign?: UnifiedCampaign, timeZone?: st
     }),
   dailyBudget: yup
     .number()
+    .transform((value, originalValue) => (originalValue === '' || originalValue === null ? null : value))
     .notRequired()
     .min(0, 'Daily budget should not be negative')
     .nullable()

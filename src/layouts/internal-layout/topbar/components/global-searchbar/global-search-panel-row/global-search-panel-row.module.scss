@@ -1,0 +1,79 @@
+.row {
+  display: flex;
+  align-items: center;
+  border-bottom: $carter-border-width-thin solid $carter-border-default;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: $carter-surface-hover;
+  }
+}
+
+.row_button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: $carter-spatial-10;
+  padding: 10px $carter-spatial-05;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.id_cell {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding-right: $carter-spatial-05;
+}
+
+.id_badge {
+  display: inline-flex;
+  align-items: center;
+  height: $carter-spatial-06;
+  padding: 0 $carter-spatial-03;
+  border-radius: $carter-border-radius-medium;
+  background-color: rgba(108, 132, 157, 0.09);
+  color: $carter-neutral-800;
+  font-weight: $carter-font-weight-500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.title_cell {
+  flex: 1;
+  min-width: 0;
+  color: $carter-neutral-700;
+}
+
+.entity_cell {
+  flex-shrink: 0;
+  padding: 0 $carter-spatial-05;
+  color: $carter-neutral-700;
+  white-space: nowrap;
+}
+
+.remove_button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: $carter-spatial-10;
+  height: $carter-spatial-10;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: $carter-neutral-700;
+  cursor: pointer;
+
+  &:hover {
+    color: $carter-neutral-900;
+  }
+}

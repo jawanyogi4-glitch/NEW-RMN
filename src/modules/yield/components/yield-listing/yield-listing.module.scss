@@ -1,6 +1,4 @@
 .container {
-  @include linearGradientBackground();
-  min-height: calc(100dvh - 48px);
   .header_container {
     display: flex;
     align-items: center;
@@ -10,6 +8,6 @@
   }
   .body_container {
     padding: 24px;
-    @include containerBoxShadow();
+    padding-left: 0px;
   }
 }

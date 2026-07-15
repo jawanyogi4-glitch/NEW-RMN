@@ -1,17 +1,18 @@
 import React from 'react';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
+import { CreditCardPageProps } from '@/pages/wallet/credit-card';
 import StripePayment from './stripe-payment.component';
 import AciPayment from './aci-payment.component';
 
-const CreditCard = () => {
+const CreditCard = ({ clientSecret, amount, walletId }: CreditCardPageProps) => {
   const { paymentGateway } = useConfigs();
   const { paymentGatewayType } = paymentGateway;
-  // If payment gateway is Stripe, render the Stripe component
+
   if (paymentGatewayType === 'stripe') {
-    return <StripePayment />;
+    return <StripePayment clientSecret={clientSecret!} intentId="" amount={amount} />;
   }
 
-  return <AciPayment />;
+  return <AciPayment amount={amount} walletId={walletId} />;
 };
 
 export default CreditCard;

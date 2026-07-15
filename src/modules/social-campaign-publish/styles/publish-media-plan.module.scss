@@ -156,29 +156,25 @@
     padding-top: 16px;
     padding-left: 24px;
   }
-  .ad_summary_head {
-    padding: 0px 16px 16px 16px;
-    background-color: $carter-grey-200;
-    border: 1px solid $carter-grey-200;
-  }
   .campaign_accordion_wrapper {
     // margin: 0px 24px 16px 24px;
     border-radius: 6px;
     background: $white-100;
-    box-shadow:
-      0px 4px 8px 3px rgba(0, 0, 0, 0.02),
-      0px 1px 3px 0px rgba(0, 0, 0, 0.02);
+    box-shadow: 0px 4px 8px 3px rgba(0, 0, 0, 0.02), 0px 1px 3px 0px rgba(0, 0, 0, 0.02);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
 
     // Default border-left color for closed accordions
-    border-left: 4px solid $carter-brand-200;
+    // border-left: 4px solid $carter-brand-200;
 
     // Dynamic border-left color based on data-open attribute
     &[data-open='true'] {
-      border-left: 4px solid $carter-brand-400;
+      // border-left: 4px solid $carter-brand-400;
     }
 
     &[data-open='false'] {
-      border-left: 4px solid $carter-brand-200;
+      // border-left: 4px solid $carter-brand-200;
     }
 
     // Move the accordion icon to the left side
@@ -224,15 +220,6 @@
     min-width: 0;
   }
 
-  .ad_item_name_text {
-    font-weight: 600;
-    font-size: 14px;
-    line-height: 20px;
-    color: $carter-text-900;
-    display: block;
-    min-width: 0;
-  }
-
   .campaign_title_right {
     display: flex;
     align-items: center;
@@ -260,6 +247,22 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 24px;
   }
+}
+
+.ad_summary_head {
+  padding: 0px 16px 16px 16px;
+  background-color: $carter-grey-200;
+  border: 1px solid $carter-grey-200;
+
+  .ad_item_name_text {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: $carter-text-900;
+    display: block;
+    min-width: 0;
+  }
+
   .ad_items_container {
     gap: 8px;
     display: flex;
@@ -273,20 +276,18 @@
       flex-direction: column;
       gap: 24px;
       background: $white-100;
-      box-shadow:
-        0px 4px 8px 3px rgba(0, 0, 0, 0.02),
-        0px 1px 3px 0px rgba(0, 0, 0, 0.02);
+      box-shadow: 0px 4px 8px 3px rgba(0, 0, 0, 0.02), 0px 1px 3px 0px rgba(0, 0, 0, 0.02);
 
       // Default border-left color for closed accordions
-      border-left: 4px solid $carter-brand-200;
+      // border-left: 4px solid $carter-brand-200;
 
       // Dynamic border-left color based on data-open attribute
       &[data-open='true'] {
-        border-left: 4px solid $carter-brand-400;
+        // border-left: 4px solid $carter-brand-400;
       }
 
       &[data-open='false'] {
-        border-left: 4px solid $carter-brand-200;
+        // border-left: 4px solid $carter-brand-200;
       }
 
       // Move the accordion icon to the left side
@@ -770,3 +771,5 @@
     height: 14px;
   }
 }
+
+

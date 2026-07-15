@@ -39,6 +39,7 @@ export interface ChannelData {
   channelName?: string | null;
   data?: CampaignObjectiveData[] | null;
   logoUrl?: string | null;
+  dspLogoUrl?: string | null;
 }
 
 /** Nested tree shape returned by some slot APIs (parallel to `ChannelData.data`). */
@@ -72,9 +73,11 @@ export interface PlacementWithSelected extends PlacementData {
   channelName?: string;
   campaignObjectiveName?: string;
   adTypeName?: string;
+  deviceTypeName?: string;
   platformName?: string;
   placementGroupName?: string;
   aspectRatio?: string;
+  adExchange?: string[];
   metadata?: Record<string, any>;
 }
 

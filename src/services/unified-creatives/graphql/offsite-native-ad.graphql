@@ -6,6 +6,11 @@ query GetOffsiteVariables($category: IabVariableCategory, $search: String) {
     placeholder
     assetType
     isRequired
+    isMultiSelect
+    mcqOptions
+    question
+    leadFieldCategory
+    isEditable
   }
 }
 
@@ -17,9 +22,13 @@ mutation CreateOffsiteVariable($input: CreateOffsiteVariableInput!) {
     category
     assetType
     isRequired
+    isMultiSelect
+    mcqOptions
+    question
     leadFieldCategory
     createdAt
     updatedAt
+    isEditable
   }
 }
 

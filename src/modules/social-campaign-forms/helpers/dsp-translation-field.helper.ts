@@ -1,4 +1,10 @@
+import isEqual from 'lodash/isEqual';
+import { EditableTypedTranslation } from 'types';
 import { budgetDivideByHundred, budgetMultiplyByHundred } from '@/common/social.helper';
+import { DateUtils } from '@/components/date-picker/helper/date-utils';
+import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
+import { toTitleCase } from '@/common/helpers';
+import { DATE_FORMAT } from '@/common/constants';
 import { DspTranslation, DspTranslationFieldGroup } from '../types/dsp-translation.types';
 
 /**
@@ -10,17 +16,6 @@ export const formatFieldLabel = (key: string): string => {
     .replace(/([A-Z])/g, ' $1') // Add space before each capital letter
     .replace(/^./, str => str.toUpperCase()) // Capitalize first letter
     .trim();
-};
-
-/**
- * Formats SNAKE_CASE enum values to readable labels
- * Example: NO_PACING -> No Pacing, COST_CAP -> Cost Cap
- */
-export const formatEnumValue = (value: string): string => {
-  return value
-    .split('_') // Split by underscore
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) // Capitalize first letter of each word
-    .join(' '); // Join with space
 };
 
 /**
@@ -111,7 +106,132 @@ export const formValuesToDspTranslations = (
 export const mapPossibleValuesToOptions = (possibleValues: string[] | null) => {
   if (!possibleValues) return [];
   return possibleValues.map(value => ({
-    label: formatEnumValue(value),
+    label: toTitleCase(`${value}`),
     value: value,
   }));
+};
+
+const normalizeEditableDateFieldForForm = (
+  field: EditableTypedTranslation,
+  timeZone: string,
+): EditableTypedTranslation['value'] => {
+  const { value } = field;
+  if (field.key === 'endDate' && value != null && !DateUtils.isEOD(value as string | DateTimeType, timeZone)) {
+    return DateTimeParser.utc(value as string | DateTimeType).add(1, 'second');
+  }
+  return value;
+};
+
+const normalizeEditableDateFieldForSubmit = (key: string, value: unknown, timeZone: string) => {
+  if (key === 'endDate' && value != null) {
+    return DateTimeParser.utc(value as string | DateTimeType, timeZone).format(`${DATE_FORMAT.DEFAULT}.SSS[Z]`);
+  }
+  if (key === 'startDate' && value != null) {
+    return DateUtils.getStartDateInUTC(value as string | DateTimeType, timeZone);
+  }
+  return value;
+};
+
+export const editableTranslationsToFormValues = (
+  translations: Array<EditableTypedTranslation>,
+  timeZone?: string,
+): Record<string, any> => {
+  return translations.reduce((acc, field) => {
+    if (field.valueType === 'CURRENCY') {
+      if (Number.isNaN(Number(field.value))) {
+        acc[field.key] = '';
+      } else {
+        acc[field.key] = budgetDivideByHundred(field.value);
+      }
+    } else if (field.valueType?.toUpperCase() === 'DATE' && timeZone) {
+      acc[field.key] = normalizeEditableDateFieldForForm(field, timeZone);
+    } else {
+      acc[field.key] = field.value;
+    }
+    return acc;
+  }, {} as Record<string, any>);
+};
+
+const normalizeEditableFieldValueForComparison = (
+  value: unknown,
+  field: EditableTypedTranslation,
+  timeZone: string,
+): unknown => {
+  const valueType = field.valueType?.toUpperCase();
+
+  if (valueType === 'DATE') {
+    if (value == null || value === '') return value;
+    return normalizeEditableDateFieldForSubmit(field.key, value, timeZone);
+  }
+
+  if (field.valueType === 'CURRENCY' && value !== null && value !== undefined) {
+    return budgetMultiplyByHundred(value);
+  }
+
+  if (field.isMultiValued || valueType === 'ARRAY') {
+    return Array.isArray(value) ? [...value].sort() : [];
+  }
+
+  return value;
+};
+
+export const areEditableFieldValuesEqual = (
+  current: unknown,
+  initial: unknown,
+  field: EditableTypedTranslation,
+  timeZone: string,
+): boolean => {
+  const normalizedCurrent = normalizeEditableFieldValueForComparison(current, field, timeZone);
+  const normalizedInitial = normalizeEditableFieldValueForComparison(initial, field, timeZone);
+
+  return isEqual(normalizedCurrent, normalizedInitial);
+};
+
+export const applyCanEditAllToTranslations = <T extends EditableTypedTranslation>(
+  translations: T[],
+  canEditAll: boolean,
+): T[] => {
+  if (!canEditAll) return translations;
+  return translations.map(field => ({ ...field, isEditable: true }));
+};
+
+export const hasEditableTranslations = (translations: EditableTypedTranslation[]): boolean =>
+  translations.some(field => field.isEditable);
+
+export const getChangedEditableFormFieldKeys = (
+  formValues: Record<string, unknown>,
+  initialValues: Record<string, unknown>,
+  translations: Array<EditableTypedTranslation>,
+  timeZone: string,
+): string[] => {
+  return translations
+    .filter(field => field.isEditable)
+    .filter(field => !areEditableFieldValuesEqual(formValues[field.key], initialValues[field.key], field, timeZone))
+    .map(field => field.key);
+};
+
+export const editableFormValuesToTranslations = (
+  formValues: Record<string, any>,
+  originalTranslations: Array<EditableTypedTranslation>,
+  timeZone: string,
+  fieldKeys?: string[],
+): Array<{ key: string; value: unknown }> => {
+  const translations = fieldKeys?.length
+    ? originalTranslations.filter(field => fieldKeys.includes(field.key))
+    : originalTranslations;
+
+  return translations.map(field => {
+    let value = formValues[field.key] !== undefined ? formValues[field.key] : field.value;
+
+    if (field.valueType?.toUpperCase() === 'DATE') {
+      value = normalizeEditableDateFieldForSubmit(field.key, value, timeZone);
+    } else if (field.valueType === 'CURRENCY' && value !== null && value !== undefined) {
+      value = budgetMultiplyByHundred(value);
+    }
+
+    return {
+      key: field.key,
+      value,
+    };
+  });
 };

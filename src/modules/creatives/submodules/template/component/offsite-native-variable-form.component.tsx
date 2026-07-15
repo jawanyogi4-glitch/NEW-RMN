@@ -1,4 +1,5 @@
-import { Button, CarterInput, Typography, carterColors } from 'shyftlabs-dsl';
+import { Button, CarterInput, CarterSwitch, Typography, carterColors } from 'shyftlabs-dsl';
+import { Plus, X } from 'lucide-react';
 import { IabVariableCategory, LeadFieldCategory, OffsiteTemplateCardVariableType } from 'types';
 import { useFormik } from 'formik';
 import { useMemo } from 'react';
@@ -10,6 +11,8 @@ import {
   OFFSITE_CARD_VARIABLE_TYPE_GRID_OPTIONS,
   OFFSITE_CARD_VARIABLE_TYPE_ICONS,
   LEAD_FIELD_CATEGORY_OPTIONS,
+  MAX_MCQ_OPTIONS,
+  MIN_MCQ_OPTIONS,
 } from '../constants/template-form.constants';
 
 export type OffsiteNativeVariableFormProps = {
@@ -22,6 +25,10 @@ export type OffsiteNativeVariableFormProps = {
     leadFieldCategory?: LeadFieldCategory;
     fieldType: OffsiteTemplateCardVariableType;
     isRequired: boolean;
+    isMultiSelect?: boolean;
+    isEditable?: boolean;
+    mcqOptions?: string[];
+    question?: string;
   }) => Promise<void>;
 };
 
@@ -41,7 +48,10 @@ const OffsiteNativeVariableForm: React.FC<OffsiteNativeVariableFormProps> = prop
       variableGroup: defaultVariableGroup,
       fieldCategory: LeadFieldCategory.IntroScreen,
       fieldType: OffsiteTemplateCardVariableType.Text,
+      isMultiSelect: false,
+      isEditable: true,
       mcqOptions: ['', ''],
+      question: '',
     },
     enableReinitialize: true,
     validationSchema,
@@ -53,6 +63,15 @@ const OffsiteNativeVariableForm: React.FC<OffsiteNativeVariableFormProps> = prop
         leadFieldCategory: formValues.variableGroup === IabVariableCategory.Lead ? formValues.fieldCategory : undefined,
         fieldType: formValues.fieldType,
         isRequired: Boolean(formValues.isRequired),
+        isMultiSelect:
+          formValues.fieldType === OffsiteTemplateCardVariableType.Mcq ? Boolean(formValues.isMultiSelect) : undefined,
+        isEditable:
+          formValues.fieldType === OffsiteTemplateCardVariableType.Mcq ? Boolean(formValues.isEditable) : undefined,
+        mcqOptions:
+          formValues.fieldType === OffsiteTemplateCardVariableType.Mcq
+            ? formValues.mcqOptions.map(opt => opt.trim())
+            : undefined,
+        question: formValues.fieldType === OffsiteTemplateCardVariableType.Mcq ? formValues.question.trim() : undefined,
       });
       onClose();
     },
@@ -62,8 +81,37 @@ const OffsiteNativeVariableForm: React.FC<OffsiteNativeVariableFormProps> = prop
     variableGroup: IabVariableCategory;
     fieldCategory: LeadFieldCategory;
     fieldType: OffsiteTemplateCardVariableType;
+    isMultiSelect: boolean;
+    isEditable: boolean;
     mcqOptions: string[];
+    question: string;
   };
+
+  const handleMcqOptionChange = (index: number, value: string) => {
+    const next = [...v.mcqOptions];
+    next[index] = value;
+    setFieldValue('mcqOptions', next);
+  };
+
+  const handleAddMcqOption = () => {
+    if (v.mcqOptions.length >= MAX_MCQ_OPTIONS) return;
+    setFieldValue('mcqOptions', [...v.mcqOptions, '']);
+  };
+
+  const handleRemoveMcqOption = (index: number) => {
+    if (v.mcqOptions.length <= MIN_MCQ_OPTIONS) return;
+    setFieldValue(
+      'mcqOptions',
+      v.mcqOptions.filter((_, i) => i !== index),
+    );
+  };
+
+  const canAddMcqOption = v.mcqOptions.length < MAX_MCQ_OPTIONS;
+  const canRemoveMcqOption = v.mcqOptions.length > MIN_MCQ_OPTIONS;
+  const mcqOptionsError =
+    v.fieldType === OffsiteTemplateCardVariableType.Mcq && (touched as any).mcqOptions
+      ? (errors as any).mcqOptions
+      : undefined;
 
   return (
     <form className={styles.container} onSubmit={handleSubmit}>
@@ -91,6 +139,7 @@ const OffsiteNativeVariableForm: React.FC<OffsiteNativeVariableFormProps> = prop
                 placeholder="Enter placeholder"
                 value={values.placeholder}
                 onChange={handleChange}
+                maxLength={90}
               />
               <Typography variant="caption-regular" color={carterColors['text-600']} textAlign="right">
                 {values.placeholder?.length ?? 0}/90
@@ -168,6 +217,84 @@ const OffsiteNativeVariableForm: React.FC<OffsiteNativeVariableFormProps> = prop
               })}
             </div>
           </Field>
+
+          {v.fieldType === OffsiteTemplateCardVariableType.Mcq ? (
+            <>
+              <Field label="Question" errorMessage={(touched as any).question && (errors as any).question}>
+                <CarterInput
+                  name="question"
+                  placeholder="Which color do you prefer?"
+                  value={v.question}
+                  onChange={handleChange}
+                />
+              </Field>
+              <Field
+                label="Configure Selection"
+                errorMessage={mcqOptionsError}
+                RightComponent={() => (
+                  <div className={styles.mcq_header_switches}>
+                    <CarterSwitch
+                      id="is-editable"
+                      label="Editable"
+                      size="small"
+                      checked={v.isEditable}
+                      onChange={({ target }) => setFieldValue('isEditable', target.checked)}
+                    />
+                    <CarterSwitch
+                      id="enable-multi-select"
+                      label="Enable multi-select"
+                      size="small"
+                      checked={v.isMultiSelect}
+                      onChange={({ target }) => setFieldValue('isMultiSelect', target.checked)}
+                    />
+                  </div>
+                )}
+              >
+                <div className={styles.mcq_options_container}>
+                  <div className={styles.mcq_list}>
+                    {v.mcqOptions.map((option, index) => (
+                      <div key={index} className={styles.mcq_row}>
+                        <span className={styles.mcq_option_label}>
+                          <Typography variant="caption-regular" color={carterColors['text-600']}>
+                            Option {index + 1}
+                          </Typography>
+                        </span>
+                        <CarterInput
+                          value={option}
+                          placeholder="Option Name"
+                          onChange={({ target }) => handleMcqOptionChange(index, target.value)}
+                        />
+                        {canRemoveMcqOption ? (
+                          <button
+                            type="button"
+                            className={styles.mcq_remove_button}
+                            aria-label={`Remove option ${index + 1}`}
+                            onClick={() => handleRemoveMcqOption(index)}
+                          >
+                            <X size={16} color={carterColors['brand-600']} />
+                          </button>
+                        ) : (
+                          <span className={styles.mcq_remove_spacer} aria-hidden />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.mcq_add_button}
+                    disabled={!canAddMcqOption}
+                    title={canAddMcqOption ? undefined : `Maximum ${MAX_MCQ_OPTIONS} options allowed`}
+                    onClick={handleAddMcqOption}
+                  >
+                    <Plus size={16} color={carterColors['brand-600']} />
+                    <Typography variant="body-medium" color={carterColors['brand-700']} fontWeight="Semibold">
+                      Add Option
+                    </Typography>
+                  </button>
+                </div>
+              </Field>
+            </>
+          ) : null}
 
           {v.fieldType === OffsiteTemplateCardVariableType.Boolean ? (
             <Field label="Configure">

@@ -1,6 +1,6 @@
 .container {
   padding: 24px;
-  @include boxShadow();
+  padding-left: 0px;
   .tabsContainer {
     display: flex;
     justify-content: space-between;

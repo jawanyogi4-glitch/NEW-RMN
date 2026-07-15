@@ -1,3 +1,21 @@
+import { OffsitePerformanceResponse } from 'types';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export function getSpendChartData(networkPerformance: OffsitePerformanceResponse) {
+  const spendByMonth = new Map<string, number>();
+  const spendValues = networkPerformance?.overallAdSpend?.currentPeriodValues ?? [];
+  spendValues.forEach((item: any) => {
+    const month = MONTHS[new Date(item.timestamp).getMonth()];
+    spendByMonth.set(month, (spendByMonth.get(month) ?? 0) + item.value);
+  });
+  return MONTHS.map(month => ({
+    name: month,
+    spend: spendByMonth.get(month) ?? 0,
+    hasData: spendByMonth.has(month),
+  }));
+}
+
 enum PerformanceTitle {
   ctr = 'CTR',
   roas = 'ROAS',
@@ -9,7 +27,7 @@ enum PerformanceTitle {
 export type MetricKey = 'ctr' | 'roas' | 'cpm' | 'cpc' | 'winRate';
 
 export interface MetricConfig {
-  unit: '%' | '$';
+  unit: '%' | '$' | 'x';
   lowerIsBetter: boolean;
 }
 
@@ -18,12 +36,12 @@ export interface MetricResult {
   idealValue: number;
   trend: number;
   onTarget: boolean;
-  unit: '%' | '$';
+  unit: '%' | '$' | 'x';
 }
 
 const METRIC_CONFIG: Record<MetricKey, MetricConfig> = {
   ctr: { unit: '%', lowerIsBetter: false },
-  roas: { unit: '%', lowerIsBetter: false },
+  roas: { unit: 'x', lowerIsBetter: false },
   cpm: { unit: '$', lowerIsBetter: true },
   cpc: { unit: '$', lowerIsBetter: true },
   winRate: { unit: '%', lowerIsBetter: false },
@@ -50,15 +68,15 @@ export function generateMetricStats(key: MetricKey, currentValue: number): Metri
       currentValue: 0,
       idealValue,
       trend: 0,
-      onTarget: true,
+      onTarget: false,
       unit: config.unit,
     };
   }
 
-  // Calculate trend percentage based on difference between current and ideal
-  const trendPercent = ((idealValue - currentValue) / currentValue) * 100;
+  const trendPercent = config.lowerIsBetter
+    ? ((idealValue - currentValue) / idealValue) * 100
+    : ((currentValue - idealValue) / idealValue) * 100;
 
-  // Determine if on target based on whether current value meets ideal
   let onTarget: boolean;
   if (config.lowerIsBetter) {
     onTarget = currentValue <= idealValue;
@@ -66,10 +84,12 @@ export function generateMetricStats(key: MetricKey, currentValue: number): Metri
     onTarget = currentValue >= idealValue;
   }
 
+  const clampedTrend = Math.max(-100, Math.min(100, trendPercent));
+
   return {
     currentValue,
     idealValue: Math.round(idealValue * 100) / 100,
-    trend: Math.round(trendPercent * 100) / 100,
+    trend: Math.round(clampedTrend * 100) / 100,
     onTarget,
     unit: config.unit,
   };
@@ -118,7 +138,8 @@ export type OptimizationPerformanceCard =
       grow: number;
       idealValue: number;
       onTarget: boolean;
-      unit: '%' | '$';
+      lowerIsBetter: boolean;
+      unit: '%' | '$' | 'x';
     };
 
 const getPerformanceCards = (
@@ -155,9 +176,10 @@ const getPerformanceCards = (
       title: PerformanceTitle[key],
       currentValue: m.currentValue,
       growthPercentage: m.trend,
-      grow: Math.min(100, Math.max(8, Math.abs(m.trend) * 2)),
+      grow: Math.min(100, Math.max(8, m.trend)),
       idealValue: m.idealValue,
       onTarget: m.onTarget,
+      lowerIsBetter: METRIC_CONFIG[key].lowerIsBetter,
       unit: m.unit,
     });
   });
@@ -166,4 +188,5 @@ const getPerformanceCards = (
 
 export const OptimizationTabHelper = {
   getPerformanceCards,
+  getSpendChartData,
 };

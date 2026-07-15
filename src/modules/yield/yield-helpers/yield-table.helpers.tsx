@@ -6,26 +6,15 @@ import {
   YieldGroupResource,
   YieldInventoryAdTagPerformance,
   YieldSspPerformance,
-  YieldGroupPerformanceByIdQuery,
   YieldGroupAdTagsResponse,
 } from 'types';
 import { useRouter } from 'next/router';
-import { numericHelper, toTitleCase } from '@/common/helpers';
-import ArrowPositive from '@/assets/images/social/arrowPositive.svg';
-
-import DollarPositive from '@/assets/images/social/dollarPositive.svg';
-import EyeWarning from '@/assets/images/social/eyeWarning.svg';
-import WalletNegative from '@/assets/images/social/walletNegative.svg';
-import ArrowWarning from '@/assets/images/social/arrowWarning.svg';
+import { toTitleCase } from '@/common/helpers';
 import MoreMenu, { MenuItemProps } from '@/components/menu/menu.component';
 import ROUTES from '@/common/routes';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import LabelToolTip from '@/components/tooltip/label-tooltip/label-tooltip.component';
-import { DATE_FORMAT } from '@/common/constants';
-import DateTimeParser from '@/lib/date-time-parser';
-import { CustomizedLabelProps, PerformanceTitle } from './yield.interface';
-
 export const getTopAdvertisersColumnsYield = () => {
   const columnHelper = createColumnHelper<YieldGroupAdvertisersPerformance>();
   const columns: ColumnDef<YieldGroupAdvertisersPerformance, any>[] = [];
@@ -213,6 +202,10 @@ export const getYieldListColumns = ({
   const columns: ColumnDef<YieldGroupResource, any>[] = [];
   const router = useRouter();
   columns.push(
+    columnHelper.accessor('id', {
+      header: 'YG.ID',
+      enableSorting: true,
+    }),
     columnHelper.accessor('name', {
       header: 'Yield Group Name',
       enableSorting: true,
@@ -223,10 +216,6 @@ export const getYieldListColumns = ({
           url={`${ROUTES.YIELD.DETAILS}/${row.original.id}`}
         />
       ),
-    }),
-    columnHelper.accessor('id', {
-      header: 'YG.ID',
-      enableSorting: true,
     }),
     columnHelper.accessor('status', {
       header: 'Status',
@@ -264,6 +253,61 @@ export const getYieldListColumns = ({
       header: 'Linked SSPs',
       enableSorting: false,
       cell: ({ getValue }) => <TableMoreItem options={getValue() ?? []} dataKey="type" />,
+    }),
+    columnHelper.accessor('numAdsRequested', {
+      header: 'Bid Requests Sent',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
+    }),
+    columnHelper.accessor('numAdsReturned', {
+      header: 'Bid Responses Received',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
+    }),
+    columnHelper.accessor('fillRate', {
+      header: 'Fill Rate',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
+    }),
+    columnHelper.accessor('bidsWon', {
+      header: 'Bids Won',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
+    }),
+    columnHelper.accessor('numImpressions', {
+      header: 'Total Impressions',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
+    }),
+    columnHelper.accessor('renderRate', {
+      header: 'Render Rate',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
+    }),
+    columnHelper.accessor('numClicks', {
+      header: 'Total Clicks',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
+    }),
+    columnHelper.accessor('ctr', {
+      header: 'CTR',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
+    }),
+    columnHelper.accessor('totalAdSpend', {
+      header: 'Total Ad Spend',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip />,
+    }),
+    columnHelper.accessor('eCPM', {
+      header: 'eCPM',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="currency" />,
+    }),
+    columnHelper.accessor('eCPC', {
+      header: 'eCPC',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="currency" />,
     }),
   );
   if (hasEditAccess) {
@@ -338,41 +382,60 @@ export const getYieldIdAdTagsColumns = (options: TGetYieldAdTagOptions) => {
       ),
       enableSorting: false,
     }),
-    columnHelper.accessor('totalAdSpend', {
-      header: 'Ad Spend',
-      enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip />,
-    }),
-    columnHelper.accessor('totalImpressions', {
-      header: 'Impressions',
-      enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
-    }),
-    columnHelper.accessor('totalClicks', {
-      header: 'Clicks',
-      enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
-    }),
-    columnHelper.accessor('eCPM', {
-      header: 'CPM',
-      enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="currency" />,
-    }),
-    columnHelper.accessor('ctr', {
-      header: 'CTR',
-
-      enableSorting: false,
-      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
-    }),
     columnHelper.accessor('totalRequests', {
-      header: 'Ad Requested',
+      header: 'Bid Requests Sent',
       enableSorting: false,
       cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
     }),
     columnHelper.accessor('totalResponses', {
-      header: 'Ad Returned',
+      header: 'Bid Responses Received',
       enableSorting: false,
       cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
+    }),
+    columnHelper.accessor('fillRate', {
+      header: 'Fill Rate',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
+    }),
+    columnHelper.accessor('bidsWon', {
+      header: 'Bids Won',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
+    }),
+    columnHelper.accessor('totalImpressions', {
+      header: 'Total Impressions',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
+    }),
+    columnHelper.accessor('renderRate', {
+      header: 'Render Rate',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
+    }),
+    columnHelper.accessor('totalClicks', {
+      header: 'Total Clicks',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip mode="none" />,
+    }),
+    columnHelper.accessor('ctr', {
+      header: 'CTR',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} mode="percentage" />,
+    }),
+    columnHelper.accessor('totalAdSpend', {
+      header: 'Total Ad Spend',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip />,
+    }),
+    columnHelper.accessor('eCPM', {
+      header: 'eCPM',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip />,
+    }),
+    columnHelper.accessor('eCPC', {
+      header: 'eCPC',
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip />,
     }),
   );
   if (hasFullAccess) {
@@ -394,89 +457,4 @@ export const getYieldIdAdTagsColumns = (options: TGetYieldAdTagOptions) => {
     );
   }
   return columns;
-};
-
-export const getPerformanceCards = (
-  performance?: YieldGroupPerformanceByIdQuery['yieldGroupPerformanceById'],
-  config: Partial<{ isLoading: boolean }> = {
-    isLoading: false,
-  },
-  ImageComponent?: React.ComponentType<{ src: any; alt: string; className?: string }>,
-  className?: any,
-) => {
-  const { isLoading } = config;
-  const cards: {
-    key: keyof typeof PerformanceTitle;
-    title: string;
-    value: string;
-    growthPercentage: number;
-    icon: React.ReactNode;
-  }[] = [];
-
-  const ImageElement =
-    ImageComponent ||
-    (({ src, alt, className }: { src: any; alt: string; className?: string }) => (
-      <img src={src} alt={alt} className={className} />
-    ));
-  if (isLoading) {
-    return new Array(6).fill('skeleton').map((item, index) => ({ key: `${item}_${index}` as any, title: item }));
-  }
-  cards.push({
-    key: 'eCPM',
-    title: PerformanceTitle.eCPM,
-    value: numericHelper(performance?.eCPM?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.eCPM?.currentTotalValue ?? ''}`,
-      append: '$',
-    }),
-    growthPercentage: performance?.eCPM?.trend ?? 0,
-    icon: <ImageElement src={DollarPositive} alt="dlr_ps" className={className} />,
-  });
-  cards.push({
-    key: 'overallAdSpend',
-    title: PerformanceTitle.overallAdSpend,
-    value: numericHelper(performance?.overallAdSpend?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.overallAdSpend?.currentTotalValue ?? ''}`,
-    }),
-    growthPercentage: performance?.overallAdSpend?.trend ?? 0,
-    icon: <ImageElement src={WalletNegative} alt="wallet_negative" className={className} />,
-  });
-  cards.push({
-    key: 'totalImpressions',
-    title: PerformanceTitle.totalImpressions,
-    value: numericHelper(performance?.totalImpressions?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.totalImpressions?.currentTotalValue ?? ''}`,
-    }),
-    growthPercentage: performance?.totalImpressions?.trend ?? 0,
-    icon: <ImageElement src={EyeWarning} alt="eye_warning" className={className} />,
-  });
-
-  cards.push({
-    key: 'totalClicks',
-    title: PerformanceTitle.totalClicks,
-    value: numericHelper(performance?.totalClicks?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.totalClicks?.currentTotalValue ?? ''}`,
-    }),
-    growthPercentage: performance?.totalClicks?.trend ?? 0,
-    icon: <ImageElement src={ArrowPositive} alt="arrow_positive" className={className} />,
-  });
-  cards.push({
-    key: 'ctr',
-    title: PerformanceTitle.ctr,
-    value: numericHelper(performance?.ctr?.currentTotalValue ?? '', {
-      defaultValue: `${performance?.ctr?.currentTotalValue ?? ''}`,
-    }),
-    growthPercentage: performance?.ctr?.trend ?? 0,
-    icon: <ImageElement src={ArrowWarning} alt="arrow_warning" className={className} />,
-  });
-
-  return cards;
-};
-
-export const CustomizedAxisTick = (props: CustomizedLabelProps) => {
-  const { x, y, payload } = props;
-  return (
-    <text x={x - 15} y={y + 4} dy={16} textAnchor="middle" fill="#666">
-      {DateTimeParser(payload.value).format(DATE_FORMAT.MMM_DD)}
-    </text>
-  );
 };

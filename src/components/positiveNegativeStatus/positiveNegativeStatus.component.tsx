@@ -2,8 +2,8 @@ import React from 'react';
 import { WalletHistoryType } from 'types';
 import { fundType, numericHelper } from '@/common/helpers';
 import { AlertTriangleIcon, ClockIcon } from '@/lib/icons';
-import styles from '../status-chip/status-chip.module.scss';
 import { RMNToolTip } from '../tooltip';
+import styles from './positive-negative-status.module.scss';
 
 type IProps = {
   value: string;

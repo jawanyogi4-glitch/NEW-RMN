@@ -1,0 +1,22 @@
+.container {
+  display: flex;
+  padding: 8px 12px;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  border-radius: 8px;
+  border: 1px solid $carter-yellow-500;
+  background: $carter-yellow-200;
+  margin: 16px 24px 0;
+
+  .icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .content {
+    > span {
+      display: inline;
+    }
+  }
+}

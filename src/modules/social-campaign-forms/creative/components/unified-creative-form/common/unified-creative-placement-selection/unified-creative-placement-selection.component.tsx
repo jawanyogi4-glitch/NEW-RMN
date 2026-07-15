@@ -30,16 +30,24 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
     notesActionEnabled = true,
     placementAssetThumbnailMode = 'image',
     exclusiveSinglePlacementSelection = false,
+    lockedPlacementIds,
     hideEmptyPlacementThumbnail = false,
+    placementActionIcon,
+    placementLinkedIcon,
+    getPlacementActionEnabled,
     onChannelToggle,
     onPlacementCheck,
     onNotesClick,
     onPlacementAssetImageClick,
   } = props;
   const rowMap = buildUnifiedCreativePlacementRowMap(placementAssets);
+  const templatePlacementLock = Boolean(lockedPlacementIds?.size);
   const explicitSingleSelectionLock = useMemo(
-    () => exclusiveSinglePlacementSelection && placementAssets.some(r => r.isPlacementChecked === true),
-    [exclusiveSinglePlacementSelection, placementAssets],
+    () =>
+      !templatePlacementLock &&
+      exclusiveSinglePlacementSelection &&
+      placementAssets.some(r => r.isPlacementChecked === true),
+    [templatePlacementLock, exclusiveSinglePlacementSelection, placementAssets],
   );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const filteredGroups = useMemo(
@@ -54,9 +62,12 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
       </div>
       {filteredGroups.length ? (
         filteredGroups.map((item, index) => {
+          const channelPlacements = templatePlacementLock
+            ? item.placements.filter(p => lockedPlacementIds!.has(String(p.placementId)))
+            : item.placements;
           const channelChecked =
-            item.placements.length > 0 &&
-            item.placements.every(p => isUnifiedPlacementRowChecked(rowMap.get(String(p.placementId))));
+            channelPlacements.length > 0 &&
+            channelPlacements.every(p => isUnifiedPlacementRowChecked(rowMap.get(String(p.placementId))));
 
           return (
             <CarterAccordion
@@ -69,7 +80,12 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
                 },
               }}
               title={
-                <ChannelAccordionTitle item={item} channelChecked={channelChecked} onChannelToggle={onChannelToggle} />
+                <ChannelAccordionTitle
+                  item={item}
+                  channelChecked={channelChecked}
+                  channelSwitchDisabled={templatePlacementLock}
+                  onChannelToggle={onChannelToggle}
+                />
               }
             >
               <div className={styles.accordion_body}>
@@ -78,10 +94,12 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
                   const asset = rowMap.get(pid);
                   const placementChecked = isUnifiedPlacementRowChecked(asset);
                   const imageUrl = typeof asset?.assetUrl === 'string' ? asset.assetUrl.trim() : '';
-                  const showAssetWarning =
-                    placementChecked && !imageUrl && !hideEmptyPlacementThumbnail;
+                  const showAssetWarning = placementChecked && !imageUrl && !hideEmptyPlacementThumbnail;
                   const placementCheckboxDisabled =
-                    explicitSingleSelectionLock && asset?.isPlacementChecked !== true;
+                    templatePlacementLock || (explicitSingleSelectionLock && asset?.isPlacementChecked !== true);
+                  const isEditable = getPlacementActionEnabled
+                    ? getPlacementActionEnabled(asset)
+                    : notesActionEnabled;
 
                   return (
                     <ChannelPlacementList
@@ -89,10 +107,12 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
                       onPlacementCheck={onPlacementCheck}
                       onNotesClick={onNotesClick}
                       onPlacementAssetImageClick={onPlacementAssetImageClick}
-                      isEditable={notesActionEnabled}
+                      isEditable={isEditable}
                       placementAssetThumbnailMode={placementAssetThumbnailMode}
                       hideEmptyPlacementThumbnail={hideEmptyPlacementThumbnail}
                       placementCheckboxDisabled={placementCheckboxDisabled}
+                      placementActionIcon={placementActionIcon}
+                      placementLinkedIcon={placementLinkedIcon}
                       item={placement}
                       asset={asset}
                       placementChecked={placementChecked}
@@ -119,6 +139,7 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
 const ChannelAccordionTitle: React.FC<UnifiedCreativePlacementChannelAccordionTitleProps> = ({
   item,
   channelChecked,
+  channelSwitchDisabled = false,
   onChannelToggle,
 }) => {
   return (
@@ -127,6 +148,7 @@ const ChannelAccordionTitle: React.FC<UnifiedCreativePlacementChannelAccordionTi
         size="small"
         id={`${item.channelCode}-switch`}
         checked={channelChecked}
+        disabled={channelSwitchDisabled}
         onChange={({ target }) => onChannelToggle?.(item.channelCode, target.checked)}
       />
       <div className={styles.channel_info}>
@@ -150,6 +172,8 @@ const ChannelPlacementList: React.FC<UnifiedCreativePlacementRowProps> = ({
   placementCheckboxDisabled = false,
   placementAssetThumbnailMode = 'image',
   hideEmptyPlacementThumbnail = false,
+  placementActionIcon,
+  placementLinkedIcon,
   onPlacementCheck,
   onNotesClick,
   onPlacementAssetImageClick,
@@ -173,9 +197,7 @@ const ChannelPlacementList: React.FC<UnifiedCreativePlacementRowProps> = ({
     const v = e.currentTarget;
     try {
       const t =
-        Number.isFinite(v.duration) && v.duration > 0
-          ? Math.min(0.05, Math.max(v.duration / 1000, 0.001))
-          : 0.001;
+        Number.isFinite(v.duration) && v.duration > 0 ? Math.min(0.05, Math.max(v.duration / 1000, 0.001)) : 0.001;
       v.currentTime = t;
       didSeekVideoThumb.current = true;
     } catch {
@@ -186,14 +208,14 @@ const ChannelPlacementList: React.FC<UnifiedCreativePlacementRowProps> = ({
     placementAssetThumbnailMode === 'audio'
       ? 'No Audio'
       : placementAssetThumbnailMode === 'video'
-        ? 'No Video'
-        : 'No Image';
+      ? 'No Video'
+      : 'No Image';
   const assetWarningTitle =
     placementAssetThumbnailMode === 'audio'
       ? 'Selected placement has no audio asset'
       : placementAssetThumbnailMode === 'video'
-        ? 'Selected placement has no video asset'
-        : 'Selected placement has no image';
+      ? 'Selected placement has no video asset'
+      : 'Selected placement has no image';
 
   let placementThumb: ReactNode;
   if (!imageUrl) {
@@ -201,6 +223,12 @@ const ChannelPlacementList: React.FC<UnifiedCreativePlacementRowProps> = ({
       <Typography variant="caption-regular" textAlign="center">
         {emptyThumbLabel}
       </Typography>
+    );
+  } else if (placementLinkedIcon) {
+    placementThumb = (
+      <div className={styles.placement_thumb_button} aria-label="Media linked">
+        {placementLinkedIcon}
+      </div>
     );
   } else if (placementAssetThumbnailMode === 'audio') {
     placementThumb = (
@@ -283,7 +311,7 @@ const ChannelPlacementList: React.FC<UnifiedCreativePlacementRowProps> = ({
         ) : null}
         {isEditable && (
           <button type="button" className={styles.note_btn} onClick={() => onNotesClick?.(item)}>
-            <ClipboardPenLine color={carterColors['grey-900']} size={16} />
+            {placementActionIcon ?? <ClipboardPenLine color={carterColors['grey-900']} size={16} />}
           </button>
         )}
       </div>

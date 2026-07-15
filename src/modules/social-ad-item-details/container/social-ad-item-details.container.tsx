@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { useRouter } from 'next/router';
-import { StatusType, UnifiedAdItem, WarningType } from 'types';
+import { EnumUnifiedAdItemScenario, StatusType, UnifiedAdItem, WarningType } from 'types';
 import { Button, carterColors, CarterTabType, Chip, Typography } from 'shyftlabs-dsl';
 import { isOffsiteCampaignActionAllowed } from '@/common/helpers';
 import { NextPageWithLayout } from '@/types/common';
@@ -18,7 +18,8 @@ import DateTime from '@/components/data-grid/date-time/date-time.component';
 import useTabChangeHelper from '@/common/hooks/tab-change.hook';
 import { useSocialAdItemHelper } from '@/modules/social-campaigns/helpers/social-campaign-navigation.helper';
 import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
-import DetailsPageLayout from '@/layouts/details-page-layout/details-page-layout';
+import DetailsPageOverview from '@/layouts/details-page-layout/details-page-overview.component';
+import DetailsPageTabs from '@/layouts/details-page-layout/details-page-tabs.component';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
 import { budgetDivideByHundred } from '@/common/social.helper';
 import { getStatusChipForSocialCampaign } from '@/modules/social-campaigns/helpers/social-campaign-columns.helper';
@@ -27,6 +28,8 @@ import { AgentContextType } from '@/contexts/chat-agent/chat-agent.helper';
 import UnifiedDashboardService from '@/services/unified-dashboard/unified-dashboard.service';
 import PerformanceTabCommonComponent from '@/layouts/details-page-layout/performance-tab-common.component';
 import TargetingPerformanceTabCommonComponent from '@/layouts/details-page-layout/targeting-performance-tab-common.component';
+import DSPChannelsCatalogProvider from '@/contexts/dsp-channels-catalog/dsp-channels-catalog.provider';
+import SuggestedActionsSection from '@/modules/social-campaign-details/components/suggested-actions-section.component';
 import styles from '../styles/social-ad-item-details.module.scss';
 import LinkedSocialCreatives from '../components/tabs/linked-social-creatives.component';
 import AdItemConfigTabComponent from '../components/tabs/ad-item-config-tab.component';
@@ -105,6 +108,7 @@ const SocialAdDetails: NextPageWithLayout = () => {
         {
           channels: payload.channels,
           requestedFields: ['ad_type', 'budget_pacing'],
+          sort: '+rank',
         },
         { silent: true },
       ),
@@ -155,6 +159,21 @@ const SocialAdDetails: NextPageWithLayout = () => {
 
   const { isAdvertiser } = useUser();
   const { handleSocialAdItemEdit } = useSocialAdItemHelper();
+
+  const getAdItemScenarioCtaHandler = (scenario?: EnumUnifiedAdItemScenario | null) => {
+    if (scenario === EnumUnifiedAdItemScenario.NoCreatives) {
+      return () => {
+        router.push({
+          pathname: ROUTES.SOCIAL_CAMPAIGNS.CREATIVE_CREATE,
+          query: {
+            campaignId,
+            adItemId: adItem?.id,
+          },
+        });
+      };
+    }
+    return undefined;
+  };
 
   const fieldsData = [
     {
@@ -227,6 +246,7 @@ const SocialAdDetails: NextPageWithLayout = () => {
       ),
     },
   ];
+
   return (
     <div className={styles.container}>
       <PageHeader
@@ -299,10 +319,10 @@ const SocialAdDetails: NextPageWithLayout = () => {
           ))}
         </div>
       )}
-      <DetailsPageLayout
+
+      <DetailsPageOverview
         isLoadingDetails={isLoadingSocialAdItem}
         fieldsData={fieldsData}
-        tabs={tabs}
         budgetTitle="Ad Item Budget"
         channelBudgets={channelBudgets as any}
         campaignAdItemStartDate={adItem?.startDate ?? undefined}
@@ -310,9 +330,11 @@ const SocialAdDetails: NextPageWithLayout = () => {
           adSpent: budgetDivideByHundred(offsiteAdItem?.spend ?? 0),
           totalBudget: budgetDivideByHundred(offsiteAdItem?.lifetimeBudget),
         }}
-        currentTab={currentTab}
-        handleTabChange={handleTabChange}
       />
+      {!!adItem?.scenarios?.length && (
+        <SuggestedActionsSection scenarios={adItem.scenarios} getCtaHandler={getAdItemScenarioCtaHandler} />
+      )}
+      <DetailsPageTabs tabs={tabs} currentTab={currentTab} handleTabChange={handleTabChange} />
     </div>
   );
 };
@@ -320,7 +342,9 @@ const SocialAdDetails: NextPageWithLayout = () => {
 SocialAdDetails.getLayout = page => {
   return (
     <InternalLayout head={{ title: 'Social Ad Item Details' }}>
-      <CampaignWarningProvider>{page}</CampaignWarningProvider>
+      <CampaignWarningProvider>
+        <DSPChannelsCatalogProvider>{page}</DSPChannelsCatalogProvider>
+      </CampaignWarningProvider>
     </InternalLayout>
   );
 };

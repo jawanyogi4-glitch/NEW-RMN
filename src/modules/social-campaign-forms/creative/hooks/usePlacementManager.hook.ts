@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 // eslint-disable-next-line max-len
-import { getChannelPlacements } from '@/modules/social-campaign-forms/ad-item/components/forms/unified-ad-item-placement-inventory-form/unified-ad-item-placement-form/unified-placement-form/available-placements/available-placements.component';
+import { getChannelPlacements } from '@/modules/social-campaign-forms/ad-item/components/unified-ad-item-form/forms/unified-ad-item-placement-inventory-form/unified-ad-item-placement-form/unified-placement-form/available-placements/available-placements.component';
 import { showAlert } from '@/redux/actions';
 import { PlacementWithSelected } from '../../ad-item/helper/placement.types';
 import { associateExistingImagesWithPlacements, normalizeAssetUrl } from '../helpers/creative-studio.helper';

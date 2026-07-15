@@ -52,6 +52,7 @@ export const useSocialCreativeData = ({ adItem, adType }: UseSocialCreativeDataP
         {
           channels: adItem?.adAccounts?.map((adAccount: any) => adAccount?.dspCode) || Object.values(ChannelCode),
           requestedFields: ['ad_type', 'devices'],
+          sort: '+rank',
         },
         { silent: true },
       ),

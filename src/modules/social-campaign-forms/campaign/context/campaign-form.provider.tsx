@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Formik, FormikHelpers } from 'formik';
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
-import { CampaignObjective } from 'types';
+import { CampaignObjective, Wallet } from 'types';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
 import useUser from '@/contexts/user-data/user-data.hook';
 import { unifiedCampaignEditSchema, unifiedCampaignSchema } from '@/common/schemas/unified-campaign-schema.yup';
@@ -12,6 +12,7 @@ import { USER_TYPE } from '@/common/constants';
 import UsersService from '@/services/users/users.service';
 import { UserDropDownItem } from '@/types/users';
 import { budgetDivideByHundred } from '@/common/social.helper';
+import WalletService from '@/services/wallet/wallet.service';
 import { IUnifiedCampaignFormProvider, UnifiedCampaignFormInput } from '../helper/campaign-form.type';
 
 export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider> = props => {
@@ -21,10 +22,19 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
   const { timeZone } = useAccount();
   const campaignService = useMemo(() => new UnifiedCampaignService(), []);
   const userService = useMemo(() => new UsersService(), []);
+  const walletService = useMemo(() => new WalletService(), []);
   const isEditMode = Boolean(router.query.campaignId);
   const getDefaultDates = () => {
-    const startDate = DateTimeParser.tz(timeZone).add(1, 'hour').set('minute', 0).set('seconds', 0).set('milliseconds', 0);
-    const endDate = DateTimeParser.tz(timeZone).add(2, 'hour').set('minute', 0).set('seconds', 0).set('milliseconds', 0);
+    const startDate = DateTimeParser.tz(timeZone)
+      .add(1, 'hour')
+      .set('minute', 0)
+      .set('seconds', 0)
+      .set('milliseconds', 0);
+    const endDate = DateTimeParser.tz(timeZone)
+      .add(2, 'hour')
+      .set('minute', 0)
+      .set('seconds', 0)
+      .set('milliseconds', 0);
     return { startDate, endDate };
   };
 
@@ -49,8 +59,7 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
       key: 'offsite-campaign-details-by-id',
       id: router.query.campaignId as string,
     },
-    payload =>
-      payload.id ? campaignService.getUnifiedCampaignById(payload.id, { silent: true }) : undefined,
+    payload => (payload.id ? campaignService.getUnifiedCampaignById(payload.id, { silent: true }) : undefined),
   );
 
   useEffect(() => {
@@ -71,6 +80,12 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
           }));
         }
 
+        let wallet: Wallet | undefined;
+        if (campaign.walletId) {
+          const response = await walletService.getWalletById(campaign.walletId);
+          wallet = response?.walletById as Wallet;
+        }
+
         setInitialValues(prev => ({
           ...prev,
           name: campaign?.name as string,
@@ -82,11 +97,13 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
           mediaPlanId: campaign?.mediaPlanId as string,
           timezone: campaign?.timezone as string,
           totalBudget: budgetDivideByHundred(campaign?.totalBudget),
+          campaignAllottedBudget: budgetDivideByHundred(campaign?.campaignAllottedBudget),
           currency: campaign?.currency as string,
           ownerName: campaign?.ownerName as string,
           userType: campaign?.ownerType || USER_TYPE.PUBLISHER,
           startDate: campaign?.startDate ? DateTimeParser.utc(campaign.startDate).tz(timeZone) : defaultStartDate,
           endDate: campaign?.endDate ? DateTimeParser.utc(campaign.endDate).tz(timeZone) : defaultEndDate,
+          wallet,
         }));
       }
     }
@@ -97,17 +114,15 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
     values: UnifiedCampaignFormInput,
     formikHelpers: FormikHelpers<UnifiedCampaignFormInput>,
   ) => {
-    const { ...rest } = values;
+    const { wallet, brandName: _brandName, ...rest } = values;
 
-    let budgetValues = {};
     const updateValues = {
       ...rest,
-      ...budgetValues,
       ...(values.managers?.length && {
         managers: values.managers.map((data: any) => data.id),
       }),
+      ...(wallet?.id && { walletId: wallet.id }),
     };
-    delete updateValues.brandName;
     onSubmit(updateValues, formikHelpers);
   };
 

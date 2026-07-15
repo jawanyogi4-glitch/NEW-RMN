@@ -32,5 +32,10 @@
       align-items: center;
       padding: 8px;
     }
+    .table_header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
   }
 }

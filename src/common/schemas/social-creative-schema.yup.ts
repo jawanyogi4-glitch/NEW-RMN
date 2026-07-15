@@ -3,7 +3,10 @@ import * as yup from 'yup';
 import { OffsiteTemplateCardVariableType, VideoSourceType } from 'types';
 import { isUnifiedVideoLikeAdType } from '@/modules/social-campaign-forms/helpers/constants';
 import { isUnifiedPlacementRowChecked } from '@/modules/social-campaign-forms/creative/components/unified-creative-form/common/unified-creative-placement-selection/unified-creative-placement-selection.helper';
-import { resolveConstraintValueForInput } from '@/modules/creatives/submodules/template/helper/native-template-validation.helper';
+import {
+  resolveConstraintValueForInput,
+  validateImageUrlAgainstConstraints,
+} from '@/modules/creatives/submodules/template/helper/native-template-validation.helper';
 import { normalizeCardVariableType } from '@/modules/social-campaign-forms/creative/utils/native-cards-template.util';
 import type { UnifiedPlacementAssetFormRow } from '@/modules/social-campaign-forms/helpers/creative-form-type';
 import { nativePayloadPlacementRowQualifies } from '@/modules/social-campaign-forms/helpers/native-payload-placement-qualifies.util';
@@ -20,20 +23,76 @@ export const DISPLAY_CHECKED_PLACEMENT_NEEDS_VIDEO_MESSAGE =
 export const DISPLAY_CHECKED_PLACEMENT_NEEDS_AUDIO_MESSAGE =
   'Every selected placement must have an audio file. Add audio for the placements listed above.';
 
-/** Reject dangerous schemes; only allow http(s) after parsing. */
+const HTTP_OR_HTTPS_URL_REGEX =
+  /^(https?:\/\/)([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}(:\d{1,5})?(\/[^\s]*)?(\?[^\s#]*)?(#[^\s]*)?$/;
+
+/** Reject dangerous schemes; validate http(s) URLs with the shared landing-page pattern. */
 function isAllowedHttpOrHttpsUrl(trimmed: string): boolean {
   if (!trimmed) return false;
+  if (/\s/.test(trimmed)) return false;
   if (/^(javascript|data|vbscript|file|blob):/i.test(trimmed)) return false;
-  try {
-    const href = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-    const url = new URL(href);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
-    if (!url.hostname) return false;
-    return true;
-  } catch {
-    return false;
-  }
+  const href = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const normalized = href.replace(/^https?:\/\//i, match => match.toLowerCase());
+  return HTTP_OR_HTTPS_URL_REGEX.test(normalized);
 }
+
+const VIDEO_DISPLAY_AD_TYPES = ['VIDEO', 'CTV', 'DISPLAY', 'NATIVE', 'AUDIO'] as const;
+
+function normalizeCreativeAdType(adType?: string | null): string {
+  return String(adType ?? '').trim().toUpperCase();
+}
+
+function isCreativeAdType(adType?: string | null, ...types: string[]): boolean {
+  const normalized = normalizeCreativeAdType(adType);
+  return types.some(type => type === normalized);
+}
+
+function isVideoDisplayCreativeAdType(adType?: string | null): boolean {
+  return isCreativeAdType(adType, ...VIDEO_DISPLAY_AD_TYPES);
+}
+
+const NATIVE_CARD_URL_PLACEHOLDER_KEYS = new Set([
+  'destinationurl',
+  'destination_url',
+  'landingpageurl',
+  'landing_page_url',
+  'landingpage',
+  'landing_page',
+  'clickurl',
+  'click_url',
+  'globalurl',
+  'clickthroughurl',
+]);
+
+function normalizeNativeCardVariableKey(key: string): string {
+  return key.trim().toLowerCase().replace(/[\s_-]+/g, '');
+}
+
+/** Detect URL native card variables when API omits explicit `type`. */
+function isNativeCardVariableUrlLike(params: {
+  type?: string | null;
+  name?: string | null;
+  displayName?: string | null;
+}): boolean {
+  if (normalizeCardVariableType(params.type) === OffsiteTemplateCardVariableType.Url) {
+    return true;
+  }
+  const candidates = [params.name, params.displayName].filter(
+    (value): value is string => typeof value === 'string' && value.trim() !== '',
+  );
+  for (const candidate of candidates) {
+    if (NATIVE_CARD_URL_PLACEHOLDER_KEYS.has(normalizeNativeCardVariableKey(candidate))) return true;
+    if (/destination\s*url|landing\s*page\s*url|click\s*(through\s*)?url/i.test(candidate)) return true;
+  }
+  return false;
+}
+
+const optionalUrlField = (message: string) =>
+  yup
+    .string()
+    .transform(val => (typeof val === 'string' && val.trim() === '' ? undefined : val))
+    .optional()
+    .url(message);
 
 const urlWithOptionalProtocol = (message: string) => {
   return yup
@@ -88,6 +147,7 @@ const ERROR_MESSAGES = {
   TRACKING_URL: 'Tracking URL is required',
 
   // Native card specific
+  TEMPLATE: 'Please select a template',
   TEMPLATE_ID: 'Template ID is required',
   TEMPLATE_NAME: 'Template name is required',
 
@@ -118,8 +178,8 @@ const videoDisplaySchema = {
     .string()
     .max(100, 'CTA button name must be at most 100 characters')
     .required(ERROR_MESSAGES.CALL_TO_ACTION),
-  clickUrl: yup.string().url('Please enter a valid click URL').notRequired(),
-  trackingUrl: yup.string().url('Please enter a valid tracking URL').optional(),
+  clickUrl: optionalUrlField('Please enter a valid click URL'),
+  trackingUrl: optionalUrlField('Please enter a valid tracking URL'),
   destinationUrl: urlWithOptionalProtocol('Please enter a valid destination URL').required(
     ERROR_MESSAGES.DESTINATION_URL,
   ),
@@ -147,8 +207,7 @@ const displayAndVideoPlacementAssetsSchema = {
       }),
     )
     .when('adType', {
-      is: (val: AdType) =>
-        val === 'DISPLAY' || val === 'VIDEO' || val === 'CTV' || val === 'NATIVE' || val === 'AUDIO',
+      is: (val: AdType) => isVideoDisplayCreativeAdType(val),
       then: schema =>
         schema
           .test(
@@ -171,12 +230,15 @@ const displayAndVideoPlacementAssetsSchema = {
               // `nativeCardsConfig.cardsByKey` and serializes it to `nativeCards[]` at submit time.
               // The per-placement `assetUrl` is intentionally empty in this flow, so we skip the
               // legacy per-placement image requirement.
-              if (parent.adType === 'NATIVE' && parent.nativeAuthoringMode === 'templates') {
+              if (
+                normalizeCreativeAdType(parent.adType) === 'NATIVE' &&
+                parent.nativeAuthoringMode === 'templates'
+              ) {
                 return true;
               }
               const failMessage = isUnifiedVideoLikeAdType(parent.adType)
                 ? DISPLAY_CHECKED_PLACEMENT_NEEDS_VIDEO_MESSAGE
-                : parent.adType === 'AUDIO'
+                : normalizeCreativeAdType(parent.adType) === 'AUDIO'
                   ? DISPLAY_CHECKED_PLACEMENT_NEEDS_AUDIO_MESSAGE
                   : ERROR_MESSAGES.DISPLAY_CHECKED_PLACEMENT_NEEDS_IMAGE;
               for (const row of placementAssets) {
@@ -186,6 +248,8 @@ const displayAndVideoPlacementAssetsSchema = {
                 if (!url) {
                   return this.createError({ message: failMessage });
                 }
+                const assetType = (r as { assetType?: string }).assetType;
+                if (assetType === 'THIRD_PARTY_TAG' || assetType === 'HTML_CODE' || assetType === 'HTML_ZIP') continue;
                 const normalized = /^https?:\/\//i.test(url) ? url : `https://${url}`;
                 if (!isAllowedHttpOrHttpsUrl(normalized)) {
                   return this.createError({
@@ -218,22 +282,23 @@ const displayAndVideoPlacementAssetsSchema = {
                 !!(item as { assetUrl?: string })?.assetUrl &&
                 String((item as { assetUrl?: string }).assetUrl).trim().length > 0;
 
-              if (parent.adType === 'DISPLAY' || parent.adType === 'AUDIO') {
+              const parentAdType = normalizeCreativeAdType(parent.adType);
+              if (parentAdType === 'DISPLAY' || parentAdType === 'AUDIO') {
                 if (rows.some(hasUrl)) return true;
                 return this.createError({
                   message:
-                    parent.adType === 'AUDIO'
+                    parentAdType === 'AUDIO'
                       ? 'Please add audio to at least one placement'
                       : 'Please add an image to at least one placement',
                 });
               }
 
-              if (parent.adType === 'VIDEO' || parent.adType === 'CTV') {
+              if (parentAdType === 'VIDEO' || parentAdType === 'CTV') {
                 if (rows.some(hasUrl)) return true;
                 return this.createError({ message: 'Please add a video to at least one placement' });
               }
 
-              if (parent.adType === 'NATIVE') {
+              if (parentAdType === 'NATIVE') {
                 // Cards (templates) mode: the asset/copy is on the cards, not per-placement —
                 // a single checked placement is sufficient to consider the form complete.
                 if (parent.nativeAuthoringMode === 'templates') {
@@ -334,7 +399,7 @@ const nativeCardConfigVariableSchema = yup.object({
   value: yup
     .string()
     .optional()
-    .test('native-card-variable-value', '', function (str) {
+    .test('native-card-variable-value', '', async function (str) {
       const s = typeof str === 'string' ? str : str == null ? '' : String(str);
       const parent = this.parent as {
         name?: string;
@@ -349,12 +414,16 @@ const nativeCardConfigVariableSchema = yup.object({
         return this.createError({ message: `${label} is required` });
       }
 
-      const t = normalizeCardVariableType(parent.type);
-      if (t === OffsiteTemplateCardVariableType.Url && s.trim() !== '') {
+      const isUrlVariable = isNativeCardVariableUrlLike({
+        type: parent.type,
+        name: parent.name,
+        displayName: parent.displayName,
+      });
+      if (isUrlVariable && s.trim() !== '') {
         const trimmed = s.trim();
         const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
         if (!isAllowedHttpOrHttpsUrl(normalized)) {
-          return this.createError({ message: `Please enter a valid URL for ${label}` });
+          return this.createError({ message: 'Please enter a valid URL' });
         }
       }
 
@@ -366,6 +435,14 @@ const nativeCardConfigVariableSchema = yup.object({
         }
       }
 
+      const variableType = normalizeCardVariableType(parent.type);
+      if (variableType === OffsiteTemplateCardVariableType.Image && s.trim() !== '') {
+        const imageErr = await validateImageUrlAgainstConstraints(s.trim(), parent.constraintValues, label);
+        if (imageErr) {
+          return this.createError({ message: imageErr });
+        }
+      }
+
       return true;
     }),
 });
@@ -373,7 +450,7 @@ const nativeCardConfigVariableSchema = yup.object({
 /** Native "Templates" mode: per-variable errors under `nativeCardsConfig.cardsByKey.<tab>.variables[i].value`. */
 const nativeCardsTemplatesConstraintsSchema = yup
   .object({
-    templateId: yup.string().optional(),
+    templateId: yup.string().trim().required(ERROR_MESSAGES.TEMPLATE),
     cardsByKey: yup.lazy((value: unknown) => {
       if (value == null || typeof value !== 'object' || Array.isArray(value)) {
         return yup.mixed().optional();
@@ -412,7 +489,7 @@ export const unifiedCreativeSchema = yup.object({
     Object.entries(videoDisplaySchema).map(([key, field]) => [
       key,
       yup.mixed().when('adType', {
-        is: (val: AdType) => ['VIDEO', 'CTV', 'DISPLAY', 'NATIVE', 'AUDIO'].includes(val),
+        is: (val: AdType) => isVideoDisplayCreativeAdType(val),
         then: () => field,
         otherwise: () => yup.mixed().strip(),
       }),
@@ -424,8 +501,7 @@ export const unifiedCreativeSchema = yup.object({
     Object.entries(displayDescriptionSchema).map(([key, field]) => [
       key,
       yup.mixed().when('adType', {
-        is: (val: AdType) =>
-          val === 'DISPLAY' || val === 'VIDEO' || val === 'CTV' || val === 'NATIVE' || val === 'AUDIO',
+        is: (val: AdType) => isVideoDisplayCreativeAdType(val),
         then: () => field,
         otherwise: () => yup.mixed().strip(),
       }),
@@ -435,8 +511,7 @@ export const unifiedCreativeSchema = yup.object({
     Object.entries(displayAndVideoPlacementAssetsSchema).map(([key, field]) => [
       key,
       yup.mixed().when('adType', {
-        is: (val: AdType) =>
-          val === 'DISPLAY' || val === 'VIDEO' || val === 'CTV' || val === 'NATIVE' || val === 'AUDIO',
+        is: (val: AdType) => isVideoDisplayCreativeAdType(val),
         then: () => field,
         otherwise: () => yup.mixed().strip(),
       }),
@@ -452,11 +527,11 @@ export const unifiedCreativeSchema = yup.object({
     then: () => urlWithOptionalProtocol('Please enter a valid VAST tag URL').required('VAST tag URL is required'),
     otherwise: () =>
       yup.mixed().when('adType', {
-        is: (val: AdType) => val === 'VIDEO' || val === 'CTV' || val === 'DISPLAY',
+        is: (val: AdType) => isCreativeAdType(val, 'VIDEO', 'CTV', 'DISPLAY'),
         then: () => yup.mixed().strip(),
         otherwise: () =>
           yup.mixed().when('adType', {
-            is: 'AUDIO',
+            is: (val: AdType) => isCreativeAdType(val, 'AUDIO'),
             then: () =>
               yup
                 .string()
@@ -474,18 +549,18 @@ export const unifiedCreativeSchema = yup.object({
   }),
 
   videoCard: yup.mixed().when('adType', {
-    is: 'CTV',
+    is: (val: AdType) => isCreativeAdType(val, 'CTV'),
     then: () => videoCardFormSchemaCtv,
     otherwise: () =>
       yup.mixed().when('adType', {
-        is: 'VIDEO',
+        is: (val: AdType) => isCreativeAdType(val, 'VIDEO'),
         then: () => videoCardFormSchemaPlainVideo,
         otherwise: () => yup.mixed().strip(),
       }),
   }),
 
   audioCard: yup.mixed().when('adType', {
-    is: 'AUDIO',
+    is: (val: AdType) => isCreativeAdType(val, 'AUDIO'),
     then: () =>
       yup.object({
         companionUrl: yup
@@ -510,7 +585,7 @@ export const unifiedCreativeSchema = yup.object({
     Object.entries(nativeCreativeSchema).map(([key, field]) => [
       key,
       yup.mixed().when('adType', {
-        is: 'NATIVE',
+        is: (val: AdType) => isCreativeAdType(val, 'NATIVE'),
         then: () => field,
         otherwise: () => yup.mixed().strip(),
       }),
@@ -518,7 +593,8 @@ export const unifiedCreativeSchema = yup.object({
   ),
 
   nativeCardsConfig: yup.mixed().when(['adType', 'nativeAuthoringMode'], {
-    is: (adType: string, mode: string | undefined) => adType === 'NATIVE' && mode !== 'upload',
+    is: (adType: string, mode: string | undefined) =>
+      isCreativeAdType(adType, 'NATIVE') && mode !== 'upload',
     then: () => nativeCardsTemplatesConstraintsSchema,
     otherwise: () => yup.mixed().optional(),
   }),
@@ -528,12 +604,17 @@ export const unifiedCreativeSchema = yup.object({
     Object.entries(productCreativeSchema).map(([key, field]) => [
       key,
       yup.mixed().when('adType', {
-        is: 'PRODUCT',
+        is: (val: AdType) => isCreativeAdType(val, 'PRODUCT'),
         then: () => field,
         otherwise: () => yup.mixed().strip(),
       }),
     ]),
   ),
+
+  impressionTrackingUrls: yup
+    .array()
+    .of(urlWithOptionalProtocol('Please enter a valid ClickTag URL'))
+    .optional(),
 
 });
 

@@ -28,6 +28,7 @@ import {
   UpdateOffsiteTemplateMutationVariables,
 } from 'types';
 import { AdvanceApolloContext } from '@/index';
+import logger from '@/common/logger';
 import GRAPHQL_CLIENT from '../network/graphql.service';
 
 export default class OffsiteNativeCreativeService {
@@ -75,7 +76,7 @@ export default class OffsiteNativeCreativeService {
       });
       return response?.data?.createOffsiteVariable;
     } catch (error) {
-      console.error('Error creating offsite variable:', error);
+      logger.error('Error creating offsite variable:', error);
       return undefined;
     }
   }

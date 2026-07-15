@@ -11,7 +11,7 @@ type TAdItemContext = {
   isLoading?: boolean;
 };
 
-const AdItemContext = React.createContext<TAdItemContext>({});
+export const AdItemContext = React.createContext<TAdItemContext>({});
 
 const AdItemDetailsProvider: React.FC<PropsWithChildren> = props => {
   const { children } = props;

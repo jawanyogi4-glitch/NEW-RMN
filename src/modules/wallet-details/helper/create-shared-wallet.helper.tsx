@@ -25,7 +25,7 @@ export const useAdItemListForSharedWallet = (options: TAdItemListOptions) => {
     filters: {},
   });
 
-  const { data, isLoading } = useSWR(
+  const { data, isLoading, isValidating } = useSWR(
     walletId ? { key: 'linked-ad-items', adItemFilters, walletId, sharedWalletId, campaignId } : null,
     payload =>
       adItemService.getAdItems(
@@ -50,12 +50,13 @@ export const useAdItemListForSharedWallet = (options: TAdItemListOptions) => {
   );
 
   const handleSearch = (search?: string) => {
+    setAdItemsList([]);
     setAdItemFilters(prev => ({
       ...prev,
       page: 1,
       filters: {
         ...prev.filters,
-        search,
+        search: search || undefined,
       },
     }));
   };
@@ -134,7 +135,7 @@ export const useAdItemListForSharedWallet = (options: TAdItemListOptions) => {
   return {
     list: adItemsList,
     totalCount: data?.data?.adItems?.totalCount,
-    loading: isLoading,
+    loading: isLoading || isValidating,
     handleSearch,
     handleScroll,
     handleAdItemExpand,

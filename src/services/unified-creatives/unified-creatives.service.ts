@@ -8,6 +8,12 @@ import {
   CreateUnifiedCreativeDocument,
   CreateUnifiedCreativeMutation,
   CreateUnifiedCreativeMutationVariables,
+  GetFavoriteCreativesDocument,
+  GetFavoriteCreativesQuery,
+  GetFavoriteCreativesQueryVariables,
+  GetLibraryCreativeAssetsDocument,
+  GetLibraryCreativeAssetsQuery,
+  GetLibraryCreativeAssetsQueryVariables,
   GetOffsiteCreativeByIdDocument,
   GetOffsiteCreativeByIdQuery,
   GetOffsiteCreativeByIdQueryVariables,
@@ -198,6 +204,40 @@ export default class UnifiedCreativeService {
         context,
       });
       return response.data?.unifiedCreatives;
+    } catch (error) {
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async getFavoriteUnifiedCreatives(
+    variables: GetFavoriteCreativesQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<GetFavoriteCreativesQuery['unifiedCreatives'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: GetFavoriteCreativesDocument,
+        variables,
+        context,
+      });
+      return response.data?.unifiedCreatives;
+    } catch (error) {
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async getLibraryCreativeAssets(
+    variables: GetLibraryCreativeAssetsQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<GetLibraryCreativeAssetsQuery['getLibraryCreativeAssets'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: GetLibraryCreativeAssetsDocument,
+        variables,
+        context,
+      });
+      return response.data?.getLibraryCreativeAssets;
     } catch (error) {
       logger.error(error);
       return undefined;

@@ -1,13 +1,11 @@
-export type AudienceSegmentOperator = 'AND' | 'OR';
-
 import type { InterestChannelMatchRow } from '@/modules/social-campaign-forms/common/unified-audience-selector/interest-profile-audience.helper';
+import type { FirstPartyCohortFormValue } from '@/modules/social-campaign-forms/common/unified-audience-selector/first-party-audience.helper';
 
 export type AudienceUiState = {
   idealCustomerProfile: string;
   interestAudienceActive: boolean;
   /** In-market / purchase-intent toggle (UI-only until API exists) */
   purchaseIntentEnabled: boolean;
-  segmentOperators: AudienceSegmentOperator[];
   interestChannelMatches?: InterestChannelMatchRow[];
 };
 
@@ -57,10 +55,7 @@ export type UnifiedAdItemFormInput = Partial<{
   platforms: string;
   startImmediately?: boolean;
   startDate: string;
-  cohorts: Array<{
-    id: number;
-    name: string;
-  }>;
+  firstPartyCohorts: Array<FirstPartyCohortFormValue>;
   audienceUi?: AudienceUiState;
   audience?: UnifiedAdItemAudienceInput;
   useCategoriesForAudience: boolean;

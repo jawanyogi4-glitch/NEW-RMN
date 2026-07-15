@@ -1,0 +1,24 @@
+query GetEmbedURL {
+  getEmbedURL {
+    access
+    embedUrl
+    adxId
+    expiresAt
+    reason
+    message
+  }
+}
+
+query GetFirstPartyAudience($input: AudiexFirstPartyAudienceInput!) {
+  getFirstPartyAudience(input: $input) {
+    audiexCohortId
+    cohortName
+    channelList {
+      channelCode
+      channelName
+      channelLogoUrl
+      channelCohortId
+      cohortSize
+    }
+  }
+}

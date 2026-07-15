@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { FileCode2Icon, type LucideIcon } from 'lucide-react';
 import { FileTextIcon, Headphones, ImagePlus, Video } from '@/lib/icons';
 
 /** Extensions used when `File.type` is empty but accept uses a `topLevel/*` token. */
@@ -119,6 +119,9 @@ export function getAcceptDropZoneIcon(acceptTypes?: string): LucideIcon {
   }
   if (raw.includes('audio')) {
     return Headphones;
+  }
+  if (raw.includes('zip')) {
+    return FileCode2Icon;
   }
   return FileTextIcon;
 }

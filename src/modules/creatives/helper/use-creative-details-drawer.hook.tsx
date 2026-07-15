@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { carterColors, Typography } from 'shyftlabs-dsl';
+import { carterColors, Tooltip, Typography } from 'shyftlabs-dsl';
 import { Creative, CreativeSizeType, TargetingSourceType, ValueTargetingSourceResponse } from 'types';
 import ROUTES from '@/common/routes';
 import { convertToTitleCase } from '@/common/helpers';
@@ -8,29 +8,30 @@ import Hyperlink from '@/components/hyperlink/hyperlink.component';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { toTitle } from '@/layouts/details-page-layout/helper/chart-plotter.helper';
 import { useCreativeActionsHelper } from '@/modules/campaign-forms/creative/helper/creative-actons.helper';
+import { InfoIcon } from '@/lib/icons';
+import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import styles from '../styles/creative-details-drawer.module.scss';
 
 type CreativeDetailsFieldRow = { label: string; value: any };
-type PageCategoryChipOption = { value: string; targetingSourceType: TargetingSourceType };
-
+export type TargetingChipOption = Pick<ValueTargetingSourceResponse, 'value' | 'targetingSourceType' | 'bidMultiplier'>;
 type PageCategoryMappingRow = { id: string; name: string; isPageCategoryExact?: boolean };
 
-function targetingSourceByCategoryId(
+function targetingResponseByCategoryId(
   responses: ReadonlyArray<ValueTargetingSourceResponse> | null | undefined,
-): Map<string, TargetingSourceType> {
-  return new Map((responses ?? []).map(row => [String(row.value), row.targetingSourceType] as const));
+): Map<string, ValueTargetingSourceResponse> {
+  return new Map((responses ?? []).map(row => [String(row.value), row] as const));
 }
 
 export const buildPageCategoryChipLists = (
   mapping: unknown[] | null | undefined,
   broadResponses: ReadonlyArray<ValueTargetingSourceResponse> | null | undefined,
   exactResponses: ReadonlyArray<ValueTargetingSourceResponse> | null | undefined,
-): { exact: PageCategoryChipOption[]; broad: PageCategoryChipOption[] } => {
-  const broadSourceById = targetingSourceByCategoryId(broadResponses);
-  const exactSourceById = targetingSourceByCategoryId(exactResponses);
+): { exact: TargetingChipOption[]; broad: TargetingChipOption[] } => {
+  const broadResponseById = targetingResponseByCategoryId(broadResponses);
+  const exactResponseById = targetingResponseByCategoryId(exactResponses);
 
-  const exact: PageCategoryChipOption[] = [];
-  const broad: PageCategoryChipOption[] = [];
+  const exact: TargetingChipOption[] = [];
+  const broad: TargetingChipOption[] = [];
 
   for (const entry of mapping ?? []) {
     const row = entry as PageCategoryMappingRow;
@@ -39,12 +40,12 @@ export const buildPageCategoryChipLists = (
     }
 
     const isExactMatch = Boolean(row.isPageCategoryExact);
-    const lookup = isExactMatch ? exactSourceById : broadSourceById;
-    const targetingSourceType = lookup.get(String(row.id)) ?? TargetingSourceType.Manual;
+    const response = (isExactMatch ? exactResponseById : broadResponseById).get(String(row.id));
 
-    const chip: PageCategoryChipOption = {
+    const chip: TargetingChipOption = {
       value: `${row.id} - ${row.name}`,
-      targetingSourceType,
+      targetingSourceType: response?.targetingSourceType ?? TargetingSourceType.Manual,
+      bidMultiplier: response?.bidMultiplier,
     };
 
     if (isExactMatch) {
@@ -58,7 +59,11 @@ export const buildPageCategoryChipLists = (
 };
 
 export const useCreativeDetailsDrawerHelper = (creative: Creative) => {
+  const { enableBidMultiplier } = useFeatureFlag();
   const { canEditCreative, canViewCreative } = useCreativeActionsHelper(creative);
+
+  const formatBidMultiplier = (value?: number | null) =>
+    value != null ? `${Number.parseFloat(String(value))}X` : undefined;
 
   const creativeInfo = useMemo((): CreativeDetailsFieldRow[] => {
     if (!creative) {
@@ -83,10 +88,6 @@ export const useCreativeDetailsDrawerHelper = (creative: Creative) => {
       {
         label: 'Alt Text',
         value: creative.alternateText || '--',
-      },
-      {
-        label: 'Comments',
-        value: creative.comments || '--',
       },
       {
         label: 'Start Date',
@@ -118,6 +119,22 @@ export const useCreativeDetailsDrawerHelper = (creative: Creative) => {
       value: creative?.templateId ? <Hyperlink label={creative?.templateId} url={templateURL} /> : 'N/A',
     });
 
+    if (enableBidMultiplier && creative.bidMultiplier != null) {
+      creativeData.push({
+        label: 'Bid Multiplier',
+        value: (
+          <Typography variant="body-semibold" color={carterColors['green-700']}>
+            {formatBidMultiplier(creative.bidMultiplier)}
+          </Typography>
+        ),
+      });
+    }
+
+    creativeData.push({
+      label: 'Comments',
+      value: creative.comments || '--',
+    });
+
     if (Number(creative.variable?.length) > 0) {
       creative.variable?.forEach(el => {
         creativeData.push({
@@ -131,7 +148,7 @@ export const useCreativeDetailsDrawerHelper = (creative: Creative) => {
       });
     }
     return creativeData;
-  }, [creative]);
+  }, [creative, enableBidMultiplier]);
 
   const creativeCompanionInfo = useMemo((): CreativeDetailsFieldRow[] => {
     if (!creative || !creative?.companionAd) {
@@ -217,14 +234,46 @@ export const useCreativeDetailsDrawerHelper = (creative: Creative) => {
     [creative],
   );
 
-  const targetingChipsCommonProps = {
-    getLabel: (item: { value: string; targetingSourceType: TargetingSourceType }) => (
+  const getTargetingChipLabel = (item: TargetingChipOption) => {
+    const label = (
       <Typography trimLength={30} color={carterColors['brand-600']}>
         {item.value}
       </Typography>
-    ),
-    aiGenerated: (item: { targetingSourceType: TargetingSourceType }) =>
-      item.targetingSourceType === TargetingSourceType.Auto,
+    );
+
+    if (!enableBidMultiplier || item.bidMultiplier == null) {
+      return label;
+    }
+
+    return (
+      <span className={styles.bid_multiplier_chip}>
+        {label}
+        <Tooltip
+          title={
+            <div className={styles.bid_multiplier_tooltip}>
+              <Typography variant="caption-regular">{item.value}</Typography>
+              <div className={styles.bid_multiplier_info_container}>
+                <Typography variant="body-medium" color={carterColors['text-600']}>
+                  Bid Multiplier
+                </Typography>
+                <Typography variant="body-semibold" color={carterColors['green-700']}>
+                  {formatBidMultiplier(item.bidMultiplier)}
+                </Typography>
+              </div>
+            </div>
+          }
+        >
+          <span className={styles.bid_multiplier_info_icon}>
+            <InfoIcon size={14} />
+          </span>
+        </Tooltip>
+      </span>
+    );
+  };
+
+  const targetingChipsCommonProps = {
+    getLabel: getTargetingChipLabel,
+    aiGenerated: (item: TargetingChipOption) => item.targetingSourceType === TargetingSourceType.Auto,
     fallback: '--' as const,
   };
 

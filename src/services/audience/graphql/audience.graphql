@@ -347,11 +347,16 @@ query GetAudienceMatch($input: OffsiteAudienceMatchInput!) {
   getAudienceMatch(input: $input) {
     channelLogo
     channelName
+    channelCode
     matchStatus
     interests {
       id
       catId
       name
+      score
+      matchStatus
+      cpm
+      audienceSize
     }
   }
 }

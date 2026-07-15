@@ -131,12 +131,20 @@ mutation CreateMediaPlan($request: MediaPlanRequestInput!) {
           sizes
           headline
           description
-          nativeCard {
+          nativeCards {
             templateName
             assetUrl
             headline
             description
             metadata
+            placementId
+            nativeCardConfig {
+              templateType
+              variables {
+                name
+                value
+              }
+            }
           }
           productCard {
             name
@@ -304,12 +312,20 @@ mutation UpdateMediaPlan($mediaPlanId: String!, $allocations: [MediaPlanDSPBudge
           sizes
           headline
           description
-          nativeCard {
+          nativeCards {
             templateName
             assetUrl
             headline
             description
             metadata
+            placementId
+            nativeCardConfig {
+              templateType
+              variables {
+                name
+                value
+              }
+            }
           }
           productCard {
             name
@@ -497,12 +513,20 @@ query GetMediaPlanById($mediaPlanId: String!) {
             templateVariables
             creativeStudioTemplateId
           }
-          nativeCard {
+          nativeCards {
             templateName
             assetUrl
             headline
             description
             metadata
+            placementId
+            nativeCardConfig {
+              templateType
+              variables {
+                name
+                value
+              }
+            }
           }
           productCard {
             name

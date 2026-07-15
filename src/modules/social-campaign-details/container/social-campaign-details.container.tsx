@@ -2,7 +2,13 @@ import { useRouter } from 'next/router';
 import { useMemo, useState, useEffect } from 'react';
 import useSWR from 'swr';
 import { carterColors, CarterTabType, Chip, Typography } from 'shyftlabs-dsl';
-import { OffsiteStatusType } from 'types';
+import {
+  EnumUnifiedCampaignScenario,
+  OffsiteStatusType,
+  StatusType,
+  UnifiedCampaign,
+  UnifiedCampaignScenario,
+} from 'types';
 import { OctagonAlertIcon } from 'lucide-react';
 import { Dialog } from '@/lib/material-ui';
 import CampaignWarningProvider from '@/contexts/campaign-warning/campaign-warning.provider';
@@ -15,7 +21,8 @@ import useTabChangeHelper from '@/common/hooks/tab-change.hook';
 import { useCampaignNavHelper } from '@/modules/social-campaigns/helpers/social-campaign-navigation.helper';
 import { DATE_FORMAT } from '@/common/constants';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
-import DetailsPageLayout from '@/layouts/details-page-layout/details-page-layout';
+import DetailsPageOverview from '@/layouts/details-page-layout/details-page-overview.component';
+import DetailsPageTabs from '@/layouts/details-page-layout/details-page-tabs.component';
 import { budgetDivideByHundred } from '@/common/social.helper';
 import SocialChannelProvider from '@/contexts/social-channels/social-channels.provider';
 import useSocialChannels from '@/contexts/social-channels/social-channels.hook';
@@ -28,7 +35,9 @@ import { LabelToolTip } from '@/components/tooltip';
 import UnifiedDashboardService from '@/services/unified-dashboard/unified-dashboard.service';
 import TargetingPerformanceTabCommonComponent from '@/layouts/details-page-layout/targeting-performance-tab-common.component';
 import PerformanceTabCommonComponent from '@/layouts/details-page-layout/performance-tab-common.component';
+import DSPChannelsCatalogProvider from '@/contexts/dsp-channels-catalog/dsp-channels-catalog.provider';
 import SocialCampaignDetailsActions from '../components/social-campaign-details-actions.component';
+import SuggestedActionsSection from '../components/suggested-actions-section.component';
 import styles from '../styles/social-campaign-details.module.scss';
 import SocialSubmitForReview from '../components/social-submit-for-review.component';
 import { ActivityLogTab } from '../components/tabs/activity-log-tab.component';
@@ -41,7 +50,7 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
   const socialCampaignId = router.query?.id as string;
   const socialCampaignService = useMemo(() => new UnifiedCampaignService(), []);
   const socialDashboardService = useMemo(() => new UnifiedDashboardService(), []);
-  const { handleSocialCampaignEdit } = useCampaignNavHelper();
+  const { handleSocialCampaignEdit, handleSocialCampaignStatusUpdate } = useCampaignNavHelper();
   const { setChatContext } = useChatAgent();
   const [warnings, setWarnings] = useState<Array<IWarningBar>>([]);
   const {
@@ -78,7 +87,28 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
     },
   );
 
-  const campaign = data?.data?.getUnifiedCampaign;
+  const campaign = data?.data?.getUnifiedCampaign as UnifiedCampaign;
+
+  const suggestedActionScenarios = useMemo(() => {
+    const backendScenarios = campaign?.scenarios ?? [];
+    const hasPausedScenario = backendScenarios.some(
+      scenario => scenario?.scenario === EnumUnifiedCampaignScenario.CampaignPausedMidFlight,
+    );
+
+    if (campaign?.status === StatusType.Paused && !hasPausedScenario) {
+      return [
+        ...backendScenarios,
+        {
+          scenario: EnumUnifiedCampaignScenario.CampaignPausedMidFlight,
+          message:
+            'This campaign is currently paused and not delivering. Resume it to continue reaching your audience.',
+          cta: 'Resume Campaign',
+        } as UnifiedCampaignScenario,
+      ];
+    }
+
+    return backendScenarios;
+  }, [campaign?.scenarios, campaign?.status]);
 
   const { data: crossPlatformChannelPerformance } = useSWR(
     { key: 'social-dashboard-cross-channel', socialCampaignId },
@@ -119,6 +149,7 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
         {
           channels: Array.from(new Set(payload.channels?.map(adAccount => adAccount?.code as string) || [])),
           requestedFields: ['ad_type'],
+          sort: '+rank',
         },
         { silent: true },
       ),
@@ -309,6 +340,44 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
     });
   };
 
+  const handleEditCampaign = () => handleSocialCampaignEdit(campaign);
+
+  const handleResumeCampaign = () => {
+    if (campaign) {
+      handleSocialCampaignStatusUpdate(campaign, getSocialCampaignDetails);
+    }
+  };
+
+  const handleEditExistingMediaPlan = () => {
+    router.push({
+      pathname: ROUTES.SOCIAL_CAMPAIGNS.PUBLISH_CAMPAIGN,
+      query: { id: campaign?.internalMediaPlanId, unifiedCampaignId: campaign?.id },
+    });
+  };
+
+  const handleViewChannelStatus = () => handleTabChange('channel status');
+
+  const getCampaignScenarioCtaHandler = (scenario?: EnumUnifiedCampaignScenario | null) => {
+    switch (scenario) {
+      case EnumUnifiedCampaignScenario.BudgetFullySpent:
+      case EnumUnifiedCampaignScenario.EndDateApproaching:
+        return handleEditCampaign;
+      case EnumUnifiedCampaignScenario.CampaignPausedMidFlight:
+        return handleResumeCampaign;
+      case EnumUnifiedCampaignScenario.ChannelSpendCapHit:
+      case EnumUnifiedCampaignScenario.UnpublishedMediaPlanChanges:
+        return handleEditExistingMediaPlan;
+      case EnumUnifiedCampaignScenario.FailedOnSomeChannels:
+        return handleViewChannelStatus;
+      case EnumUnifiedCampaignScenario.NoAdItems:
+        return handleAddNewAdItem;
+      case EnumUnifiedCampaignScenario.NoMediaPlan:
+        return handleSubmitForMediaPlan;
+      default:
+        return undefined;
+    }
+  };
+
   return (
     <div className={styles.container}>
       <PageHeader
@@ -340,29 +409,33 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
           return null;
         }}
       />
-      <DetailsPageLayout
+      <DetailsPageOverview
         isLoadingDetails={isLoadingCampaign}
         fieldsData={fieldsData}
-        tabs={tabs}
-        budgetTitle="Campaign Budget"
         channelBudgets={channelBudgets}
         campaignAdItemStartDate={campaign?.derivedStartDate ?? undefined}
         budget={{
           adSpent: budgetDivideByHundred(Number(campaign?.spend ?? 0)),
           totalBudget: budgetDivideByHundred(Number(campaign?.campaignAllottedBudget ?? 0)),
         }}
-        currentTab={currentTab}
         warnings={warnings}
-        handleTabChange={handleTabChange}
         onCloseWarning={(index: number) => {
           const updatedWarnings = [...warnings];
           updatedWarnings.splice(index, 1);
           setWarnings(updatedWarnings);
         }}
       />
+      {!!suggestedActionScenarios.length && (
+        <SuggestedActionsSection scenarios={suggestedActionScenarios} getCtaHandler={getCampaignScenarioCtaHandler} />
+      )}
+      <DetailsPageTabs tabs={tabs} currentTab={currentTab} handleTabChange={handleTabChange} />
 
       <Dialog maxWidth="md" fullWidth open={isSubmitModalVisible} onClose={handleSubmitModalClose}>
-        <SocialSubmitForReview campaign={campaign as any} onCloseClick={handleSubmitModalClose} />
+        <SocialSubmitForReview
+          campaign={campaign as any}
+          onCloseClick={handleSubmitModalClose}
+          isOpen={isSubmitModalVisible}
+        />
       </Dialog>
     </div>
   );
@@ -372,7 +445,9 @@ SocialCampaignDetails.getLayout = page => {
   return (
     <InternalLayout head={{ title: 'Social Campaign Details' }}>
       <CampaignWarningProvider>
-        <SocialChannelProvider>{page}</SocialChannelProvider>
+        <SocialChannelProvider>
+          <DSPChannelsCatalogProvider>{page}</DSPChannelsCatalogProvider>
+        </SocialChannelProvider>
       </CampaignWarningProvider>
     </InternalLayout>
   );

@@ -8,21 +8,14 @@ import DataLayout from '@/layouts/data-layout/data-layout.component';
 import UnifiedMediaPlanService from '@/services/unified-media-plan/unified-media-plan.service';
 import { showAlert } from '@/redux/actions';
 import { CloseIcon, InfoIcon } from '@/lib/icons';
-// import FieldItem from '@/components/field-item/field-item.component';
-// import DateTime from '@/components/data-grid/date-time/date-time.component';
-// import { DATE_FORMAT } from '@/common/constants';
-// import { numericHelper } from '@/common/helpers';
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
-// import { budgetDivideByHundred } from '@/common/social.helper';
-// import { getAdItemDayDifference } from '@/modules/campaign-forms/ad-item/helper/ad-item-form.helper';
-// import { LabelToolTip } from '@/components/tooltip';
 import ROUTES from '@/common/routes';
+import { isMediaPlanPublishable } from '@/modules/social-campaign-details/helpers/channel-edit.helper';
 import styles from '../styles/publish-media-plan.module.scss';
 import MediaPlanHeader from '../components/header.component';
 import MediaPlanDetails from '../components/media-plan-details.component';
 import VersionSelector from '../components/version-selector.component';
 import { MediaPlanTabWithActivity } from '../components/media-plan-tab-with-activity.component';
-import { getVersionEdgeByMediaPlanId } from '../helpers/media-plan-helper';
 import { MediaPlanVersionIdObject } from '../helpers/media-plan-types';
 import { OverviewTab } from '../components/tabs/overview-tab.component';
 import { CampaignsTab } from '../components/tabs/campaigns-tab.component';
@@ -172,10 +165,10 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
     return versions;
   }, [transformedVersionGroups]);
 
-  const baseVersion =
-    getVersionEdgeByMediaPlanId(transformedVersionGroups, router.query.id, 'last')?.mediaPlan?.id ?? '';
+  const currentVersionString = transformedVersionGroups?.find(g =>
+    g.versions?.some(v => v?.mediaPlan?.id === router.query.id),
+  )?.majorVersion;
 
-  const currentVersionString = versionLookup[baseVersion]?.versionString;
   const publishMediaPlan = async () => {
     try {
       const response = await mediaPlanService.publishMediaPlan({ mediaPlanId: router.query.id as string });
@@ -315,7 +308,7 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
       });
   }, [mediaPlanData, dspData, allAdItems]);
 
-  const activityTitle = currentVersionString ? `Version ${currentVersionString} Activity` : 'Recent Activity';
+  const activityTitle = currentVersionString ? `Version ${currentVersionString}.0 Activity` : 'Recent Activity';
 
   const mainTabs: CarterTabType[] = useMemo(() => {
     if (!overviewData) return [];
@@ -473,7 +466,7 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
                 type="submit"
                 variant="primary"
                 onClick={publishMediaPlan}
-                disabled={!['PENDING', 'PUBLISH_PENDING'].includes(mediaPlanData?.mediaPlan?.status as string)}
+                disabled={!isMediaPlanPublishable(mediaPlanData?.mediaPlan?.status)}
               />
             )}
           </>
@@ -493,9 +486,8 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
         <div className={styles.content_container}>
           {showMessage && (
             <div className={styles.description_container}>
-
               <span title="Info">
-                <InfoIcon type='info' className={styles.info_icon} />
+                <InfoIcon type="info" className={styles.info_icon} />
               </span>
               <Typography variant="body-regular" color={carterColors['text-800']}>
                 Some details in your Media Plan may look slightly different from what you originally entered. This is

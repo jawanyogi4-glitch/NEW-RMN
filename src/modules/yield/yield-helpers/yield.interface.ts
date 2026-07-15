@@ -44,35 +44,29 @@ export type TYieldFormStatus = {
 };
 
 export type YieldDashboardOverview =
-  | 'totalResponses'
   | 'totalRequests'
-  | 'totalImpressions'
-  | 'totalClicks'
-  | 'overallAdSpend'
-  | 'eCPM'
+  | 'totalResponses'
+  | 'fillRate'
   | 'ctr'
-  | 'fillRate';
+  | 'totalImpressions'
+  | 'overallAdSpend'
+  | 'totalClicks'
+  | 'bidsWon'
+  | 'renderRate'
+  | 'eCPC'
+  | 'eCPM';
 
 export type YieldDashboardOverviewList = {
   key: YieldDashboardOverview;
-  item: Array<{
-    title: string;
-    value: string;
-    periodValues: DailyMetric[];
-    tooltip?: string;
-  }>;
+  title: string;
+  value: string;
+  growth: number;
+  currentPeriodValues: DailyMetric[];
+  previousPeriodValues: DailyMetric[];
 };
+
 export interface CustomizedLabelProps {
   x: number;
   y: number;
   payload: any;
-}
-
-export enum PerformanceTitle {
-  totalImpressions = 'Impressions',
-  totalClicks = 'Clicks',
-  ctr = 'Click-through Rate',
-  adRevenue = 'Ad Revenue',
-  overallAdSpend = 'Overall Ad Spend',
-  eCPM = 'CPM',
 }

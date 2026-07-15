@@ -2,7 +2,7 @@ import { Formik, FormikHelpers, FormikProps } from 'formik';
 import { createContext, useContext, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
 import { useRouter } from 'next/router';
-import { YieldGroupInput } from 'types';
+import { YieldGroupInput, YieldGroupResource } from 'types';
 import { TYieldFormStatus, YieldFormInput } from '@/modules/yield/yield-helpers/yield.interface';
 import { createYieldGroupInput, getYieldInputInitialValue } from '@/modules/yield/yield-helpers/yield-form.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
@@ -37,7 +37,9 @@ const YieldProvider: React.FC<IYieldProvider> = props => {
     payload => (payload.yieldId ? yieldService.getYieldGroupById({ id: payload.yieldId }) : undefined),
     {
       onSuccess: async response => {
-        const iValues = await getYieldInputInitialValue(response?.yieldGroupById, { isAdvertiser });
+        const iValues = await getYieldInputInitialValue(response?.yieldGroupById as YieldGroupResource, {
+          isAdvertiser,
+        });
         setInitialValues(iValues);
       },
     },

@@ -9,11 +9,11 @@ import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { DATE_FORMAT } from '@/common/constants';
 import { Drawer } from '@/lib/material-ui';
 import { budgetDivideByHundred } from '@/common/social.helper';
-import { SOCIAL_CREATIVE_STATUS } from '@/common/picker-options';
 import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
 import UnifiedCreativeService from '@/services/unified-creatives/unified-creatives.service';
 import ROUTES from '@/common/routes';
 import { LabelToolTip } from '@/components/tooltip';
+import { isOffsiteEditDisabled, shouldShowOffsiteEditButton } from '../helpers/channel-edit.helper';
 import { getCreativesColumns } from '../helpers/ad-item-overview.helper';
 import { extractAdTargetingData } from '../helpers/ad-targeting.helper';
 import styles from '../styles/ad-item-drawer.module.scss';
@@ -49,6 +49,7 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
 
   const [activeTab, setActiveTab] = useState('creatives');
   const [selectedCreativeId, setSelectedCreativeId] = useState<string>('');
+  const [filterResetKey, setFilterResetKey] = useState(0);
 
   const [creativeTableState, setCreativeTableState] = useState({
     pageNo: 1,
@@ -58,6 +59,13 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
     search: '',
     filters: {} as Record<string, any>,
   });
+
+  useEffect(() => {
+    if (!open) {
+      setCreativeTableState({ pageNo: 1, pageSize: 10, sortBy: 'dspChannel', sortType: '-', search: '', filters: {} });
+      setFilterResetKey(k => k + 1);
+    }
+  }, [open]);
 
   const { data: adItemResponse, isLoading: _isLoadingAdItem } = useSWR(
     open && adItemId ? ['offsite-ad-item', adItemId] : null,
@@ -75,10 +83,6 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         apiFilters.search = creativeTableState.search;
       }
 
-      if (creativeTableState.filters.status) {
-        apiFilters.statuses = [creativeTableState.filters.status.value];
-      }
-
       if (creativeTableState.filters.adType) {
         apiFilters.adTypes = [creativeTableState.filters.adType.value];
       }
@@ -90,6 +94,11 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         sort: `${creativeTableState.sortType}${creativeTableState.sortBy}`,
       });
     },
+  );
+
+  const { data: selectedCreative } = useSWR(
+    open && selectedCreativeId ? ['offsite-creative-detail-drawer', selectedCreativeId] : null,
+    () => creativeService.getOffsiteCreativeById({ id: parseInt(selectedCreativeId, 10) }),
   );
 
   const adItemData = adItemResponse;
@@ -137,16 +146,28 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
     }));
   }, []);
 
-  const handleEditAdItem = useCallback(() => {
-    const parentUnifiedId =
-      unifiedCampaignId ?? (Array.isArray(router.query.id) ? router.query.id[0] : router.query.id);
-    if (!parentUnifiedId) return;
-
+  const handleEditAdItem = () => {
     router.push({
       pathname: ROUTES.SOCIAL_CAMPAIGNS.AD_ITEM_OFFSITE_EDIT,
-      query: { campaignId: parentUnifiedId, adItemId },
+      query: {
+        documentId: adItemData?.documentId,
+        unifiedCampaignId: unifiedCampaignId ?? router.query.id,
+      },
     });
-  }, [router, unifiedCampaignId, adItemId]);
+  };
+
+  const handleEditCreative = () => {
+    router.push({
+      pathname: ROUTES.SOCIAL_CAMPAIGNS.CREATIVE_OFFSITE_EDIT,
+      query: {
+        documentId: selectedCreative?.documentId,
+        unifiedCampaignId: unifiedCampaignId ?? router.query.id,
+      },
+    });
+  };
+
+  const showCreativeEditButton = shouldShowOffsiteEditButton(selectedCreative, isActionable);
+  const isCreativeEditDisabled = isOffsiteEditDisabled(selectedCreative);
 
   const creativesColumns = useMemo(
     () => getCreativesColumns(handleCreativeClick, selectedCreativeId),
@@ -157,18 +178,13 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
   const creativeFilterConfigs = useMemo(
     () => [
       {
-        key: 'status',
-        options: SOCIAL_CREATIVE_STATUS,
-        placeholder: 'Status',
-      },
-      {
         key: 'adType',
         options: [
           { label: 'Display', value: 'DISPLAY' },
           { label: 'Video', value: 'VIDEO' },
           { label: 'Native', value: 'NATIVE' },
         ],
-        placeholder: 'Type',
+        placeholder: 'Ad Type',
       },
     ],
     [],
@@ -398,12 +414,16 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
         filteredTotalCount: creativesTotalCount,
         filters: creativeTableState,
         filterConfigs: creativeFilterConfigs,
+        filterResetKey: filterResetKey,
         onSearch: handleCreativeSearch,
         onFilterChange: handleCreativeFilterChange,
         onTableChange: handleCreativeTableChange,
         loading: isLoadingCreatives,
         onCreativeSelect: handleCreativeClick,
         selectedCreativeId: selectedCreativeId,
+        onEditCreative: handleEditCreative,
+        showCreativeEditButton,
+        isCreativeEditDisabled,
       },
     },
     {
@@ -425,91 +445,91 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
   ];
 
   return (
-    <>
-      <Drawer
-        anchor="right"
-        onClose={onClose}
-        open={open}
-        sx={{
-          '& .MuiDrawer-paper': {
-            zIndex: 1400,
-            borderRadius: 2,
-            mt: 2,
-            mb: 2,
-            mr: 2,
-            height: 'calc(100vh - 32px)',
-            maxHeight: 'calc(100vh - 32px)',
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
-            boxSizing: 'border-box',
-            width: '1022px',
-          },
-        }}
-      >
-        <div className={styles.drawer_container}>
-          <div className={styles.header}>
-            <div className={styles.header_left}>
-              <SocialChannel logoUrl={adItemData?.dspLogoUrl as string} redirectUrl={undefined} />
-              <Typography variant="body-semibold" color={carterColors['text-900']}>
-                Ad Item Overview
-              </Typography>
+    <Drawer
+      anchor="right"
+      onClose={onClose}
+      open={open}
+      sx={{
+        '& .MuiDrawer-paper': {
+          zIndex: 1400,
+          borderRadius: 2,
+          mt: 2,
+          mb: 2,
+          mr: 2,
+          height: 'calc(100vh - 32px)',
+          maxHeight: 'calc(100vh - 32px)',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          boxSizing: 'border-box',
+          width: '1022px',
+        },
+      }}
+    >
+      <div className={styles.drawer_container}>
+        <div className={styles.header}>
+          <div className={styles.header_left}>
+            <SocialChannel logoUrl={adItemData?.dspLogoUrl as string} redirectUrl={undefined} />
+            <Typography variant="body-semibold" color={carterColors['text-900']}>
+              Ad Item Overview
+            </Typography>
+          </div>
+          <button className={styles.close_button} onClick={onClose}>
+            <X size={20} color={carterColors['brand-600']} />
+          </button>
+        </div>
+
+        <div className={styles.body}>
+          <div className={styles.ad_item_info}>
+            <div className={styles.ad_item_name_section}>
+              <LabelToolTip
+                label={adItemData?.name || 'DSP Ad Item'}
+                trimLength={80}
+                labelClassName={styles.ad_item_name}
+              />
+              <div className={styles.action_buttons}>
+                {adItemData?._links?.self?.href && (
+                  <Button
+                    label="Open in Channel"
+                    variant="secondary"
+                    size="small"
+                    onClick={() => window.open(adItemData?._links?.self?.href || '', '_blank')}
+                  />
+                )}
+                {shouldShowOffsiteEditButton(adItemData, isActionable) && (
+                  <Button
+                    label="Edit Ad Item"
+                    variant="tertiary"
+                    size="small"
+                    disabled={isOffsiteEditDisabled(adItemData)}
+                    onClick={handleEditAdItem}
+                  />
+                )}
+              </div>
             </div>
-            <button className={styles.close_button} onClick={onClose}>
-              <X size={20} color={carterColors['brand-600']} />
-            </button>
+
+            {/* Info Grid */}
+            <div className={styles.info_grid}>
+              {fieldsData.map(field => (
+                <div key={field.key} className={styles.info_item}>
+                  <Typography variant="body-medium" color={carterColors['text-600']} fontSize="sm">
+                    {field.label}
+                  </Typography>
+                  {field.value}
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className={styles.body}>
-            {
-              <>
-                <div className={styles.ad_item_info}>
-                  <div className={styles.ad_item_name_section}>
-                    <LabelToolTip
-                      label={adItemData?.name || 'DSP Ad Item'}
-                      trimLength={80}
-                      labelClassName={styles.ad_item_name}
-                    />
-                    <div className={styles.action_buttons}>
-                      {adItemData?._links?.self?.href && (
-                        <Button
-                          label="Open in Channel"
-                          variant="secondary"
-                          size="small"
-                          onClick={() => window.open(adItemData?._links?.self?.href || '', '_blank')}
-                        />
-                      )}
-                      {isActionable && (
-                        <Button label="Edit Ad Item" variant="tertiary" size="small" onClick={handleEditAdItem} />
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Info Grid */}
-                  <div className={styles.info_grid}>
-                    {fieldsData.map(field => (
-                      <div key={field.key} className={styles.info_item}>
-                        <Typography variant="body-medium" color={carterColors['text-600']} fontSize="sm">
-                          {field.label}
-                        </Typography>
-                        {field.value}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Tabs Section */}
-                <div className={styles.tabs_section}>
-                  <div className={styles.tabs_container}>
-                    <CarterTabs tabs={tabs} noPadding variant="pill" activeTab={activeTab} onChange={setActiveTab} />
-                  </div>
-                </div>
-              </>
-            }
+          {/* Tabs Section */}
+          <div className={styles.tabs_section}>
+            <div className={styles.tabs_container}>
+              <CarterTabs tabs={tabs} noPadding variant="pill" activeTab={activeTab} onChange={setActiveTab} />
+            </div>
           </div>
         </div>
-      </Drawer>
-    </>
+      </div>
+    </Drawer>
   );
 };
 

@@ -1,0 +1,45 @@
+query GetOffsiteFees {
+  getOffsiteFees {
+    mediaHostingFee {
+      mediaFeePct
+      paymentTerm
+      invoiceTerm
+      displayCpmFeeDollar
+      videoCpmFeeDollar
+      nativeCpmFeeDollar
+      ctvCpmFeeDollar
+      audioCpmFeeDollar
+    }
+    platformFeeTiers {
+      tierIndex
+      minMonthSpendDollar
+      maxMonthSpendDollar
+      ownFeePct
+      carterFeePct
+      isCurrent
+    }
+  }
+}
+
+mutation UpsertOffsiteFees($input: OffsiteFeesInput!) {
+  upsertOffsiteFees(input: $input) {
+    mediaHostingFee {
+      mediaFeePct
+      paymentTerm
+      invoiceTerm
+      displayCpmFeeDollar
+      videoCpmFeeDollar
+      nativeCpmFeeDollar
+      ctvCpmFeeDollar
+      audioCpmFeeDollar
+    }
+    platformFeeTiers {
+      tierIndex
+      minMonthSpendDollar
+      maxMonthSpendDollar
+      ownFeePct
+      carterFeePct
+      isCurrent
+    }
+  }
+}

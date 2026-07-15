@@ -1,5 +1,6 @@
-import { useDeferredValue, useEffect, useMemo, useState, forwardRef } from 'react';
+import { useDeferredValue, useMemo, forwardRef } from 'react';
 import useSWR from 'swr';
+import { GetAdItemEstimateQuery } from 'types';
 import { carterColors, CarterTabs, Typography, Tooltip } from 'shyftlabs-dsl';
 import { Skeleton } from '@/lib/material-ui';
 import { InfoIcon } from '@/lib/icons';
@@ -7,20 +8,63 @@ import NumericHelper from '@/components/numeric-helper/numeric-helper.component'
 import AdItemService from '@/services/ad-item/ad-item.service';
 import { AdItemFormInput } from '@/modules/campaign-forms/ad-item/helper/ad-item-form-types';
 import useAccount from '@/contexts/account/account-data.hook';
-import { getAdItemEstimatesPanelState } from '@/modules/campaign-forms/ad-item/helper/ad-item-form.helper';
+import {
+  getAdItemEstimatesNote,
+  getAdItemEstimatesPanelState,
+} from '@/modules/campaign-forms/ad-item/helper/ad-item-form.helper';
 import { AD_ITEM_ESTIMATE_PANEL_TOOLTIP } from '../../helpers/form-layout.helper';
 import styles from './ad-item-estimates-panel.module.scss';
 
+type EstimateRow = { label: string; min: string | number; max: string | number };
+
+const mapAdItemEstimatesResponse = (response?: GetAdItemEstimateQuery): EstimateRow[] => {
+  const estimate = response?.getAdItemEstimate;
+  if (!estimate) {
+    return [];
+  }
+
+  const rows: EstimateRow[] = [];
+  if (estimate.impressions) {
+    rows.push({
+      label: 'Impressions',
+      min: estimate.impressions.min,
+      max: estimate.impressions.max,
+    });
+  }
+  if (estimate.clicks) {
+    rows.push({
+      label: 'Clicks',
+      min: estimate.clicks.min,
+      max: estimate.clicks.max,
+    });
+  }
+  if (estimate.reach) {
+    rows.push({
+      label: 'Reach',
+      min: estimate.reach.min,
+      max: estimate.reach.max,
+    });
+  }
+  if (estimate.spend) {
+    rows.push({
+      label: 'Spend',
+      min: estimate.spend.min,
+      max: estimate.spend.max,
+    });
+  }
+  return rows;
+};
+
 interface IAdItemEstimatesData {
-  estimatesArr: Array<{ label: string; min: string | number; max: string | number }>;
-  totalBudget?: string | number;
+  estimatesArr: EstimateRow[];
+  estimatesNote?: string;
   isLoading?: boolean;
   warning?: string;
 }
 
 const AdItemEstimatesData: React.FC<IAdItemEstimatesData> = ({
   estimatesArr = [],
-  totalBudget = 0,
+  estimatesNote = '',
   isLoading = false,
   warning,
 }) => {
@@ -72,10 +116,11 @@ const AdItemEstimatesData: React.FC<IAdItemEstimatesData> = ({
           </div>
         ))}
       </div>
-      <Typography
-        variant="body-regular"
-        color={carterColors['text-700']}
-      >{`Estimates are based on your lifetime budget of $${totalBudget}`}</Typography>
+      {!!estimatesNote && (
+        <Typography variant="body-regular" color={carterColors['text-700']}>
+          {estimatesNote}
+        </Typography>
+      )}
     </div>
   );
 };
@@ -91,60 +136,26 @@ const AdItemEstimatesPanel = forwardRef<HTMLDivElement, IAdItemEstimatesPanel>(f
 ) {
   const adItemService = useMemo(() => new AdItemService(), []);
   const { timeZone } = useAccount();
-  const [estimatesArr, setEstimatesArr] = useState<
-    Array<{ label: string; min: string | number; max: string | number }>
-  >([]);
 
   const panelState = getAdItemEstimatesPanelState(adItemEstimateData, timeZone);
   const { payload, warning } = useDeferredValue(panelState);
 
-  useEffect(() => {
-    if (warning) {
-      setEstimatesArr([]);
-    }
-  }, [warning]);
+  const swrKey = payload && !warning ? { key: 'ad-item-estimates', estimatesPayload: payload } : null;
 
-  const { isLoading, isValidating } = useSWR(
-    payload ? { key: 'ad-item-estimates', estimatesPayload: payload, warning } : null,
-    payload => adItemService.getAdItemEstimates({ filter: payload.estimatesPayload }, { silent: true }),
-    {
-      onSuccess: response => {
-        const arr = [];
-        if (warning) {
-          return;
-        }
-        if (response?.getAdItemEstimate?.impressions) {
-          arr.push({
-            label: 'Impressions',
-            min: response?.getAdItemEstimate?.impressions?.min,
-            max: response?.getAdItemEstimate?.impressions?.max,
-          });
-        }
-        if (response?.getAdItemEstimate?.clicks) {
-          arr.push({
-            label: 'Clicks',
-            min: response?.getAdItemEstimate?.clicks?.min,
-            max: response?.getAdItemEstimate?.clicks?.max,
-          });
-        }
-        if (response?.getAdItemEstimate?.reach) {
-          arr.push({
-            label: 'Reach',
-            min: response?.getAdItemEstimate?.reach?.min,
-            max: response?.getAdItemEstimate?.reach?.max,
-          });
-        }
-        if (response?.getAdItemEstimate?.spend) {
-          arr.push({
-            label: 'Spend',
-            min: response?.getAdItemEstimate?.spend?.min,
-            max: response?.getAdItemEstimate?.spend?.max,
-          });
-        }
-        setEstimatesArr(arr);
-      },
-    },
+  const { data, isLoading, isValidating } = useSWR(
+    swrKey,
+    ({ estimatesPayload }) =>
+      adItemService.getAdItemEstimates({ filter: estimatesPayload }, { silent: true }),
   );
+
+  const estimatesArr = useMemo(() => {
+    if (warning) {
+      return [];
+    }
+    return mapAdItemEstimatesResponse(data);
+  }, [data, warning]);
+
+  const estimatesNote = useMemo(() => getAdItemEstimatesNote(adItemEstimateData), [adItemEstimateData]);
 
   return (
     <div ref={ref} className={styles.container} style={{ top: stickyTop }}>
@@ -165,7 +176,7 @@ const AdItemEstimatesPanel = forwardRef<HTMLDivElement, IAdItemEstimatesPanel>(f
               estimatesArr,
               isLoading: isLoading || isValidating,
               warning,
-              totalBudget: adItemEstimateData?.totalBudget,
+              estimatesNote,
             },
           },
         ]}

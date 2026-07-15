@@ -6,9 +6,10 @@ import { useRouter } from 'next/router';
 import useSWR from 'swr';
 import { CopyIcon } from '@/lib/icons';
 import CreativeService from '@/services/creative/creative.service';
+import logger from '@/common/logger';
 import { creativeSchema } from '@/common/schemas/creative-schema.yup';
 import useAccount from '@/contexts/account/account-data.hook';
-import { closeDialog, showDialog } from '@/redux/actions';
+import { closeDialog, showAlert, showDialog } from '@/redux/actions';
 import useUser from '@/contexts/user-data/user-data.hook';
 import useCarterFormTracking from '@/contexts/form-tracking/carter-form-tracking.hook';
 import useChatAgent from '@/contexts/chat-agent/chat-agent.hook';
@@ -113,9 +114,28 @@ export const CreativeFormProvider: React.FC<ICreativeFormProvider> = props => {
   );
 
   const handleCreativeSubmit = async (values: CreativeFormInput, formikHelpers: FormikHelpers<CreativeFormInput>) => {
+    let payload: CreativeInput;
+    // Stage 1: validation + payload construction. These surface their own field/alert errors,
+    // so we only translate validation errors to the form and never fall through to submit.
     try {
       const creativeValues: any = await creativeSchema.validate(values);
-      const payload = await constructCreativePayload(creativeValues, adItem, timeZone);
+      payload = await constructCreativePayload(creativeValues, adItem, timeZone);
+    } catch (err) {
+      if (err instanceof yup.ValidationError) {
+        const res = yupToFormErrors(err);
+        if (formRef.current) {
+          formRef.current.setErrors(res);
+        }
+      } else {
+        // constructCreativePayload surfaces its own alert (e.g. media upload) - just log here.
+        logger.error(err);
+      }
+      return;
+    }
+
+    // Stage 2: approval rules gate + submit. If getCreativeApprovalRules throws (e.g. backend
+    // InvalidInputException when there are no changes), we must NOT proceed to onSubmit/updateCreative.
+    try {
       const { isActiveUnderReviewAllowed, isDraftAllowed, isPopUpNeeded } = await getCreativeApprovalRules(
         { id: creativeId, creativeInput: payload },
         { isEditMode },
@@ -145,11 +165,14 @@ export const CreativeFormProvider: React.FC<ICreativeFormProvider> = props => {
 
       onSubmit(payload, formikHelpers);
     } catch (err) {
-      if (err instanceof yup.ValidationError) {
-        const res = yupToFormErrors(err);
-        if (formRef.current) {
-          formRef.current.setErrors(res);
-        }
+      // Approval-rules check failed - block the update. GraphQL errors are already surfaced
+      // globally by the Apollo error link, so only alert here for other failures (network,
+      // empty response) to avoid showing the same message twice.
+      if (!(err as any)?.graphQLErrors?.length) {
+        showAlert({
+          title: (err as any)?.message || 'Unable to submit creative. Please try again.',
+          variant: 'danger',
+        });
       }
     }
   };

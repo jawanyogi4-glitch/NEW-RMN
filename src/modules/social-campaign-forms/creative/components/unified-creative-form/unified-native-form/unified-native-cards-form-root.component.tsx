@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { getIn, useFormikContext } from 'formik';
+import useSWR from 'swr';
 import { CarterAccordion, CarterSelect, CarterTabs, CarterTabType, Typography, carterColors } from 'shyftlabs-dsl';
 import { Info } from 'lucide-react';
-import useSWR from 'swr';
 import { IabVariableCategory, OffsiteVariable } from 'types';
 import Field from '@/components/field/field.component';
 import WarningBar from '@/components/warning-bar/warning-bar.component';
@@ -14,6 +14,19 @@ import {
   useOffsiteTemplateById,
 } from '@/modules/social-campaign-forms/creative/hooks/use-offsite-native-templates.hook';
 import {
+  isMainAssetImageVariable,
+  isMainAssetVideoVariable,
+} from '@/modules/creatives/submodules/template/helper/native-template-validation.helper';
+import {
+  applyCreativeDimensionToCardVariables,
+  cardHasCreativeDimensionVariable,
+  findMainAssetInCardVariables,
+  getDv360ChannelCodesFromGroups,
+  isCreativeDimensionPlaceholder,
+  resolveCreativeDimensionFromCardVariables,
+  targetsDv360,
+} from '@/modules/social-campaign-forms/creative/utils/dv360-native-creative.util';
+import {
   getDspChannelCodesFromAdItem,
   getPlacementIdsFromChannelGroups,
 } from '@/modules/social-campaign-forms/creative/utils/native-offsite-template.util';
@@ -22,13 +35,12 @@ import type {
   NativeCardConfigFormCard,
   NativeCardConfigFormVariable,
   UnifiedCreativeFormInput,
-  UnifiedPlacementAssetFormRow,
 } from '@/modules/social-campaign-forms/helpers/creative-form-type';
 import {
   buildCardTabDescriptors,
-  groupLeadVariablesByFieldCategory,
   parseOffsiteTemplateCards,
   parseOffsiteTemplateChannelConfiguration,
+  serializeEditableMcqOptionsValue,
   type NativeCardTabDescriptor,
   type OffsiteTemplateCard,
   type OffsiteTemplateCardVariable,
@@ -42,8 +54,6 @@ import {
   type UnifiedNativeCardsFormProps,
 } from './unified-native-cards-form.component';
 import styles from './unified-native-cards-form.module.scss';
-
-const offsiteService = new OffsiteNativeCreativeService();
 
 /** DSPs that do not support carousel / multi-card native; only Featured is used on those channels. */
 function normalizedDspChannelToken(channelCode: string | undefined | null): string {
@@ -84,8 +94,10 @@ function hasIncompatibleCarouselAmongLinkedPlacements(
   });
 }
 
+const offsiteNativeCreativeService = new OffsiteNativeCreativeService();
+
 const UnifiedNativeCardsForm: React.FC<UnifiedNativeCardsFormProps> = ({ channelGroups }) => {
-  const { values, setFieldValue, errors, touched, submitCount, setFieldTouched } =
+  const { values, setFieldValue, errors, touched, setFieldTouched, submitCount } =
     useFormikContext<UnifiedCreativeFormInput>();
   const { isViewMode } = useCreativeFormContext();
   const { adItem } = useAdItemDetails();
@@ -93,22 +105,36 @@ const UnifiedNativeCardsForm: React.FC<UnifiedNativeCardsFormProps> = ({ channel
   const templateId = values.nativeCardsConfig?.templateId?.trim() ?? '';
   const cardsByKey = values.nativeCardsConfig?.cardsByKey ?? {};
 
+  const [templateSearch, setTemplateSearch] = useState('');
+
   const templateFilters = useMemo(() => {
     const channels = getDspChannelCodesFromAdItem(adItem ?? undefined);
     const placementIds = getPlacementIdsFromChannelGroups(channelGroups);
+    const search = templateSearch.trim();
     return {
       channels: channels.length > 0 ? channels : undefined,
       enabled: true as const,
       placementIds: placementIds.length > 0 ? placementIds : undefined,
+      search: search || undefined,
     };
-  }, [adItem, channelGroups]);
+  }, [adItem, channelGroups, templateSearch]);
 
-  const { templates, isLoadingTemplates } = useOffsiteNativeTemplates({
+  const { templates, isLoadingTemplates, hasMore, loadMore } = useOffsiteNativeTemplates({
     filters: templateFilters,
     enabled: true,
   });
 
+  const handleTemplateSearch = useCallback((search?: string) => {
+    setTemplateSearch(search?.trim() ?? '');
+  }, []);
+
   const { selectedTemplate, isLoadingTemplate } = useOffsiteTemplateById(templateId || undefined, true);
+
+  const { data: iabLeadVariables } = useSWR(
+    templateId ? 'offsite-iab-variables:LEAD:creative-form' : null,
+    () => offsiteNativeCreativeService.getOffsiteVariables({ category: IabVariableCategory.Lead }, { silent: true }),
+    { revalidateOnFocus: false },
+  );
 
   const templateSelectOptions = useMemo(() => {
     const base = templates.filter(Boolean).map(t => ({ label: t!.templateName, value: String(t!.id) }));
@@ -138,14 +164,6 @@ const UnifiedNativeCardsForm: React.FC<UnifiedNativeCardsFormProps> = ({ channel
     if (!tabs.some(t => t.key === activeTabKey)) setActiveTabKey(tabs[0].key);
   }, [tabs, activeTabKey]);
 
-  // Lead-form IAB variables (used to group by `leadFieldCategory` for the LEAD tab). Skipped when no LEAD tab exists.
-  const hasLeadTab = useMemo(() => tabs.some(t => t.isLead), [tabs]);
-  const { data: iabLeadVariables } = useSWR(
-    hasLeadTab ? ['iab-variables-lead-for-creative-form'] : null,
-    () => offsiteService.getOffsiteVariables({ category: IabVariableCategory.Lead }),
-    { revalidateOnFocus: false },
-  );
-
   /**
    * Keep `nativeCardsConfig.cardsByKey` in sync with the selected template.
    * Adds new placeholder rows when a card is encountered for the first time; preserves user-entered values.
@@ -161,13 +179,21 @@ const UnifiedNativeCardsForm: React.FC<UnifiedNativeCardsFormProps> = ({ channel
       const variablesByName = new Map((existing?.variables ?? []).map(v => [v.name, v]));
       const merged: NativeCardConfigFormVariable[] = card.variables.map(cv => {
         const prev = variablesByName.get(cv.placeholder);
+        const isMcq = String(cv.type ?? prev?.type ?? '').toUpperCase() === 'MCQ';
+        const isEditable = typeof cv.isEditable === 'boolean' ? cv.isEditable : prev?.isEditable ?? undefined;
+        const mcqOptions = cv.mcqOptions ?? prev?.mcqOptions ?? undefined;
+        const shouldSeedEditableMcqValue = isMcq && isEditable === true && !prev?.value && mcqOptions?.length;
         return {
           name: cv.placeholder,
           displayName: cv.name,
-          value: prev?.value ?? '',
+          value: prev?.value ?? (shouldSeedEditableMcqValue ? serializeEditableMcqOptionsValue(mcqOptions) : ''),
           type: cv.type ?? prev?.type ?? null,
           isRequired: prev?.isRequired ?? cv.isRequired ?? false,
           constraintValues: cv.constraintValues ?? prev?.constraintValues ?? undefined,
+          question: cv.question ?? prev?.question ?? undefined,
+          mcqOptions,
+          isMultiSelect: typeof cv.isMultiSelect === 'boolean' ? cv.isMultiSelect : prev?.isMultiSelect ?? undefined,
+          isEditable,
         };
       });
       const cardEntry: NativeCardConfigFormCard = {
@@ -193,22 +219,20 @@ const UnifiedNativeCardsForm: React.FC<UnifiedNativeCardsFormProps> = ({ channel
 
   const handleTemplateChange = (id: string) => {
     setFieldValue('nativeCardsConfig', { templateId: id, cardsByKey: {} });
+    void setFieldTouched('nativeCardsConfig.templateId', true, false);
   };
 
-  const handleVariableChange = (tabKey: string, varName: string, val: string) => {
-    const card = cardsByKey[tabKey];
-    if (!card) return;
-    const variables = card.variables.map(v => (v.name === varName ? { ...v, value: val } : v));
-    setFieldValue('nativeCardsConfig', {
-      templateId,
-      cardsByKey: { ...cardsByKey, [tabKey]: { ...card, variables } },
-    });
-  };
+  const templateIdError = getIn(errors, 'nativeCardsConfig.templateId');
+  const showTemplateIdError =
+    Boolean(templateIdError) && (Boolean(getIn(touched, 'nativeCardsConfig.templateId')) || submitCount > 0);
 
-  const handleVariableRequiredToggle = (tabKey: string, varName: string) => {
+  const handleMcqOptionsChange = (tabKey: string, varName: string, options: string[]) => {
     const card = cardsByKey[tabKey];
     if (!card) return;
-    const variables = card.variables.map(v => (v.name === varName ? { ...v, isRequired: !Boolean(v.isRequired) } : v));
+    const serializedValue = serializeEditableMcqOptionsValue(options);
+    const variables = card.variables.map(v =>
+      v.name === varName ? { ...v, mcqOptions: options, value: serializedValue } : v,
+    );
     setFieldValue('nativeCardsConfig', {
       templateId,
       cardsByKey: { ...cardsByKey, [tabKey]: { ...card, variables } },
@@ -238,9 +262,9 @@ const UnifiedNativeCardsForm: React.FC<UnifiedNativeCardsFormProps> = ({ channel
       const idx = fc?.variables?.findIndex(v => v.name === placeholder) ?? -1;
       if (idx < 0) return false;
       const path = `nativeCardsConfig.cardsByKey.${tabKey}.variables.${idx}.value`;
-      return Boolean(getIn(touched, path)) || submitCount > 0;
+      return Boolean(getIn(touched, path));
     },
-    [cardsByKey, getVariableValueErrorMessage, touched, submitCount],
+    [cardsByKey, getVariableValueErrorMessage, touched],
   );
 
   const touchVariableValue = useCallback(
@@ -260,74 +284,106 @@ const UnifiedNativeCardsForm: React.FC<UnifiedNativeCardsFormProps> = ({ channel
       ),
     [selectedTemplate],
   );
+  const checkedPlacementIds = useMemo(
+    () =>
+      (values.placementAssets ?? [])
+        .filter(row => row?.isPlacementChecked !== false)
+        .map(row => String(row?.placementId ?? '').trim())
+        .filter(Boolean),
+    [values.placementAssets],
+  );
+
+  const isDv360Creative = useMemo(
+    () =>
+      targetsDv360({
+        adItemChannelCodes: getDspChannelCodesFromAdItem(adItem ?? undefined),
+        templateChannelConfig,
+        channelGroupCodes: getDv360ChannelCodesFromGroups(channelGroups),
+        placementIds: checkedPlacementIds,
+      }),
+    [adItem, templateChannelConfig, channelGroups, checkedPlacementIds],
+  );
   const linkedPlacements = useMemo(
     () => buildLinkedPlacements(templateChannelConfig, channelGroups),
     [templateChannelConfig, channelGroups],
   );
 
-  /**
-   * Auto-check the placements declared by the selected template's `channelConfiguration` in the
-   * shared `placementAssets` formik state — so the "Linked Placements" chips visually align with
-   * the checkboxes in the "Manage Placements" section. Runs once per template selection (tracked
-   * by ref) so subsequent manual unchecks by the user are preserved.
-   */
-  const autoCheckedTemplateIdRef = useRef<string | null>(null);
-  const placementAssetsRef = useRef(values.placementAssets);
-  useEffect(() => {
-    placementAssetsRef.current = values.placementAssets;
-  }, [values.placementAssets]);
+  const syncDv360CreativeDimensionForCard = useCallback(
+    async (tabKey: string, card: NativeCardConfigFormCard) => {
+      if (!isDv360Creative || !cardHasCreativeDimensionVariable(card.variables)) return card;
+      const dimensionValue = (await resolveCreativeDimensionFromCardVariables(card.variables)) ?? '';
+      const variables = applyCreativeDimensionToCardVariables(card.variables, dimensionValue);
+      if (JSON.stringify(variables) === JSON.stringify(card.variables)) return card;
+      return { ...card, variables };
+    },
+    [isDv360Creative],
+  );
+
+  const commitCardUpdate = useCallback(
+    (tabKey: string, card: NativeCardConfigFormCard) => {
+      setFieldValue('nativeCardsConfig', {
+        templateId,
+        cardsByKey: { ...cardsByKey, [tabKey]: card },
+      });
+    },
+    [cardsByKey, setFieldValue, templateId],
+  );
+
+  /** Signature of main-asset URLs per tab — used to backfill hidden `creative_dimension` without looping on every formik tick. */
+  const dv360MainAssetSignature = useMemo(() => {
+    if (!isDv360Creative) return '';
+    return Object.entries(cardsByKey)
+      .map(([tabKey, card]) => {
+        const main = findMainAssetInCardVariables(card?.variables ?? []);
+        return `${tabKey}:${main?.kind ?? ''}:${main?.url ?? ''}`;
+      })
+      .sort()
+      .join('|');
+  }, [isDv360Creative, cardsByKey]);
 
   useEffect(() => {
-    if (!templateId) {
-      autoCheckedTemplateIdRef.current = null;
-      return;
-    }
-    if (templateChannelConfig.length === 0) return;
-    if (autoCheckedTemplateIdRef.current === templateId) return;
-
-    type PlacementMeta = { aspectRatio?: string };
-    const placementMetaById = new Map<string, PlacementMeta>();
-    for (const group of channelGroups) {
-      for (const p of group?.placements ?? []) {
-        const pid = String(p?.placementId ?? '').trim();
-        if (!pid) continue;
-        placementMetaById.set(pid, { aspectRatio: p.aspectRatios?.[0] ?? p.aspectRatio });
+    if (!isDv360Creative || !templateId) return;
+    let cancelled = false;
+    const run = async () => {
+      const updates: Array<[string, NativeCardConfigFormCard]> = [];
+      for (const [tabKey, card] of Object.entries(cardsByKey)) {
+        if (!card?.variables?.length || !cardHasCreativeDimensionVariable(card.variables)) continue;
+        const updated = await syncDv360CreativeDimensionForCard(tabKey, card);
+        if (updated !== card) updates.push([tabKey, updated]);
       }
-    }
+      if (cancelled || updates.length === 0) return;
+      const merged = { ...cardsByKey };
+      for (const [tabKey, card] of updates) merged[tabKey] = card;
+      setFieldValue('nativeCardsConfig', { templateId, cardsByKey: merged });
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [isDv360Creative, templateId, dv360MainAssetSignature, syncDv360CreativeDimensionForCard, setFieldValue]);
 
-    const current: UnifiedPlacementAssetFormRow[] = Array.isArray(placementAssetsRef.current)
-      ? [...placementAssetsRef.current]
-      : [];
-    let mutated = false;
-    for (const entry of templateChannelConfig) {
-      const pid = String(entry?.placementId ?? '').trim();
-      if (!pid) continue;
-      const meta = placementMetaById.get(pid);
-      if (!meta) continue;
-      const idx = current.findIndex(a => String(a.placementId) === pid);
-      if (idx >= 0) {
-        if (current[idx].isPlacementChecked !== true) {
-          current[idx] = { ...current[idx], placementId: pid, isPlacementChecked: true };
-          mutated = true;
-        }
-      } else {
-        current.push({
-          placementId: pid,
-          isPlacementChecked: true,
-          ...(meta.aspectRatio ? { aspectRatio: meta.aspectRatio } : {}),
-        });
-        mutated = true;
-      }
-    }
+  const handleVariableChange = (tabKey: string, varName: string, val: string) => {
+    const card = cardsByKey[tabKey];
+    if (!card) return;
+    const variables = card.variables.map(v => (v.name === varName ? { ...v, value: val } : v));
+    const nextCard = { ...card, variables };
+    commitCardUpdate(tabKey, nextCard);
 
-    autoCheckedTemplateIdRef.current = templateId;
-    if (mutated) setFieldValue('placementAssets', current);
-  }, [templateId, templateChannelConfig, channelGroups, setFieldValue]);
+    const mainAssetChanged =
+      isMainAssetImageVariable({ placeholder: varName }) || isMainAssetVideoVariable({ placeholder: varName });
+    if (isDv360Creative && mainAssetChanged) {
+      void syncDv360CreativeDimensionForCard(tabKey, nextCard).then(updated => {
+        if (updated !== nextCard) commitCardUpdate(tabKey, updated);
+      });
+    }
+  };
 
   /** Field-count subtitle shown next to the panel title (e.g. "4 fields"). */
   const renderTabSubtitle = (tab: NativeCardTabDescriptor) => {
     const card = templateCards[tab.cardIndex];
-    const count = card?.variables.length ?? 0;
+    const count = isDv360Creative
+      ? (card?.variables ?? []).filter(v => !isCreativeDimensionPlaceholder(v.placeholder)).length
+      : card?.variables.length ?? 0;
     return (
       <Typography variant="caption-regular" color={carterColors['text-600']}>
         {count === 0 ? '' : `• ${count} ${count === 1 ? 'field' : 'fields'}`}
@@ -380,14 +436,13 @@ const UnifiedNativeCardsForm: React.FC<UnifiedNativeCardsFormProps> = ({ channel
         </div>
         {activeTab.isLead ? (
           <LeadCardPanel
-            groups={groupLeadVariablesByFieldCategory(
-              variables,
-              (iabLeadVariables ?? []).filter((v): v is OffsiteVariable => v != null) as OffsiteVariable[],
-            )}
+            cardVariables={variables}
             card={formCard ?? { templateType: activeTab.formType, variables: [] }}
             disabled={isDisabled}
+            hideCreativeDimensionForDv360={isDv360Creative}
+            iabLeadVariables={(iabLeadVariables ?? []) as OffsiteVariable[]}
             onVariableChange={(name, val) => handleVariableChange(activeTab.key, name, val)}
-            onVariableRequiredToggle={name => handleVariableRequiredToggle(activeTab.key, name)}
+            onMcqOptionsChange={(name, options) => handleMcqOptionsChange(activeTab.key, name, options)}
             getVariableValueErrorMessage={ph => getVariableValueErrorMessage(activeTab.key, ph)}
             shouldShowVariableValueError={ph => shouldShowVariableValueError(activeTab.key, ph)}
             onVariableValueBlur={ph => touchVariableValue(activeTab.key, ph)}
@@ -397,7 +452,9 @@ const UnifiedNativeCardsForm: React.FC<UnifiedNativeCardsFormProps> = ({ channel
             cardVariables={variables}
             card={formCard ?? { templateType: activeTab.formType, variables: [] }}
             disabled={isDisabled}
+            hideCreativeDimensionForDv360={isDv360Creative}
             onVariableChange={(name, val) => handleVariableChange(activeTab.key, name, val)}
+            onMcqOptionsChange={(name, options) => handleMcqOptionsChange(activeTab.key, name, options)}
             getVariableValueErrorMessage={ph => getVariableValueErrorMessage(activeTab.key, ph)}
             shouldShowVariableValueError={ph => shouldShowVariableValueError(activeTab.key, ph)}
             onVariableValueBlur={ph => touchVariableValue(activeTab.key, ph)}
@@ -411,13 +468,22 @@ const UnifiedNativeCardsForm: React.FC<UnifiedNativeCardsFormProps> = ({ channel
     <div className={styles.cards_form}>
       <div className={styles.toolbar}>
         <div className={styles.toolbar_row}>
-          <Field label="Templates">
+          <Field label="Templates" required errorMessage={showTemplateIdError ? templateIdError : undefined}>
             <CarterSelect
               options={templateSelectOptions}
               value={templateId}
               onChange={e => handleTemplateChange(String(e?.target?.value ?? ''))}
               placeholder={isLoadingTemplates ? 'Loading templates…' : 'Select a template'}
               disabled={isViewMode || isLoadingTemplates}
+              isLoading={isLoadingTemplates}
+              hasMore={hasMore}
+              onSearch={handleTemplateSearch}
+              onLoadMore={loadMore}
+              fallbackLabel={
+                selectedTemplate
+                  ? String((selectedTemplate as { templateName?: string }).templateName ?? '').trim() || undefined
+                  : undefined
+              }
             />
           </Field>
         </div>

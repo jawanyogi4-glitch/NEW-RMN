@@ -1,4 +1,9 @@
 .container {
+  .page_title {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
   .headerActionWrapper {
     display: flex;
     gap: 24px;
@@ -18,5 +23,6 @@
     flex-direction: column;
     gap: 16px;
     padding: 24px;
+    padding-left: 0px;
   }
 }

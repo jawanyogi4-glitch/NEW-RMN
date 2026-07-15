@@ -1,0 +1,238 @@
+.tabs_row {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid $carter-grey-200;
+  padding: 0 16px;
+}
+
+.tab_btn {
+  position: relative;
+  padding: 10px 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: $carter-text-600;
+
+  &[data-active='true'] {
+    color: $carter-brand-600;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: $carter-brand-600;
+      border-radius: 2px 2px 0 0;
+    }
+  }
+
+  &:hover:not([data-active='true']) {
+    color: $carter-text-800;
+  }
+}
+
+.tab_panel {
+  padding: 16px;
+}
+
+.native_detail_root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.lead_fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+  background-color: $carter-grey-200;
+  padding: 16px;
+  border-radius: 6px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cards_section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cards_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cards_header_title {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.cards_nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid $carter-grey-300;
+  border-radius: 6px;
+  background: $white-100;
+  cursor: pointer;
+  color: $carter-text-800;
+
+  &:hover:not(:disabled) {
+    background: $carter-grey-100;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.cards_body {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.placement_mini {
+  flex: 0 0 140px;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-200;
+  background: $white-100;
+  height: fit-content;
+}
+
+.placement_mini_thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: $carter-grey-100;
+}
+
+.placement_mini_img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placement_mini_placeholder {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: $carter-grey-100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cards_track_wrap {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cards_track {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.card_panel {
+  position: relative;
+  flex: 0 0 220px;
+  min-width: 220px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-200;
+  background: $white-100;
+  .card_image {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 6px;
+    overflow: hidden;
+    background: $carter-grey-100;
+  }
+  .card_content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background-color: $carter-grey-100;
+  }
+}
+
+.card_panel_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card_image_media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card_field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.card_field_value {
+  word-break: break-word;
+  min-width: 0;
+}
+
+.empty_state {
+  padding: 24px 16px;
+  text-align: center;
+  color: $carter-text-600;
+}
+
+.new_badge {
+  flex-shrink: 0;
+}

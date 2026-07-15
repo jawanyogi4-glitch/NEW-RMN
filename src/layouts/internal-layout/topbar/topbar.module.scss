@@ -1,100 +1,70 @@
-.topbar {
-  width: 100%;
-  background-color: $carter-brand-800;
-  color: white;
-  position: sticky;
-  top: 0;
-  z-index: 999;
+.container {
+  display: flex;
+  align-items: center;
+  padding: $carter-spatial-04 $carter-spatial-07;
+  background-color: $carter-brand-900;
 
-  .inner {
-    max-width: 100%;
-    margin: 0 auto;
-    padding: 8px 24px;
-    height: 48px;
+  .actions_section {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    z-index: 101;
-
-    .panelRightIcon {
-      padding-right: 5px;
-      margin-top: 4px;
-    }
-
-    .panelDivider {
-      border-left: 1px solid $carter-brand-700;
-      height: 30px;
-      margin-left: 17px;
-    }
+    gap: $carter-spatial-03;
   }
 
-  .logo {
+  .search_section {
+    flex: 1;
+    margin-left: 36px;
+    margin-right: auto;
     display: flex;
     align-items: center;
-    padding-left: 20px;
-    width: 225px;
-
-    &.logoCompact {
-      display: none;
-    }
+    gap: $carter-spatial-03;
   }
 
-  .search {
-    flex-grow: 1;
-    max-width: 400px;
-    margin: 0 16px;
-    align-items: flex-start;
-  }
-
-  .right {
+  .brand_section {
     display: flex;
-    justify-content: flex-end;
-    gap: 12px;
     align-items: center;
-    margin-left: auto;
+    gap: $carter-spatial-03;
 
-    .icons_wrapper {
-      display: flex;
-      gap: 12px;
-    }
+    .collapse_icon {
+      color: $white-100;
+      cursor: pointer;
+      transition: transform 0.3s ease-in-out;
 
-    .divider {
-      width: 1px;
-      height: 16px;
-      background-color: $carter-brand-500;
-    }
-
-    .ask_carter_button {
-      background-color: $carter-brand-100;
-      color: $carter-brand-400;
-      padding: 0px 8px;
-      border-radius: 6px;
-      transition: background-color 0.2s ease;
-
-      &:hover {
-        background-color: $hover-brand-100;
+      &[data-toggle='true'] {
+        transform: rotateY(180deg);
       }
     }
-  }
 
-  .iconButton {
-    background: $carter-brand-700;
-    border-radius: 6px;
-    border: none;
-    color: $white-100;
-    cursor: pointer;
-    padding: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    .menu_icon {
+      color: $white-100;
+      cursor: pointer;
+    }
+
+    .vertical_divider {
+      background-color: $carter-brand-800;
+      width: 1px;
+      height: 16px;
+      border-radius: 999px;
+    }
+
+    .logo {
+      width: 105px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+
+      .logo_img {
+        object-fit: contain;
+      }
+    }
   }
 
   @include mobile {
-    .inner {
-      padding: 16px;
-      .panelDivider {
-        margin-left: 0px;
-      }
+    .search_section {
+      display: none;
+    }
+
+    .actions_section {
+      margin-left: auto;
     }
   }
 }

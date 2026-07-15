@@ -10,6 +10,8 @@ import { OffsiteFormLayout } from '@/layouts/offsite-form-layout/offsite-form-la
 import { showAlert } from '@/redux/actions';
 import { budgetMultiplyByHundred } from '@/common/social.helper';
 import { DateUtils } from '@/components/date-picker/helper/date-utils';
+import DateTimeParser from '@/lib/date-time-parser';
+import { DATE_FORMAT } from '@/common/constants';
 import useAccount from '@/contexts/account/account-data.hook';
 import CampaignDetailsProvider from '../../contexts/campaign-details.provider';
 import AdItemDetailsProvider from '../../contexts/ad-item-details.provider';
@@ -36,7 +38,7 @@ const CreateSocialCampaign: NextPageWithLayout = () => {
       ...socialCampaign,
       totalBudget: budgetMultiplyByHundred(socialCampaign.totalBudget),
       startDate: DateUtils.getStartDateInUTC(socialCampaign.startDate, timeZone),
-      endDate: DateUtils.getEndDateInUTC(socialCampaign.endDate, timeZone),
+      endDate: DateTimeParser.utc(socialCampaign.endDate).format(`${DATE_FORMAT.DEFAULT}.SSS[Z]`),
     };
 
     let nextCampaignId;

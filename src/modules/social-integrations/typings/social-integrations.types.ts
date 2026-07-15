@@ -25,3 +25,13 @@ export interface ChannelService {
   logoUrl: string;
   information: string;
 }
+
+export type ChannelFilter =
+  | 'all'
+  | 'dsp'
+  | 'social'
+  | 'active'
+  | 'available'
+  | 'coming-soon'
+  | 'onsite'
+  | 'direct-inventory';

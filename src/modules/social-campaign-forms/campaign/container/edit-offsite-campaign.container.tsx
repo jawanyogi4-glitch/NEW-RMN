@@ -1,95 +1,85 @@
 import { useMemo } from 'react';
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
-import { Button, Typography, carterColors } from 'shyftlabs-dsl';
-import { Formik, useFormikContext } from 'formik';
+import { Button } from 'shyftlabs-dsl';
+import { Form, Formik } from 'formik';
+import { MediaPlanEntityType } from 'types';
 import { NextPageWithLayout } from '@/types/common';
 import DataLayout from '@/layouts/data-layout/data-layout.component';
 import { showAlert } from '@/redux/actions';
 import logger from '@/common/logger';
-import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
 import ROUTES from '@/common/routes';
-import { ChevronLeftIcon } from '@/lib/icons';
-import LabelToolTip from '@/components/tooltip/label-tooltip/label-tooltip.component';
 import { AlertVariant } from '@/contexts/alert/alert.provider';
-import { DspTranslation } from '../../types/dsp-translation.types';
-import OffsiteCampaignEditForm from '../components/offsite-campaign-edit-form.component';
-import { dspTranslationsToFormValues, formValuesToDspTranslations } from '../../helpers/dsp-translation-field.helper';
+import PageHeader from '@/components/page-header/page-header.component';
+import useAccount from '@/contexts/account/account-data.hook';
+import OffsiteEntityService from '@/services/offsite-entity/offsite-entity.service';
+import {
+  editableFormValuesToTranslations,
+  applyCanEditAllToTranslations,
+  editableTranslationsToFormValues,
+  getChangedEditableFormFieldKeys,
+  hasEditableTranslations,
+} from '../../helpers/dsp-translation-field.helper';
+import { createOffsiteCampaignValidationSchema } from '../../helpers/offsite-campaign-form.helper';
 import styles from '../styles/offsite-campaign-edit-form.module.scss';
-
-interface FormHeaderProps {
-  campaignData: any;
-  handleCancel: () => void;
-}
-
-const OffsiteCampaignFormHeader: React.FC<FormHeaderProps> = ({ campaignData, handleCancel }) => {
-  const { submitForm, isValid, dirty } = useFormikContext();
-
-  return (
-    <div className={styles.header_container}>
-      <div className={styles.title_container}>
-        <Button
-          className={styles.back_actions}
-          variant="tertiary"
-          onClick={handleCancel}
-          icon={<ChevronLeftIcon color={carterColors['brand-600']} />}
-          iconPosition="left"
-          size="small"
-        />
-        <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-          <LabelToolTip
-            buttonProps={{
-              style: { color: carterColors['links-blue'] },
-            }}
-            label={`Edit  ${campaignData?.dspChannelName || ''} Campaign`}
-          />
-        </Typography>
-        <div className={styles.actions_container}>
-          <Button size="small" variant="text-only" label="Back" onClick={handleCancel} />
-          <Button size="small" variant="tertiary" type="button" label="Submit Changes" onClick={() => submitForm()} disabled={!dirty || !isValid} />
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const toSingleQueryParam = (value: string | string[] | undefined): string | undefined =>
-  Array.isArray(value) ? value[0] : value;
+import OffsiteCampaignForm from '../components/offsite-campaign-form/offsite-campaign-form.component';
 
 const EditOffsiteCampaignContent: NextPageWithLayout = () => {
   const router = useRouter();
   const { query } = router;
-  const campaignId = query.campaignId as string;
-  const unifiedCampaignId = toSingleQueryParam(query.id);
-  const campaignService = useMemo(() => new UnifiedCampaignService(), []);
+  const { timeZone } = useAccount();
+  const documentId = query.documentId as string;
+  const unifiedCampaignId = query.unifiedCampaignId as string;
+  const offsiteEntityService = useMemo(() => new OffsiteEntityService(), []);
 
-  const { data: campaignData } = useSWR(campaignId ? ['offsite-campaign', campaignId] : null, () =>
-    campaignService.getOffsiteCampaignById({ id: parseInt(campaignId, 10) }),
+  const { data } = useSWR(
+    documentId ? { key: 'media-plan-entity-for-edit', documentId, unifiedCampaignId } : null,
+    () =>
+      offsiteEntityService.getMediaPlanEntityForEdit({
+        documentId,
+        entityType: MediaPlanEntityType.Campaign,
+      }),
   );
 
-  const dspTranslations: DspTranslation[] = campaignData?.dspTranslations || [];
-  const initialValues = useMemo(() => dspTranslationsToFormValues(dspTranslations), [dspTranslations]);
+  const canEditAll = Boolean(data?.canEditAll);
+  const editableFields = useMemo(
+    () => applyCanEditAllToTranslations(data?.translations || [], canEditAll),
+    [data?.translations, canEditAll],
+  );
 
-  const handleFormSubmit = async (values: Record<string, any>) => {
+  const initialValues = useMemo(
+    () => editableTranslationsToFormValues(editableFields, timeZone),
+    [editableFields, timeZone],
+  );
+
+  const validationSchema = useMemo(() => createOffsiteCampaignValidationSchema(editableFields), [editableFields]);
+  const canSubmitChanges = useMemo(() => hasEditableTranslations(editableFields), [editableFields]);
+
+  const handleFormSubmit = async (values: Record<string, unknown>) => {
     try {
-      const updatedTranslations = formValuesToDspTranslations(values, dspTranslations);
+      const changedFieldKeys = getChangedEditableFormFieldKeys(values, initialValues, editableFields, timeZone);
 
-      const editedCampaignResponse = await campaignService.updateOffsiteCampaignById({
-        id: parseInt(campaignId, 10),
+      if (changedFieldKeys.length === 0) {
+        return;
+      }
+
+      const updatedTranslations = editableFormValuesToTranslations(values, editableFields, timeZone, changedFieldKeys);
+
+      const editedCampaignResponse = await offsiteEntityService.updateMediaPlanCampaign({
+        documentId: data?.documentId || documentId,
         updateInput: updatedTranslations,
       });
 
-      const hasSuccessfulEdit = editedCampaignResponse?.data?.updateOffsiteCampaignById?.success;
+      const hasSuccessfulEdit = editedCampaignResponse?.success;
 
       if (hasSuccessfulEdit) {
-        showAlert({ title: 'Campaign Updated Successfully!', variant: 'success' });
+        showAlert({ title: 'OffsiteCampaign Updated Successfully!', variant: 'success' });
         router.push({
           pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${unifiedCampaignId}`,
           query: { tab: 'channel status' },
         });
       } else {
-        const errorMessage =
-          editedCampaignResponse?.data?.updateOffsiteCampaignById?.message || 'Failed to update campaign';
+        const errorMessage = editedCampaignResponse?.message || 'Failed to update campaign';
         showAlert({ title: errorMessage, variant: AlertVariant.INFO });
       }
     } catch (error) {
@@ -106,11 +96,29 @@ const EditOffsiteCampaignContent: NextPageWithLayout = () => {
   };
 
   return (
-    <Formik initialValues={initialValues} onSubmit={handleFormSubmit} enableReinitialize>
-      <div className={styles.container}>
-        <OffsiteCampaignFormHeader campaignData={campaignData} handleCancel={handleCancel} />
-        <OffsiteCampaignEditForm dspTranslations={dspTranslations} />
-      </div>
+    <Formik
+      initialValues={initialValues}
+      validationSchema={validationSchema}
+      onSubmit={handleFormSubmit}
+      enableReinitialize
+      validateOnChange
+    >
+      {({ dirty }) => (
+        <Form className={styles.container}>
+          <PageHeader
+            title={`Edit Offsite Campaign`}
+            showBackButton
+            variant="v2"
+            ActionComponent={() => (
+              <div className={styles.actions_container}>
+                <Button size="small" variant="text-only" label="Close" onClick={handleCancel} />
+                <Button size="small" variant="tertiary" type="submit" label="Submit Changes" disabled={!dirty || !canSubmitChanges} />
+              </div>
+            )}
+          />
+          <OffsiteCampaignForm editableFields={editableFields} />
+        </Form>
+      )}
     </Formik>
   );
 };

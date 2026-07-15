@@ -2,8 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 32px;
-  background: linear-gradient(49deg, rgba(255, 194, 133, 0.08) 0%, rgba(98, 122, 228, 0.08) 76.41%), #fbfbfb;
+  padding: 24px 24px 24px 0;
   .metrics {
     display: grid;
     grid-template-columns: calc(60% - 0px) calc(40% - 16px);

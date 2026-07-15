@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { carterColors, CarterSelect, CarterSwitch, Typography, Tooltip } from 'shyftlabs-dsl';
 import { SeatResponse } from 'types';
 import Image from 'next/image';
-import { AD_TYPE_ASSET_MAP } from '@/common/constants';
+import { AD_TYPE_ASSET_MAP, sortOffsiteAdTypesByCanonicalOrder } from '@/common/constants';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import styles from './channel-selector.module.scss';
 
@@ -55,7 +55,9 @@ const ChannelSelector: React.FC<ChannelSelectorProps> = ({
       channelName: channel.channelName || channel.channelCode || '',
       logoUrl: channel.logoUrl || '',
       seats: channel.seats || [],
-      adTypes: (channel.adTypes || []).filter((type): type is string => type != null),
+      adTypes: sortOffsiteAdTypesByCanonicalOrder(
+        (channel.adTypes || []).filter((type): type is string => type != null),
+      ),
     }));
   }, [options]);
 

@@ -16,12 +16,13 @@ import {
   useCreativeHelper,
 } from '@/modules/social-campaigns/helpers/social-campaign-navigation.helper';
 import useSocialCampaignPermission from '@/contexts/social-campaign-permission/social-campaign-permission.hook';
+import { resolveNativeCardPreviewSlides } from '@/modules/social-campaign-details/helpers/native-creative-preview.helper';
 import styles from './unified-creative-preview-tile.module.scss';
 
 interface UnifiedCreativePreviewTileProps {
   creative: UnifiedCreative;
-  refreshList: () => void;
-  onViewDetailsClick: (creative: UnifiedCreative) => void;
+  refreshList?: () => void;
+  onViewDetailsClick?: (creative: UnifiedCreative) => void;
 }
 
 const getAssetType = (creative: UnifiedCreative) => {
@@ -43,7 +44,10 @@ const UnifiedCreativePreviewTile: React.FC<UnifiedCreativePreviewTileProps> = ({
   refreshList,
   onViewDetailsClick,
 }) => {
-  const hasMultipleAssets = Number(creative.placementAssets?.length) > 1;
+  const isNative = creative.type === 'NATIVE';
+  const nativeSlides = useMemo(() => (isNative ? resolveNativeCardPreviewSlides(creative) : []), [creative, isNative]);
+
+  const hasMultipleAssets = isNative ? nativeSlides.length > 1 : Number(creative.placementAssets?.length) > 1;
   const [visibleAssetIndex, setVisibleAssetIndex] = useState<number>(0);
 
   const { handleCreativeEdit, onStatusClick, onSuspendClick } = useCreativeHelper();
@@ -59,15 +63,18 @@ const UnifiedCreativePreviewTile: React.FC<UnifiedCreativePreviewTileProps> = ({
     hasEditPermission: hasFullAccess,
   });
 
-  const { visibleAsset, hasPreviousAsset, hasNextAsset } = useMemo(() => {
+  const slideCount = isNative ? nativeSlides.length : Number(creative.placementAssets?.length);
+
+  const { visibleAsset, visibleNativeSlide, hasPreviousAsset, hasNextAsset } = useMemo(() => {
     const hasPreviousAsset = visibleAssetIndex > 0;
-    const hasNextAsset = visibleAssetIndex < Number(creative.placementAssets?.length) - 1;
+    const hasNextAsset = visibleAssetIndex < slideCount - 1;
     return {
       visibleAsset: creative.placementAssets?.[visibleAssetIndex] as UnifiedPlacementAsset,
+      visibleNativeSlide: nativeSlides[visibleAssetIndex],
       hasPreviousAsset,
       hasNextAsset,
     };
-  }, [creative.placementAssets, visibleAssetIndex]);
+  }, [creative.placementAssets, nativeSlides, slideCount, visibleAssetIndex]);
 
   const handlePreviousAsset = () => {
     setVisibleAssetIndex(visibleAssetIndex - 1);
@@ -77,10 +84,39 @@ const UnifiedCreativePreviewTile: React.FC<UnifiedCreativePreviewTileProps> = ({
     setVisibleAssetIndex(visibleAssetIndex + 1);
   };
 
-  if (creative.type === 'NATIVE') {
+  if (isNative) {
+    if (!nativeSlides.length) {
+      return (
+        <div className={styles.container}>
+          <Typography>No Preview Available</Typography>
+        </div>
+      );
+    }
+
     return (
       <div className={styles.container}>
-        <Typography>No Preview Available</Typography>
+        {visibleNativeSlide?.mediaType === 'video' ? (
+          <VideoCard url={visibleNativeSlide.mediaUrl} />
+        ) : (
+          <ImageCard url={visibleNativeSlide?.mediaUrl ?? ''} placementLabel={visibleNativeSlide?.label ?? ''} />
+        )}
+        {visibleNativeSlide?.dimensionsLabel && (
+          <Chip className={styles.ratio_chip} label={visibleNativeSlide.dimensionsLabel} />
+        )}
+        <MoreMenu className={styles.more_menu} options={options} Icon={MoreHorizontalIcon} />
+        {hasMultipleAssets && (
+          <div className={styles.pagination_container}>
+            <button disabled={!hasPreviousAsset} onClick={handlePreviousAsset}>
+              <ArrowLeft />
+            </button>
+            <Typography variant="caption-medium" color={carterColors['text-600']}>
+              {visibleAssetIndex + 1} / {nativeSlides.length}
+            </Typography>
+            <button disabled={!hasNextAsset} onClick={handleNextAsset}>
+              <ArrowRight />
+            </button>
+          </div>
+        )}
       </div>
     );
   }

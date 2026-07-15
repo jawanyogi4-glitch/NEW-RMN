@@ -22,6 +22,17 @@ query YieldGroups($sort: String, $pageSize: Int, $page: Int, $filters: YieldGrou
       linkedAdSlots
       bidType
       linkedSSPs
+      fillRate
+      bidsWon
+      renderRate
+      eCPM
+      eCPC
+      numImpressions
+      numClicks
+      numAdsRequested
+      numAdsReturned
+      ctr
+      totalAdSpend
       createdAt
       updatedAt
     }
@@ -79,6 +90,17 @@ query YieldGroupById($id: Long!) {
     updatedAt
     deletedAt
     floorPriceCurrency
+    fillRate
+    bidsWon
+    renderRate
+    eCPM
+    eCPC
+    numImpressions
+    numClicks
+    numAdsRequested
+    numAdsReturned
+    ctr
+    totalAdSpend
   }
 }
 
@@ -122,6 +144,15 @@ query YieldGroupPerformanceById($id: ID!, $filters: YieldGroupDashboardFilters) 
     eCPM {
       ...PeriodMetrics
     }
+    bidsWon {
+      ...PeriodMetrics
+    }
+    renderRate {
+      ...PeriodMetrics
+    }
+    eCPC {
+      ...PeriodMetrics
+    }
   }
 }
 
@@ -133,11 +164,15 @@ query YieldGroupAdTagsById($id: ID!, $page: Int, $pageSize: Int, $filters: Yield
       adTag
       totalRequests
       totalResponses
+      fillRate
+      bidsWon
       totalImpressions
+      renderRate
       totalClicks
       ctr
       totalAdSpend
       eCPM
+      eCPC
       isLinked
     }
   }

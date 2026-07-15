@@ -1,5 +1,3 @@
-import ROUTES from '@/common/routes';
-
 export const CREATIVE_AUTO_APPROVAL_KEYS = [
   { label: 'Auto Update Keywords', key: 'autoUpdateKeywords' },
   { label: 'Auto Update Page Category', key: 'autoUpdatePageCategories' },
@@ -141,12 +139,6 @@ export const CREATIVE_AUTO_APPROVAL_KEYS = [
   },
 ];
 
-export const AccountTabs = {
-  GLOBAL: 'Global Settings',
-  BRANDING: 'Branding',
-  PAGE: 'Page Category',
-};
-
 export const AD_ITEM_AUTO_APPROVAL_KEYS = {
   CONFIGURATION: [
     { label: 'Ad Size', key: 'adSize' },
@@ -241,25 +233,3 @@ export const AdItemBudgetKeys = (isDailyUpperLimitEnabled: boolean) =>
     : AD_ITEM_AUTO_APPROVAL_KEYS.BUDGET.filter(
         item => !['dailyUpperLimitFlag', 'dailyUpperLimitAmount'].includes(item.key),
       );
-
-export const AccountTabTitle = (tab: string) => {
-  switch (tab) {
-    case 'page category':
-      return {
-        title: 'Page Category',
-        route: ROUTES.ACCOUNT.PAGE,
-      };
-      break;
-    case 'branding':
-      return {
-        title: 'Branding',
-        route: ROUTES.ACCOUNT.BRANDING,
-      };
-      break;
-    default:
-      return {
-        title: 'Global Settings',
-        route: ROUTES.ACCOUNT.GLOBAL_SETTING,
-      };
-  }
-};

@@ -14,6 +14,8 @@ import { isUnifiedPlacementRowChecked } from '@/modules/social-campaign-forms/cr
 import useChatAgent from '@/contexts/chat-agent/chat-agent.hook';
 import { AgentContextType } from '@/contexts/chat-agent/chat-agent.helper';
 import { isUnifiedVideoLikeAdType } from '@/modules/social-campaign-forms/helpers/constants';
+import { enrichNativeCardsConfigForDv360Submit } from '@/modules/social-campaign-forms/creative/utils/dv360-native-creative.util';
+import { getDspChannelCodesFromAdItem } from '@/modules/social-campaign-forms/creative/utils/native-offsite-template.util';
 import { UnifiedCreativeFormInput } from '../../helpers/creative-form-type';
 import { nativePayloadPlacementRowQualifies } from '../../helpers/native-payload-placement-qualifies.util';
 import {
@@ -36,6 +38,8 @@ type TCreativeFormContext = {
 };
 
 const CreativeFormContext = React.createContext<TCreativeFormContext>({});
+
+export { CreativeFormContext };
 
 export const useCreativeFormContext = () => useContext(CreativeFormContext);
 
@@ -185,7 +189,24 @@ export const CreativeFormProvider: React.FC<ICreativeFormProvider> = props => {
         }
       }
 
-      const payload = getUnifiedCreativePayload(values, adItemId);
+      let submitValues = values;
+      if (values.adType === 'NATIVE' && values.nativeAuthoringMode === 'templates' && values.nativeCardsConfig) {
+        const checkedPlacementIds = (values.placementAssets ?? [])
+          .filter(row => row?.isPlacementChecked !== false)
+          .map(row => String(row?.placementId ?? '').trim())
+          .filter(Boolean);
+        const enrichedConfig = await enrichNativeCardsConfigForDv360Submit({
+          state: values.nativeCardsConfig,
+          adItemChannelCodes: getDspChannelCodesFromAdItem(adItem ?? undefined),
+          placementIds: checkedPlacementIds,
+        });
+        if (enrichedConfig && enrichedConfig !== values.nativeCardsConfig) {
+          submitValues = { ...values, nativeCardsConfig: enrichedConfig };
+          formikHelpers.setFieldValue('nativeCardsConfig', enrichedConfig, false);
+        }
+      }
+
+      const payload = getUnifiedCreativePayload(submitValues, adItemId);
       onSubmit(payload, formikHelpers as FormikHelpers<UnifiedCreativeInput>);
     } catch (error) {
       console.error('Error submitting creative form:', error);

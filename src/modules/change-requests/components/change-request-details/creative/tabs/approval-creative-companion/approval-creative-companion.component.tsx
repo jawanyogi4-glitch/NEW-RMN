@@ -14,19 +14,35 @@ interface IApprovalCreativeDetails {
 }
 
 type VariableType = Record<'key' | 'name' | 'value' | 'placeholder', string>;
-const keysToIgnore = ['htmlContent', 'variable', 'templateContent'];
+type CompanionFieldItem = {
+  label: string;
+  value: React.ReactNode;
+  updatedValue?: Maybe<string>;
+  isRemoved?: boolean;
+};
+
+const keysToIgnore = ['htmlContent', 'variable', 'templateContent', 'companionAdType'];
+
+const formatCompanionFieldValue = (fieldValue: unknown): string => {
+  if (fieldValue == null || fieldValue === '') {
+    return '';
+  }
+  return typeof fieldValue === 'string' ? fieldValue : String(fieldValue);
+};
 
 const getCombinedVariables = ({
   original = [],
-  updated = [],
+  updated,
   isDynamicApproval = false,
 }: {
-  original: Array<VariableType>;
-  updated: Array<VariableType>;
+  original?: Array<VariableType>;
+  updated?: Array<VariableType> | null;
   isDynamicApproval?: boolean;
 }) => {
-  const baseArray: Array<{ label: string; value: string; updatedValue?: string }> = [];
-  updated.forEach(updatedVariable => {
+  const resolvedUpdated = updated ?? [];
+  const baseArray: Array<CompanionFieldItem> = [];
+
+  resolvedUpdated.forEach(updatedVariable => {
     const originalVariable = original?.find(item => item.key === updatedVariable.key);
     baseArray.push({
       label: updatedVariable.name || updatedVariable.placeholder,
@@ -34,15 +50,15 @@ const getCombinedVariables = ({
       updatedValue: updatedVariable.value,
     });
   });
+
   original
-    .filter(item => updated.every(updatedItem => updatedItem.key !== item.key))
+    ?.filter(item => resolvedUpdated.every(updatedItem => updatedItem.key !== item.key))
     .forEach(item => {
       if (!isDynamicApproval || item.value) {
         baseArray.push({
           label: item.name || item.placeholder,
           value: item.value ?? '',
-          // TODO: Find a better approach to just show strikethrough text instead of passing string with white space
-          updatedValue: ' ',
+          isRemoved: true,
         });
       }
     });
@@ -98,23 +114,32 @@ const ApprovalCreativeCompanion: React.FC<IApprovalCreativeDetails> = props => {
   }, [creative, variables, updatedFields]);
 
   const companionFields = useMemo(() => {
-    let fields: Array<{ label: string; value: React.ReactNode; updatedValue?: Maybe<string> }> = [];
+    let fields: Array<CompanionFieldItem> = [];
     const shouldConsiderUpdate = isDynamicApproval && updatedFields !== undefined;
+
+    const isCompanionAdTypeRemoved = shouldConsiderUpdate && updatedFields?.hasOwnProperty('companionAdType') && updatedFields.companionAdType === null;
 
     fields.push({
       label: 'Companion Ad Type',
       value: convertToTitleCase(creative.companionAdType ?? ''),
-      updatedValue: convertToTitleCase(updatedFields?.companionAdType ?? ' '),
+      ...(shouldConsiderUpdate &&
+        updatedFields?.companionAdType && {
+          updatedValue: convertToTitleCase(updatedFields.companionAdType),
+        }),
+      ...(isCompanionAdTypeRemoved && { isRemoved: true }),
     });
     if (shouldConsiderUpdate) {
-      Object.entries(updatedFields?.companionMetadata).forEach(([key, value]) => {
+      Object.entries(updatedFields?.companionMetadata ?? {}).forEach(([key, value]) => {
         if (keysToIgnore.includes(key)) {
           return;
         }
+        const oldValue = formatCompanionFieldValue(companionMetaData?.[key]);
+        const isRemoved = value == null;
+
         fields.push({
           label: startCase(key),
-          value: companionMetaData?.[key] ?? '',
-          updatedValue: value as string,
+          value: oldValue,
+          ...(isRemoved ? { isRemoved: true } : { updatedValue: formatCompanionFieldValue(value) }),
         });
       });
     } else {
@@ -142,10 +167,10 @@ const ApprovalCreativeCompanion: React.FC<IApprovalCreativeDetails> = props => {
       }
     }
     if (!updatedFields) {
-      fields = fields.map(({ updatedValue: _updatedValue, ...rest }) => rest);
+      fields = fields.map(({ updatedValue: _updatedValue, isRemoved: _isRemoved, ...rest }) => rest);
     }
     return fields;
-  }, [creative, updatedFields, isDynamicApproval]);
+  }, [creative, updatedFields, isDynamicApproval, companionMetaData]);
 
   return (
     <div className={styles.container}>
@@ -166,7 +191,13 @@ const ApprovalCreativeCompanion: React.FC<IApprovalCreativeDetails> = props => {
       </div>
       <div className={styles.info_wrapper}>
         {companionFields.map(field => (
-          <FieldItem key={field.label} label={field.label} value={field.value} updatedValue={field.updatedValue} />
+          <FieldItem
+            key={field.label}
+            label={field.label}
+            value={field.value}
+            updatedValue={field.updatedValue}
+            isRemoved={field.isRemoved}
+          />
         ))}
       </div>
     </div>

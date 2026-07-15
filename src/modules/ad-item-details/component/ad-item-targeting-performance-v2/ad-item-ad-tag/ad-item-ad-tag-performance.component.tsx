@@ -60,7 +60,6 @@ const AdItemAdTagPerformance: React.FC = () => {
             onChange={filters.groupBy.onChange}
           />
           <PriorityFilters
-            key={filters.creatives?.selected?.join(',') || ''}
             mode="multiple"
             placeholder="Creative"
             initialValue={filters.creatives.selected ?? []}

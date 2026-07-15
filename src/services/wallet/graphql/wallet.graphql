@@ -21,8 +21,13 @@ query Wallets($pageSize: Int!, $page: Int!, $filters: WalletFilters, $sort: Stri
       ownerName
       archivedAt
       updatedAt
+      kind
+      createdAt
       startDate
       endDate
+      channelConfig
+      dspLogoUrls
+      billedToDate
     }
     totalCount
   }
@@ -100,6 +105,13 @@ query WalletById($id: ID!) {
     isEditAllowed
     startDate
     endDate
+    linkedAdItemsMaxEndDate
+    linkedAdItemsMinStartDate
+    firstContractRequestDate
+    kind
+    channelConfig
+    mediaFees
+    billedToDate
   }
 }
 
@@ -263,6 +275,8 @@ query WalletRequests($page: Int, $pageSize: Int, $filters: WalletRequestFilters)
       walletType
       advertiserNames
       parentCompanyName
+      processedAmount
+      totalAmount
     }
   }
 }

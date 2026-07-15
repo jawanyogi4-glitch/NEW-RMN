@@ -74,7 +74,9 @@ export const getCampaignAdItemsColumns = (
         return (
           <div style={{ width: '100%' }}>
             <div style={{ display: 'flex', gap: 4, marginBottom: 8, alignItems: 'center' }}>
-              <NumericHelper value={remaining} config={{ trimTo: 2 }} showTooltip />
+              <span>
+                <NumericHelper value={remaining} config={{ trimTo: 2 }} showTooltip />
+              </span>
               <Typography variant="body-regular" color={carterColors['text-800']}>
                 /
               </Typography>
@@ -125,7 +127,14 @@ export const getCampaignAdItemsColumns = (
     columnHelper.accessor('ecpm', {
       header: 'eCPM',
       size: 120,
-      cell: info => <NumericHelper value={budgetDivideByHundred(info.getValue())} config={{ trimTo: 2 }} mode='currency' showTooltip />,
+      cell: info => (
+        <NumericHelper
+          value={budgetDivideByHundred(info.getValue())}
+          config={{ trimTo: 2 }}
+          mode="currency"
+          showTooltip
+        />
+      ),
     }),
 
     columnHelper.accessor('roas', {

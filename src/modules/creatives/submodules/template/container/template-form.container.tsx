@@ -49,12 +49,12 @@ import useAccountFeatures from '@/contexts/account-features/account-features.hoo
 import { CampaignDestinationSection } from '@/modules/audiences/components/cohort/sections';
 import FormHeaderSnippet from '@/modules/campaign-forms/ad-item/component/sections/common/form-header-snippet.component';
 import {
+  buildNativeTemplateAuthoringTabKeys,
   hydrateOffsiteNativeAuthoringFromTemplate,
   broadcastFeaturedVariablesToOtherGeneralTabs,
 } from '@/modules/social-campaign-forms/creative/utils/native-cards-template.util';
 import NativeTemplateVariableConfiguration, {
   CardTab,
-  newCardKey,
   TabKey,
   withSequentialCardLabels,
 } from '@/modules/creatives/submodules/template/component/native-template-variable-configuration.component';
@@ -64,14 +64,23 @@ import OffsiteTemplateConfiguration from '../component/offsite-template-configur
 import { buildOffsiteEditSnapshot, offsiteEditSnapshotsEqual } from '../helper/offsite-edit-snapshot.helper';
 import {
   buildOffsiteTemplateConfigByChannel,
+  getAdTypeMediaKind,
   normalizePlacementAdByChannel,
+  resolveTemplateAdMediaKind,
   type PerChannelSelection,
+  type TemplateAdMediaKind,
 } from '../helper/offsite-template-placement.helper';
 import { appendStyleToHead, getStyleAndHTML } from '../helper/html-content.helper';
 import {
-  buildOffsiteTemplateVariableConstraintsForApi,
+  isNativeTemplateGeneralCardLimitExceeded,
+  MAX_NATIVE_TEMPLATE_GENERAL_CARDS,
+} from '../constants/template-form.constants';
+import {
+  applyMainAssetSelectionForMediaKind,
+  buildOffsiteTemplateCardVariablePayload,
+  generalTabsHaveMainAssetSelected,
   isLeadIabCategory,
-  normalizeVariableType,
+  validateMainAssetSelectionForMediaKind,
   variableBelongsOnNativeTab,
 } from '../helper/native-template-validation.helper';
 import HTMLEditor from '../component/html-editor.component';
@@ -109,11 +118,7 @@ type TemplateFormType = {
 type TemplateDrawerMode = 'onsite' | 'offsite-native';
 type NativeTabKey = TabKey;
 
-const DEFAULT_NATIVE_CARDS: CardTab[] = withSequentialCardLabels([
-  { key: 'featured', label: 'Featured' },
-  { key: newCardKey(), label: '' },
-  { key: newCardKey(), label: '' },
-]);
+const DEFAULT_NATIVE_CARDS: CardTab[] = withSequentialCardLabels([{ key: 'featured', label: 'Featured' }]);
 
 const TemplateForm: NextPageWithLayout = () => {
   const router = useRouter();
@@ -128,6 +133,7 @@ const TemplateForm: NextPageWithLayout = () => {
 
   const [isDrawerVisible, setIsDrawerVisible] = useState<boolean>(false);
   const [drawerMode, setDrawerMode] = useState<TemplateDrawerMode>('onsite');
+  const [drawerKey, setDrawerKey] = useState(0);
   const [createLeadForm, setCreateLeadForm] = useState(false);
   const [variableList, setVariableList] = useState<Array<TVariable>>([]);
   const [nativeActiveTabKey, setNativeActiveTabKey] = useState<NativeTabKey>('featured');
@@ -136,7 +142,7 @@ const TemplateForm: NextPageWithLayout = () => {
   const [nativeConstraintValues, setNativeConstraintValues] = useState<Record<string, Record<string, number | string>>>(
     {},
   );
-  const [nativeRequiredOverrides, setNativeRequiredOverrides] = useState<Record<string, boolean>>({});
+  const [nativeRequiredOverrides, setNativeRequiredOverrides] = useState<Record<string, Record<string, boolean>>>({});
   const [nativeCards, setNativeCards] = useState<CardTab[]>(DEFAULT_NATIVE_CARDS);
   const [placementAdByChannel, setPlacementAdByChannel] = useState<Record<string, PerChannelSelection>>({});
   const [offsiteEditBaseline, setOffsiteEditBaseline] = useState<ReturnType<typeof buildOffsiteEditSnapshot> | null>(
@@ -183,6 +189,7 @@ const TemplateForm: NextPageWithLayout = () => {
   useEffect(() => {
     setOffsiteEditBaseline(null);
     setOffsiteEditHydrationToken(0);
+    prevTemplateAdMediaKindRef.current = null;
   }, [templateId, destinationParam]);
 
   /** Needed for create + edit so `channelConfiguration` can store human-readable placement names for linked-placement chips. */
@@ -210,6 +217,7 @@ const TemplateForm: NextPageWithLayout = () => {
   );
 
   const prevNativeActiveTabRef = useRef<NativeTabKey | null>(null);
+  const prevTemplateAdMediaKindRef = useRef<TemplateAdMediaKind | null>(null);
   useEffect(() => {
     if (campaignDestination !== PlatformScope.OffSite || !createLeadForm) return;
     const prev = prevNativeActiveTabRef.current;
@@ -306,7 +314,7 @@ const TemplateForm: NextPageWithLayout = () => {
             setNativeConstraintValues(hydrated.constraintValues);
             setCreateLeadForm(hydrated.createLeadForm);
             setPlacementAdByChannel(hydrated.placementAdByChannel);
-            const firstTab = (hydrated.cards[0]?.key ?? 'featured') as NativeTabKey;
+            const firstTab = (hydrated.createLeadForm ? 'lead' : hydrated.cards[0]?.key ?? 'featured') as NativeTabKey;
             setNativeActiveTabKey(firstTab);
           }
 
@@ -364,6 +372,10 @@ const TemplateForm: NextPageWithLayout = () => {
     leadFieldCategory?: LeadFieldCategory;
     fieldType: OffsiteTemplateCardVariableType;
     isRequired: boolean;
+    isMultiSelect?: boolean;
+    isEditable?: boolean;
+    mcqOptions?: string[];
+    question?: string;
   }) => {
     const variables: CreateOffsiteVariableMutationVariables = {
       input: {
@@ -373,19 +385,26 @@ const TemplateForm: NextPageWithLayout = () => {
         leadFieldCategory: input.leadFieldCategory,
         assetType: input.fieldType,
         isRequired: input.isRequired,
+        ...(input.fieldType === OffsiteTemplateCardVariableType.Mcq
+          ? {
+              isMultiSelect: input.isMultiSelect ?? false,
+              isEditable: input.isEditable ?? true,
+              mcqOptions: input.mcqOptions,
+              question: input.question,
+            }
+          : {}),
       },
     };
 
     const created = await offsiteNativeCreativeService.createOffsiteVariable(variables, { silent: true });
-    if (!created) {
-      showAlert({ title: 'Failed to create variable', variant: 'danger' });
-      return;
-    }
+    if (!created) return;
 
     const row: TOffsiteVariableRow = {
       ...created,
       variable: created.placeholder,
-      isMultiSelect: created.assetType === OffsiteTemplateCardVariableType.Mcq,
+      isMultiSelect: created.isMultiSelect ?? false,
+      mcqOptions: created.mcqOptions ?? undefined,
+      question: created.question ?? undefined,
     };
 
     setNativeCustomVariables(prev => (prev.some(v => v.id === row.id) ? prev : prev.concat(row)));
@@ -438,32 +457,63 @@ const TemplateForm: NextPageWithLayout = () => {
           return;
         }
 
-        const buildCardVariable = (v: TOffsiteVariableRow) => {
-          const constraints = buildOffsiteTemplateVariableConstraintsForApi(nativeConstraintValues[v.id]);
-          return {
-            name: v.name,
-            type: normalizeVariableType(v.assetType) ?? v.assetType ?? null,
-            placeholder: v.placeholder,
-            isRequired: nativeRequiredOverrides[v.id] ?? false,
-            constraints,
-          };
-        };
+        if (isNativeTemplateGeneralCardLimitExceeded(nativeCards)) {
+          showAlert({
+            title: `Maximum ${MAX_NATIVE_TEMPLATE_GENERAL_CARDS} cards allowed (including Featured). Lead Form is not counted.`,
+            variant: 'danger',
+          });
+          return;
+        }
 
-        const orderedTabKeys: NativeTabKey[] = [
-          ...(createLeadForm ? (['lead'] as NativeTabKey[]) : []),
-          ...nativeCards.map(c => c.key),
-        ];
+        const templateMediaKind = resolveTemplateAdMediaKind(placementAdByChannel);
+        if (!templateMediaKind) {
+          showAlert({
+            title: 'All channels must use the same ad type (Display or Video)',
+            variant: 'danger',
+          });
+          return;
+        }
+
+        for (const ch of channels) {
+          const sel = placementAdByChannel[ch.code];
+          if (getAdTypeMediaKind(sel?.adType ?? '') !== templateMediaKind) {
+            showAlert({
+              title: 'All channels must use the same ad type (Display or Video)',
+              variant: 'danger',
+            });
+            return;
+          }
+        }
+
+        const orderedTabKeys = buildNativeTemplateAuthoringTabKeys(createLeadForm, nativeCards) as NativeTabKey[];
+        const generalTabKeys = orderedTabKeys.filter(k => k !== 'lead');
+        const mainAssetValidationError = validateMainAssetSelectionForMediaKind({
+          selectedByTab: nativeSelectedByTab,
+          generalTabKeys,
+          catalog: nativeIabCatalog,
+          kind: templateMediaKind,
+        });
+        if (mainAssetValidationError) {
+          showAlert({ title: mainAssetValidationError, variant: 'danger' });
+          return;
+        }
 
         const cards = orderedTabKeys
           .map(tabKey => {
             const ids = Array.from(new Set(nativeSelectedByTab[tabKey] ?? []));
+            const tabRequiredOverrides = nativeRequiredOverrides[tabKey] ?? {};
             const variables = ids
               .map(id => nativeVariableById.get(id))
               .filter((v): v is TOffsiteVariableRow => {
                 if (!v) return false;
                 return variableBelongsOnNativeTab(tabKey, v.category);
               })
-              .map(buildCardVariable);
+              .map(v =>
+                buildOffsiteTemplateCardVariablePayload(v, {
+                  isRequired: tabRequiredOverrides[v.id] ?? false,
+                  constraintValues: nativeConstraintValues[v.id],
+                }),
+              );
             return {
               formType: tabKey === 'lead' ? IabVariableCategory.Lead : IabVariableCategory.General,
               variables,
@@ -525,14 +575,13 @@ const TemplateForm: NextPageWithLayout = () => {
               title: `"${name}" Offsite Template Updated Successfully`,
               variant: 'success',
             });
+            router.replace({
+              pathname: ROUTES.CREATIVE.BASE,
+              query: {
+                tab: 'offsite templates',
+              },
+            });
           }
-
-          router.replace({
-            pathname: ROUTES.CREATIVE.BASE,
-            query: {
-              tab: 'offsite templates',
-            },
-          });
         } else {
           const response = await offsiteNativeCreativeService.createOffsiteTemplate({
             input: baseInput,
@@ -650,7 +699,7 @@ const TemplateForm: NextPageWithLayout = () => {
     campaignDestination === PlatformScope.OffSite ? offsiteForm : onsiteForm;
 
   const nativeTabKeys = useMemo<NativeTabKey[]>(
-    () => [...(createLeadForm ? (['lead'] as NativeTabKey[]) : []), ...nativeCards.map(c => c.key)],
+    () => buildNativeTemplateAuthoringTabKeys(createLeadForm, nativeCards) as NativeTabKey[],
     [createLeadForm, nativeCards],
   );
 
@@ -662,7 +711,8 @@ const TemplateForm: NextPageWithLayout = () => {
     return s;
   }, [nativeTabKeys, nativeSelectedByTab]);
 
-  const isNativeConfigValid = emptyTabKeys.size === 0;
+  const exceedsNativeCardLimit = isNativeTemplateGeneralCardLimitExceeded(nativeCards);
+  const isNativeConfigValid = emptyTabKeys.size === 0 && !exceedsNativeCardLimit;
   const isOffsiteMode = campaignDestination === PlatformScope.OffSite;
   const isOffsiteEdit = Boolean(isOffsiteMode && templateId && destinationParam === 'offsite');
 
@@ -671,9 +721,63 @@ const TemplateForm: NextPageWithLayout = () => {
     [channelAdTypesRows],
   );
 
+  const templateAdMediaKind = useMemo(
+    () => resolveTemplateAdMediaKind(placementAdByChannel),
+    [placementAdByChannel],
+  );
+
+  const generalTabKeys = useMemo(
+    () => nativeTabKeys.filter(k => k !== 'lead'),
+    [nativeTabKeys],
+  );
+
+  useEffect(() => {
+    if (campaignDestination !== PlatformScope.OffSite || !templateAdMediaKind) return;
+    if (!nativeIabCatalog.length || generalTabKeys.length === 0) return;
+
+    const prevKind = prevTemplateAdMediaKindRef.current;
+    const kindChanged = prevKind !== null && prevKind !== templateAdMediaKind;
+
+    setNativeSelectedByTab(prev => {
+      const alreadyHasMainAsset = generalTabsHaveMainAssetSelected({
+        selectedByTab: prev,
+        generalTabKeys,
+        catalog: nativeIabCatalog,
+      });
+
+      // Ad type unchanged: keep manual choice (e.g. Video on a Display template).
+      if (!kindChanged && (prevKind !== null || alreadyHasMainAsset)) {
+        prevTemplateAdMediaKindRef.current = templateAdMediaKind;
+        return prev;
+      }
+
+      prevTemplateAdMediaKindRef.current = templateAdMediaKind;
+
+      const withMainAsset = applyMainAssetSelectionForMediaKind({
+        selectedByTab: prev,
+        generalTabKeys,
+        catalog: nativeIabCatalog,
+        kind: templateAdMediaKind,
+      });
+      const nonFeaturedKeys = nativeCards.map(c => c.key).filter(k => k !== 'featured');
+      const featuredIds = withMainAsset.featured ?? [];
+      const next = broadcastFeaturedVariablesToOtherGeneralTabs(withMainAsset, nonFeaturedKeys, featuredIds);
+
+      const isUnchanged = generalTabKeys.every(k => {
+        const prevIds = prev[k] ?? [];
+        const nextIds = next[k] ?? [];
+        if (prevIds.length !== nextIds.length) return false;
+        const prevSet = new Set(prevIds);
+        return nextIds.every(id => prevSet.has(id));
+      });
+      return isUnchanged ? prev : next;
+    });
+  }, [campaignDestination, templateAdMediaKind, generalTabKeys, nativeIabCatalog, nativeCards]);
+
   useEffect(() => {
     if (!isOffsiteEdit || offsiteEditHydrationToken === 0 || isLoadingChannelAdTypes) return;
     if (offsiteEditBaseline !== null) return;
+    if (!(values.channels ?? []).length) return;
 
     const normalizedPlacement = normalizePlacementAdByChannel(
       placementAdByChannel,
@@ -750,7 +854,14 @@ const TemplateForm: NextPageWithLayout = () => {
     (!isOffsiteMode && !dirty) ||
     (isOffsiteMode && !isOffsiteEdit && !dirty) ||
     (isOffsiteEdit && (offsiteEditBaseline === null || !offsiteEditHasPendingChanges));
-  const submitTooltip = isOffsiteMode && !isNativeConfigValid ? 'Add at least one variable to every tab' : undefined;
+  const submitTooltip = (() => {
+    if (!isOffsiteMode) return undefined;
+    if (exceedsNativeCardLimit) {
+      return `Maximum ${MAX_NATIVE_TEMPLATE_GENERAL_CARDS} cards allowed (including Featured). Lead Form is not counted.`;
+    }
+    if (emptyTabKeys.size > 0) return 'Add at least one variable to every tab';
+    return undefined;
+  })();
 
   return (
     <form className={styles.container} onSubmit={handleSubmit}>
@@ -765,7 +876,7 @@ const TemplateForm: NextPageWithLayout = () => {
               size="small"
               type="submit"
               disabled={submitDisabled}
-              label={templateId ? 'Save Changes' : 'Submit'}
+              label={templateId ? 'Edit Template' : 'Create Template'}
               data-testid={templateId ? 'creative-save-button' : 'creative-submit-button'}
               title={submitTooltip}
             />
@@ -779,14 +890,16 @@ const TemplateForm: NextPageWithLayout = () => {
             onChange={setCampaignDestination}
             section="Template"
             label="Template"
+            title="Template Details"
+            showSubtitle={false}
             onChangeName={handleChange}
-            values={offsiteForm.values as TemplateFormType}
-            errors={offsiteForm.errors as Record<string, string>}
-            touched={offsiteForm.touched as Record<string, boolean>}
+            values={values}
+            errors={errors as Record<string, string>}
+            touched={touched as Record<string, boolean>}
           />
         )}
 
-        {campaignDestination === PlatformScope.OffSite && (!!templateId || !enableDestinationSelection) ? (
+        {(!!templateId || !enableDestinationSelection) ? (
           <div className={styles.template_configurations}>
             <FormHeaderSnippet
               icon={<BookUser size={20} />}
@@ -804,6 +917,7 @@ const TemplateForm: NextPageWithLayout = () => {
                     placeholder="Enter name for this template"
                     onChange={handleChange}
                     data-testid="creative-name-input"
+                    maxLength={255}
                   />
                 </Field>
               </div>
@@ -825,6 +939,7 @@ const TemplateForm: NextPageWithLayout = () => {
                 <div className={styles.configurations}>
                   <OffsiteTemplateConfiguration
                     channels={values.channels ?? []}
+                    createLeadForm={createLeadForm}
                     onChannelsChange={next => setFieldValue('channels', next)}
                     channelsError={
                       submitCount > 0 && errors.channels
@@ -942,6 +1057,7 @@ const TemplateForm: NextPageWithLayout = () => {
                     type="button"
                     onClick={() => {
                       setDrawerMode('offsite-native');
+                      setDrawerKey(k => k + 1);
                       setIsDrawerVisible(true);
                     }}
                   />
@@ -959,6 +1075,8 @@ const TemplateForm: NextPageWithLayout = () => {
                 selectedByTab={nativeSelectedByTab}
                 cards={nativeCards}
                 emptyTabKeys={emptyTabKeys}
+                templateAdMediaKind={templateAdMediaKind}
+                hasTtdChannel={(values.channels ?? []).some(ch => ch.code === ChannelCode.TradeDesk)}
                 onCardsChange={setNativeCards}
                 onActiveTabChange={setNativeActiveTabKey}
                 onSelectedByTabChange={setNativeSelectedByTab}
@@ -985,7 +1103,7 @@ const TemplateForm: NextPageWithLayout = () => {
       >
         {drawerMode === 'offsite-native' ? (
           <OffsiteNativeVariableForm
-            key={createLeadForm && nativeActiveTabKey === 'lead' ? 'lead' : 'general'}
+            key={`${drawerKey}-${createLeadForm && nativeActiveTabKey === 'lead' ? 'lead' : 'general'}`}
             defaultVariableGroup={
               createLeadForm && nativeActiveTabKey === 'lead' ? IabVariableCategory.Lead : IabVariableCategory.General
             }

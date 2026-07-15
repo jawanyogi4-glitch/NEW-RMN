@@ -28,7 +28,7 @@ interface ICreativeDetailsDrawer {
 const CreativeDetailsDrawer: React.FC<ICreativeDetailsDrawer> = props => {
   const { creativeId, campaignId = '', handleCloseDrawer } = props;
   const { onViewClick } = useCreativeHelper();
-  const { enableCreativeTargeting } = useFeatureFlag();
+  const { enableCreativeTargeting, enableBidMultiplier } = useFeatureFlag();
   const { enableKeywordBroadMatch } = useConfigs();
   const { handleCreativeEdit } = useCampaignNavHelper();
   const creativeService = useMemo(() => new CreativeService(), []);
@@ -141,6 +141,9 @@ const CreativeDetailsDrawer: React.FC<ICreativeDetailsDrawer> = props => {
                 <Typography variant="body-large-semibold" color={carterColors['text-900']}>
                   Targeting Information
                 </Typography>
+                {enableBidMultiplier && (
+                  <WarningBar label="If the creative's bid multiplier is higher, it will override any active multipliers on keywords and categories." />
+                )}
                 <div className={styles.targeting_layout}>
                   <Typography variant="body-regular">Page Category</Typography>
                   <FieldItem

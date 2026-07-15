@@ -1,17 +1,9 @@
 import React from 'react';
 import { carterColors, ColumnDef, createColumnHelper, Typography } from 'shyftlabs-dsl';
-import { ChevronDown, ChevronRight } from 'lucide-react';
 import { TargetingPerformanceItem } from 'types';
 import { LabelToolTip } from '@/components/tooltip';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import { toTitleCase } from '@/common/helpers';
-import ChannelPlatformMetrics from '../tabs/channel-platform-metrics.component';
-import styles from '../styles/performance-tab-common.module.scss';
-
-export interface ExpandConfig {
-  expandedRows: Record<string, boolean>;
-  onToggleExpand: (id: string) => void;
-}
 
 export const impressionChartColors = [
   carterColors['brand-400'],
@@ -43,55 +35,15 @@ export const OsFilters = [
   { label: 'Other', value: 'Others' },
 ];
 
-export const getChannelPerformanceColumns = (expandConfig?: ExpandConfig) => {
+export const getChannelPerformanceColumns = () => {
   const columnHelper = createColumnHelper<any>();
   const columns: ColumnDef<any, any>[] = [];
-
-  if (expandConfig) {
-    columns.push(
-      columnHelper.display({
-        id: 'expand',
-        header: '',
-        size: 40,
-        enableSorting: false,
-        cell: ({ row }) => {
-          const data = row.original;
-          if (data._isTotalRow) return null;
-          if (row.original._isExpandedEmpty) {
-            return (
-              <div className={styles.expand_row}>
-                <ChannelPlatformMetrics metrics={row.original._parentData?.platformMetrics ?? []} />
-              </div>
-            );
-          }
-          const id = data.channel as string;
-          const isExpanded = expandConfig.expandedRows[id] ?? false;
-          return (
-            <button
-              onClick={(e: React.MouseEvent) => {
-                e.stopPropagation();
-                expandConfig.onToggleExpand(id);
-              }}
-              className={styles.expand_icon}
-            >
-              {isExpanded ? (
-                <ChevronDown size={16} color={carterColors['brand-600']} />
-              ) : (
-                <ChevronRight size={16} color={carterColors['brand-600']} />
-              )}
-            </button>
-          );
-        },
-      }),
-    );
-  }
 
   columns.push(
     columnHelper.accessor('channel', {
       header: 'Cohort',
       enableSorting: true,
       cell: ({ row }) => {
-        if (row.original._isExpandedEmpty) return null;
         if (row.original._isTotalRow)
           return (
             <Typography variant="body-bold" color={carterColors['brand-400']}>
@@ -104,98 +56,62 @@ export const getChannelPerformanceColumns = (expandConfig?: ExpandConfig) => {
     columnHelper.accessor('budget', {
       header: 'Budget',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="currency" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="currency" />,
     }),
     columnHelper.accessor('spend', {
       header: 'Spent',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="currency" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="currency" />,
     }),
     columnHelper.accessor('pacing', {
       header: 'Pacing',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="percentage" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="percentage" />,
     }),
     columnHelper.accessor('impressions', {
       header: 'Imp',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />,
     }),
     columnHelper.accessor('clicks', {
       header: 'Clicks',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />,
     }),
     columnHelper.accessor('ctr', {
       header: 'CTR',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="percentage" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="percentage" />,
     }),
     columnHelper.accessor('cpm', {
       header: 'CPM $',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="currency" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="currency" />,
     }),
     columnHelper.accessor('cpc', {
       header: 'CPC $',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="currency" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="currency" />,
     }),
     columnHelper.accessor('conversions', {
       header: 'Conversion',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />,
     }),
     columnHelper.accessor('reach', {
       header: 'Reach',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />,
     }),
     columnHelper.accessor('frequency', {
       header: 'Frequency',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />,
     }),
     columnHelper.accessor('roas', {
       header: 'ROAS',
       enableSorting: true,
-      cell: ({ row, getValue }) => {
-        if (row.original._isExpandedEmpty) return null;
-        return <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />;
-      },
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" mode="none" />,
     }),
   );
 

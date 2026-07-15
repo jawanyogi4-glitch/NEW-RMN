@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
-import { Button, carterColors, Typography } from 'shyftlabs-dsl';
-import { PlusIcon, CloseIcon, PlayIcon } from '@/lib/icons';
+import { Button, carterColors, SearchInput, Typography } from 'shyftlabs-dsl';
+import { Eye, Upload } from 'lucide-react';
+import { CloseIcon, ImagePlus, PlayIcon } from '@/lib/icons';
 import { Skeleton } from '@/lib/material-ui';
 import MediaService from '@/services/media/media.service';
 import { UnifiedPlacementWithChannelGroup } from '@/modules/social-campaign-forms/creative/helpers/unified-display-ad.helper';
@@ -10,6 +11,7 @@ import {
   ratiosMatch,
 } from '@/modules/social-campaign-forms/creative/utils/placement-aspect-match.util';
 import PreviewOverflowLabelList from '@/components/preview-overflow-label-list/preview-overflow-label-list.component';
+import UnifiedCreativeService from '@/services/unified-creatives/unified-creatives.service';
 import { parseUnifiedCreativePlacementDimensionSizes } from '../unified-creative-placement-selection/unified-creative-placement-selection.helper';
 import styles from './creative-asset-selection-dialog.module.scss';
 
@@ -21,10 +23,28 @@ interface ICreativeAssetSelectionDialog {
   onImportNewAsset?: () => void;
   /** When set to video, preview uses a video element and tile meta prefers video dimensions. */
   previewMediaType?: 'image' | 'video';
+  adType?: string;
 }
 
 const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = props => {
-  const { availableAssets = [], placementWithChannel, onClose, onApply, onImportNewAsset, previewMediaType } = props;
+  const [searchMedia, setSearchMedia] = useState('');
+  const unifiedCreativeService = useMemo(() => new UnifiedCreativeService(), []);
+  const { placementWithChannel, onClose, onApply, onImportNewAsset, previewMediaType, adType } = props;
+  const sizes = placementWithChannel?.placement?.dimensions?.split(',') ?? [];
+  const { data: availableAssets, isLoading: assetsLoading } = useSWR(
+    sizes.length > 0 ? { key: 'unified-fav-assets', sizes, searchMedia, adType } : null,
+    payload =>
+      unifiedCreativeService.getLibraryCreativeAssets(
+        {
+          filters: {
+            sizes: payload.sizes,
+            search: searchMedia,
+            adTypes: payload.adType ? [payload.adType] : [],
+          },
+        },
+        { silent: true },
+      ),
+  );
   const channelGroup = placementWithChannel?.channelGroup ?? null;
   const placement = placementWithChannel?.placement ?? null;
   const linkedAssetUrl = placementWithChannel?.linkedAssetUrl;
@@ -35,19 +55,19 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
 
   const mediaService = useMemo(() => new MediaService(), []);
 
-  const assetsKey = availableAssets.join('\u0000');
+  const assetsKey = availableAssets?.join('\u0000');
   const linked = typeof linkedAssetUrl === 'string' ? linkedAssetUrl.trim() : '';
 
   useEffect(() => {
-    if (availableAssets.length === 0) {
+    if (availableAssets?.length === 0) {
       setSelectedUrl(null);
       return;
     }
-    if (linked && availableAssets.includes(linked)) {
+    if (linked && availableAssets?.includes(linked)) {
       setSelectedUrl(linked);
       return;
     }
-    setSelectedUrl(prev => (prev != null && availableAssets.includes(prev) ? prev : availableAssets[0]));
+    setSelectedUrl(prev => (prev != null && availableAssets?.includes(prev) ? prev : availableAssets?.[0] ?? ''));
   }, [placement?.placementId, channelGroup?.channelCode, assetsKey, linked]);
 
   const ratioLabelsKey = useMemo(
@@ -119,43 +139,63 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
       </div>
       <div className={styles.body_container}>
         <div className={styles.selection_section}>
-          {availableAssets.length === 0 ? (
-            <div className={styles.selection_empty_hint}>
-              <Typography variant="body-regular" color={carterColors['text-500']}>
-                No uploaded assets yet
-              </Typography>
-            </div>
-          ) : null}
           <div className={styles.asset_grid}>
-            <button
-              type="button"
-              className={styles.import_asset_tile}
-              aria-label="Import new asset"
-              onClick={() => onImportNewAsset?.()}
-            >
-              <span className={styles.import_asset_thumb}>
-                <PlusIcon size={28} strokeWidth={1.75} className={styles.import_asset_plus} aria-hidden />
-              </span>
-              <div className={styles.import_asset_meta}>
-                <Typography variant="caption-regular" textAlign="center" color={carterColors['text-800']}>
-                  Import New Asset
-                </Typography>
-              </div>
-            </button>
-            {availableAssets.map(url => {
-              const isSelected = url === selectedUrl;
-              return (
-                <AssetTile
-                  key={url}
-                  url={url}
-                  isSelected={isSelected}
-                  mediaType={previewMediaType}
-                  onClick={() => {
-                    setSelectedUrl(url);
-                  }}
+            <div className={styles.asset_filter}>
+              <div className={styles.search_grow}>
+                <SearchInput
+                  key="search-media"
+                  placeholder="Search Image"
+                  onSearch={search => setSearchMedia(search)}
                 />
-              );
-            })}
+              </div>
+              {availableAssets?.length !== 0 && <Button label="Upload image" onClick={() => onImportNewAsset?.()} />}
+            </div>
+            {assetsLoading ? (
+              <div className={styles.asset_container}>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className={styles.asset_tile_skeleton}>
+                    <Skeleton variant="rounded" className={styles.skeleton_thumb} />
+                    <Skeleton variant="rounded" className={styles.skeleton_label_primary} />
+                    <Skeleton variant="rounded" className={styles.skeleton_label_secondary} />
+                  </div>
+                ))}
+              </div>
+            ) : availableAssets?.length === 0 ? (
+              <div className={styles.selection_empty_container}>
+                <ImagePlus size={40} color={carterColors['brand-500']} />
+                <div className={styles.selection_empty_content}>
+                  <Typography variant="body-semibold" color={carterColors['brand-700']}>
+                    There are no Assets Linked
+                  </Typography>
+                  <Typography variant="caption-regular" color={carterColors['grey-900']} textAlign="center">
+                    Upload an asset to use in this creative. It'll be saved to your library for reuse.
+                  </Typography>
+                </div>
+                <Button
+                  icon={<Upload />}
+                  iconPosition="left"
+                  label="Upload image"
+                  onClick={() => onImportNewAsset?.()}
+                />
+              </div>
+            ) : (
+              <div className={styles.asset_container}>
+                {availableAssets?.map(url => {
+                  const isSelected = url === selectedUrl;
+                  return (
+                    <AssetTile
+                      key={url}
+                      url={url ?? ''}
+                      isSelected={isSelected}
+                      mediaType={previewMediaType}
+                      onClick={() => {
+                        setSelectedUrl(url);
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
         <div className={styles.preview_section}>
@@ -187,9 +227,9 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
             </div>
           ) : null}
           <div className={styles.preview_canvas}>
-            <div className={styles.preview_canvas_inner}>
-              {selectedUrl ? (
-                previewMediaType === 'video' ? (
+            {selectedUrl ? (
+              <div className={styles.preview_canvas_inner}>
+                {previewMediaType === 'video' ? (
                   <video
                     key={selectedUrl}
                     className={styles.preview_image}
@@ -202,13 +242,21 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
                   />
                 ) : (
                   <img src={selectedUrl} alt="" className={styles.preview_image} />
-                )
-              ) : (
-                <Typography variant="body-regular" color={carterColors['text-400']}>
-                  Select an asset to preview
-                </Typography>
-              )}
-            </div>
+                )}
+              </div>
+            ) : (
+              <div className={styles.no_preview_container}>
+                <Eye size={40} color={carterColors['brand-500']} />
+                <div className={styles.no_preview_content}>
+                  <Typography variant="body-semibold" color={carterColors['brand-700']}>
+                    Select an Asset to Preview
+                  </Typography>
+                  <Typography variant="caption-regular" color={carterColors['grey-900']} textAlign="center">
+                    Pick an asset on the left to preview how your creative will appear across channels.
+                  </Typography>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

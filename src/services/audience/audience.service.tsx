@@ -65,11 +65,9 @@ import {
   GetAudienceMatchQuery,
   OffsiteAudienceMatchInput,
 } from 'types';
-import { getCookie } from 'cookies-next';
 import logger from '@/common/logger';
 import { AdvanceApolloContext, TMediaType } from '@/index';
-import { getAppBaseUrl, parseFileName } from '@/common/helpers';
-import { ACCOUNT_ID_COOKIE } from '@/common/constants';
+import { getAccountId, getAppBaseUrl, parseFileName } from '@/common/helpers';
 import GRAPHQL_CLIENT from '../network/graphql.service';
 import { HttpService } from '../network/http.service';
 
@@ -352,7 +350,7 @@ export default class AudienceService {
   async uploadCohortFile(mediaFile: any, fileName?: string): Promise<TMediaType> {
     try {
       const formData = new FormData();
-      const accountId = getCookie(ACCOUNT_ID_COOKIE);
+      const accountId = getAccountId();
       formData.append('file', mediaFile, fileName);
       const response = await httpService.post(`/v1/audience-target/cohorts/upload/${accountId}`, formData, {
         headers: {

@@ -8,6 +8,8 @@ export const MESSAGE = {
     POSITIVE: 'Budget must be greater than 0',
     REQUIRED: 'Budget is required',
     DECIMAL_PLACES: 'Budget amount cannot have more than 2 decimal places',
+    LESS_THAN_AD_ITEMS: 'Campaign budget must not be less than the total budget of its ad items',
+    INSUFFICIENT_WALLET_BALANCE: 'Wallet does not have enough balance.',
   },
   START_DATE: { PAST: 'Start Date can not be in the past', REQUIRED: 'Start date is required' },
   END_DATE: {
@@ -27,6 +29,14 @@ export const unifiedCampaignSchema = yup.object().shape({
   objective: yup.string().required(MESSAGE.OBJECTIVE),
   isOptimize: yup.boolean().required('Optimize is required'),
   managers: yup.array(),
+  wallet: yup
+    .mixed()
+    .nullable()
+    .test('wallet-balance', MESSAGE.BUDGET.INSUFFICIENT_WALLET_BALANCE, function (wallet) {
+      const { totalBudget } = this.parent as { totalBudget?: number };
+      if (!wallet?.id || totalBudget === null || totalBudget === undefined) return true;
+      return Number(totalBudget) <= Number(wallet.currentBalance);
+    }),
   totalBudget: yup
     .number()
     .typeError(MESSAGE.BUDGET.VALID)
@@ -82,6 +92,14 @@ export const unifiedCampaignEditSchema = yup.object().shape({
   objective: yup.string().required(MESSAGE.OBJECTIVE),
   isOptimize: yup.boolean().required('Optimize is required'),
   managers: yup.array(),
+  wallet: yup
+    .mixed()
+    .nullable()
+    .test('wallet-balance', MESSAGE.BUDGET.INSUFFICIENT_WALLET_BALANCE, function (wallet) {
+      const { totalBudget } = this.parent as { totalBudget?: number };
+      if (!wallet?.id || totalBudget === null || totalBudget === undefined) return true;
+      return Number(totalBudget) <= Number(wallet.currentBalance);
+    }),
   totalBudget: yup
     .number()
     .typeError(MESSAGE.BUDGET.VALID)
@@ -92,6 +110,23 @@ export const unifiedCampaignEditSchema = yup.object().shape({
       const decimalString = value.toString();
       const decimalPart = decimalString.split('.')[1];
       return !decimalPart || decimalPart.length <= 2;
+    })
+    .test('budget-vs-ad-items', function (value) {
+      const { campaignAllottedBudget } = this.parent as any;
+
+      // Skip validation if no ad items budget or value is not provided
+      if (value === null || value === undefined || !campaignAllottedBudget) return true;
+
+      // Campaign budget must be >= total ad items budget
+      if (value < campaignAllottedBudget) {
+        return this.createError({
+          message: `Campaign budget must not be less than the total budget of its ad items. Ad items total: ${campaignAllottedBudget.toFixed(
+            2,
+          )}, Requested: ${value.toFixed(2)}`,
+        });
+      }
+
+      return true;
     }),
   startDate: yup
     .mixed()

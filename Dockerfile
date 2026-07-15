@@ -16,6 +16,7 @@ USER appuser
 # Copy package files and install dependencies
 COPY --chown=appuser:appgroup package.json ./
 COPY --chown=appuser:appgroup shyftlabs-dsl-v*.tgz ./
+COPY --chown=appuser:appgroup carter-dsl-v*.tgz ./
 RUN chown -R appuser:appgroup /app
 
 RUN rm -rf node_modules yarn.lock && yarn cache clean && yarn install --frozen-lockfile --non-interactive --silent
@@ -66,6 +67,9 @@ ENV NAVIOS_CHAT_BASE_URL=$NAVIOS_CHAT_BASE_URL
 ARG NAVIOS_CHAT_AGENT_ID
 ENV NAVIOS_CHAT_AGENT_ID=$NAVIOS_CHAT_AGENT_ID
 
+ARG NEXT_PUBLIC_INSIGHT_COOKIELESS_ENABLED
+ENV NEXT_PUBLIC_INSIGHT_COOKIELESS_ENABLED=$NEXT_PUBLIC_INSIGHT_COOKIELESS_ENABLED
+
 # NAVIOS_* are server-only runtime envs. Do not pass them as build args.
 
 # Debug environment values
@@ -82,6 +86,7 @@ RUN echo "Base path: $NEXT_PUBLIC_BASE_PATH"
 RUN echo "Allow insecure: $NEXT_PUBLIC_ALLOW_INSECURE"
 RUN echo "Navios chat base URL: $NAVIOS_CHAT_BASE_URL"
 RUN echo "Navios chat agent ID: $NAVIOS_CHAT_AGENT_ID"
+RUN echo "Insight cookieless enabled: $NEXT_PUBLIC_INSIGHT_COOKIELESS_ENABLED"
 
 # Build application
 ENV NODE_OPTIONS="--max-old-space-size=4096"

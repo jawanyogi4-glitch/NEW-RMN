@@ -1,0 +1,17 @@
+.no_changes_wrapper {
+  background: $carter-grey-100;
+  &.with_padding {
+    padding: 16px 24px;
+  }
+  width: 100%;
+  .no_changes_container {
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    gap: 8px;
+    width: 100%;
+    background: #f9fafb;
+  }
+}

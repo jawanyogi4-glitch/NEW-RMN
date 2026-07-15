@@ -168,7 +168,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
 }
 
 .channel_icon {
@@ -226,14 +225,8 @@
 .canvas_inner {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 12px;
   align-items: stretch;
-}
-
-.logic_toggle {
-  display: flex;
-  justify-content: center;
-  padding: 8px 0;
 }
 
 .card {
@@ -249,7 +242,14 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 12px;
+}
+
+.interest_card_head {
+  padding-bottom: 12px;
+  margin: 0 -16px 12px;
+  padding-left: 16px;
+  padding-right: 16px;
+  border-bottom: 1px solid $carter-grey-300;
 }
 
 .card_title_block {
@@ -278,7 +278,85 @@
 .interest_rows {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
+}
+
+.interest_channel_section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid $carter-grey-300;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+.interest_channel_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  @include dotted-divider();
+}
+
+.interest_channel_header_left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.interest_channel_stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.interest_item_list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-left: 28px;
+}
+
+.interest_item_row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  @include dotted-divider();
+
+  &:last-child {
+    background-image: none;
+    padding-bottom: 0;
+  }
+}
+
+.interest_item_main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.interest_item_score {
+  display: block;
+}
+
+.interest_item_metrics {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .interest_row {
@@ -302,7 +380,7 @@
     min-width: 0;
 
     .description::before {
-      content: "•";
+      content: '•';
       margin: 0 8px;
       color: $carter-text-500;
       font-size: 18px;
@@ -322,6 +400,20 @@
   height: 20px;
   flex-shrink: 0;
   object-fit: contain;
+}
+
+.icon_button {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
 }
 
 .status_matched {

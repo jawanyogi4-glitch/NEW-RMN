@@ -89,22 +89,27 @@ fragment CreativeResult on Creative {
   keywordsResponse {
     value
     targetingSourceType
+    bidMultiplier
   }
   excludedKeywordsResponse {
     value
     targetingSourceType
+    bidMultiplier
   }
   pageCategoriesResponse {
     value
     targetingSourceType
+    bidMultiplier
   }
   pageCategoriesExactResponse {
     value
     targetingSourceType
+    bidMultiplier
   }
   autoUpdatePageCategories
   autoUpdateKeywords
   isTargetingSystemGenerated
+  bidMultiplier
 }
 
 mutation CreateCreative($creativeInput: CreativeInput!) {
@@ -222,6 +227,7 @@ query Creatives($page: Int, $pageSize: Int, $sort: String, $filters: CreativeFil
       adSpent
       adRevenue
       roas
+      bidMultiplier
       productMapping {
         name
         partNumber

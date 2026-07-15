@@ -1,9 +1,9 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { deleteCookie, setCookie } from 'cookies-next';
+import { deleteCookie, getCookie, setCookie } from 'cookies-next';
 import axios from 'axios';
 import environments from '@/common/environments';
 import logger from '@/common/logger';
-import { ACCESS_TOKEN_COOKIE, COOKIES_KEYS } from '@/common/constants';
+import { ACCESS_TOKEN_COOKIE, ID_TOKEN_COOKIE, COOKIES_KEYS } from '@/common/constants';
 import { getAppBaseUrl } from '@/common/helpers';
 
 interface AuthRequest extends NextApiRequest {}
@@ -56,8 +56,14 @@ async function callback(req: AuthRequest, res: AuthResponse) {
     });
 
     const access_token = response.data.access_token;
+    const id_token = response.data.id_token;
 
     setCookie(ACCESS_TOKEN_COOKIE, access_token, { req, res, httpOnly: true });
+    // Persist the id_token so logout can perform RP-initiated (silent) logout
+    // via id_token_hint, avoiding authentik's hosted logout-confirmation page.
+    if (id_token) {
+      setCookie(ID_TOKEN_COOKIE, id_token, { req, res, httpOnly: true });
+    }
 
     res.redirect(getAppBaseUrl());
   } catch (error) {
@@ -68,11 +74,34 @@ async function callback(req: AuthRequest, res: AuthResponse) {
 
 async function logout(req: AuthRequest, res: AuthResponse) {
   try {
+    // Read the id_token before clearing cookies — it's needed as id_token_hint
+    // so authentik performs a silent RP-initiated logout and redirects straight
+    // back to /login, instead of rendering its hosted logout-confirmation page.
+    // cookies-next@5 getCookie is async on the server — must await.
+    const idToken = String((await getCookie(ID_TOKEN_COOKIE, { req, res })) ?? '');
+
     COOKIES_KEYS.forEach(item => deleteCookie(item, { req, res }));
 
-    let logoutUrl = `${getAppBaseUrl()}/login`;
+    const logoutUrl = `${getAppBaseUrl()}/login`;
 
-    const authentikLogout = `${environments.AUTHENTIK_DOMAIN}/application/o/rmn-dashboard/end-session/?post_logout_redirect_uri=${logoutUrl}`;
+    // Local logout: the embedded flow is proxied server-side, so the browser's
+    // authentik SSO cookie never participates in dashboard login — clearing our
+    // own cookies and going to /login is enough for a clean re-login, and it
+    // avoids authentik's hosted "Logout successful" page entirely.
+    if (environments.AUTHENTIK_SKIP_END_SESSION) {
+      return res.redirect(logoutUrl);
+    }
+
+    // Global SSO logout: route through authentik's end-session with id_token_hint
+    // so the authentik session is invalidated too. Requires the provider's
+    // invalidation flow to redirect back to post_logout_redirect_uri (see docs).
+    let authentikLogout =
+      `${environments.AUTHENTIK_DOMAIN}/application/o/rmn-dashboard/end-session/` +
+      `?post_logout_redirect_uri=${encodeURIComponent(logoutUrl)}`;
+    if (idToken) {
+      authentikLogout += `&id_token_hint=${encodeURIComponent(idToken)}`;
+    }
+
     res.redirect(authentikLogout);
   } catch (error) {
     logger.error(error);

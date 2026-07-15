@@ -221,7 +221,7 @@ const OffsiteCohortListingComponent = () => {
       {
         pageNo,
         pageSize,
-        sortBy: sort?.[0]?.id,
+        sortBy: sort?.[0]?.id || 'createdAt',
         sortType: sort?.[0]?.desc ? '-' : '+',
       },
       { resetPage: false },
@@ -298,6 +298,7 @@ const OffsiteCohortListingComponent = () => {
               pageNo: Number(filters.pageNo),
               pageSize: Number(filters.pageSize),
               totalCount: Number(offsiteCohorts.totalCount),
+              sort: filters.sortBy ? [{ id: filters.sortBy, desc: filters.sortType === '-' }] : undefined,
             }}
             enableColumnHiding={enableColumnHiding}
             columnVisibility={columnVisibility}

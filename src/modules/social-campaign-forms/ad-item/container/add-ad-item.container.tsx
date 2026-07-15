@@ -14,12 +14,13 @@ import ROUTES from '@/common/routes';
 import { getSocialCampaignJourneyLabels } from '@/modules/campaign/helpers/campaign-navigation.helper';
 import SocialChannelProvider from '@/contexts/social-channels/social-channels.provider';
 import AdItemFormProvider from '../context/ad-item-form.provider';
-import SocialAdItemForm from '../components/ad-item-form.component';
+import SocialAdItemForm from '../components/unified-ad-item-form/ad-item-form.component';
 import { useCampaignFormQueryHelper } from '../../campaign/helper/campaign-progress.helper';
 import CampaignDetailsProvider, { useCampaignDetails } from '../../contexts/campaign-details.provider';
 import AdItemDetailsProvider from '../../contexts/ad-item-details.provider';
 import { useMultiStepValidation } from '../helper/use-multi-step-form.hook';
 import { PlacementWithSelected } from '../helper/placement.types';
+import { toUnifiedPlacementInput } from '../helper/unified-ad-slot-tree.helper';
 import {
   canSaveWithPartialPlacements,
   validateRequiredSectionsForPartialSave,
@@ -49,11 +50,9 @@ const FormContainer: React.FC = () => {
 
   const handleAdItemSubmit = async (values: UnifiedAdItemInput) => {
     const transformedPlacements: UnifiedInventoryInput['placements'] =
-      (values.inventory?.placements as PlacementWithSelected[])?.map((placement: PlacementWithSelected) => ({
-        groupId: placement.placementId,
-        groupName: placement.placementGroupName,
-        name: placement.placementName,
-      })) || [];
+      (values.inventory?.placements as PlacementWithSelected[])?.map((placement: PlacementWithSelected) =>
+        toUnifiedPlacementInput(placement),
+      ) || [];
 
     const transformedValues = {
       ...values,
@@ -67,16 +66,13 @@ const FormContainer: React.FC = () => {
       },
     };
 
-    if (values?.cohorts) {
-      transformedValues.cohorts = (values as any).cohorts.map((cohort: any) => Number(cohort.id));
-    }
-
     if (values.audience) {
       transformedValues.audience = values.audience;
     } else {
       delete transformedValues.audience;
     }
     delete (transformedValues as any).audienceUi;
+    delete (transformedValues as any).firstPartyCohorts;
 
     // Check for zero values using the processed budget amounts (already multiplied by 100)
     if (values?.maxBid === 0) {

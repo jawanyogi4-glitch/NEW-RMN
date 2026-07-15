@@ -1,63 +1,79 @@
 .container {
-  padding: 24px;
+  background-color: $carter-layout-background;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  .options_wrapper {
+  align-items: flex-start;
+  .integration_header_container {
     display: flex;
     padding: 24px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
+    align-items: flex-end;
+    gap: 12px;
     align-self: stretch;
-    border-radius: 6px;
-    border: 1px solid $carter-grey-100;
-    background: $white-100;
-    .card_container {
+    .header_left_container {
+      flex: 1 0 0;
       display: flex;
-      gap: 24px;
-      cursor: pointer;
-      justify-content: flex-start;
-    }
-    .channel_card {
-      display: flex;
-      width: 259px;
-      padding: 24px;
       flex-direction: column;
       align-items: flex-start;
-      gap: 20px;
-      border-radius: 6px;
-      border: 1px solid $carter-grey-300;
-      .card_captions {
+      gap: 4px;
+      align-self: stretch;
+    }
+    .header_right_container {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+  }
+  .integration_body_container {
+    display: flex;
+    padding: 0 24px 24px 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    .dsp_container {
+      .dsp_header_container {
         display: flex;
-        gap: 6px;
-        flex-direction: column;
+        padding: 32px 0 24px 0;
+        align-items: flex-end;
+        align-self: stretch;
+        justify-content: space-between;
+        .header_info_container {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          .header_partner_container,
+          .header_seats_container {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+          }
+          .dot {
+            width: 4px;
+            height: 4px;
+            aspect-ratio: 1/1;
+            border-radius: 50%;
+            background-color: $carter-grey-900;
+          }
+        }
+      }
+      .dsp_cards {
+        display: inline-grid;
+        row-gap: 24px;
+        column-gap: 24px;
+        align-self: stretch;
+        grid-template-rows: repeat(3, fit-content(100%));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: row;
+        width: 100%;
+        .no_data {
+          grid-column: 1 / -1;
+        }
       }
     }
   }
-  .accounts_listing {
-    .title {
-      background-color: $white-100;
-      padding: 24px;
-    }
-  }
 }
 
-.dsp_container {
-  .dsp_cards {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    align-items: start;
-
-    @include tablet {
-      grid-template-columns: repeat(1, 1fr);
-    }
-  }
-}
-
-.action_container {
-  display: flex;
-  justify-content: space-between;
+.tab_label {
   align-items: center;
+  display: flex;
+  gap: 6px;
 }

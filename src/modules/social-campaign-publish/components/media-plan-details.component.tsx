@@ -74,6 +74,24 @@ const getCampaignObjectiveKey = (type: string) => {
   }
 };
 
+const getCampaignObjectiveValue = (
+  campaign: { objective?: string | null },
+  type: ChannelCode,
+  campaignFields: { label: string; value: React.ReactNode }[],
+): React.ReactNode => {
+  if (campaign?.objective) {
+    return formatMediaPlanDisplayValue(campaign.objective);
+  }
+
+  const campaignObjectiveKey = getCampaignObjectiveKey(type);
+  const fromDspFields = campaignFields.find(f => f.label === campaignObjectiveKey)?.value;
+  if (fromDspFields && fromDspFields !== '-') {
+    return fromDspFields;
+  }
+
+  return '-';
+};
+
 const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
   const [openAccordions, setOpenAccordions] = useState<Set<string>>(new Set());
   const [expandedCreativeKey, setExpandedCreativeKey] = useState<string | null>(null);
@@ -383,10 +401,10 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
     const adItemData = campaign?.adItems || [];
     const totalCreatives = adItemData.reduce((sum: number, adItem: any) => sum + (adItem?.creatives?.length || 0), 0);
     const campaignFields = getCampaignFieldsFromDsp(campaign);
-    const campaignObjectiveKey = getCampaignObjectiveKey(type);
-    const campaignObjective = campaignFields.find(f => f.label === campaignObjectiveKey)?.value || '-';
+    const campaignObjective = getCampaignObjectiveValue(campaign, type, campaignFields);
     const campaignKey = `campaign-${campaign?.id || campaignIndex}`;
     const isCampaignOpen = openCampaignAccordions.has(campaignKey);
+    const isFirstCampaign = campaignIndex === 0;
     const campaignIsNew = isNewEntity((campaign as { effectiveStatus?: string | null }).effectiveStatus);
     const campaignAccordionHeaderBg = campaignIsNew ? carterColors['green-200'] : carterColors['brand-100'];
 
@@ -449,7 +467,8 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
           backgroundColor={campaignAccordionHeaderBg}
           hoverColor={campaignAccordionHeaderBg}
           headerHeight="64px"
-          defaultOpen={isCampaignOpen}
+          contentPadding={0}
+          defaultOpen={isFirstCampaign}
           onClick={isOpen => {
             if (isOpen) {
               setOpenCampaignAccordions(prev => new Set([...Array.from(prev), campaignKey]));
@@ -544,7 +563,8 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
                       backgroundColor={adItemAccordionHeaderBg}
                       hoverColor={adItemAccordionHeaderBg}
                       headerHeight="64px"
-                      defaultOpen={false}
+                      contentPadding={0}
+                      defaultOpen={index === 0}
                       onClick={isOpen => {
                         if (isOpen) {
                           setOpenAccordions(prev => new Set([...Array.from(prev), adItemStateKey]));

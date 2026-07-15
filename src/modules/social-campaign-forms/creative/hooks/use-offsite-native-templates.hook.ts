@@ -52,6 +52,7 @@ export function useOffsiteNativeTemplates(options: UseOffsiteNativeTemplatesOpti
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
+      dedupingInterval: 0,
     },
   );
 

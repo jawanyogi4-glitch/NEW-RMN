@@ -7,16 +7,61 @@ import { DATE_FORMAT } from '@/common/constants';
 import FieldItem from '@/components/field-item/field-item.component';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import { LabelToolTip } from '@/components/tooltip';
+import { Skeleton } from '@/lib/material-ui';
 import styles from './unified-creative-card.module.scss';
 import UnifiedCreativePreviewTile from './unified-creative-preview-tile/unified-creative-preview-tile.component';
 
+const SKELETON_METRIC_COUNT = 5;
+
+const UnifiedCreativeCardSkeleton: React.FC = () => (
+  <div className={styles.container}>
+    <Skeleton variant="rectangular" animation="wave" className={styles.preview_skeleton} />
+    <div className={styles.body_container}>
+      <div className={styles.creative_id_container}>
+        <Skeleton variant="rounded" width={80} height={28} animation="wave" />
+        <Skeleton variant="rounded" height={20} animation="wave" className={styles.skeleton_name} />
+      </div>
+      <div className={styles.status_type_container}>
+        <Skeleton variant="rounded" width={72} height={24} animation="wave" />
+        <Skeleton variant="rounded" width={60} height={20} animation="wave" />
+      </div>
+      <div className={styles.metrics_container}>
+        {Array.from({ length: SKELETON_METRIC_COUNT }).map((_, index) => (
+          <div key={index} className={styles.skeleton_metric}>
+            <Skeleton variant="rounded" width="60%" height={14} animation="wave" />
+            <Skeleton variant="rounded" width="80%" height={20} animation="wave" />
+          </div>
+        ))}
+      </div>
+    </div>
+    <div className={styles.footer_container}>
+      <Skeleton variant="rounded" width={120} height={16} animation="wave" />
+      <Skeleton variant="rounded" width={120} height={16} animation="wave" />
+    </div>
+  </div>
+);
+
 interface UnifiedCreativeCardProps {
-  creative: UnifiedCreative;
-  refreshList: () => void;
-  onViewDetailsClick: (creative: UnifiedCreative) => void;
+  creative?: UnifiedCreative;
+  loading?: boolean;
+  refreshList?: () => void;
+  onViewDetailsClick?: (creative: UnifiedCreative) => void;
 }
 
-const UnifiedCreativeCard: React.FC<UnifiedCreativeCardProps> = ({ creative, refreshList, onViewDetailsClick }) => {
+const UnifiedCreativeCard: React.FC<UnifiedCreativeCardProps> = ({
+  creative,
+  loading = false,
+  refreshList,
+  onViewDetailsClick,
+}) => {
+  if (loading) {
+    return <UnifiedCreativeCardSkeleton />;
+  }
+
+  if (!creative) {
+    return null;
+  }
+
   return (
     <div className={styles.container}>
       <UnifiedCreativePreviewTile
@@ -31,7 +76,7 @@ const UnifiedCreativeCard: React.FC<UnifiedCreativeCardProps> = ({ creative, ref
           <LabelToolTip
             label={creative.name ?? ''}
             trimLength={20}
-            onClick={() => onViewDetailsClick(creative)}
+            onClick={() => onViewDetailsClick?.(creative)}
             buttonProps={{ style: { color: carterColors['links-blue'], textDecorationLine: 'underline' } }}
           />
         </div>

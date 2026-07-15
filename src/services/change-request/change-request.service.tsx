@@ -7,6 +7,9 @@ import {
   ApproveChangeRequestUnderReviewMutationVariables,
   ChangeRequestByIdDocument,
   ChangeRequestByIdQuery,
+  ChangeRequestComparisonDocument,
+  ChangeRequestComparisonQuery,
+  ChangeRequestComparisonQueryVariables,
   ChangeRequestCountDocument,
   ChangeRequestCountQuery,
   ChangeRequestCountQueryVariables,
@@ -102,6 +105,23 @@ export default class ChangeRequestService {
       return response.data;
     } catch (error) {
       logger.error(error);
+      return undefined;
+    }
+  }
+
+  async getChangeRequestComparison(
+    variables: ChangeRequestComparisonQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<ChangeRequestComparisonQuery | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: ChangeRequestComparisonDocument,
+        variables,
+        context,
+      });
+      return response.data;
+    } catch (error) {
+      logger.error('Error while fetching change request comparison', error);
       return undefined;
     }
   }

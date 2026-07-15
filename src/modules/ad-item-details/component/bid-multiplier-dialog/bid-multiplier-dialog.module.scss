@@ -1,0 +1,165 @@
+.dialog_paper {
+  max-width: 870px !important;
+  width: 100%;
+  border-radius: 12px !important;
+}
+
+.dialog_title {
+  padding: 16px 24px !important;
+  border-bottom: 1px solid $carter-grey-200;
+}
+
+.title_content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.close_icon {
+  cursor: pointer;
+  color: $carter-brand-600;
+}
+
+.dialog_content {
+  padding: 16px 24px !important;
+
+  .bid_header {
+    background-color: $carter-grey-200;
+    padding: 8px 16px;
+    min-height: 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 4px;
+
+    .left_section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .right_section {
+      display: flex;
+      align-items: center;
+      justify-content: end;
+      > span {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+    }
+  }
+
+  .table_container {
+    margin-top: 16px;
+  }
+
+  .adItemChip {
+    background-color: $carter-brand-100 !important;
+    color: $carter-brand-400 !important;
+  }
+
+  .creativeChip {
+    background-color: #efe8f4 !important;
+    color: $chart-purple !important;
+  }
+
+  .bidMultiplierCell {
+    background-color: #f6faf7;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    min-width: 113px;
+
+    &.disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .bidMultiplierInput {
+      input {
+        color: $carter-green-700;
+      }
+    }
+  }
+
+  .multiplierInputWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 113px;
+    min-width: 113px;
+    max-width: 113px;
+  }
+
+  .multiplierInputError {
+    line-height: 1.2;
+    white-space: normal;
+    max-width: 180px;
+  }
+
+  .unifiedMultiplierInputWrapper {
+    width: 107px;
+    min-width: 107px;
+    max-width: 107px;
+  }
+
+  .bidMultiplierInput {
+    width: 100%;
+
+    :global(input) {
+      min-height: 40px;
+    }
+
+    input {
+      text-align: center;
+      font-weight: 500;
+    }
+  }
+
+  .updated_bid_cell {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+
+    .percentage_change {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      svg {
+        color: $carter-grey-100;
+      }
+
+      &[data-mode='positive'] {
+        svg {
+          fill: $carter-green-500;
+          transform: rotate(-45deg);
+        }
+      }
+
+      &[data-mode='negative'] {
+        svg {
+          fill: $carter-red-500;
+          transform: rotate(45deg);
+        }
+      }
+    }
+  }
+}
+
+.dialog_actions {
+  padding: 16px 24px !important;
+  border-top: 1px solid $carter-grey-200;
+  display: flex;
+  justify-content: space-between;
+  .error_container {
+    .error_message {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+  }
+}

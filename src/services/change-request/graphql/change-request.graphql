@@ -57,10 +57,15 @@ query ChangeRequests($page: Int, $pageSize: Int, $filters: ChangeRequestFilters,
       campaignStartDate
       adItemMapping
       approved
+      archived
       comment
       metadata
       underReview
+      underReviewApproved
       type
+      changeIntent
+      adItemTargetingMultiplierMapping
+      initialAdItemMapping
     }
   }
 }
@@ -89,6 +94,8 @@ query ChangeRequestById($id: ID!) {
     underReview
     underReviewApproved
     type
+    changeIntent
+    adItemTargetingMultiplierMapping
     initialAdItemMapping
   }
 }
@@ -96,6 +103,12 @@ query ChangeRequestById($id: ID!) {
 query ChangeRequestCount($filters: ChangeRequestFilters) {
   changeRequests(filters: $filters) {
     totalCount
+  }
+}
+
+query ChangeRequestComparison($changeRequestId: String!, $entityType: ChangeRequestEntityType!, $fields: [String!]!) {
+  changeRequestComparison(changeRequestId: $changeRequestId, entityType: $entityType, fields: $fields) {
+    fields
   }
 }
 
@@ -135,6 +148,8 @@ mutation ApproveChangeRequestUnderReview(
   $adItemId: ID
   $approve: Boolean
   $comment: String
+  $leafApprovals: [TargetingMultiplierApprovalInput!]
+  $creativeMultiplierApprovalInput: [CreativeMultiplierApprovalInput!]
 ) {
   approveChangeRequestUnderReview(
     id: $id
@@ -142,6 +157,8 @@ mutation ApproveChangeRequestUnderReview(
     adItemId: $adItemId
     approve: $approve
     comment: $comment
+    leafApprovals: $leafApprovals
+    creativeMultiplierApprovalInput: $creativeMultiplierApprovalInput
   ) {
     id
   }

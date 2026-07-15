@@ -13,6 +13,7 @@ const METADATA_FIELD_IDS = new Set([
   'yahooAdvertiserId',
   'snapAdAccount',
   'snapProfileId',
+  'dv360AdvertiserId',
 ]);
 
 const defaultMetadataShape = () =>
@@ -22,6 +23,7 @@ const defaultMetadataShape = () =>
     facebookPageId: yup.string().optional(),
     snapAdAccount: yup.string().optional(),
     snapProfileId: yup.string().optional(),
+    dv360AdvertiserId: yup.string().optional(),
   }) satisfies Record<string, yup.StringSchema>;
 
 const defaultRootOptionalShape = () =>

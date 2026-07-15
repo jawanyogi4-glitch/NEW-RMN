@@ -9,6 +9,7 @@ import { DspAccountFormInput, IAdAccountProvider } from '../helper/ad-account-fo
 
 interface AdAccountContextType {
   channelCode: string;
+  isEditingIntegrationAccount: boolean;
 }
 
 const AdAccountContext = createContext<AdAccountContextType | undefined>(undefined);
@@ -41,6 +42,7 @@ export const AdAccountProvider: React.FC<IAdAccountProvider> = props => {
       facebookPageId: '',
       snapAdAccount: '',
       snapProfileId: '',
+      dv360AdvertiserId: '',
     },
     seatId: '',
     seatDescription: '',
@@ -103,13 +105,15 @@ export const AdAccountProvider: React.FC<IAdAccountProvider> = props => {
           facebookPageId: adAccount?.metadata?.facebookPageId || data?.metadata?.facebookPageId || '',
           snapAdAccount: (adAccount?.metadata as any)?.snapAdAccount || data?.metadata?.snapAdAccount || '',
           snapProfileId: (adAccount?.metadata as any)?.snapProfileId || data?.metadata?.snapProfileId || '',
+          dv360AdvertiserId:
+            adAccount?.metadata?.dv360AdvertiserId || data?.metadata?.dv360AdvertiserId || '',
         },
         seatId: adAccount?.seatId || '',
-        seedId: data?.metadata?.seedId || '',
-        tikTokAdvertiserId: data?.metadata?.tikTokAdvertiserId || '',
-        walmartOnsiteAdvertiserId: data?.metadata?.walmartOnsiteAdvertiserId || '',
-        walmartOnsiteKeyVersion: data?.metadata?.walmartOnsiteKeyVersion || '',
-        walmartOnsitePrivateKey: data?.metadata?.walmartOnsitePrivateKey || '',
+        seedId: (adAccount?.metadata as any)?.seedId || data?.metadata?.seedId || '',
+        tikTokAdvertiserId: (adAccount?.metadata as any)?.tikTokAdvertiserId || data?.metadata?.tikTokAdvertiserId || '',
+        walmartOnsiteAdvertiserId: (adAccount?.metadata as any)?.walmartOnsiteAdvertiserId || data?.metadata?.walmartOnsiteAdvertiserId || '',
+        walmartOnsiteKeyVersion: (adAccount?.metadata as any)?.walmartOnsiteKeyVersion || data?.metadata?.walmartOnsiteKeyVersion || '',
+        walmartOnsitePrivateKey: (adAccount?.metadata as any)?.walmartOnsitePrivateKey || data?.metadata?.walmartOnsitePrivateKey || '',
         seatDescription: adAccount?.seatDescription || '',
         isCarterAdAccount: adAccount?.isCarterAdAccount || false,
       }));
@@ -129,7 +133,7 @@ export const AdAccountProvider: React.FC<IAdAccountProvider> = props => {
   };
 
   return (
-    <AdAccountContext.Provider value={{ channelCode }}>
+    <AdAccountContext.Provider value={{ channelCode, isEditingIntegrationAccount }}>
       <Formik
         initialValues={initialValues}
         validationSchema={

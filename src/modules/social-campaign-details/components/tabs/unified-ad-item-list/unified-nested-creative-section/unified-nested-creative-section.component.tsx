@@ -79,7 +79,7 @@ const UnifiedNestedCreativeSection: React.FC<UnifiedNestedCreativeSectionProps> 
           onClick={value => setViewMode(value as 'grid' | 'list')}
         />
       </div>
-      {list.length > 0 ? (
+      {list.length > 0 || loading ? (
         <div>
           {viewMode === 'list' ? (
             <DataTable
@@ -99,14 +99,18 @@ const UnifiedNestedCreativeSection: React.FC<UnifiedNestedCreativeSectionProps> 
             />
           ) : (
             <div className={styles.grid_container}>
-              {list.map(creative => (
-                <UnifiedCreativeCard
-                  key={creative?.id}
-                  refreshList={refreshList}
-                  onViewDetailsClick={onViewDetailsClick}
-                  creative={creative as UnifiedCreative}
-                />
-              ))}
+              {loading
+                ? Array.from({ length: pagination.pageSize }).map((_, index) => (
+                    <UnifiedCreativeCard key={`creative-skeleton-${index}`} loading />
+                  ))
+                : list.map(creative => (
+                    <UnifiedCreativeCard
+                      key={creative?.id}
+                      refreshList={refreshList}
+                      onViewDetailsClick={onViewDetailsClick}
+                      creative={creative as UnifiedCreative}
+                    />
+                  ))}
             </div>
           )}
           {adItemId && pagination.totalCount > 0 && (

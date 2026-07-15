@@ -1,9 +1,7 @@
-import { carterColors } from 'shyftlabs-dsl';
+import { carterColors, StatusChipProps, StatusChip } from 'shyftlabs-dsl';
 import { BulkRequest } from 'types';
 import { DATE_FORMAT } from '@/common/constants';
 import FieldItem from '@/components/field-item/field-item.component';
-// TODO: Replace StatusChip with the one from DSL
-import StatusChip from '@/components/status-chip/status-chip.component';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { toTitleCase } from '@/common/helpers';
 import styles from './bulk-request-basic-details.module.scss';
@@ -14,7 +12,10 @@ const BulkRequestBasicDetails = ({ detailsData }: { detailsData: BulkRequest }) 
       <FieldItem
         label="Status"
         value={
-          <StatusChip label={toTitleCase(detailsData?.status ?? '')} variant={detailsData?.status?.toLowerCase()} />
+          <StatusChip
+            label={toTitleCase(detailsData?.status ?? '')}
+            variant={detailsData?.status?.toLowerCase() as StatusChipProps['variant']}
+          />
         }
       />
       <FieldItem label="Errors" value={detailsData?.errorCount ?? '--'} />

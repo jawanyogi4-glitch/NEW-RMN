@@ -9,6 +9,7 @@ export const useCampaignConfig = (channels: string[] = [], requestedFields: stri
     configService.findOffsiteCampaignConfig({
       channels,
       requestedFields,
+      sort: '+rank',
     }),
   );
 

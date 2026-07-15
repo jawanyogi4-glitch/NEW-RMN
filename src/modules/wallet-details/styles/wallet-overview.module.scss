@@ -1,6 +1,8 @@
 .container {
-  border: 1px solid $white-500;
-  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
   .content_wrapper {
     display: flex;
     padding: 16px 24px;
@@ -23,7 +25,14 @@
       flex-wrap: wrap;
     }
   }
+
+  .stat_section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
 }
+
 .fund_width {
   div {
     span {

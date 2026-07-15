@@ -7,6 +7,7 @@ import CreativeService from '@/services/creative/creative.service';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import useChangeRequestDetailsHelper from '@/modules/change-requests/provider/change-request-details.hook';
 import { CREATIVE_CHANGE_KEYS } from '@/modules/change-requests/helpers/change-request.helper';
+import { CREATIVE_COMPARISON_CHANGE_KEYS } from '@/modules/change-requests/helpers/change-request-comparison.helper';
 import ApprovalCreativeConfiguration from './tabs/approval-creative-configuration/approval-creative-configuration.component';
 import ApprovalCreativeTargeting from './tabs/approval-creative-targeting/approval-creative-targeting.component';
 import ApprovalCreativeCompanion from './tabs/approval-creative-companion/approval-creative-companion.component';
@@ -14,12 +15,21 @@ import styles from './approval-creative-details.module.scss';
 
 interface IApprovalCreativeDetails {
   creativeId: string;
+  adItemId?: number;
   companionMetadata?: Record<string, any>;
 }
 
 const ApprovalCreativeDetails: React.FC<IApprovalCreativeDetails> = props => {
-  const { creativeId, companionMetadata } = props;
-  const { getChangedKeys, getItemUpdatedFields, isArchived } = useChangeRequestDetailsHelper();
+  const { creativeId, adItemId, companionMetadata } = props;
+  const {
+    getChangedKeys,
+    getItemUpdatedFields,
+    isArchived,
+    isBidMultiplierChangeRequest,
+    isComparisonLoading,
+    isDynamicApproval,
+    comparisonFields,
+  } = useChangeRequestDetailsHelper();
   const { enableCreativeTargeting } = useFeatureFlag();
   const creativeService = useMemo(() => new CreativeService(), []);
   const [activeTab, setActiveTab] = useState<string>('configuration');
@@ -36,16 +46,18 @@ const ApprovalCreativeDetails: React.FC<IApprovalCreativeDetails> = props => {
   const updatedFields = getItemUpdatedFields(Number(creativeId), 'creative');
   const changedKeys = getChangedKeys(Number(creativeId), 'creative', creative);
   const companionChangedKeys = getChangedKeys(Number(creativeId), 'companion', companion);
+  const creativeChangeKeys = comparisonFields ? CREATIVE_COMPARISON_CHANGE_KEYS : CREATIVE_CHANGE_KEYS;
 
   const creativeTabs: CarterTabType[] = useMemo(() => {
-    const configChanged = changedKeys.some(key => CREATIVE_CHANGE_KEYS.configurationKeys.includes(key));
-    const targetingChanged = changedKeys.some(key => CREATIVE_CHANGE_KEYS.targetingKeys.includes(key));
-    const companionChanged = companionChangedKeys.some(key => CREATIVE_CHANGE_KEYS.companionKeys.includes(key));
+    const configChanged =
+      changedKeys.some(key => creativeChangeKeys.configurationKeys.includes(key)) || isBidMultiplierChangeRequest;
+    const targetingChanged = changedKeys.some(key => creativeChangeKeys.targetingKeys.includes(key));
+    const companionChanged = companionChangedKeys.some(key => creativeChangeKeys.companionKeys.includes(key));
     const tabsArr = [
       {
         title: (
           <p className={styles.changes_indicator_container}>
-            {configChanged ? <span className={styles.changes_indicator}></span> : null}
+            {configChanged && !isArchived ? <span className={styles.changes_indicator}></span> : null}
             Configuration
           </p>
         ),
@@ -60,7 +72,7 @@ const ApprovalCreativeDetails: React.FC<IApprovalCreativeDetails> = props => {
       tabsArr.push({
         title: (
           <p className={styles.changes_indicator_container}>
-            {targetingChanged ? <span className={styles.changes_indicator}></span> : null}
+            {targetingChanged && !isArchived ? <span className={styles.changes_indicator}></span> : null}
             Audience Targeting
           </p>
         ),
@@ -73,7 +85,7 @@ const ApprovalCreativeDetails: React.FC<IApprovalCreativeDetails> = props => {
       tabsArr.push({
         title: (
           <p className={styles.changes_indicator_container}>
-            {companionChanged ? <span className={styles.changes_indicator}></span> : null}
+            {companionChanged && !isArchived ? <span className={styles.changes_indicator}></span> : null}
             Companion Banner
           </p>
         ),
@@ -83,9 +95,20 @@ const ApprovalCreativeDetails: React.FC<IApprovalCreativeDetails> = props => {
       });
     }
     return tabsArr;
-  }, [creative, enableCreativeTargeting, updatedFields, changedKeys, companion]);
+  }, [
+    creative,
+    enableCreativeTargeting,
+    updatedFields,
+    changedKeys,
+    companion,
+    companionChangedKeys,
+    creativeChangeKeys,
+    isBidMultiplierChangeRequest,
+    adItemId,
+    isArchived,
+  ]);
 
-  if (isLoading || isValidating) {
+  if (isLoading || isValidating || (isDynamicApproval && isComparisonLoading)) {
     return (
       <div className={styles.loader_container}>
         <CircularProgress size={26} />

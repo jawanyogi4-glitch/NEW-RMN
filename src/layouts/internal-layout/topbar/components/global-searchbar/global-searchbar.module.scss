@@ -1,0 +1,86 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: $carter-spatial-05;
+  height: $carter-spatial-08;
+  width: 100%;
+  max-width: 500px;
+  padding: $carter-spatial-01 $carter-spatial-03;
+  background-color: $carter-brand-800;
+  border: 1px solid transparent;
+  border-radius: $border-radius-section;
+  cursor: text;
+  overflow: hidden;
+
+  &:hover:not(:has(input:disabled)) {
+    background-color: $carter-brand-900;
+
+    .icon {
+      color: $carter-brand-100;
+    }
+
+    .input::placeholder {
+      color: $carter-brand-100;
+    }
+  }
+
+  &.open,
+  &:focus-within {
+    background-color: $carter-brand-800;
+    outline: none;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+
+    .icon {
+      color: $carter-brand-100;
+    }
+
+    .input::placeholder {
+      color: $carter-brand-100;
+    }
+  }
+
+  &:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .icon {
+    flex-shrink: 0;
+    color: $carter-brand-200;
+  }
+
+  .input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: $carter-text-body-default-font-size;
+    line-height: $carter-text-body-default-line-height;
+    font-weight: $carter-text-body-default-font-weight;
+    letter-spacing: $carter-text-body-default-letter-spacing;
+    color: $carter-brand-100;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+
+    &::placeholder {
+      color: $carter-brand-200;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+}
+
+.popover {
+  border-radius: $carter-spatial-03;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border: 1px solid $carter-border-default;
+  box-shadow: 0 4px 6px 0 rgba(0, 0, 0, 0.09);
+}

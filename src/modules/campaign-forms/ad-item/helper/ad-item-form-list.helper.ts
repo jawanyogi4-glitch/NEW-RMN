@@ -1,11 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import {
   AdItemType,
   AdSizeFilters,
   ApplicableWalletsForCampaignQueryVariables,
   AudienceTargetKeyValues,
-  AudienceTargetKeyValuesQueryVariables,
   AudienceTargetKeywordsQueryVariables,
   CampaignWalletFilters,
   Cohort,
@@ -231,72 +230,75 @@ export const useCohortForAdItem = ({
 
 export const useKeyValuesForAdItem = ({ enableFetch = true }: { enableFetch?: boolean }) => {
   const audienceService = useMemo(() => new AudienceService(), []);
-
+  const [activePage, setActivePage] = useState(1);
+  const [searchText, setSearchText] = useState<string>();
   const [keyValuesList, setKeyValuesList] = useState<
     Array<{ label: string; value: string; item: AudienceTargetKeyValues }>
   >([]);
-  const [keyValueFilters, setKeyValueFilter] = useState<AudienceTargetKeyValuesQueryVariables>({
-    page: 1,
-    pageSize: 20,
-    filters: {
-      status: StatusType.Active,
-    },
-    sort: '+name',
-  });
 
-  const { data, isLoading, isValidating } = useSWR(
-    { key: 'keyword', variables: keyValueFilters, setKeyValuesList, enableFetch },
+  const { data, isLoading } = useSWR(
+    enableFetch
+      ? {
+          key: 'adItemKeyValues',
+          page: activePage,
+          search: searchText,
+        }
+      : null,
     payload =>
-      payload.enableFetch
-        ? audienceService.getKeyValues(
-            {
-              ...payload.variables,
-              filters: {
-                ...payload.variables.filters,
-              },
-            },
-            { silent: true },
-          )
-        : undefined,
-    {
-      onSuccess: response => {
-        const options =
-          (response?.data?.audienceTargetKeyValues.content as AudienceTargetKeyValues[]).map(item => ({
-            label: item.name,
-            value: item.name,
-            item,
-          })) ?? [];
-        setKeyValuesList(prev => (keyValueFilters.page === 1 ? options : unionBy(prev, options, 'value')));
-      },
-    },
+      audienceService.getKeyValues(
+        {
+          page: payload.page,
+          pageSize: 20,
+          filters: {
+            status: StatusType.Active,
+            ...(payload.search ? { search: payload.search } : {}),
+          },
+          sort: '+name',
+        },
+        { silent: true },
+      ),
   );
 
-  const hasMoreData = Number(data?.data?.audienceTargetKeyValues.totalCount) > keyValuesList.length;
+  useEffect(() => {
+    const content = data?.data?.audienceTargetKeyValues?.content as AudienceTargetKeyValues[] | undefined;
+    if (!content) {
+      return;
+    }
+
+    if (!content.length) {
+      if (activePage === 1) {
+        setKeyValuesList([]);
+      }
+      return;
+    }
+
+    const options = content.map(item => ({
+      label: item.name,
+      value: item.name,
+      item,
+    }));
+    setKeyValuesList(prev => (activePage === 1 ? options : unionBy(prev, options, 'value')));
+  }, [data, activePage]);
+
+  const totalCount = Number(data?.data?.audienceTargetKeyValues.totalCount);
+  const hasMoreData = totalCount > keyValuesList.length;
 
   const handleSearch = (search?: string) => {
-    setKeyValueFilter(prev => ({
-      ...prev,
-      page: 1,
-      filters: {
-        ...prev.filters,
-        search,
-      },
-    }));
+    if (searchText !== search) {
+      setKeyValuesList([]);
+      setActivePage(1);
+      setSearchText(search);
+    }
   };
 
   const handleScroll = () => {
-    if (!isLoading && !isValidating) {
-      if (hasMoreData) {
-        setKeyValueFilter(prev => ({
-          ...prev,
-          page: Number(prev.page) + 1,
-        }));
-      }
+    if (!isLoading && keyValuesList.length < totalCount) {
+      setActivePage(prev => prev + 1);
     }
   };
 
   return {
-    isLoading: isLoading || isValidating,
+    isLoading: isLoading && keyValuesList.length === 0,
     list: keyValuesList,
     handleSearch,
     handleScroll,

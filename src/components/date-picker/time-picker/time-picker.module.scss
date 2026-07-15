@@ -19,13 +19,17 @@
       background-color: $white-400;
       &:disabled {
         cursor: not-allowed;
-        background-color: transparent;
       }
     }
 
     &[data-active='true'] {
       background-color: $primary-default;
       color: $white-100;
+    }
+
+    &:disabled {
+      color: $carter-grey-600;
+      background-color: transparent;
     }
   }
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { WalletKind } from 'types';
 import { CarterTabs as Tabs, CarterTabType } from 'shyftlabs-dsl';
 import { CloseIcon } from '@/lib/icons';
 import PageHeader from '@/components/page-header/page-header.component';
@@ -6,12 +7,13 @@ import styles from '../../styles/fund-approval/fund-approval.module.scss';
 import FundRequest from './fund-request.component';
 
 interface IFundApproval {
+  kinds: Array<WalletKind>;
   handleDrawerClose: () => void;
   handleRequestUpdate?: () => void;
 }
 
 const FundApproval: React.FC<IFundApproval> = props => {
-  const { handleDrawerClose, handleRequestUpdate } = props;
+  const { kinds, handleDrawerClose, handleRequestUpdate } = props;
 
   const tabs: CarterTabType[] = [
     {
@@ -19,6 +21,7 @@ const FundApproval: React.FC<IFundApproval> = props => {
       component: FundRequest,
       additionalData: {
         handleRequestUpdate,
+        kinds,
         isArchived: false,
       },
     },
@@ -26,6 +29,7 @@ const FundApproval: React.FC<IFundApproval> = props => {
       title: 'Archived Requests',
       component: FundRequest,
       additionalData: {
+        kinds,
         isArchived: true,
       },
     },

@@ -26,6 +26,12 @@ type THoursActive = {
 
 const isHoursValid = (time: string, config: THoursValidConfig): boolean => {
   const { isPastDisabled, isFutureDisabled, selectedDate, minDateTime, maxDateTime } = config;
+  if (minDateTime && selectedDate?.isBefore(minDateTime, 'day')) {
+    return false;
+  }
+  if (maxDateTime && selectedDate?.isAfter(maxDateTime, 'day')) {
+    return false;
+  }
   if (isPastDisabled || isFutureDisabled) {
     const [hour, minute] = time.split(':');
     const currentSelectedObj = DateTimeParser.tz(selectedDate, config.timezone)

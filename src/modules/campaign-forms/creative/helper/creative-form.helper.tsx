@@ -166,11 +166,18 @@ export const getCreativeInitialValues = async ({
 
   if (creative?.keywordsResponse?.length || creative?.excludedKeywordsResponse?.length) {
     if (Number(creative?.keywordsResponse?.length) > 0) {
-      formValues.keywordsInput = creative?.keywordsResponse?.map(({ __typename, ...item }) => item) ?? [];
+      formValues.keywordsInput =
+        creative?.keywordsResponse?.map(item => ({
+          value: item.value,
+          targetingSourceType: item.targetingSourceType,
+        })) ?? [];
     }
     if (Number(creative?.excludedKeywordsResponse?.length) > 0) {
       formValues.excludedKeywordsInput =
-        creative?.excludedKeywordsResponse?.map(({ __typename, ...item }) => item) ?? [];
+        creative?.excludedKeywordsResponse?.map(item => ({
+          value: item.value,
+          targetingSourceType: item.targetingSourceType,
+        })) ?? [];
     }
   }
 
@@ -459,6 +466,10 @@ export const getCreativeApprovalRules = async (
     if (response?.getCreativeApprovalRules) {
       return response.getCreativeApprovalRules;
     }
+    // Edit mode but no valid approval rules came back (backend error / empty response). Do NOT
+    // fall back to the permissive default below - that would let updateCreative run despite the
+    // failure. Throw so handleCreativeSubmit blocks the update.
+    throw new Error('Unable to fetch creative approval rules.');
   }
   return { isActiveUnderReviewAllowed: false, isDraftAllowed: true, isPopUpNeeded: false };
 };

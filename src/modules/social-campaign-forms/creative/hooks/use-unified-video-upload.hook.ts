@@ -24,7 +24,7 @@ function extractAssetUrlsFromPlacementAssets(assets: UnifiedCreativeFormInput['p
 }
 
 export function useUnifiedVideoUpload(channelGroups: UnifiedDisplayChannelGroup[]) {
-  const { values, setFieldValue, initialValues } = useFormikContext<UnifiedCreativeFormInput>();
+  const { values, setFieldValue, setValues, initialValues } = useFormikContext<UnifiedCreativeFormInput>();
   const [uploadedUrls, setUploadedUrls] = useState<string[]>(() => {
     const fromValues = extractAssetUrlsFromPlacementAssets(values?.placementAssets);
     return fromValues.length > 0 ? fromValues : extractAssetUrlsFromPlacementAssets(initialValues?.placementAssets);
@@ -87,12 +87,15 @@ export function useUnifiedVideoUpload(channelGroups: UnifiedDisplayChannelGroup[
       }
     }
 
-    setFieldValue('placementAssets', placementAssets);
-    if (placementIdsTouched.size > 0) {
-      const prevEnabled = new Set((values.displayEnabledPlacementIds ?? []).map(String));
-      placementIdsTouched.forEach(id => prevEnabled.add(id));
-      setFieldValue('displayEnabledPlacementIds', Array.from(prevEnabled));
-    }
+    setValues(currentValues => {
+      const updated: UnifiedCreativeFormInput = { ...currentValues, placementAssets };
+      if (placementIdsTouched.size > 0) {
+        const prevEnabled = new Set((currentValues.displayEnabledPlacementIds ?? []).map(String));
+        placementIdsTouched.forEach(id => prevEnabled.add(id));
+        updated.displayEnabledPlacementIds = Array.from(prevEnabled);
+      }
+      return updated;
+    }, true);
   };
 
   const removeUploadedAssetByUrl = (assetUrl: string) => {
@@ -104,16 +107,28 @@ export function useUnifiedVideoUpload(channelGroups: UnifiedDisplayChannelGroup[
       if (next.length === 0) {
         setFieldValue('videoCard.aspectRatio', '');
         setFieldValue('videoCard.duration', '');
-        setFieldValue('videoCard.thumbnailUrl', '');
       }
       return next;
     });
 
-    const current = Array.isArray(values?.placementAssets) ? [...values.placementAssets] : [];
-    setFieldValue(
-      'placementAssets',
-      current.filter(a => (typeof a.assetUrl === 'string' ? a.assetUrl.trim() : '') !== url),
-    );
+    setValues(currentValues => {
+      const placementAssets = Array.isArray(currentValues.placementAssets)
+        ? currentValues.placementAssets.map(row => {
+            const rowUrl = typeof row.assetUrl === 'string' ? row.assetUrl.trim() : '';
+            if (rowUrl !== url) return row;
+            const keepSelected = row.isPlacementChecked !== false;
+            return {
+              ...row,
+              assetUrl: undefined,
+              mainImageWidth: undefined,
+              mainImageHeight: undefined,
+              creativeSize: undefined,
+              ...(keepSelected ? { isPlacementChecked: true as const } : { isPlacementChecked: false as const }),
+            };
+          })
+        : [];
+      return { ...currentValues, placementAssets };
+    });
   };
 
   const clearUploadedVideos = useCallback(() => {

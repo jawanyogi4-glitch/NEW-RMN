@@ -1,3 +1,6 @@
+@import 'carter-dsl/tokens.css';
+@import 'carter-dsl/components.css';
+
 :root {
   /* typography */
   --xxxxs: 4px;
@@ -112,14 +115,10 @@
   --carter-text-300: #83a3af;
   --carter-text-200: #9bb5bf;
   --carter-text-100: #84c7cf;
-  --carter-brand-900: #1f2833;
-  --carter-brand-800: #0c1646;
   --carter-brand-700: #121f69;
   --carter-brand-600: #12297d;
   --carter-brand-500: #1735a1;
   --carter-brand-400: #627ae4;
-  --carter-brand-300: #85976a;
-  --carter-brand-200: #cbd3f6;
   --carter-brand-100: #edf0fc;
   --carter-grey-900: #5f8795;
   --carter-grey-800: #83a3af;

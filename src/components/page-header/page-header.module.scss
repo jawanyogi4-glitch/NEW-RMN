@@ -8,9 +8,12 @@
   align-items: center;
   border-bottom: 1px solid $grey-200;
   background-color: $white-100;
-  z-index: 101;
-  position: sticky;
-  top: 0;
+
+  &[data-sticky='true'] {
+    position: sticky;
+    top: 0;
+    z-index: 101;
+  }
 
   .header_container {
     display: flex;
@@ -58,6 +61,12 @@
   justify-content: space-between;
   background-color: $white-100;
   border-bottom: 1px solid $carter-grey-200;
+
+  &[data-sticky='true'] {
+    position: sticky;
+    top: 0;
+    z-index: 101;
+  }
 
   .back_button {
     all: unset;

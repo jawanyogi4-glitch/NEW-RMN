@@ -1,0 +1,22 @@
+.form_section {
+  background-color: $white-100;
+  padding: 24px;
+
+  .form_wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+
+    .wallet_type_wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .access_wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+  }
+}

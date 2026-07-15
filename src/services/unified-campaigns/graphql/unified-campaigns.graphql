@@ -40,6 +40,11 @@ mutation CreateUnifiedCampaign($campaign: UnifiedCampaignInput!) {
 query GetUnifiedCampaign($id: ID!) {
   getUnifiedCampaign(id: $id) {
     id
+    scenarios {
+      scenario
+      cta
+      message
+    }
     name
     brandId
     brandName
@@ -62,6 +67,8 @@ query GetUnifiedCampaign($id: ID!) {
       accountId
       adAccountId
       inactiveLogoUrl
+      type
+      rank
     }
     totalBudget
     remainingBudget
@@ -76,6 +83,7 @@ query GetUnifiedCampaign($id: ID!) {
     derivedStartDate
     derivedEndDate
     campaignAllottedBudget
+    walletId
   }
 }
 
@@ -213,8 +221,16 @@ mutation ArchiveUnifiedCampaign($id: ID!) {
   }
 }
 
-query FindOffsiteCampaignConfig($channels: [String!]!, $requestedFields: [String!], $context: [FieldValueInput!]) {
-  findOffsiteCampaignConfig(criteria: { channels: $channels, requestedFields: $requestedFields, context: $context }) {
+query FindOffsiteCampaignConfig(
+  $channels: [String!]!
+  $requestedFields: [String!]
+  $context: [FieldValueInput!]
+  $sort: String
+) {
+  findOffsiteCampaignConfig(
+    criteria: { channels: $channels, requestedFields: $requestedFields, context: $context }
+    sort: $sort
+  ) {
     fields {
       field
       label
@@ -382,6 +398,7 @@ query unifiedCampaignInsights(
   ) {
     insight {
       channel
+      channelName
       currentPeriodValues {
         value
         timestamp
@@ -630,6 +647,8 @@ query getOffsiteCampaigns(
 query GetOffsiteCampaignById($id: Long!) {
   getOffsiteCampaignById(id: $id) {
     id
+    documentId
+    canEdit
     dspTranslations
     name
     dspId
@@ -663,5 +682,236 @@ mutation UpdateOffsiteCampaignById($id: Long!, $updateInput: [JSON!]!) {
     success
     failure
     message
+  }
+}
+
+query GetOffsiteOptimisationCampaignSettings($campaignId: Long!) {
+  getOffsiteOptimisationCampaignSettings(campaignId: $campaignId) {
+    campaignId
+    mode
+    allowCrossChannelMoves
+    allowBudgetReallocation
+  }
+}
+mutation UpdateOffsiteOptimisationCampaignSettings($campaignId: Long!, $settings: UpdateCampaignSettingsInput!) {
+  updateOffsiteOptimisationCampaignSettings(campaignId: $campaignId, settings: $settings) {
+    campaignId
+    mode
+    allowCrossChannelMoves
+    allowBudgetReallocation
+  }
+}
+
+query offsiteCampaignAlerts($filters: AlertFilters!) {
+  offsiteCampaignAlerts(filters: $filters) {
+    dspCampaignId
+    dspCampaignName
+    dspCampaignObjective
+    adItems {
+      dspAdItemId
+      dspAdItemName
+      channelCode
+      logoUrl
+      spend
+      ctr
+      cpc
+      alertItems {
+        id
+        metricName
+        actualValue
+        benchmarkValue
+        deviationPct
+        severity
+        daysFlagged
+        placementDisplayName
+        placementKey
+        status
+        alertRecommendations {
+          id
+          channelCode
+          recType
+          level
+          priority
+          actionLabel
+          actionDetail
+          expectedUpliftLow
+          expectedUpliftHigh
+          upliftLabel
+          riskLevel
+          isBlocked
+          placementKey
+          placementDisplayName
+          executionType
+        }
+      }
+    }
+  }
+}
+
+query offsitePerformingCampaignHierarchy($unifiedCampaignId: ID!, $channelCode: String!) {
+  offsitePerformingCampaignHierarchy(unifiedCampaignId: $unifiedCampaignId, channelCode: $channelCode) {
+    dspCampaignId
+    dspCampaignName
+    dspCampaignObjective
+    adItems {
+      dspAdItemId
+      dspAdItemName
+      ctr
+      cpc
+      spend
+      roas
+    }
+  }
+}
+
+mutation ApplyOffsiteRecommendation($recommendationId: ID!) {
+  applyOffsiteRecommendation(recommendationId: $recommendationId) {
+    id
+    status
+    finalizedAt
+  }
+}
+
+query offsiteCampaignRecommendations($filters: RecommendationFilters!, $page: Int, $pageSize: Int) {
+  offsiteCampaignRecommendations(filters: $filters, page: $page, pageSize: $pageSize) {
+    totalCount
+    recommendationGroups {
+      type
+      data {
+        dspAdItemId
+        dspAdItemName
+        channelCode
+        logoUrl
+        recommendations {
+          id
+          channelCode
+          recType
+          level
+          priority
+          actionLabel
+          actionDetail
+          expectedUpliftLow
+          expectedUpliftHigh
+          upliftLabel
+          riskLevel
+          isBlocked
+          placementKey
+          placementDisplayName
+          executionType
+        }
+      }
+    }
+  }
+}
+
+query OffsiteCampaignOptimisations($filters: CampaignOptimisationFilters!) {
+  offsiteCampaignOptimisations(filters: $filters) {
+    dspCampaigns {
+      dspCampaignId
+      dspCampaignName
+      adItems {
+        dspLogoUrl
+        dspAdItemId
+        dspAdItemName
+        unifiedAdItemName
+        channelCode
+        bidStrategy
+        actualValue
+        actualValueLabel
+        benchmarkValue
+        benchmarkValueLabel
+        deviationPct
+        spend
+        ctr
+        cpm
+        cpc
+        roas
+        state
+        headline
+        recommendations {
+          id
+          recType
+          scope
+          severity
+          metric
+          placementKey
+          placementDisplayName
+          title
+          problem
+          howApplied
+          riskLevel
+          impactLabel
+          impactMetric
+          projectedImpact {
+            metric
+            actual
+            afterLow
+            afterHigh
+            label
+          }
+          executionType
+          status
+          isBlocked
+          blockReason
+        }
+      }
+    }
+  }
+}
+
+query OffsiteOptimisationAuditLogs($campaignId: ID!, $page: Int, $pageSize: Int) {
+  offsiteOptimisationAuditLogs(campaignId: $campaignId, page: $page, pageSize: $pageSize) {
+    totalCount
+    content {
+      adItemId
+      actor
+      action
+      entityType
+      reason
+      createdAt
+      adItemId
+      campaignId
+      executionType
+    }
+  }
+}
+
+query GetUnifiedCampaignsByWalletId(
+  $walletId: ID!
+  $page: Int
+  $pageSize: Int
+  $filters: WalletUnifiedCampaignFilters
+) {
+  getUnifiedCampaignsByWalletId(walletId: $walletId, page: $page, pageSize: $pageSize, filters: $filters) {
+    totalCount
+    adItemCount
+    content {
+      id
+      name
+      status
+      totalSpend
+      adSpend
+      mediaFees
+      platformFees
+      billedToDate
+      channelDetails {
+        channelCode
+        channelName
+        logoUrl
+        status
+        totalSpend
+        adSpend
+        mediaFees
+        platformFees
+        billedToDate
+      }
+    }
+    totals {
+      totalSpend
+      adSpend
+      mediaFees
+      platformFees
+      billedToDate
+    }
   }
 }

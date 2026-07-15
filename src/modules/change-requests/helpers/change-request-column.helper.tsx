@@ -3,11 +3,19 @@ import { useRouter } from 'next/router';
 import { ChangeRequest, ChangeRequestType } from 'types';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
 import { LabelToolTip } from '@/components/tooltip';
-import { FileTextIcon } from '@/lib/icons';
-import { DatabaseZapIcon } from '@/lib/icons';
+import { FileTextIcon, DatabaseZapIcon } from '@/lib/icons';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { DATE_FORMAT, DYNAMIC_APPROVAL_TOOLTIP } from '@/common/constants';
 import styles from '../styles/change-requests.module.scss';
+import { getChangeRequestAdItemMapping } from './change-request.helper';
+
+const getAdItemCreativeListingOptions = (changeRequest: ChangeRequest): Array<{ name: string }> => {
+  const mapping = getChangeRequestAdItemMapping(changeRequest) ?? [];
+  return mapping.flatMap(item => [
+    { name: item.name },
+    ...(item.creativeMapping ?? []).map(creative => ({ name: creative.name })),
+  ]);
+};
 
 export const getActiveRequestListColumns = () => {
   const columnHelper = createColumnHelper<ChangeRequest>();
@@ -35,64 +43,7 @@ export const getActiveRequestListColumns = () => {
     columnHelper.display({
       id: 'adItemMapping',
       header: 'Ad Items/Creatives',
-      cell: info => <TableMoreItem options={info.row.original.adItemMapping} dataKey="name" />,
-      size: 120,
-      enableSorting: true,
-    }),
-    columnHelper.accessor('advertiserName', {
-      header: 'Advertiser',
-      cell: info => <LabelToolTip label={info.getValue() ?? ''} trimLength={40} />,
-      size: 120,
-      enableSorting: true,
-    }),
-    columnHelper.accessor('createdAt', {
-      header: 'Received On',
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
-      size: 120,
-      enableSorting: true,
-    }),
-    columnHelper.accessor('campaignStartDate', {
-      header: 'Start Date',
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
-      size: 120,
-      enableSorting: true,
-    }),
-    columnHelper.display({
-      id: 'details',
-      header: 'Details',
-      cell: info => (
-        <FileTextIcon
-          size={18}
-          cursor="pointer"
-          onClick={() => router.push(`/change-requests/details?requestId=${info.row.original.id}&requestType=approval`)}
-        />
-      ),
-      size: 120,
-    }),
-  );
-  return columns;
-};
-
-export const getSocialActiveRequestListColumns = () => {
-  const columnHelper = createColumnHelper<any>();
-  const router = useRouter();
-  const columns: any = [];
-  columns.push(
-    columnHelper.accessor('campaignName', {
-      header: 'Campaign',
-      cell: info => (
-        <LabelToolTip
-          label={info.getValue() ?? ''}
-          url={`/social-change-requests/details?requestId=${info.row.original.id}&requestType=approval`}
-        />
-      ),
-      size: 120,
-      enableSorting: true,
-    }),
-    columnHelper.display({
-      id: 'adItemMapping',
-      header: 'Ad Items',
-      cell: info => <TableMoreItem options={info.row.original.adItemMapping} dataKey="name" />,
+      cell: info => <TableMoreItem options={getAdItemCreativeListingOptions(info.row.original)} dataKey="name" />,
       size: 120,
       enableSorting: true,
     }),
@@ -148,7 +99,7 @@ export const getArchiveRequestListColumns = () => {
     columnHelper.display({
       id: 'adItemMapping',
       header: 'Ad Items',
-      cell: info => <TableMoreItem options={info.row.original.adItemMapping} dataKey="name" />,
+      cell: info => <TableMoreItem options={getAdItemCreativeListingOptions(info.row.original)} dataKey="name" />,
       size: 120,
       enableSorting: true,
     }),

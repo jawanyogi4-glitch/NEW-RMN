@@ -10,7 +10,7 @@ import { useQueryHelper } from '@/common/query-helper.hook';
 import { createFilterManager } from '@/common/helpers/filter-helper';
 import useUser from '@/contexts/user-data/user-data.hook';
 import { teamsColumns } from '@/modules/wallet/helpers/team-column.helper';
-import useDataTableVisibilityHelper from '@/common/data-table.helper';
+import useDataTableVisibilityHelper, { getSortBy } from '@/common/data-table.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import { TEAM_SIZE_OPTIONS } from '@/modules/team/helper/team-column.helper';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
@@ -49,6 +49,14 @@ const Team = () => {
       key: 'teamSizeId',
       defaultValue: 'all',
     },
+    {
+      key: 'sortType',
+      defaultValue: '-',
+    },
+    {
+      key: 'sortBy',
+      defaultValue: 'updatedAt',
+    },
   ] as const);
 
   const filterManager = createFilterManager(
@@ -72,16 +80,15 @@ const Team = () => {
       filters,
     },
     payload => {
-      const { pageNo, pageSize, search, teamSizeId: teamSize } = payload.filters;
+      const { pageNo, pageSize, search: name, teamSizeId: teamSize, sortType, sortBy } = payload.filters;
       return walletService.getAllLinkedTeams(
         {
           page: Number(pageNo),
           pageSize: Number(pageSize),
+          sort: getSortBy(columns, sortType as string, sortBy, 'updatedAt'),
           filters: {
-            name: search,
-            ...(teamSize !== 'all' && {
-              teamSizeRange: teamSize,
-            }),
+            ...(name && { name }),
+            ...(teamSize !== 'all' && { teamSizeRange: teamSize }),
           },
         },
         { silent: true },
@@ -131,14 +138,17 @@ const Team = () => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.totalCount),
+          sort: [{ id: filters.sortBy as string, desc: filters.sortType === '-' }],
         }}
         loading={isValidating}
         data={(data?.content as UserGroup[]) || []}
-        onPaginationChange={(pageNo, pageSize) => {
+        onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(
             {
               pageNo,
               pageSize,
+              sortBy: sort?.[0]?.id ?? 'updatedAt',
+              sortType: sort?.[0]?.desc ? '-' : '+',
             },
             { resetPage: false },
           );

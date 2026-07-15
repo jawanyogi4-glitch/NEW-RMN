@@ -1,6 +1,7 @@
 import { parseDimensions } from '@/modules/social-campaign-forms/helpers/unified-placement-form-v2.helper';
 import MediaService from '@/services/media/media.service';
 import type { UnifiedPlacementAssetFormRow } from '@/modules/social-campaign-forms/helpers/creative-form-type';
+import { placementNameFieldsForApi } from '@/modules/social-campaign-forms/helpers/placement-name-payload.util';
 import type { UnifiedDisplayChannelGroup, UnifiedDisplayPlacementEntry } from '../helpers/unified-display-ad.helper';
 
 export function placementAspectToNumber(aspectRatio?: string | null): number | null {
@@ -85,12 +86,12 @@ export function mergePlacementAssetsForVideoDimensions(
     if (matchedLabel == null) continue;
 
     const idx = next.findIndex(a => String(a.placementId) === placementId);
-    const existing = idx >= 0 ? next[idx] : undefined;
-    if (existing?.isPlacementChecked === false) continue;
+    if (idx >= 0 && next[idx].isPlacementChecked === false) continue;
 
     const row: UnifiedPlacementAssetFormRow = {
       ...(idx >= 0 ? next[idx] : {}),
       placementId,
+      ...placementNameFieldsForApi(p),
       assetUrl: url,
       aspectRatio: matchedLabel,
       isPlacementChecked: true,

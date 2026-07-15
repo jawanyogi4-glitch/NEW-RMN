@@ -105,9 +105,7 @@ const AudienceTabComponent = ({
           const label = transformAgeLabel(item.name);
           weightMap.set(label, (weightMap.get(label) ?? 0) + item.weight);
         });
-      setCachedAge(
-        sortAgeGroups(Array.from(weightMap.entries()).map(([name, weight]) => ({ name, weight }))),
-      );
+      setCachedAge(sortAgeGroups(Array.from(weightMap.entries()).map(([name, weight]) => ({ name, weight }))));
     }
     if (targetingPerformance.genders)
       setCachedGender(
@@ -125,7 +123,7 @@ const AudienceTabComponent = ({
           if (!entryMap.has(label)) entryMap.set(label, { ageLabel: label });
           const entry = entryMap.get(label)!;
           bucket.channels?.forEach(channel => {
-            if (channel?.name) entry[channel.name] = (Number(entry[channel.name] ?? 0)) + channel.weight;
+            if (channel?.name) entry[channel.name] = Number(entry[channel.name] ?? 0) + channel.weight;
           });
         });
       const mapped = Array.from(entryMap.values()).sort((a, b) => {
@@ -240,6 +238,10 @@ const AudienceTabComponent = ({
         </div>
         <div className={styles.audience_panel}>
           <div className={styles.audience_panel_title}>
+            <div
+              className={styles.panel_dot}
+              style={{ background: getPerformanceChannelChartColor(filteringDSPChannelCode ?? '') }}
+            />
             <Typography variant="caption-bold" color={carterColors['text-900']}>
               {channelTitle ?? toTitleCase(filteringDSPChannelCode ?? '')}
             </Typography>

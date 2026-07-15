@@ -14,6 +14,7 @@ export type ENVIRONMENT = {
   AUTH0_AUDIENCE?: string;
   CARTER_CLIENT_ID: string;
   CARTER_TRACKER_URL: string;
+  MEDIA_PLANS_EMBED_URL: string;
   TRACKINGS_ENABLED?: boolean;
   ALLOW_INSECURE?: boolean;
   AUTH_PROVIDER?: string;
@@ -21,7 +22,9 @@ export type ENVIRONMENT = {
   AUTHENTIK_DOMAIN?: string;
   AUTHENTIK_CLIENT_ID?: string;
   AUTHENTIK_CLIENT_SECRET?: string;
-  STRIPE_SECRET_KEY?: string;
+  AUTHENTIK_EMBEDDED_LOGIN?: boolean;
+  AUTHENTIK_SKIP_END_SESSION?: boolean;
+  AUTHENTIK_RECOVERY_FLOW_SLUG?: string;
   STRIPE_PUBLIC_KEY?: string;
   NAVIOS_USER_API_KEY?: string;
   NAVIOS_CHAT_BASE_URL?: string;
@@ -37,10 +40,23 @@ const BUILD_TAG = process.env.NEXT_PUBLIC_BUILD_TAG || '';
 
 const CARTER_CLIENT_ID = process.env.NEXT_PUBLIC_CARTER_CLIENT_ID || '';
 const CARTER_TRACKER_URL = process.env.NEXT_PUBLIC_CARTER_TRACKER_URL || '';
+// Carter (Agent Carter) media planning workspace, embedded as an iframe under
+// the Campaigns → Media Plans tab. Falls back to the shared demo host.
+const MEDIA_PLANS_EMBED_URL =
+  process.env.NEXT_PUBLIC_MEDIA_PLANS_EMBED_URL || '';
 const TRACKINGS_ENABLED = process.env.NEXT_PUBLIC_TRACKINGS_ENABLED === 'true';
 const BUCKET_URL = process.env.NEXT_PUBLIC_BUCKET_URL || '';
 const ALLOW_INSECURE = process.env.NEXT_PUBLIC_ALLOW_INSECURE === 'true';
 const AUTH_PROVIDER = process.env.NEXT_PUBLIC_AUTH_PROVIDER;
+// Embedded login is ON by default; opt out with NEXT_PUBLIC_AUTHENTIK_EMBEDDED_LOGIN=false.
+const AUTHENTIK_EMBEDDED_LOGIN = process.env.NEXT_PUBLIC_AUTHENTIK_EMBEDDED_LOGIN !== 'false';
+// Logout clears local cookies and goes straight to /login instead of routing
+// through authentik's hosted end-session page. ON by default; opt out with
+// AUTHENTIK_SKIP_END_SESSION=false.
+const AUTHENTIK_SKIP_END_SESSION = process.env.AUTHENTIK_SKIP_END_SESSION !== 'false';
+// Authentik recovery (forgot-password) flow slug. Empty => embedded recovery
+// disabled and "Forgot Password" falls back to the hosted flow.
+const AUTHENTIK_RECOVERY_FLOW_SLUG = process.env.NEXT_PUBLIC_AUTHENTIK_RECOVERY_FLOW_SLUG || 'password-recovery';
 
 /* Server Side Variables */
 const AUTH0_SECRET = process.env.AUTH0_SECRET || '';
@@ -52,7 +68,6 @@ const AUTH0_AUDIENCE = process.env.AUTH0_AUDIENCE || '';
 const AUTHENTIK_DOMAIN = process.env.AUTHENTIK_DOMAIN || '';
 const AUTHENTIK_CLIENT_ID = process.env.AUTHENTIK_CLIENT_ID || '';
 const AUTHENTIK_CLIENT_SECRET = process.env.AUTHENTIK_CLIENT_SECRET || '';
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
 const STRIPE_PUBLIC_KEY = process.env.STRIPE_PUBLIC_KEY || '';
 const DATA_WEAVER_BASE_URL = process.env.DATA_WEAVER_BASE_URL || '';
 const DATA_WEAVER_API_KEY = process.env.DATA_WEAVER_API_KEY || '';
@@ -75,6 +90,7 @@ const environments: ENVIRONMENT = {
   AUTH0_AUDIENCE,
   CARTER_CLIENT_ID,
   CARTER_TRACKER_URL,
+  MEDIA_PLANS_EMBED_URL,
   TRACKINGS_ENABLED,
   ALLOW_INSECURE,
   AUTH_PROVIDER,
@@ -82,7 +98,9 @@ const environments: ENVIRONMENT = {
   AUTHENTIK_DOMAIN,
   AUTHENTIK_CLIENT_ID,
   AUTHENTIK_CLIENT_SECRET,
-  STRIPE_SECRET_KEY,
+  AUTHENTIK_EMBEDDED_LOGIN,
+  AUTHENTIK_SKIP_END_SESSION,
+  AUTHENTIK_RECOVERY_FLOW_SLUG,
   STRIPE_PUBLIC_KEY,
   NAVIOS_USER_API_KEY,
   NAVIOS_CHAT_BASE_URL,

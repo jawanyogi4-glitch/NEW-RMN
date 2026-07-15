@@ -1,11 +1,11 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import useSWR from 'swr';
-import { carterColors, Typography } from 'shyftlabs-dsl';
+import { carterColors, DataTable, Typography } from 'shyftlabs-dsl';
 import { useQueryHelper } from '@/common/query-helper.hook';
-import DynamicTableLayout from '@/layouts/details-page-layout/dynamic-table-layout';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
 import styles from '../styles/targeting-performance-tab-common.module.scss';
 import { getChannelPerformanceColumns } from '../helper/table.helper';
+import ChannelPlatformMetrics from './channel-platform-metrics.component';
 
 const AcrossChannelTableComponent = ({
   campaignAdItemID,
@@ -18,12 +18,10 @@ const AcrossChannelTableComponent = ({
   filterEndDate: string;
   activeFlow: string;
 }) => {
-  const { getQueriesForAPI } = useQueryHelper();
+  const { getQueriesForAPI, updateRegularQuery } = useQueryHelper();
   const socialCampaignService = useMemo(() => new UnifiedCampaignService(), []);
 
   const filters = getQueriesForAPI([
-    { key: 'pageNo', defaultValue: 1 },
-    { key: 'pageSize', defaultValue: 10 },
     { key: 'sortType', defaultValue: '' },
     { key: 'sortBy', defaultValue: '' },
   ] as const);
@@ -38,10 +36,11 @@ const AcrossChannelTableComponent = ({
       filters,
     },
     payload => {
-      const ids = [payload.campaignAdItemID];
       return socialCampaignService.OffsiteChannelListing(
         {
-          ...(payload.activeFlow === 'Campaign' ? { campaignIds: ids } : { adItemId: payload.campaignAdItemID }),
+          ...(payload.activeFlow === 'Campaign'
+            ? { campaignIds: [payload.campaignAdItemID] }
+            : { adItemId: payload.campaignAdItemID }),
           sortBy: `${filters.sortType}${filters.sortBy}`,
           startDate: filterStartDate,
           endDate: filterEndDate,
@@ -51,24 +50,15 @@ const AcrossChannelTableComponent = ({
     },
   );
 
-  const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
-
-  const handleToggleExpand = useCallback((id: string) => {
-    setExpandedRows(prev => ({ ...prev, [id]: !prev[id] }));
-  }, []);
+  const columns = useMemo(() => getChannelPerformanceColumns(), []);
 
   const tableData = useMemo(() => {
-    const raw = (offsiteListingData ?? []).filter((item): item is NonNullable<typeof item> => item !== null);
-    const result: any[] = [];
-    raw.forEach(item => {
-      result.push({ ...item, isExpanded: !!expandedRows[item.channel] });
-      if (expandedRows[item.channel]) {
-        result.push({ _isExpandedEmpty: true, _parentId: item.channel, _parentData: item });
-      }
-    });
-    if (raw.length > 0) {
-      const sum = (key: string) => raw.reduce((acc, item) => acc + (Number((item as any)[key]) || 0), 0);
-      result.push({
+    const raw = offsiteListingData ?? [];
+    if (raw.length === 0) return raw;
+    const sum = (key: string) => raw.reduce((acc, item) => acc + (Number((item as any)[key]) || 0), 0);
+    return [
+      ...raw,
+      {
         _isTotalRow: true,
         channel: 'TOTAL',
         budget: sum('budget'),
@@ -83,40 +73,15 @@ const AcrossChannelTableComponent = ({
         reach: sum('reach'),
         frequency: sum('frequency'),
         roas: sum('roas'),
-      });
-    }
-    return result;
-  }, [offsiteListingData, expandedRows]);
+      },
+    ];
+  }, [offsiteListingData]);
 
-  const columns = useMemo(
-    () => getChannelPerformanceColumns({ expandedRows, onToggleExpand: handleToggleExpand }),
-    [expandedRows, handleToggleExpand],
-  );
+  const getRowStyle = useCallback((row: any): React.CSSProperties | undefined => {
+    if (row._isTotalRow) return { background: carterColors['grey-200'], fontWeight: 600 };
+    return undefined;
+  }, []);
 
-  const getRowStyle = useCallback((row: any, _index: number, cell?: any): React.CSSProperties | undefined => {
-    if (row._isTotalRow) {
-      return { background: carterColors['grey-200'], fontWeight: 600, borderTop: "1px solid carterColors['grey-400']" };
-    }
-    if (!row._isExpandedEmpty) return undefined;
-    const columnId = cell?.column?.id;
-    if (columnId === 'expand') {
-      return {
-        position: 'sticky',
-        left: 0,
-        padding: '0',
-        height: '130px',
-        border: 'none',
-        overflow: 'visible',
-        zIndex: 10,
-      };
-    }
-    return { width: '0px', minWidth: '0px', maxWidth: '0px', padding: '0', overflow: 'hidden', border: 'none', background: 'transparent', zIndex: 0 };
-  }, []) as (item: any, index: number) => React.CSSProperties | undefined;
-
-  const totalCount = useMemo(
-    () => (offsiteListingData ?? []).filter((item): item is NonNullable<typeof item> => item !== null).length,
-    [offsiteListingData],
-  );
   return (
     <div className={styles.table_container}>
       <div className={styles.across_channel_heading}>
@@ -124,21 +89,26 @@ const AcrossChannelTableComponent = ({
           All common metrics across channels — click a row to expand platform-specific metrics
         </Typography>
       </div>
-      <DynamicTableLayout
-        hideAction
-        searchEnabled={false}
-        searchPlaceholder=""
-        filters={filters}
+      <DataTable
         columns={columns}
         data={tableData}
-        totalCount={totalCount}
-        tableFallback={{
-          title: 'No Data Found',
-        }}
+        fixedColumns={{ left: 1, right: 0 }}
+        fallback={{ title: 'No Data Found' }}
         rowStyle={getRowStyle}
-        fixedColumns={{ left: 2, right: 0 }}
-        defaultSort={{ sortBy: 'label', sortType: '+' }}
-      />
+        enableRowExpansion={(row: any) => !row.original._isTotalRow && Boolean(row.original.channel)}
+        hidePagination
+        pagination={{
+          pageNo: 1,
+          pageSize: tableData.length,
+          totalCount: tableData.length,
+          sort: [{ id: filters.sortBy ?? 'channel', desc: filters.sortType === '-' }],
+        }}
+        onPaginationChange={(_, __, sort) => {
+          updateRegularQuery({ sortBy: sort?.[0]?.id, sortType: sort?.[0]?.desc ? '-' : '+' }, { resetPage: false });
+        }}
+      >
+        {({ original }: { original: any }) => <ChannelPlatformMetrics metrics={original.platformMetrics ?? []} />}
+      </DataTable>
     </div>
   );
 };

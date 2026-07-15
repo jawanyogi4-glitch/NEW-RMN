@@ -3,7 +3,7 @@
  */
 
 export interface HierarchyLevel {
-  type: 'channel' | 'campaignObjective' | 'adType';
+  type: 'channel' | 'campaignObjective' | 'adType' | 'adExchange';
   name: string;
   data: any;
 }
@@ -12,6 +12,7 @@ export interface ParentContext {
   channelName?: string;
   campaignObjectiveName?: string;
   adTypeName?: string;
+  deviceTypeName?: string;
 }
 
 /**
@@ -21,6 +22,7 @@ const HIERARCHY_TYPE_LABELS: Record<HierarchyLevel['type'], string> = {
   channel: 'Channel',
   campaignObjective: 'Campaign Objective',
   adType: 'Ad Type',
+  adExchange: 'Ad Exchange',
 } as const;
 
 /**
@@ -60,6 +62,10 @@ export const buildParentContext = (hierarchy: HierarchyLevel[]): ParentContext =
         context.adTypeName = item.name;
         break;
     }
+
+    if (item.data?.deviceTypeName) {
+      context.deviceTypeName = item.data.deviceTypeName;
+    }
     return context;
   }, {} as ParentContext);
 };
@@ -73,6 +79,14 @@ export const shouldExpandHierarchyLevel = (
   index: number,
 ): boolean => {
   const existingLevel = currentHierarchy[index];
+
+  if (targetLevel.type === 'adExchange') {
+    return (
+      existingLevel?.type === 'adExchange' &&
+      existingLevel?.data?.parentPlacement?.placementId === targetLevel.data?.parentPlacement?.placementId
+    );
+  }
+
   return existingLevel?.name === targetLevel.name && existingLevel?.type === targetLevel.type;
 };
 

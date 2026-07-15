@@ -329,6 +329,7 @@ const AdUnitTable = () => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.data?.adSlots?.totalCount),
+          sort: filters.sortBy ? [{ id: filters.sortBy, desc: filters.sortType === '-' }] : undefined,
         }}
         loading={isLoading || isValidating}
         data={(data?.data?.adSlots?.content as AdSlot[]) ?? []}

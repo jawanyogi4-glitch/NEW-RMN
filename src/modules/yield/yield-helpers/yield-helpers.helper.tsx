@@ -1,12 +1,29 @@
-import { DailyMetric, YieldNetworkPerformanceResponse } from 'types';
-import { Chips, Typography } from 'shyftlabs-dsl';
+import { DailyMetric } from 'types';
+import { carterColors, Chips, Typography } from 'shyftlabs-dsl';
 import { numericHelper, toTitleCase } from '@/common/helpers';
 import ROUTES from '@/common/routes';
 import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
 import { DATE_FORMAT } from '@/common/constants';
 import YieldListingComponent from '../components/yield-listing/yield-listing.component';
 import styles from '../submodules/createYield/create-yield.module.scss';
-import { YieldDashboardOverviewList, YieldFormInput } from './yield.interface';
+import { YieldFormInput } from './yield.interface';
+
+export const getYieldChartLines = [
+  {
+    dataKey: 'previousPeriod',
+    color: carterColors['orange-700'],
+    activeDot: { r: 8 },
+  },
+  {
+    dataKey: 'currentPeriod',
+    color: carterColors['light-blue'],
+  },
+];
+
+export const YIELD_CHART_TOOLTIP_LABELS: Record<string, string> = {
+  currentPeriod: 'Current Period',
+  previousPeriod: 'Previous Period',
+};
 
 export const YieldHelper = {
   title: 'Yield',
@@ -27,91 +44,6 @@ export const YieldHelper = {
       component: YieldListingComponent,
     },
   },
-};
-
-export const getYieldSummaryOverview = (
-  summary?: YieldNetworkPerformanceResponse,
-): Array<YieldDashboardOverviewList> => {
-  const overview: any[] = [];
-
-  overview.push({
-    key: 'totalRequests',
-    item: [
-      {
-        title: 'Total Request',
-        value: numericHelper(Number(summary?.totalRequests?.currentTotalValue), { trimTo: 5 }),
-        periodValues: summary?.totalRequests?.currentPeriodValues ?? [],
-      },
-      {
-        title: 'Total Response',
-        value: numericHelper(Number(summary?.totalResponses?.currentTotalValue), {
-          trimTo: 5,
-        }),
-        periodValues: summary?.totalResponses?.currentPeriodValues ?? [],
-      },
-    ],
-  });
-  overview.push({
-    key: 'fillRate',
-    item: [
-      {
-        title: 'Fill Rate',
-        value: numericHelper(Number(summary?.fillRate?.currentTotalValue), {
-          append: '%',
-          appendPosition: 'end',
-          trimTo: 5,
-        }),
-        periodValues: summary?.fillRate?.currentPeriodValues ?? [],
-      },
-      {
-        title: 'CTR',
-        value: numericHelper(Number(summary?.ctr?.currentTotalValue), {
-          append: '%',
-          appendPosition: 'end',
-          trimTo: 5,
-        }),
-        periodValues: summary?.ctr?.currentPeriodValues ?? [],
-      },
-    ],
-  });
-  overview.push({
-    key: 'totalImpressions',
-    item: [
-      {
-        title: 'Impressions',
-        value: numericHelper(summary?.totalImpressions?.currentTotalValue ?? ''),
-        periodValues: summary?.totalImpressions?.currentPeriodValues ?? [],
-      },
-      {
-        title: 'Ad Spend',
-        value: numericHelper(summary?.overallAdSpend?.currentTotalValue ?? '', {
-          append: '$',
-          trimTo: 5,
-        }),
-        periodValues: summary?.overallAdSpend?.currentPeriodValues ?? [],
-      },
-    ],
-  });
-  overview.push({
-    key: 'totalClicks',
-    item: [
-      {
-        title: 'Clicks',
-        value: numericHelper(summary?.totalClicks?.currentTotalValue ?? ''),
-        periodValues: summary?.totalClicks?.currentPeriodValues ?? [],
-      },
-      {
-        title: 'eCPM',
-        value: numericHelper(summary?.eCPM?.currentTotalValue ?? '', {
-          append: '$',
-          appendPosition: 'end',
-        }),
-        periodValues: summary?.eCPM?.currentPeriodValues ?? [],
-      },
-    ],
-  });
-
-  return overview;
 };
 
 export const getYieldProgressArray = (values: YieldFormInput) => {
@@ -208,11 +140,9 @@ export const getYieldProgressArray = (values: YieldFormInput) => {
 
 export const getYieldSummaryGraphData = (
   slot: { startDate: DateTimeType; endDate: DateTimeType },
-  values: { key: 'available' | 'total'; value: DailyMetric[] }[],
+  values: { key: 'currentPeriod' | 'previousPeriod'; value: DailyMetric[] }[],
   getParsedDate: Function,
 ) => {
-  const startDate = slot.startDate.clone();
-  const endDate = slot.endDate.clone();
   const finalResult: any[] = [];
   const resMap: Map<string, DailyMetric[]> = new Map();
 
@@ -222,34 +152,58 @@ export const getYieldSummaryGraphData = (
     });
   }
 
-  const available = resMap.get('available');
-  const total = resMap.get('total');
+  const currentPeriod = resMap.get('currentPeriod');
+  const previousPeriod = resMap.get('previousPeriod');
+  const mergedData = [...(previousPeriod ?? []), ...(currentPeriod ?? [])];
+
+  const startDate = slot.startDate.clone();
+  const endDate = slot.endDate.clone();
+  const dayDiff = endDate.diff(startDate, 'days');
+  const prevDate = startDate.clone().subtract(dayDiff + 1, 'days');
 
   while (startDate.isSameOrBefore(endDate)) {
+    const currentDate = startDate.format(DATE_FORMAT.YYYYMMDD);
+    const previousDate = prevDate.format(DATE_FORMAT.YYYYMMDD);
     const someObj: {
-      total: number | null;
+      currentPeriod: number | null;
       timestamp: string;
-      available: number | null;
-    } = { total: null, timestamp: getParsedDate(startDate), available: null };
+      previousPeriod: number | null;
+    } = { currentPeriod: null, timestamp: getParsedDate(startDate), previousPeriod: null };
 
-    if (total?.length) {
-      const totalStamp = total.find(
-        item => DateTimeParser(item.timestamp).format(DATE_FORMAT.MMM_DD_YYYY) === someObj.timestamp,
-      );
-      if (totalStamp?.value) {
-        someObj.total = Number(totalStamp.value);
+    mergedData.forEach(entry => {
+      const entryDate = DateTimeParser(entry.timestamp).format(DATE_FORMAT.YYYYMMDD);
+      if (entryDate === currentDate && entry.value != null) {
+        someObj.currentPeriod = Number(entry.value);
+      } else if (entryDate === previousDate && entry.value != null) {
+        someObj.previousPeriod = Number(entry.value);
       }
-    }
-    if (available?.length) {
-      const availableStamp = available.find(
-        item => DateTimeParser(item.timestamp).format(DATE_FORMAT.MMM_DD_YYYY) === someObj.timestamp,
-      );
-      if (availableStamp?.value) {
-        someObj.available = Number(availableStamp.value);
-      }
-    }
+    });
+
     finalResult.push(someObj);
     startDate.add(1, 'day');
+    prevDate.add(1, 'day');
   }
   return finalResult;
+};
+
+export const getYieldSummaryYAxisDifference = (data: { currentPeriod: number; previousPeriod: number }[]) => {
+  const combinedArray: number[] = [];
+
+  data.forEach(item => {
+    combinedArray.push(item.currentPeriod, item.previousPeriod);
+  });
+
+  combinedArray.filter(Boolean).sort((a, b) => a - b);
+
+  const differences = [];
+  for (let i = 1; i < combinedArray.length; i++) {
+    differences.push(combinedArray[i] - combinedArray[i - 1]);
+  }
+  const dataMin = Math.min(...combinedArray);
+  const dataMax = Math.max(...combinedArray);
+  const difference = Math.max(...differences.filter(Boolean));
+  const stepSize = Math.pow(10, Math.floor(Math.log10(difference))) || 0;
+  const extraMinItem = Math.max(0, Math.floor(dataMin / stepSize) * stepSize - stepSize || 0);
+  const extraMaxItem = Math.floor(dataMax / stepSize) * stepSize + stepSize || 1;
+  return { extraMinItem, extraMaxItem };
 };

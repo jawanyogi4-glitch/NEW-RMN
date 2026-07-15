@@ -1,8 +1,10 @@
 import { FormikHelpers, FormikProps } from 'formik';
+import { UnifiedCampaignInput, Wallet } from 'types';
 import { DateTimeType } from '@/lib/date-time-parser';
 import { CampaignObjective } from '../../helpers/campaign-objectives.config';
 
-export type UnifiedCampaignFormInput = {
+export type UnifiedCampaignFormInput = Omit<UnifiedCampaignInput, 'startDate' | 'endDate'> & {
+  id?: string;
   brandId?: string;
   currency?: string;
   endDate?: DateTimeType;
@@ -14,9 +16,11 @@ export type UnifiedCampaignFormInput = {
   startDate?: DateTimeType;
   timezone?: string;
   totalBudget?: number;
+  campaignAllottedBudget?: number;
   ownerName?: string;
   userType?: string;
-  brandName?: string
+  brandName?: string;
+  wallet?: Wallet;
 };
 
 export interface IUnifiedCampaignFormProvider {

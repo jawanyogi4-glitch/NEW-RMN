@@ -11,6 +11,7 @@ import {
 } from '@/modules/social-campaign-forms/helpers/creative-form-type';
 import { UnifiedDisplayChannelGroup } from '@/modules/social-campaign-forms/creative/helpers/unified-display-ad.helper';
 import MediaService from '@/services/media/media.service';
+import CopiedFromWarning from '../../common/copied-from-warning/copied-from-warning.component';
 import styles from './unified-audio-upload-form.module.scss';
 
 function applyAudioUrlToPlacements(
@@ -93,6 +94,7 @@ const UnifiedAudioUploadForm = ({ channelGroups }: UnifiedAudioUploadFormProps) 
         subTitle: 'Upload relevant audio as per the placements selected, in High Definition',
       }}
     >
+      <CopiedFromWarning />
       <div className={styles.container}>
         <div className={styles.row_wrapper}>
           <Field label="Audio Upload" required fullWidth className={styles.uploadField} errorMessage={errors.assetUrl}>

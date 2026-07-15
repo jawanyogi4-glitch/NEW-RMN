@@ -1,4 +1,17 @@
 import unionBy from 'lodash/unionBy';
+
+export const encodePaymentParams = (params: { walletId: string; amount: number }): string =>
+  btoa(JSON.stringify(params));
+
+export const decodePaymentParams = (data?: string): { walletId: string; amount: string } => {
+  try {
+    if (data) {
+      const parsed = JSON.parse(atob(data));
+      return { walletId: String(parsed.walletId || ''), amount: String(parsed.amount || 0) };
+    }
+  } catch {}
+  return { walletId: '', amount: '0' };
+};
 import { useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { StatusType, Wallet, WalletPaymentMethod, WalletsQueryVariables } from 'types';

@@ -1,0 +1,48 @@
+.container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $carter-brand-800;
+  border: none;
+  border-radius: $border-radius-section;
+  color: $carter-neutral-0;
+  height: $carter-spatial-08;
+  flex-shrink: 0;
+
+  .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    svg {
+      width: $carter-spatial-06;
+      height: $carter-spatial-06;
+    }
+  }
+
+  .badge {
+    position: absolute;
+    top: calc(#{$carter-spatial-02} * -2);
+    right: calc(#{$carter-spatial-02} * -3);
+    z-index: 1;
+  }
+}
+
+.icon_only {
+  width: $carter-spatial-08;
+  padding: calc(#{$carter-spatial-02} + #{$carter-spatial-01});
+}
+
+.with_label {
+  padding: $carter-spatial-03;
+  gap: calc(#{$carter-spatial-02} + #{$carter-spatial-01});
+}
+
+.interactive {
+  &:hover {
+    cursor: pointer;
+    background-color: $carter-brand-900;
+  }
+}

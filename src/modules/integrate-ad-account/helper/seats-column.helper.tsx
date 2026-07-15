@@ -1,4 +1,4 @@
-import { createColumnHelper, ColumnDef, StatusChip, Typography } from 'shyftlabs-dsl';
+import { createColumnHelper, ColumnDef, StatusChip, Typography, CarterSwitch, carterColors } from 'shyftlabs-dsl';
 import { DspAccount, StatusType } from 'types';
 import { colors } from '@/lib/material-ui/theme';
 import MoreMenu from '@/components/menu/menu.component';
@@ -10,6 +10,11 @@ type TGetSeatsColumn = {
   hasEditAccess?: boolean;
   handleEdit: (row: DspAccount) => void;
   handleDisable: (row: DspAccount) => void;
+};
+
+type TGetCardSeatsColumn = {
+  hasEditAccess?: boolean;
+  handleEnableDisable: (row: DspAccount) => void;
 };
 
 const isInternalSeatRow = (row: DspAccount) => /\binternal\b/i.test(String(row.seatDescription ?? '').trim());
@@ -126,6 +131,75 @@ export const getSeatsColumn = ({ hasEditAccess, handleEdit, handleDisable }: TGe
           return (
             <div className={styles.settings_label}>
               <MoreMenu options={options} />
+            </div>
+          );
+        },
+      }),
+    );
+  }
+
+  return columns;
+};
+
+export const getCardSeatsColumn = ({ hasEditAccess, handleEnableDisable }: TGetCardSeatsColumn) => {
+  const columnHelper = createColumnHelper<DspAccount>();
+  const columns: ColumnDef<DspAccount, any>[] = [];
+
+  columns.push(
+    columnHelper.accessor('orgName', {
+      header: 'Account Name',
+      enableSorting: false,
+      size: 70,
+      cell: info => {
+        const row = info.row.original;
+        return (
+          <div className={styles.cell_multiline}>
+            <Typography trimLength={20}>{row.orgName || '--'}</Typography>
+            <Typography variant="caption-regular" color={carterColors['text-400']} trimLength={20}>
+              Partner · --
+            </Typography>
+          </div>
+        );
+      },
+    }),
+
+    columnHelper.accessor('seatId', {
+      header: 'Seat/ Account ID',
+      enableSorting: false,
+      size: 60,
+      cell: info => <Typography trimLength={20}>{info?.row?.original.seatId || '--'}</Typography>,
+    }),
+    columnHelper.accessor('status', {
+      header: 'Status',
+      enableSorting: false,
+      size: 40,
+      cell: info => {
+        const status = info?.row?.original.status;
+        return <StatusChip label={status as StatusType} className={styles.status_chip} />;
+      },
+    }),
+  );
+
+  if (hasEditAccess) {
+    columns.push(
+      columnHelper.display({
+        id: 'actions',
+        header: () => '',
+        enableSorting: false,
+        meta: {
+          hidden: !hasEditAccess,
+        },
+        size: 25,
+        cell: info => {
+          const row = info?.row?.original;
+          return (
+            <div className={styles.toggle_center}>
+              <CarterSwitch
+                id="seat-toggle"
+                size="small"
+                checked={row.status === StatusType.Active}
+                onChange={() => handleEnableDisable(row)}
+              />
             </div>
           );
         },

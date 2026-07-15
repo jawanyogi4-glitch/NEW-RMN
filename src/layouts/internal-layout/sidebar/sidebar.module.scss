@@ -1,0 +1,30 @@
+.wrapper {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin: 0 $carter-spatial-03 $carter-spatial-03 16px;
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.sidebar,
+.sidebar_mobile {
+  overflow-y: auto;
+  border-radius: $carter-border-radius-large;
+  height: calc(100vh - $top-bar-height - ($carter-spatial-03 * 2));
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include mobile {
+    border: none;
+  }
+}
+
+.sidebar_mobile {
+  padding: $carter-spatial-02;
+  max-height: none;
+  height: 100dvh;
+}

@@ -33,5 +33,10 @@
         color: $carter-red-500;
       }
     }
+
+    .removed_value {
+      text-decoration-line: line-through;
+      color: $carter-red-500;
+    }
   }
 }

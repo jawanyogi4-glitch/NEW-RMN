@@ -13,53 +13,53 @@ deployment:
   enabled: true
   replicaCount: 1
   image:
-    repository: "{{ gitlab.env.DOCKER_IMAGE_URL }}"
-    tag: "{{ gitlab.env.DOCKER_IMAGE_TAG }}"
+    repository: "{{ github.env.DOCKER_IMAGE_URL }}"
+    tag: "{{ github.env.DOCKER_IMAGE_TAG }}"
     envs:
       - name: NEXT_PUBLIC_APP_ENV
-        value: "{{ gitlab.env.PROJECT_ENV }}"
+        value: "{{ github.env.PROJECT_ENV }}"
       - name: NEXT_PUBLIC_API_BASE_URL
-        value: "{{ gitlab.env.NEXT_PUBLIC_API_BASE_URL }}"
+        value: "{{ github.env.NEXT_PUBLIC_API_BASE_URL }}"
       - name: NEXT_PUBLIC_APP_BASE_URL
-        value: "{{ gitlab.env.NEXT_PUBLIC_APP_BASE_URL }}"
+        value: "{{ github.env.NEXT_PUBLIC_APP_BASE_URL }}"
       - name: NEXT_PUBLIC_BUCKET_URL
-        value: "{{ gitlab.env.NEXT_PUBLIC_BUCKET_URL }}"
+        value: "{{ github.env.NEXT_PUBLIC_BUCKET_URL }}"
       - name: NEXT_PUBLIC_BUILD_TAG
-        value: "{{ gitlab.env.PROJECT_ENV }}"
+        value: "{{ github.env.PROJECT_ENV }}"
       - name: IS_SENTRY_ENABLED
-        value: "{{ gitlab.env.IS_SENTRY_ENABLED }}"
+        value: "{{ github.env.IS_SENTRY_ENABLED }}"
       - name: BRAND_LOGO
-        value: "{{ gitlab.env.BRAND_LOGO }}"
+        value: "{{ github.env.BRAND_LOGO }}"
       - name: NEXT_PUBLIC_SNOWPLOW_COLLECTOR_URL
-        value: "{{ gitlab.env.NEXT_PUBLIC_SNOWPLOW_COLLECTOR_URL }}"
+        value: "{{ github.env.NEXT_PUBLIC_SNOWPLOW_COLLECTOR_URL }}"
       - name: NEXT_PUBLIC_SNOWPLOW_URL
-        value: "{{ gitlab.env.NEXT_PUBLIC_SNOWPLOW_URL }}"
+        value: "{{ github.env.NEXT_PUBLIC_SNOWPLOW_URL }}"
       - name: NEXT_PUBLIC_SNOWPLOW_BASE_URL
-        value: "{{ gitlab.env.NEXT_PUBLIC_SNOWPLOW_BASE_URL }}"
+        value: "{{ github.env.NEXT_PUBLIC_SNOWPLOW_BASE_URL }}"
       - name: NEXT_PUBLIC_IS_MANUAL_LOGIN
-        value: "{{ gitlab.env.NEXT_PUBLIC_IS_MANUAL_LOGIN }}"
+        value: "{{ github.env.NEXT_PUBLIC_IS_MANUAL_LOGIN }}"
       - name: NEXT_PUBLIC_TRACKINGS_ENABLED
-        value: "{{ gitlab.env.NEXT_PUBLIC_TRACKINGS_ENABLED }}"
+        value: "{{ github.env.NEXT_PUBLIC_TRACKINGS_ENABLED }}"
       - name: NEXT_PUBLIC_SNOWPLOW_APP_ID
-        value: "{{ gitlab.env.NEXT_PUBLIC_SNOWPLOW_APP_ID }}"
+        value: "{{ github.env.NEXT_PUBLIC_SNOWPLOW_APP_ID }}"
       - name: NEXT_PUBLIC_SNOWPLOW_NAME_TRACKER
-        value: "{{ gitlab.env.NEXT_PUBLIC_SNOWPLOW_NAME_TRACKER }}"
+        value: "{{ github.env.NEXT_PUBLIC_SNOWPLOW_NAME_TRACKER }}"
       - name: APP_CONFIGS_ENABLED
-        value: "{{ gitlab.env.APP_CONFIGS_ENABLED }}"
+        value: "{{ github.env.APP_CONFIGS_ENABLED }}"
       - name: CLOUD_ENV
-        value: "{{ gitlab.env.CLOUD_ENV }}"
+        value: "{{ github.env.CLOUD_ENV }}"
       - name: NEXT_PUBLIC_FAVICON_URL
-        value: "{{ gitlab.env.NEXT_PUBLIC_FAVICON_URL }}"
+        value: "{{ github.env.NEXT_PUBLIC_FAVICON_URL }}"
       - name: NEXT_PUBLIC_CARTER_AI_API_KEY
-        value: "{{ gitlab.env.NEXT_PUBLIC_CARTER_AI_API_KEY }}"
+        value: "{{ github.env.NEXT_PUBLIC_CARTER_AI_API_KEY }}"
       - name: NEXT_PUBLIC_DATA_WEAVER_BASE_URL
-        value: "{{ gitlab.env.NEXT_PUBLIC_DATA_WEAVER_BASE_URL }}"
+        value: "{{ github.env.NEXT_PUBLIC_DATA_WEAVER_BASE_URL }}"
       - name: NEXT_PUBLIC_DATA_WEAVER_API_KEY
-        value: "{{ gitlab.env.NEXT_PUBLIC_DATA_WEAVER_API_KEY }}"
+        value: "{{ github.env.NEXT_PUBLIC_DATA_WEAVER_API_KEY }}"
       - name: NAVIOS_CHAT_BASE_URL
-        value: "{{ gitlab.env.NAVIOS_CHAT_BASE_URL }}"
+        value: "{{ github.env.NAVIOS_CHAT_BASE_URL }}"
       - name: NAVIOS_CHAT_AGENT_ID
-        value: "{{ gitlab.env.NAVIOS_CHAT_AGENT_ID }}"
+        value: "{{ github.env.NAVIOS_CHAT_AGENT_ID }}"
 
   startupProbe:
     enabled: false
@@ -128,7 +128,7 @@ ingress:
     alb.ingress.kubernetes.io/ssl-redirect: "443"
     alb.ingress.kubernetes.io/subnets: "{{ aws.secret.terraform.vpc.subnets.public }}"
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}, {"HTTP":80}]'
-    alb.ingress.kubernetes.io/group.name: "{{ gitlab.env.PROJECT_ENV }}"
+    alb.ingress.kubernetes.io/group.name: "{{ github.env.PROJECT_ENV }}"
     alb.ingress.kubernetes.io/group.order: "20"
     alb.ingress.kubernetes.io/healthcheck-path: /login
     alb.ingress.kubernetes.io/healthcheck-port: "3000"

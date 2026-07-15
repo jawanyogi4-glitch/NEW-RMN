@@ -107,7 +107,7 @@ export const getDialogPropsForTargeting = (
           onClick: () => {
             setValues((prev: any) => ({
               ...prev,
-              cohorts: [],
+              firstPartyCohorts: [],
               audienceUi: { ...DEFAULT_AUDIENCE_UI },
             }));
           },

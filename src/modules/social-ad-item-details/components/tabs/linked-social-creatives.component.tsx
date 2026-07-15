@@ -70,7 +70,7 @@ const LinkedSocialCreatives: React.FC<LinkedOffsiteCreativeInterface> = props =>
           page: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           filters: {
-            adType,
+            adTypes: adType ? [adType] : undefined,
             adItemId: adItem?.id as string,
             search,
             statuses: getSocialStatusFilter(filters.statusId),

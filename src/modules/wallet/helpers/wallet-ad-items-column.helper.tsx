@@ -1,7 +1,6 @@
-import { ColumnDef, createColumnHelper } from 'shyftlabs-dsl';
+import { ColumnDef, createColumnHelper, StatusChip } from 'shyftlabs-dsl';
 import { AdItem } from 'types';
 import { AD_PRIORITY } from '@/common/picker-options';
-import StatusChip from '@/components/status-chip/status-chip.component';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import ROUTES from '@/common/routes';

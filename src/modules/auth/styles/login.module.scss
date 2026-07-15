@@ -1,114 +1,206 @@
+// Shared login layout for all three auth providers (embedded authentik, auth0
+// redirect, manual form). Matches Carter-Unified Figma "Login Page" (11044:9440).
+// The left brand panel + chrome are identical across providers; only the
+// right-panel form swaps.
+
+// Text styling (size/weight/family/color) now lives on the DSL <Typography>
+// component. These classes only carry layout/decoration for link wrappers —
+// the font props are intentionally absent.
+.topLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: $carter-brand-600; // arrow icon (currentColor)
+}
+
+.getHelp {
+  text-decoration: none;
+}
+
+.footerLink {
+  text-decoration: underline;
+  color: $carter-text-800; // underline colour (currentColor)
+}
+
 .pageContainer {
   display: flex;
+  min-height: 100vh;
+  background-color: $white-100;
+}
 
-  .leftContainer {
-    flex: 1;
-    height: 100vh;
-    background-color: $carter-brand-100;
-    display: flex;
-    flex-direction: column;
-
-    .header {
-      padding: 32px 48px;
-
-      img {
-        height: auto;
-      }
-    }
-
-    .imageContainer {
-      display: flex;
-      flex: 1;
-      padding-bottom: 25%;
-      justify-content: center;
-      align-items: center;
-
-      img {
-        width: 70%;
-        height: auto;
-      }
-    }
-  }
-
+// --- Left brand panel --------------------------------------------------------
+.leftContainer {
+  flex: 1 1 52%;
+  display: flex;
+  flex-direction: column;
+  padding: 72px 40px 0;
+  background: radial-gradient(200.67% 140.95% at 1.11% 101.82%, rgba(255, 194, 133, 0.18) 0%, rgba(98, 122, 228, 0.18) 100%), #FBFBFB;
+  box-shadow: -13px 0 44px 0 rgba(23, 53, 161, 0.12) inset;
+  border-bottom-right-radius: 48px;
+  border-top-left-radius: 48px;
+  overflow: hidden;
+  margin: 24px;
   @include mobile {
-    .leftContainer {
-      display: none;
+    display: none;
+  }
+
+  .brandHeadlineRow {
+    display: flex;
+    gap: 40px;
+    flex-shrink: 0;
+  }
+
+  .brandHeadline {
+    display: flex;
+    flex-direction: column;
+    max-width: 545px;
+
+    .eraLine {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 48px;
+      line-height: normal;
+      color: $carter-text-900;
+    }
+
+    .startsLine {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 48px;
+      line-height: normal;
+      color: $carter-brand-400;
     }
   }
 
-  .rightContainer {
-    flex: 1;
-    height: 100vh;
+  .brandTagline {
+    width: 282px;
+    padding-top: 12px;
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 24px;
+  }
 
+  .brandTaglineSkeleton {
     display: flex;
     flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  // Dashboard preview: anchored to the bottom, large, bleeding off the bottom.
+  .previewWrap {
+    margin: auto;
+    display: flex;
     align-items: center;
     justify-content: center;
-    background-color: $grey-100;
+    min-height: 0;
 
-    .formContainer {
-      display: flex;
-      width: 75%;
-      flex-direction: column;
-      padding: 40px;
-      gap: 48px;
-      background-color: $white-100;
-
-      .formHeader {
-        display: flex;
-        justify-content: center;
-
-        .brandIconTitle {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-        }
-
-        .welcomeTitle {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 8px;
-        }
-      }
-      .inviteLink {
-        color: $carter-links-blue;
-      }
-
-      .formField {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        justify-content: center;
-        align-items: center;
-      }
-
-      .formFooter {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 24px;
-        text-decoration: underline;
-        color: $carter-links-blue;
-        @include mobile {
-          span {
-            text-align: center;
-          }
-        }
-      }
-    }
-
-    @include mobile {
-      .formContainer {
-        width: 100%;
-        background-color: $grey-100;
-      }
+    img {
+      width: 100%;
+      max-width: 820px;
+      height: auto;
+      margin-bottom: -48px;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
     }
   }
 }
-.authentik {
-  background-color: #fd4b2d;
-  &:hover {
-    background-color: #fb2602;
+
+// --- Right form panel --------------------------------------------------------
+.rightContainer {
+  flex: 1 1 48%;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 64px;
+
+  @include mobile {
+    flex: 1;
+    padding: 24px;
+  }
+
+  .topBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .logo {
+      height: 28px;
+      width: auto;
+    }
+
+    .topBarRight {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  .formArea {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    .formInner {
+      width: 100%;
+      max-width: 380px;
+    }
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    .footerLinks {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    @include mobile {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+  }
+}
+
+// --- Right-panel form content (auth0 redirect + manual form) -----------------
+// (The embedded authentik form ships its own styles.)
+.formBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  text-align: left;
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .submit {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .troubleRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .linkButton {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    color: $carter-links-blue;
   }
 }

@@ -8,9 +8,12 @@ import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
 import OffsiteNativeCreativeService from '@/services/unified-creatives/offsite-native-ad.services';
 import {
   buildOffsiteTemplateConfigByChannel,
+  getAdTypeMediaKind,
   normalizePlacementAdByChannel,
+  syncPlacementAdByChannelToMediaKind,
   type PerChannelSelection,
 } from '../helper/offsite-template-placement.helper';
+import { LEAD_GEN_SUPPORTED_CHANNEL_CODES } from '../constants/template-form.constants';
 import styles from '../styles/template-form.module.scss';
 
 export type OffsiteTemplateChannelRow = {
@@ -27,12 +30,20 @@ type OffsiteTemplateConfigurationProps = {
   channels: OffsiteTemplateChannelRow[];
   onChannelsChange: (channels: OffsiteTemplateChannelRow[]) => void;
   channelsError?: string;
+  createLeadForm?: boolean;
   placementAdByChannel: Record<string, PerChannelSelection>;
   onPlacementAdByChannelChange: (next: Record<string, PerChannelSelection>) => void;
 };
 
 const OffsiteTemplateConfiguration = (props: OffsiteTemplateConfigurationProps) => {
-  const { channels, onChannelsChange, channelsError, placementAdByChannel, onPlacementAdByChannelChange } = props;
+  const {
+    channels,
+    onChannelsChange,
+    channelsError,
+    createLeadForm = false,
+    placementAdByChannel,
+    onPlacementAdByChannelChange,
+  } = props;
 
   const dspChannelsService = useMemo(() => new DSPChannelsService(), []);
   const offsiteNativeService = useMemo(() => new OffsiteNativeCreativeService(), []);
@@ -44,7 +55,10 @@ const OffsiteTemplateConfiguration = (props: OffsiteTemplateConfigurationProps) 
         {
           page: 1,
           pageSize: 100,
-          filters: {},
+          filters: {
+            isActive: true,
+            isEnabled: true,
+          },
           sort: '',
         },
         { silent: true },
@@ -65,10 +79,25 @@ const OffsiteTemplateConfiguration = (props: OffsiteTemplateConfigurationProps) 
 
   const selectableDsps = useMemo(() => {
     const raw = dspResponse?.content?.filter((c): c is DspChannel => c != null) ?? [];
-    return raw.filter(c => c.status === EnumChannelStatus.Active && (c.totalActiveSeats ?? 0) > 0);
+    return raw.filter(
+      c => c.status === EnumChannelStatus.Active && c.isEnabled !== false && (c.totalActiveSeats ?? 0) > 0,
+    );
   }, [dspResponse?.content]);
 
+  const visibleDsps = useMemo(() => {
+    if (!createLeadForm) return selectableDsps;
+    return selectableDsps.filter(dsp => LEAD_GEN_SUPPORTED_CHANNEL_CODES.has(dsp.code as ChannelCode));
+  }, [createLeadForm, selectableDsps]);
+
   const selectedCodes = useMemo(() => new Set(channels.map(c => c.code)), [channels]);
+
+  useEffect(() => {
+    if (!createLeadForm) return;
+    const supportedChannels = channels.filter(ch => LEAD_GEN_SUPPORTED_CHANNEL_CODES.has(ch.code));
+    if (supportedChannels.length !== channels.length) {
+      onChannelsChange(supportedChannels);
+    }
+  }, [createLeadForm, channels, onChannelsChange]);
 
   const ensureDefaultsForChannel = useCallback(
     (code: ChannelCode) => {
@@ -83,6 +112,8 @@ const OffsiteTemplateConfiguration = (props: OffsiteTemplateConfigurationProps) 
   );
 
   useEffect(() => {
+    if (channels.length === 0 || Object.keys(placementAdByChannel).length === 0) return;
+
     const next = normalizePlacementAdByChannel(placementAdByChannel, channels, templateConfigByCode);
     if (next !== placementAdByChannel) onPlacementAdByChannelChange(next);
   }, [channels, templateConfigByCode, placementAdByChannel, onPlacementAdByChannelChange]);
@@ -104,11 +135,23 @@ const OffsiteTemplateConfiguration = (props: OffsiteTemplateConfigurationProps) 
         logoUrl: dsp.logoUrl,
         seatIds: [],
       };
-      onChannelsChange([...channels, row]);
-      onPlacementAdByChannelChange({
-        ...placementAdByChannel,
-        [code]: ensureDefaultsForChannel(code),
-      });
+      const nextChannels = [...channels, row];
+      onChannelsChange(nextChannels);
+
+      const defaults = ensureDefaultsForChannel(code);
+      let nextPlacement = { ...placementAdByChannel, [code]: defaults };
+      const existingKind = Object.values(placementAdByChannel)
+        .map(sel => getAdTypeMediaKind(sel.adType))
+        .find((k): k is NonNullable<typeof k> => k != null);
+      if (existingKind) {
+        nextPlacement = syncPlacementAdByChannelToMediaKind(
+          nextPlacement,
+          nextChannels,
+          templateConfigByCode,
+          existingKind,
+        );
+      }
+      onPlacementAdByChannelChange(nextPlacement);
     },
     [
       channels,
@@ -117,17 +160,18 @@ const OffsiteTemplateConfiguration = (props: OffsiteTemplateConfigurationProps) 
       selectedCodes,
       placementAdByChannel,
       onPlacementAdByChannelChange,
+      templateConfigByCode,
     ],
   );
 
   const orderedPanels = useMemo(() => {
-    const indexByCode = new Map<ChannelCode, number>(selectableDsps.map((dsp, idx) => [dsp.code as ChannelCode, idx]));
+    const indexByCode = new Map<ChannelCode, number>(visibleDsps.map((dsp, idx) => [dsp.code as ChannelCode, idx]));
     return [...channels].sort((a, b) => {
       const ia = indexByCode.get(a.code) ?? Number.MAX_SAFE_INTEGER;
       const ib = indexByCode.get(b.code) ?? Number.MAX_SAFE_INTEGER;
       return ia - ib;
     });
-  }, [channels, selectableDsps]);
+  }, [channels, visibleDsps]);
 
   const isLoadingChannels = isLoadingDsps || isLoadingAdTypes;
 
@@ -140,7 +184,7 @@ const OffsiteTemplateConfiguration = (props: OffsiteTemplateConfigurationProps) 
           </Typography>
         ) : (
           <div className={styles.channels_grid}>
-            {selectableDsps.map(dsp => {
+            {visibleDsps.map(dsp => {
               const selected = selectedCodes.has(dsp.code as ChannelCode);
               return (
                 <button
@@ -160,7 +204,7 @@ const OffsiteTemplateConfiguration = (props: OffsiteTemplateConfigurationProps) 
             })}
           </div>
         )}
-        {!isLoadingChannels && selectableDsps.length === 0 ? (
+        {!isLoadingChannels && visibleDsps.length === 0 ? (
           <Typography variant="caption-regular" color={carterColors['text-600']}>
             No DSP channels are available for your account.
           </Typography>
@@ -180,7 +224,7 @@ const OffsiteTemplateConfiguration = (props: OffsiteTemplateConfigurationProps) 
             {orderedPanels.map(ch => {
               const cfg = templateConfigByCode.get(ch.code);
               const sel = placementAdByChannel[ch.code] ?? ensureDefaultsForChannel(ch.code);
-
+              
               return (
                 <div key={ch.code} className={styles.offsite_channel_panel}>
                   <div className={styles.offsite_channel_panel_header}>
@@ -280,15 +324,27 @@ const OffsiteTemplateConfiguration = (props: OffsiteTemplateConfigurationProps) 
                               alignItems: 'center',
                             },
                           }}
-                          onValueChange={adType =>
-                            onPlacementAdByChannelChange({
-                              ...placementAdByChannel,
-                              [ch.code]: {
-                                placement: placementAdByChannel[ch.code]?.placement ?? sel.placement,
-                                adType,
-                              },
-                            })
-                          }
+                          onValueChange={adType => {
+                            const kind = getAdTypeMediaKind(adType);
+                            if (!kind) {
+                              onPlacementAdByChannelChange({
+                                ...placementAdByChannel,
+                                [ch.code]: {
+                                  placement: placementAdByChannel[ch.code]?.placement ?? sel.placement,
+                                  adType,
+                                },
+                              });
+                              return;
+                            }
+                            onPlacementAdByChannelChange(
+                              syncPlacementAdByChannelToMediaKind(
+                                placementAdByChannel,
+                                channels,
+                                templateConfigByCode,
+                                kind,
+                              ),
+                            );
+                          }}
                         />
                       </Field>
                     </>

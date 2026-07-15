@@ -1,7 +1,7 @@
 .container {
   padding: 24px;
+  padding-left: 0px;
   .tab_container {
-    @include boxShadow();
     .header_container {
       display: flex;
       align-items: center;

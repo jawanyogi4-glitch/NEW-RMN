@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import useSWR from 'swr';
 import {
-  ChannelSpendSummary,
-  ChannelSummary,
   EnumUnifiedInsightMetric,
   OffsiteAdSetInsightsQuery,
   OffsiteCampaignInsightsQuery,
@@ -19,11 +17,12 @@ import UnifiedDashboardService from '@/services/unified-dashboard/unified-dashbo
 import UnifiedAdItemsService from '@/services/unified-ad-items/unified-ad-items.service';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import { numericHelper, toTitleCase } from '@/common/helpers';
-import { chartPlotter } from '@/layouts/details-page-layout/helper/chart-plotter.helper';
+import { filterByWeight } from '@/layouts/details-page-layout/helper/chart-plotter.helper';
 import useAccount from '@/contexts/account/account-data.hook';
 import DateService from '@/services/date-service/date.service';
 import DateTimeParser from '@/lib/date-time-parser';
 import { CampaignFilters } from '@/modules/social-campaign-details/helpers/targeting-performance.helper';
+import { useDSPChannelTitleResolver } from '@/common/hooks/dsp-channel-title.hook';
 import { getPerformanceChannelChartColor } from '@/modules/social-campaign-details/helpers/performance-tab-channel-colors.helper';
 import styles from './styles/performance-tab-common.module.scss';
 import AcrossChannelTableComponent from './tabs/across-channel-table.component';
@@ -42,6 +41,7 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
   const unifiedAdItemService = useMemo(() => new UnifiedAdItemsService(), []);
   const [selectedMetric, setSelectedMetric] = useState(CampaignFilters[0].value);
   const { timeZone } = useAccount();
+  const resolveChannelTitle = useDSPChannelTitleResolver();
   const dateService = useMemo(() => new DateService(), []);
   const last7Days = dateService.getDateRange('last_7_days', timeZone);
   const last30Days = dateService.getDateRange('last_30_days', timeZone);
@@ -154,9 +154,9 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
     return allDates.map(isoDate => {
       const entry: Record<string, unknown> = { timestamp: isoDate };
       performanceTrendData.forEach((channel: any) => {
-        const name = getChannelName(channel.channel);
+        const key = channel.channelName || getChannelName(channel.channel);
         const found = channel.currentPeriodValues?.find((v: any) => v.timestamp === isoDate);
-        entry[name] = found?.value ?? 0;
+        entry[key] = found?.value ?? 0;
       });
       return entry;
     });
@@ -166,7 +166,7 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
     if (!Array.isArray(performanceTrendData)) return [];
     return performanceTrendData.map((channel: any) => {
       const name = getChannelName(channel.channel);
-      return { dataKey: name, color: getPerformanceChannelChartColor(name) };
+      return { dataKey: channel.channelName, color: getPerformanceChannelChartColor(name) };
     });
   }, [performanceTrendData]);
 
@@ -253,16 +253,8 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
 
   const revenueDistribution = revenueDistributionPerformance?.channelRevenue?.summary || [];
 
-  const {
-    data: revenueDistributionData,
-    total: revenueDistributionTotal,
-  }: {
-    data: Array<{ name: string; value: number; totalRevenue?: number }>;
-    total: number;
-  } = chartPlotter(
-    revenueDistribution.filter((item): item is ChannelSummary => !!item).filter(item => (item.weight ?? 0) > 0),
-    'weight',
-    '',
+  const { data: revenueDistributionData, total: revenueDistributionTotal } = filterByWeight(
+    revenueDistribution,
     'totalRevenue',
   );
 
@@ -282,16 +274,8 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
   );
 
   const spendDistribution = spendDistributionPerformance?.channelSpend?.summary || [];
-  const {
-    data: spendDistributionData,
-    total: spendDistributionTotal,
-  }: {
-    data: Array<{ name: string; value: number; totalSpend?: number }>;
-    total: number;
-  } = chartPlotter(
-    spendDistribution.filter((item): item is ChannelSpendSummary => !!item).filter(item => (item.weight ?? 0) > 0),
-    'weight',
-    '',
+  const { data: spendDistributionData, total: spendDistributionTotal } = filterByWeight(
+    spendDistribution,
     'totalSpend',
   );
 
@@ -374,7 +358,14 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
             >
               <defs>
                 {performanceChartLines.map(line => (
-                  <linearGradient key={line.dataKey} id={`grad-${line.dataKey}`} x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient
+                    key={line.dataKey}
+                    id={`grad-${line.dataKey.replace(/[^a-zA-Z0-9]/g, '_')}`}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
                     <stop offset="5%" stopColor={line.color} stopOpacity={1} />
                     <stop offset="95%" stopColor={line.color} stopOpacity={0} />
                   </linearGradient>
@@ -448,7 +439,7 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
                   dataKey={line.dataKey}
                   stroke={line.color}
                   strokeWidth={2}
-                  fill={`url(#grad-${line.dataKey})`}
+                  fill={`url(#grad-${line.dataKey.replace(/[^a-zA-Z0-9]/g, '_')})`}
                   dot={{ r: 3, fill: '#ffffff', stroke: line.color, strokeWidth: 1.5 }}
                   activeDot={{ r: 5 }}
                 />
@@ -495,7 +486,9 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
                     ))}
                   </Pie>
 
-                  <Tooltip formatter={(_value, _name, item) => `${item.payload.value}%`} />
+                  <Tooltip
+                    formatter={(_value, name, item) => [`${item.payload.value}%`, resolveChannelTitle(String(name))]}
+                  />
                 </PieChart>
               </ResponsiveContainer>
 
@@ -510,7 +503,7 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
                         }}
                       />
                       <Typography variant="caption-bold" color={carterColors['text-600']}>
-                        {toTitleCase(item?.name || '')}
+                        {resolveChannelTitle(item?.name || '') ?? toTitleCase(item?.name || '')}
                       </Typography>
                     </div>
                     <Typography variant="caption-bold" color={carterColors['text-900']}>
@@ -550,7 +543,12 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
                     ))}
                   </Pie>
 
-                  <Tooltip formatter={(_value, _name, item) => `${item.payload.value.toFixed(0)}%`} />
+                  <Tooltip
+                    formatter={(_value, name, item) => [
+                      `${item.payload.value.toFixed(0)}%`,
+                      resolveChannelTitle(String(name)),
+                    ]}
+                  />
                 </PieChart>
               </ResponsiveContainer>
 
@@ -565,11 +563,11 @@ const PerformanceTabCommonComponent: React.FC<LinkedSocialPerformanceInterface> 
                         }}
                       />
                       <Typography variant="caption-bold" color={carterColors['text-600']}>
-                        {toTitleCase(item?.name || '')}
+                        {resolveChannelTitle(item?.name || '') ?? toTitleCase(item?.name || '')}
                       </Typography>
                     </div>
                     <Typography variant="caption-bold" color={carterColors['text-900']}>
-                      <NumericHelper value={item?.totalSpend} showTooltip mode="none" />
+                      <NumericHelper value={item?.totalSpend ?? 0} showTooltip mode="none" />
                     </Typography>
                   </div>
                 ))}

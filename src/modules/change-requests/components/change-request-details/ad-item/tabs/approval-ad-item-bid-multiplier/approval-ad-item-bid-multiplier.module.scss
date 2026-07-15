@@ -1,0 +1,133 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr 0.7fr 1.2fr 0.9fr 0.9fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background-color: $carter-grey-100;
+}
+
+.header_row {
+  background-color: $carter-grey-200;
+  padding: 8px 12px;
+}
+
+.actions_header {
+  width: 72px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.chip_keyword {
+  color: $carter-orange-700;
+  background-color: $carter-orange-200;
+}
+
+.chip_category {
+  color: $carter-yellow-700;
+  background-color: $carter-yellow-200;
+}
+
+.chip_ad_item {
+  color: $carter-brand-700;
+  background-color: $carter-brand-200;
+}
+
+.chip_creative {
+  color: $chart-purple;
+  background-color: #efe8f4;
+}
+
+.bid_multi_cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.old_bid_multi {
+  color: $carter-red-500;
+  text-decoration-line: line-through;
+}
+
+.action_container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+
+  .approve_button,
+  .reject_button {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    background-color: $white-100;
+    border-radius: 6px;
+    border: 1px solid;
+
+    svg {
+      width: 21px;
+      height: 21px;
+    }
+  }
+
+  .approve_button {
+    border-color: $carter-green-700;
+
+    svg {
+      color: $carter-green-700;
+    }
+
+    &:hover {
+      background-color: $carter-green-200;
+    }
+
+    &[data-selected='true'] {
+      background-color: $carter-green-700;
+
+      svg {
+        color: $white-100;
+      }
+    }
+  }
+
+  .reject_button {
+    border-color: $carter-red-700;
+
+    svg {
+      color: $carter-red-700;
+    }
+
+    &:hover {
+      background-color: $carter-red-200;
+    }
+
+    &[data-selected='true'] {
+      background-color: $carter-red-700;
+
+      svg {
+        color: $white-100;
+      }
+    }
+  }
+}

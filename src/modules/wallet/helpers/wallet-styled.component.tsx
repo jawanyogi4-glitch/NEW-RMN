@@ -7,4 +7,5 @@ export const WalletLayout = styled.div`
   background: #fff;
   margin: 24px;
   margin-bottom: 0px;
+  margin-left: 0px;
 `;

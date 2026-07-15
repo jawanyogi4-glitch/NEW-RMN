@@ -13,6 +13,8 @@ interface CampaignDestinationSectionProps {
   disabled?: boolean;
   section?: string;
   label?: string;
+  title?: string;
+  showSubtitle?: boolean;
   values?: any;
   errors?: Record<string, string>;
   touched?: Record<string, boolean>;
@@ -23,6 +25,8 @@ export const CampaignDestinationSection: React.FC<CampaignDestinationSectionProp
   value,
   onChange,
   section = 'Audience',
+  title = 'Destination',
+  showSubtitle = true,
   values,
   errors,
   onChangeName,
@@ -34,8 +38,8 @@ export const CampaignDestinationSection: React.FC<CampaignDestinationSectionProp
     <section className={styles.section}>
       <FormHeaderSnippet
         icon={<BookUser size={20} />}
-        title="Destination"
-        subTitle={`Where do you want to show this ${section}`}
+        title={title}
+        subTitle={showSubtitle ? `Where do you want to show this ${section}` : ''}
         borderBottom
         noPadding={false}
       />
@@ -50,6 +54,7 @@ export const CampaignDestinationSection: React.FC<CampaignDestinationSectionProp
                   placeholder="Enter name for this template"
                   onChange={onChangeName}
                   data-testid="creative-name-input"
+                  maxLength={255}
                 />
               </Field>
             </Grid>

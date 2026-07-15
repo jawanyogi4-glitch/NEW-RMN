@@ -2,10 +2,10 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  margin: 24px 24px 8px 24px;
+  margin: 24px 24px 8px 0px;
 }
 .tab_section {
-  margin: 8px 24px 24px 24px;
+  margin: 8px 24px 24px 0px;
 }
 
 .info_section,
@@ -22,6 +22,7 @@
   flex-direction: column;
   gap: 8px;
   margin: 24px;
+  margin-left: 0px;
 }
 
 .horizontal_row {
@@ -52,7 +53,7 @@
     align-self: stretch;
     border-radius: 8px;
     background: var(--Grey-100, #fff);
-    @include infoBoxShadow;
+    @include infoBoxShadow();
     .campaign_budget_wrapper {
       display: flex;
       padding-right: 24px;

@@ -3,6 +3,85 @@ import type { OffsiteTemplateChannelAdTypes } from '../constants/template-form.c
 
 export type PerChannelSelection = { placement: string; adType: string };
 
+export type TemplateAdMediaKind = 'display' | 'video';
+
+const DISPLAY_AD_TYPES = new Set<string>([
+  OffsiteTemplateChannelAdType.Display,
+  OffsiteTemplateChannelAdType.NativeDisplay,
+]);
+
+const VIDEO_AD_TYPES = new Set<string>([
+  OffsiteTemplateChannelAdType.Video,
+  OffsiteTemplateChannelAdType.NativeVideo,
+]);
+
+export function getAdTypeMediaKind(adType: string): TemplateAdMediaKind | null {
+  const normalized = String(adType ?? '').trim();
+  if (!normalized) return null;
+  if (DISPLAY_AD_TYPES.has(normalized)) return 'display';
+  if (VIDEO_AD_TYPES.has(normalized)) return 'video';
+  return null;
+}
+
+export function findChannelAdTypeForMediaKind(
+  cfg: OffsiteTemplateChannelAdTypes,
+  kind: TemplateAdMediaKind,
+): string | null {
+  const allowed = kind === 'display' ? DISPLAY_AD_TYPES : VIDEO_AD_TYPES;
+  const match = cfg.adTypes.find(a => allowed.has(a.value));
+  return match?.value ?? null;
+}
+
+/**
+ * Resolves the template-wide media family from current channel selections.
+ * Returns null when channels disagree or no ad type is set.
+ */
+export function resolveTemplateAdMediaKind(
+  placementAdByChannel: Record<string, PerChannelSelection>,
+): TemplateAdMediaKind | null {
+  let resolved: TemplateAdMediaKind | null = null;
+  for (const sel of Object.values(placementAdByChannel)) {
+    const kind = getAdTypeMediaKind(sel.adType);
+    if (!kind) continue;
+    if (resolved == null) {
+      resolved = kind;
+      continue;
+    }
+    if (resolved !== kind) return null;
+  }
+  return resolved;
+}
+
+/**
+ * Sets every selected channel to the channel-specific ad type for the given media family,
+ * preserving each channel's placement when still valid.
+ */
+export function syncPlacementAdByChannelToMediaKind(
+  placementAdByChannel: Record<string, PerChannelSelection>,
+  channels: ReadonlyArray<{ code: string }>,
+  templateConfigByCode: Map<string, OffsiteTemplateChannelAdTypes>,
+  kind: TemplateAdMediaKind,
+): Record<string, PerChannelSelection> {
+  const next: Record<string, PerChannelSelection> = { ...placementAdByChannel };
+
+  for (const ch of channels) {
+    const cfg = templateConfigByCode.get(ch.code);
+    if (!cfg) continue;
+
+    const adType = findChannelAdTypeForMediaKind(cfg, kind);
+    if (!adType) continue;
+
+    const cur = next[ch.code];
+    const validPlacement = cfg.placements.some(p => p.value === cur?.placement);
+    next[ch.code] = {
+      placement: validPlacement ? cur!.placement : cfg.placements[0]?.value ?? '',
+      adType,
+    };
+  }
+
+  return next;
+}
+
 const AD_TYPE_LABELS: Record<OffsiteTemplateChannelAdType, string> = {
   [OffsiteTemplateChannelAdType.Display]: 'Display',
   [OffsiteTemplateChannelAdType.NativeDisplay]: 'Native Display',
@@ -49,6 +128,8 @@ export function normalizePlacementAdByChannel(
   const next = { ...placementAdByChannel };
   let changed = false;
 
+  const existingKind = resolveTemplateAdMediaKind(placementAdByChannel);
+
   for (const ch of channels) {
     const code = ch.code;
     const cfg = templateConfigByCode.get(code);
@@ -59,9 +140,13 @@ export function normalizePlacementAdByChannel(
     const validAd = cfg.adTypes.some(a => a.value === cur?.adType);
 
     if (!cur || !validPlacement || !validAd) {
+      const inheritedAdType =
+        existingKind != null
+          ? findChannelAdTypeForMediaKind(cfg, existingKind)
+          : null;
       next[code] = {
         placement: cfg.placements[0]?.value ?? '',
-        adType: cfg.adTypes[0]?.value ?? '',
+        adType: inheritedAdType ?? cfg.adTypes[0]?.value ?? '',
       };
       changed = true;
     }

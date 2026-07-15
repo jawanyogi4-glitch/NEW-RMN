@@ -15,14 +15,16 @@ import useSocialSubmitForReviewHelper, { AdItemMapping } from '../helpers/social
 interface IOffsiteSubmitForReview {
   campaign: UnifiedCampaign & { adItemMapping: AdItemMapping[] };
   onCloseClick: () => void;
+  isOpen?: boolean;
 }
 
 const SocialSubmitForReview: React.FC<IOffsiteSubmitForReview> = props => {
-  const { campaign, onCloseClick } = props;
+  const { campaign, onCloseClick, isOpen = true } = props;
   const router = useRouter();
 
   const { adItem, common, creative } = useSocialSubmitForReviewHelper({
     campaignId: campaign.id ?? '',
+    isModalOpen: isOpen,
   });
 
   const generateMediaPlan = async () => {

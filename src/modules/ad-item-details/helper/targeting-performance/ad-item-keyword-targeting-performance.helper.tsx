@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   AdItem,
+  AdItemTargetingPerformance,
   AdItemTargetingPerformanceByIdQueryVariables,
   PerformanceMatchingType,
   TargetingPerfDimension,
@@ -9,15 +10,22 @@ import {
 import useSWR from 'swr';
 
 import AdItemPerformanceService from '@/services/ad-item/ad-item-performance.service';
+import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import {
   AD_ITEM_KEYWORD_PERFORMANCE_GROUP_BY_OPTIONS,
   TARGETING_PERFORMANCE_TYPE_OPTIONS,
 } from '@/common/picker-options';
+import { isTargetedPerfDimension } from '../bid-multiplier/bid-multiplier-row.helper';
 import {
   getAdItemTargetingPerformanceKeywordColumns,
   getHeatmapDataForAdItemTargetingPerformance,
 } from './ad-item-targeting-performance-common.helper';
 import { useCreativesListForAdItemTargetingPerformance } from './ad-item-creatives-targeting-performance.helper';
+import useBidMultiplierTargetingPerformance from './use-bid-multiplier-targeting-performance.helper';
+import {
+  KEYWORD_TARGETING_PERFORMANCE_SWR_KEYS,
+  mutateAdItemTargetingPerformanceByKeys,
+} from './ad-item-targeting-performance-mutate.helper';
 
 type UpdateCreativeIds<T> = T extends { filters?: infer F }
   ? Omit<T, 'filters'> & {
@@ -33,6 +41,7 @@ export type AdItemPerformanceQueryVariables = UpdateCreativeIds<AdItemTargetingP
 
 const useAdItemKeywordTargetingPerformance = ({ adItem }: { adItem: AdItem }) => {
   const adItemPerformanceService = useMemo(() => new AdItemPerformanceService(), []);
+  const { enableBidMultiplier } = useFeatureFlag();
 
   const [targetingPerfDimension, setTargetingPerfDimension] = useState<TargetingPerfDimension>(
     TargetingPerfDimension.KeywordTargeted,
@@ -41,8 +50,6 @@ const useAdItemKeywordTargetingPerformance = ({ adItem }: { adItem: AdItem }) =>
   const creativeConfigs = useCreativesListForAdItemTargetingPerformance({
     adItemIds: adItem?.id ? [adItem.id] : undefined,
   });
-
-  const columns = getAdItemTargetingPerformanceKeywordColumns();
 
   const listInitialFilters: AdItemPerformanceQueryVariables = {
     pageNumber: 1,
@@ -61,6 +68,11 @@ const useAdItemKeywordTargetingPerformance = ({ adItem }: { adItem: AdItem }) =>
       targetingPerfGroupByType: TargetingPerfGroupByType.Keyword,
     },
   });
+
+  const showBidMultiplierListing =
+    enableBidMultiplier &&
+    isTargetedPerfDimension(targetingPerfDimension) &&
+    !listFilters?.filters.targetingPerfGroupByType;
 
   const handleKeywordTypeChange = (value: TargetingPerfDimension) => {
     setTargetingPerfDimension(value);
@@ -116,6 +128,30 @@ const useAdItemKeywordTargetingPerformance = ({ adItem }: { adItem: AdItem }) =>
           creativeIds: payload.variables?.filters?.creativeIds?.map(item => item.value),
         },
       }),
+  );
+
+  const listContent = useMemo(
+    () =>
+      (listData?.adItemTargetingPerformanceById.content ?? []).filter(
+        (row): row is AdItemTargetingPerformance => !!row,
+      ),
+    [listData?.adItemTargetingPerformanceById.content],
+  );
+
+  const bidMultiplier = useBidMultiplierTargetingPerformance({
+    adItem,
+    targetingPerfDimension,
+    listFilters: listFilters.filters,
+    listData: listContent,
+  });
+
+  const columns = useMemo(
+    () =>
+      getAdItemTargetingPerformanceKeywordColumns({
+        showBidMultiplier: showBidMultiplierListing,
+        adItem,
+      }),
+    [showBidMultiplierListing, adItem],
   );
 
   const handleSearch = (search?: string) => {
@@ -212,7 +248,9 @@ const useAdItemKeywordTargetingPerformance = ({ adItem }: { adItem: AdItem }) =>
       filters: listFilters,
       loading: isLoadingList,
       columns,
-      data: listData?.adItemTargetingPerformanceById.content ?? [],
+      data: bidMultiplier.tableData,
+      swrKey: 'keyword-targeting-performance-list',
+      showBidMultiplierListing,
       pagination: {
         pageNo: listFilters.pageNumber ?? 1,
         pageSize: listFilters.pageSize ?? 10,
@@ -221,6 +259,8 @@ const useAdItemKeywordTargetingPerformance = ({ adItem }: { adItem: AdItem }) =>
       },
       handlePagination,
     },
+    bidMultiplier,
+    refetchAll: () => mutateAdItemTargetingPerformanceByKeys(KEYWORD_TARGETING_PERFORMANCE_SWR_KEYS),
   };
 };
 

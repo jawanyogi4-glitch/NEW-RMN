@@ -5,6 +5,7 @@ import { unionBy } from 'lodash';
 import { AdItem, Campaign } from 'types';
 import { Moment } from 'moment';
 import AdItemService from '@/services/ad-item/ad-item.service';
+import { DATE_FORMAT } from '@/common/constants';
 import { AdvertiserDropDownItem } from '@/types/advertiser';
 import { ExportState } from '../container/campaign-export.container';
 
@@ -37,8 +38,12 @@ const useAdItemsExportData = ({
     { key: 'adItemList', pagination, advertiserIds, campaignIds, selectedDate, searchQuery },
     payload => {
       const { pagination, advertiserIds, campaignIds, selectedDate, searchQuery: search } = payload;
-      const startDateFilter = selectedDate.startDate ? selectedDate.startDate?.utc() : undefined;
-      const endDateFilter = selectedDate.endDate ? selectedDate.endDate?.utc() : undefined;
+      const startDateFilter = selectedDate.startDate
+        ? selectedDate.startDate.clone().startOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+        : undefined;
+      const endDateFilter = selectedDate.endDate
+        ? selectedDate.endDate.clone().endOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+        : undefined;
       return adItemService.getAdItems(
         {
           page: Number(pagination.pageNo),
@@ -105,8 +110,12 @@ const useAdItemsExportData = ({
     if (totalCount === 0) return [];
     setSelectAllLoading(true);
     try {
-      const startDateFilter = selectedDate.startDate ? selectedDate.startDate?.utc() : undefined;
-      const endDateFilter = selectedDate.endDate ? selectedDate.endDate?.utc() : undefined;
+      const startDateFilter = selectedDate.startDate
+        ? selectedDate.startDate.clone().startOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+        : undefined;
+      const endDateFilter = selectedDate.endDate
+        ? selectedDate.endDate.clone().endOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+        : undefined;
       const response = await adItemService.getAdItems(
         {
           page: 1,

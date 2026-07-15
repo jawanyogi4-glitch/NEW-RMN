@@ -60,3 +60,51 @@
     }
   }
 }
+
+.listing_chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.listing_chip_system {
+  color: $carter-green-700;
+  background-color: $carter-green-200;
+}
+
+.listing_chip_manual {
+  color: $carter-orange-700;
+  background-color: $carter-orange-200;
+}
+
+.listing_chip_ad_item {
+  color: $carter-brand-700;
+  background-color: $carter-brand-200;
+}
+
+.listing_chip_creative {
+  color: $chart-purple;
+  background-color: #efe8f4;
+}
+
+.bid_multi_cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bid_multi_info_icon {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.found_count {
+  padding: 0 8px 8px;
+}

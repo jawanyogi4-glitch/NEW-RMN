@@ -1,12 +1,10 @@
-import { carterColors, Chip, ColumnDef, createColumnHelper, Typography } from 'shyftlabs-dsl';
+import { carterColors, Chip, ColumnDef, createColumnHelper, StatusChip, Typography } from 'shyftlabs-dsl';
 import { BulkRequest, BulkRequestCampaign, BulkRequestCampaignUpdate, BulkRequestError } from 'types';
 import { LabelToolTip } from '@/components/tooltip';
 import MoreMenu from '@/components/menu/menu.component';
 import { convertToTitleCase, toTitleCase } from '@/common/helpers';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { DATE_FORMAT } from '@/common/constants';
-// TODO: Replace StatusChip with the one from DSL
-import StatusChip from '@/components/status-chip/status-chip.component';
 import {
   BulkRequestMode,
   BulkRequestModeEnum,

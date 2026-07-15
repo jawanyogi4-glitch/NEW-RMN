@@ -1,29 +1,29 @@
-import { createContext, PropsWithChildren, useMemo, useState } from 'react';
+import { createContext, PropsWithChildren, useEffect, useMemo, useState } from 'react';
 import { CarterCheckbox, CarterTextArea, Typography } from 'shyftlabs-dsl';
 import {
   AdItemInput,
   ApproveChangeRequestUnderReviewMutationVariables,
   ChangeRequest,
   ChangeRequestInput,
-  ChangeRequestType,
   CreativeInput,
   Maybe,
   ProductMapping,
   StatusType,
 } from 'types';
-import { get, isEqual, isNil, keys, omit, pick, sortBy, union } from 'lodash';
+import { isEqual } from 'lodash';
 import { CopyIcon } from '@/lib/icons';
 import { closeDialog, showDialog } from '@/redux/actions';
-import { DATE_FORMAT } from '@/common/constants';
-import DateTimeParser from '@/lib/date-time-parser';
+import { ChangeRequestComparisonFields } from '../helpers/change-request-comparison.helper';
+import {
+  flattenBidMultiplierApprovalRows,
+  getCreativeLevelBidMultiplierChanges,
+} from '../helpers/bid-multiplier-change-request.helper';
+import { ChangeRequestItemMapping, getChangeRequestAdItemMapping } from '../helpers/change-request.helper';
+import useBidMultiplierChangeRequest from '../helpers/use-bid-multiplier-change-request.hook';
+import useDynamicChangeRequest from '../helpers/use-dynamic-change-request.hook';
 import styles from './change-request-details-provider.module.scss';
 
-export interface ChangeRequestItemMapping {
-  id: number;
-  name: string;
-  status: StatusType;
-  creativeMapping?: Array<CreativeMapping>;
-}
+export type { ChangeRequestItemMapping };
 
 type CreativeMapping = Omit<ChangeRequestItemMapping, 'creativeMapping'>;
 
@@ -53,12 +53,16 @@ export type CombinedChangeRequestSubmitType =
 
 type ChangeRequestContextType = {
   originalRequest?: Maybe<ChangeRequest>;
+  adItemMapping?: Array<ChangeRequestItemMapping>;
   approvalStatus?: Array<ChangeRequestItemMapping>;
   expandedAdItems: Array<string>;
   isDynamicApproval: boolean;
+  isBidMultiplierChangeRequest: boolean;
   isArchived: boolean;
   isSubmitDisabled: boolean;
+  isComparisonLoading: boolean;
   overallStatus?: string;
+  comparisonFields?: ChangeRequestComparisonFields;
   getItemUpdatedFields: <T extends 'ad-item' | 'creative'>(itemId: number, type: T) => ReturnTypeByType<T> | undefined;
   getChangedKeys: (itemId: number, type: 'ad-item' | 'creative' | 'companion', originalObj: any) => Array<string>;
   toggleAdItemExpansionState: (action: ExpandAction) => void;
@@ -70,6 +74,16 @@ type ChangeRequestContextType = {
   areAllAdItemInStatus: (status: StatusType) => boolean;
   isCreativeInStatus: (item: CreativeMapping, adItemId: number, status: StatusType) => boolean;
   areAllCreativeInStatus: (adItem: number, status: StatusType) => boolean;
+  getBidMultiplierRowsForAdItem: (adItemId: number) => ReturnType<typeof flattenBidMultiplierApprovalRows>;
+  getCreativeLevelBidMultiplierChangesForAdItem: (
+    adItemId: number,
+  ) => ReturnType<typeof getCreativeLevelBidMultiplierChanges>;
+  getCreativeLevelBidMultiplierChangeForCreative: (
+    adItemId: number,
+    creativeId: number,
+  ) => ReturnType<typeof getCreativeLevelBidMultiplierChanges>[number] | undefined;
+  updateLeafApproval: (opId: string, approve: boolean) => void;
+  isLeafInStatus: (opId: string, approved: boolean) => boolean;
   handleSubmitChangeRequest: () => void;
 };
 
@@ -82,8 +96,10 @@ type ChangeRequestDetailsProviderType = {
 
 export const ChangeRequestDetailsContext = createContext<ChangeRequestContextType>({
   isDynamicApproval: false,
+  isBidMultiplierChangeRequest: false,
   isArchived: false,
   isSubmitDisabled: false,
+  isComparisonLoading: false,
   expandedAdItems: [],
   getItemUpdatedFields: () => undefined,
   toggleAdItemExpansionState: () => {},
@@ -95,70 +111,69 @@ export const ChangeRequestDetailsContext = createContext<ChangeRequestContextTyp
   areAllAdItemInStatus: () => false,
   isCreativeInStatus: () => false,
   areAllCreativeInStatus: () => false,
+  getBidMultiplierRowsForAdItem: () => [],
+  getCreativeLevelBidMultiplierChangesForAdItem: () => [],
+  getCreativeLevelBidMultiplierChangeForCreative: () => undefined,
+  updateLeafApproval: () => {},
+  isLeafInStatus: () => false,
   handleSubmitChangeRequest: () => {},
   getChangedKeys: () => [],
 });
 
-const TARGETING_FIELD_VALUE_SOURCES: Record<string, { change: string[]; original: string[] }> = {
-  pageCategories: {
-    change: ['pageCategoriesInput', 'pageCategories'],
-    original: ['pageCategoriesResponse', 'pageCategories'],
-  },
-  pageCategoriesExact: {
-    change: ['pageCategoriesExactInput', 'pageCategoriesExact'],
-    original: ['pageCategoriesExactResponse', 'pageCategoriesExact'],
-  },
-  keywords: {
-    change: ['keywordsInput', 'keywords'],
-    original: ['keywordsResponse', 'keywords'],
-  },
-  excludedKeywords: {
-    change: ['excludedKeywordsInput', 'excludedKeywords'],
-    original: ['excludedKeywordsResponse', 'excludedKeywords'],
-  },
-};
-
-const resolveCanonicalTargetingKey = (k: string) => {
-  for (const [canonical, { change, original }] of Object.entries(TARGETING_FIELD_VALUE_SOURCES)) {
-    if (change.includes(k) || original.includes(k)) {
-      return canonical;
-    }
-  }
-  return k;
-};
-
-const getFieldFromSources = (obj: any, sourceKeys: string[]) => {
-  for (const k of sourceKeys) {
-    const v = get(obj, k);
-    if (v !== undefined) {
-      return v;
-    }
-  }
-  return undefined;
-};
-
 const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDetailsProviderType>> = props => {
   const { changeRequest, onSubmit } = props;
 
+  const adItemMapping = useMemo(() => getChangeRequestAdItemMapping(changeRequest) ?? [], [changeRequest]);
+
   const [approvalStatus, setApprovalStatus] = useState<Array<ChangeRequestItemMapping>>(
-    changeRequest?.adItemMapping ?? [],
+    () => getChangeRequestAdItemMapping(changeRequest) ?? [],
   );
 
-  const [expandedAdItems, setExpandedAdItems] = useState<Array<string>>(
-    Number(changeRequest?.adItemMapping?.length) > 0 ? [changeRequest?.adItemMapping[0].id] : [],
-  );
+  const [expandedAdItems, setExpandedAdItems] = useState<Array<string>>(() => {
+    const mapping = getChangeRequestAdItemMapping(changeRequest) ?? [];
+    return mapping.length > 0 ? [String(mapping[0].id)] : [];
+  });
 
-  const [dynamicChangeApprovalStatus, setDynamicChangeApprovalStatus] = useState<'approved' | 'rejected'>();
+  const bidMultiplier = useBidMultiplierChangeRequest(changeRequest);
+  const { isBidMultiplierChangeRequest: isBidMultiplierCR } = bidMultiplier;
 
-  const isDynamicApproval = changeRequest?.type === ChangeRequestType.ActiveUnderReview;
-  const isArchived = isDynamicApproval ? !!changeRequest?.underReviewApproved : changeRequest?.archived ?? false;
+  const dynamicChangeRequest = useDynamicChangeRequest(changeRequest, isBidMultiplierCR);
+  const {
+    isDynamicApproval,
+    isArchived,
+    isComparisonLoading,
+    comparisonFields,
+    getItemUpdatedFields,
+    getChangedKeys,
+    handleUpdateItemStatus: handleDynamicUpdateItemStatus,
+    isInApprovalStatus,
+    isAdItemActionable: isDynamicAdItemActionable,
+    isCreativeActionable: isDynamicCreativeActionable,
+    isSubmitDisabled: isDynamicSubmitDisabled,
+    getApproveForSubmit,
+  } = dynamicChangeRequest;
+
+  useEffect(() => {
+    setApprovalStatus(adItemMapping);
+    setExpandedAdItems(adItemMapping.length > 0 ? [String(adItemMapping[0].id)] : []);
+  }, [changeRequest?.id]);
 
   const isSubmitDisabled = useMemo(() => {
-    if (isDynamicApproval) {
-      return !dynamicChangeApprovalStatus;
+    if (isBidMultiplierCR) {
+      return bidMultiplier.isSubmitDisabled ?? true;
     }
-    return isEqual(approvalStatus, changeRequest?.adItemMapping);
-  }, [approvalStatus, isDynamicApproval, dynamicChangeApprovalStatus]);
+    if (isDynamicApproval) {
+      return isDynamicSubmitDisabled ?? true;
+    }
+    return isEqual(approvalStatus, adItemMapping);
+  }, [
+    approvalStatus,
+    isDynamicApproval,
+    isBidMultiplierCR,
+    bidMultiplier.isSubmitDisabled,
+    isDynamicSubmitDisabled,
+    adItemMapping,
+  ]);
 
   const overallStatus = useMemo(() => {
     const creatives: CreativeMapping[] = [];
@@ -190,8 +205,8 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
   const toggleAdItemExpansionState = (action: ExpandAction) => {
     if (action.type === 'all') {
       setExpandedAdItems(prev => {
-        const isExpanded = prev.length === changeRequest?.adItemMapping.length;
-        return isExpanded ? [] : changeRequest?.adItemMapping.map(item => item.id as string) ?? [];
+        const isExpanded = prev.length === adItemMapping.length;
+        return isExpanded ? [] : adItemMapping.map(item => String(item.id));
       });
     } else {
       setExpandedAdItems(prev => {
@@ -202,7 +217,7 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
   };
 
   const isPreviousAdItemStatusPending = (adItemId: number) =>
-    changeRequest?.adItemMapping.find(item => item.id === adItemId).status === StatusType.Pending;
+    adItemMapping.find(item => item.id === adItemId)?.status === StatusType.Pending;
 
   const updateAllAdItems = (status: StatusType, updateCreatives: boolean = true) => {
     setApprovalStatus(
@@ -243,6 +258,11 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
   const updateAllItemStatus = (options: { adItemId?: number; adItemName?: string; status: StatusType }) => {
     const { adItemId, adItemName, status } = options;
     const isApproval = status === StatusType.Active;
+
+    if (bidMultiplier.handleUpdateAllItemStatus({ adItemId, status })) {
+      return;
+    }
+
     if (adItemId) {
       showDialog({
         variant: isApproval ? 'active' : 'danger',
@@ -294,8 +314,10 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
 
   const updateItemStatus = (options: { adItemId: number; creativeId?: number; status: StatusType }) => {
     const { adItemId, creativeId, status } = options;
-    if (isDynamicApproval) {
-      setDynamicChangeApprovalStatus(status === StatusType.Active ? 'approved' : 'rejected');
+    if (bidMultiplier.handleUpdateItemStatus(options)) {
+      return;
+    }
+    if (handleDynamicUpdateItemStatus(status)) {
       return;
     }
 
@@ -328,11 +350,11 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
     if (isArchived) {
       return false;
     }
+    if (isBidMultiplierCR) {
+      return bidMultiplier.isAdItemActionable(item);
+    }
     if (isDynamicApproval) {
-      if (Number(item.creativeMapping?.length) > 0) {
-        return false;
-      }
-      return !!changeRequest.underReview;
+      return isDynamicAdItemActionable(item);
     }
     return item.status === StatusType.Pending;
   };
@@ -341,67 +363,69 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
     if (isArchived) {
       return false;
     }
+    if (isBidMultiplierCR) {
+      return bidMultiplier.isCreativeActionable(item);
+    }
     if (isDynamicApproval) {
-      return !!changeRequest.underReview;
+      return isDynamicCreativeActionable();
     }
     return item.status === StatusType.Pending;
   };
 
   const isAdItemInStatus = (item: ChangeRequestItemMapping, status: StatusType) => {
+    if (isBidMultiplierCR) {
+      return bidMultiplier.isAdItemInStatus(item, status);
+    }
     if (isDynamicApproval) {
-      return status === StatusType.Active
-        ? dynamicChangeApprovalStatus === 'approved'
-        : dynamicChangeApprovalStatus === 'rejected';
+      return isInApprovalStatus(status);
     }
     return approvalStatus.find(approvalItem => approvalItem.id === item.id)?.status === status;
   };
 
   const areAllAdItemInStatus = (status: StatusType) => {
+    if (isBidMultiplierCR) {
+      return bidMultiplier.areAllAdItemInStatus(status);
+    }
     return approvalStatus.every(item => item.status === status);
   };
 
   const isCreativeInStatus = (item: CreativeMapping, adItemId: number, status: StatusType) => {
-    if (isDynamicApproval) {
-      return status === StatusType.Active
-        ? dynamicChangeApprovalStatus === 'approved'
-        : dynamicChangeApprovalStatus === 'rejected';
+    if (isBidMultiplierCR) {
+      return bidMultiplier.isCreativeInStatus(item, adItemId, status);
     }
-    const approvalCreatives = approvalStatus.find(item => item.id === adItemId);
+    if (isDynamicApproval) {
+      return isInApprovalStatus(status);
+    }
+    const approvalCreatives = approvalStatus.find(approvalItem => approvalItem.id === adItemId);
     return approvalCreatives?.creativeMapping?.find(approvalItem => approvalItem.id === item.id)?.status === status;
   };
 
   const areAllCreativeInStatus = (adItemId: number, status: StatusType) => {
+    if (isBidMultiplierCR) {
+      return bidMultiplier.areAllCreativeInStatus(adItemId, status);
+    }
     const approvalCreatives = approvalStatus.find(item => item.id === adItemId);
     return approvalCreatives?.creativeMapping?.every(item => item.status === status) ?? false;
   };
 
-  const getItemUpdatedFields = (itemId: number, type: 'ad-item' | 'creative' | 'companion') => {
-    if (isDynamicApproval) {
-      const metadata = changeRequest?.metadata;
-      if (type === 'ad-item' && itemId === metadata.adItemId) {
-        return metadata.adItemInput;
-      }
-      if (type === 'creative' && itemId === metadata?.creativeId) {
-        return metadata?.creativeInput;
-      }
-      if (type === 'companion' && itemId === metadata?.creativeId) {
-        return metadata?.creativeInput?.companionMetadata;
-      }
-    }
-    return undefined;
-  };
-
   const generatePayloadRequest = (comment?: string) => {
-    if (isDynamicApproval) {
-      const adItemId = changeRequest.metadata?.adItemId;
-      const creativeId = changeRequest.metadata?.creativeId;
+    if (isDynamicApproval && changeRequest) {
+      const metadata = changeRequest.metadata as { adItemId?: number; creativeId?: number } | null | undefined;
+      const bidMultiplierPayload = bidMultiplier.getDynamicSubmitPayload();
+      const adItemIdValue = bidMultiplierPayload?.adItemIdValue ?? metadata?.adItemId;
+      const creativeIdValue = metadata?.creativeId;
+
       onSubmit({
         type: 'dynamic',
         input: {
           id: changeRequest.id,
-          approve: dynamicChangeApprovalStatus === 'approved',
-          adItemId,
-          creativeId,
+          approve: bidMultiplierPayload?.approve ?? getApproveForSubmit(),
+          adItemId: adItemIdValue != null ? String(adItemIdValue) : undefined,
+          creativeId: creativeIdValue != null ? String(creativeIdValue) : undefined,
+          ...(bidMultiplierPayload?.leafApprovals?.length ? { leafApprovals: bidMultiplierPayload.leafApprovals } : {}),
+          ...(bidMultiplierPayload?.creativeMultiplierApprovalInput?.length
+            ? { creativeMultiplierApprovalInput: bidMultiplierPayload.creativeMultiplierApprovalInput }
+            : {}),
           ...(!!comment && { comment }),
         },
       });
@@ -449,117 +473,20 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
     });
   };
 
-  const isDateLike = (value: any) => {
-    return (typeof value === 'string' && DateTimeParser(value).isValid()) || value instanceof Date;
-  };
-
-  const normalizeArray = (arr: any): any => {
-    return Array.isArray(arr) ? arr.map(String).sort() : arr;
-  };
-
-  const getChangedKeys = (itemId: number, type: 'ad-item' | 'creative' | 'companion', originalObj: any): string[] => {
-    if (!isDynamicApproval) {
-      return [];
-    }
-
-    const changeObject = getItemUpdatedFields(itemId, type);
-
-    if (!changeObject) {
-      return [];
-    }
-
-    const combinedKeys = union(
-      keys(changeObject).map(resolveCanonicalTargetingKey),
-      keys(originalObj).map(resolveCanonicalTargetingKey),
-    );
-
-    const arrayNormalizeKeys = ['adSlotIds', 'placementIds', 'platformIds', 'productIdList', 'cohortList'];
-
-    const arrayOfObjectNormalizeKeys = {
-      pageCategories: ['value'],
-      pageCategoriesExact: ['value'],
-      keywords: ['value'],
-      excludedKeywords: ['value'],
-    };
-
-    const singularNormalizeKeys = ['walletId', 'sharedWalletId', 'templateId'];
-
-    return combinedKeys.filter(key => {
-      const sources = TARGETING_FIELD_VALUE_SOURCES[key];
-      const valA = sources ? getFieldFromSources(changeObject, sources.change) : get(changeObject, key);
-      const valB = sources ? getFieldFromSources(originalObj, sources.original) : get(originalObj, key);
-
-      // consider null/undefined as equal
-      if (isNil(valA) && isNil(valB)) return false;
-
-      // If both are date-like, compare normalized form
-      if (isDateLike(valA) && isDateLike(valB)) {
-        return (
-          DateTimeParser(valA).format(DATE_FORMAT.MMM_DD_YYYY_HH_MM) !==
-          DateTimeParser(valB).format(DATE_FORMAT.MMM_DD_YYYY_HH_MM)
-        );
-      }
-
-      if (key === 'variable') {
-        const keysToCompare = ['key', 'name', 'value', 'placeholder'];
-        return !isEqual(
-          (valA ?? []).map((obj: any) => pick(obj, keysToCompare))?.sort((a: any, b: any) => a.key - b.key),
-          (valB ?? []).map((obj: any) => pick(obj, keysToCompare))?.sort((a: any, b: any) => a.key - b.key),
-        );
-      }
-
-      if (key === 'demographics') {
-        const keysToCompare = ['country', 'state', 'city'];
-        return !isEqual(
-          (valA ?? []).map((obj: any) => pick(obj, keysToCompare)),
-          (valB ?? []).map((obj: any) => pick(obj, keysToCompare)),
-        );
-      }
-
-      // keyValues: ignore __typename during comparison
-      if (key === 'keyValues') {
-        return !isEqual(
-          (valA ?? []).map((obj: any) => omit(obj, ['__typename'])),
-          (valB ?? []).map((obj: any) => omit(obj, ['__typename'])),
-        );
-      }
-
-      if (arrayOfObjectNormalizeKeys[key as keyof typeof arrayOfObjectNormalizeKeys]) {
-        const keysToCompare = arrayOfObjectNormalizeKeys[key as keyof typeof arrayOfObjectNormalizeKeys];
-        const formattedValA = sortBy(
-          (valA ?? []).map((obj: any) => pick(obj, keysToCompare)),
-          keysToCompare,
-        );
-        const formattedValB = sortBy(
-          (valB ?? []).map((obj: any) => pick(obj, keysToCompare)),
-          keysToCompare,
-        );
-        return !isEqual(formattedValA, formattedValB);
-      }
-
-      // when both are array but with different types - numeric/string
-      if (arrayNormalizeKeys.includes(key)) {
-        return !isEqual(normalizeArray(valA), normalizeArray(valB));
-      }
-
-      if (singularNormalizeKeys.includes(key)) {
-        return Number(valA) !== Number(valB);
-      }
-
-      return !isEqual(valA, valB);
-    });
-  };
-
   return (
     <ChangeRequestDetailsContext.Provider
       value={{
         approvalStatus,
+        adItemMapping,
         expandedAdItems,
         overallStatus,
         originalRequest: changeRequest,
         isDynamicApproval,
+        isBidMultiplierChangeRequest: isBidMultiplierCR,
         isArchived,
         isSubmitDisabled,
+        isComparisonLoading,
+        comparisonFields,
         getItemUpdatedFields,
         toggleAdItemExpansionState,
         updateAllItemStatus,
@@ -570,6 +497,11 @@ const ChangeRequestDetailsProvider: React.FC<PropsWithChildren<ChangeRequestDeta
         areAllAdItemInStatus,
         isCreativeInStatus,
         areAllCreativeInStatus,
+        getBidMultiplierRowsForAdItem: bidMultiplier.getBidMultiplierRowsForAdItem,
+        getCreativeLevelBidMultiplierChangesForAdItem: bidMultiplier.getCreativeLevelBidMultiplierChangesForAdItem,
+        getCreativeLevelBidMultiplierChangeForCreative: bidMultiplier.getCreativeLevelBidMultiplierChangeForCreative,
+        updateLeafApproval: bidMultiplier.updateLeafApproval,
+        isLeafInStatus: bidMultiplier.isLeafInStatus,
         handleSubmitChangeRequest,
         getChangedKeys,
       }}

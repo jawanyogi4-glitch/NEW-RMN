@@ -1,7 +1,7 @@
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
 import React, { useMemo, useState } from 'react';
-import { StatusType, Wallet } from 'types';
+import { StatusType, Wallet, WalletKind } from 'types';
 import { Button, ColumnToggle, DataTable, SearchInput, PriorityFilters } from 'shyftlabs-dsl';
 import { Drawer } from '@/lib/material-ui';
 import { AlertCircleIcon, InboxIcon } from '@/lib/icons';
@@ -19,7 +19,7 @@ import { createFilterManager } from '@/common/helpers/filter-helper';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
-import IconBadge from '@/layouts/internal-layout/topbar/components/icon-badge/icon-badge.component';
+import IconBadge from '@/layouts/internal-layout/deprecated_topbar/components/icon-badge/icon-badge.component';
 import styles from '../styles/wallet-comp.module.scss';
 import { getWalletListColumns } from '../helpers/wallet-column.helper';
 import FundApproval from './fund-approval/fund-approval.component';
@@ -89,6 +89,7 @@ const WalletComponent: React.FC = () => {
       ? walletService.getUnresolvedWalletRequests(
           {
             filters: {
+              kinds: [WalletKind.Onsite],
               archived: false,
             },
           },
@@ -198,7 +199,7 @@ const WalletComponent: React.FC = () => {
             <>
               <PriorityFilters
                 key={`type-${router.asPath}`}
-                placeholder="Wallet Type"
+                placeholder="Wallet Types"
                 initialValue={getFilterQuery('walletType')}
                 options={WALLET_TYPE_OPTIONS}
                 mode="single"
@@ -269,6 +270,7 @@ const WalletComponent: React.FC = () => {
       <Drawer open={drawerType === 'fund-approval'} onClose={() => setDrawerType(undefined)} anchor="right">
         <FundApproval
           handleDrawerClose={() => setDrawerType(undefined)}
+          kinds={[WalletKind.Onsite]}
           handleRequestUpdate={() => {
             getAllWallets();
             getWalletsRequestCount();

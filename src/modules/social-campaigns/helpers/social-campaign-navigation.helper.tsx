@@ -493,7 +493,7 @@ type TGetCreativeOptionsConfig = {
   ) => void;
   onStatusClick: (row: UnifiedCreative) => void;
   onSuspendClick: (row: UnifiedCreative) => void;
-  onViewDetailsClick: (row: UnifiedCreative) => void;
+  onViewDetailsClick?: (row: UnifiedCreative) => void;
   hasEditPermission?: boolean;
 };
 
@@ -507,7 +507,7 @@ export const getCreativeOptionsSocialCampaign = (row: UnifiedCreative, config: T
   if ([StatusType.Inactive, StatusType.Completed].includes(row.status as StatusType)) {
     options.push({
       label: 'View Offsite Creative',
-      onClick: () => onViewDetailsClick(row),
+      onClick: () => onViewDetailsClick?.(row),
       apply: (label: string) => <Typography>{label}</Typography>,
     });
   } else {

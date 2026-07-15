@@ -15,7 +15,7 @@ import useChangeRequestDetailsHelper from '@/modules/change-requests/provider/ch
 import styles from './approval-ad-item-configuration.module.scss';
 
 interface IApprovalAdItemConfiguration {
-  adItem: AdItem;
+  adItem?: Maybe<AdItem>;
 }
 
 const ApprovalAdItemConfiguration: React.FC<IApprovalAdItemConfiguration> = props => {
@@ -31,7 +31,7 @@ const ApprovalAdItemConfiguration: React.FC<IApprovalAdItemConfiguration> = prop
     const shouldConsiderUpdate = isDynamicApproval && updatedFields !== undefined;
 
     const platformsMapping = annotateApprovalChanges({
-      original: adItem.platformsMapping ?? [],
+      original: adItem?.platformsMapping ?? [],
       updated: updatedFields?.platformsMapping,
       key: 'id',
       shouldConsiderUpdate,
@@ -44,20 +44,20 @@ const ApprovalAdItemConfiguration: React.FC<IApprovalAdItemConfiguration> = prop
     });
 
     const adSizeMapping = annotateApprovalChanges({
-      original: (adItem.adSize as Array<string>) ?? [],
+      original: (adItem?.adSize as Array<string>) ?? [],
       updated: updatedFields?.adSize,
       shouldConsiderUpdate,
     });
 
     const adSlotsMapping = annotateApprovalChanges({
-      original: adItem.adSlotsMapping ?? [],
+      original: adItem?.adSlotsMapping ?? [],
       updated: updatedFields?.adSlotsMapping,
       key: 'id',
       shouldConsiderUpdate,
     });
 
     const placementsMapping = annotateApprovalChanges({
-      original: adItem.placementsMapping ?? [],
+      original: adItem?.placementsMapping ?? [],
       updated: updatedFields?.placementsMapping,
       key: 'id',
       shouldConsiderUpdate,
@@ -82,7 +82,7 @@ const ApprovalAdItemConfiguration: React.FC<IApprovalAdItemConfiguration> = prop
       {
         label: 'Start Date',
         value: DateUtils.getFormattedDateTime({
-          date: adItem.startDate,
+          date: adItem?.startDate,
           timeZone,
           dateFormat: DATE_FORMAT.MMM_DD_YYYY_HH_MM,
         }).finalDate,
@@ -93,7 +93,7 @@ const ApprovalAdItemConfiguration: React.FC<IApprovalAdItemConfiguration> = prop
       {
         label: 'End Date',
         value: DateUtils.getFormattedDateTime({
-          date: adItem.endDate,
+          date: adItem?.endDate,
           timeZone,
           roundOff: true,
           dateFormat: DATE_FORMAT.MMM_DD_YYYY_HH_MM,

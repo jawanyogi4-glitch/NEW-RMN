@@ -31,6 +31,9 @@ const CAMPAIGN_ROUTES = {
   EDIT: '/campaigns/edit-campaign',
   BULK_REQUEST: '/campaigns/bulk-request',
   EXPORT: '/campaigns/export',
+  // Top-level route (not nested under /campaigns) so the sidebar's prefix-based
+  // active-route matching doesn't also light up On-Site Campaigns (/campaigns).
+  MEDIA_PLANS: '/media-plans',
 };
 
 const AD_ITEM_ROUTES = {
@@ -120,6 +123,7 @@ export const SOCIAL_CAMPAIGNS_ROUTES = {
   CREATIVE_BASE: '/social-campaigns/creatives',
   CREATIVE_CREATE: '/social-campaigns/creative/create',
   CREATIVE_EDIT: '/social-campaigns/creative/edit',
+  CREATIVE_OFFSITE_EDIT: '/social-campaigns/creative/offsite-edit',
   PUBLISH_CAMPAIGN: '/social-campaigns/campaign/publish',
   BASE: '/social-campaigns',
   SUB_ROUTES: {
@@ -152,6 +156,7 @@ const ROUTES = {
   SOCIAL_DASHBOARD: '/social-dashboard',
   ENCRYPTED_DOWNLOAD: '/encrypted-download',
   INSIGHTS: '/insights',
+  AUDIEX: '/audiex',
   OFFSITE_INTEGRATIONS: '/integrations',
   INVENTORY: INVENTORY_ROUTES,
   REPORT: REPORT_ROUTES,

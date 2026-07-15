@@ -40,6 +40,9 @@ query SupplySidePlatforms($sort: String, $pageSize: Int, $filters: SSPFilters, $
       linkedYieldGroups {
         name
       }
+      ctr
+      eCPM
+      eCPC
     }
   }
 }
@@ -63,111 +66,54 @@ query SupplySidePlatformById($id: Long!) {
   }
 }
 
+fragment PeriodMetrics on PeriodMetrics {
+  currentTotalValue
+  previousTotalValue
+  trend
+  currentPeriodValues {
+    value
+    timestamp
+  }
+  previousPeriodValues {
+    value
+    timestamp
+  }
+}
+
 query SspPerformanceById($id: ID, $filters: SSPFilters) {
   sspPerformanceById(id: $id, filters: $filters) {
     totalRequests {
-      currentTotalValue
-      previousTotalValue
-      trend
-      currentPeriodValues {
-        value
-        timestamp
-      }
-      previousPeriodValues {
-        value
-        timestamp
-      }
+      ...PeriodMetrics
     }
     totalResponses {
-      currentTotalValue
-      previousTotalValue
-      trend
-      currentPeriodValues {
-        value
-        timestamp
-      }
-      previousPeriodValues {
-        value
-        timestamp
-      }
+      ...PeriodMetrics
     }
     fillRate {
-      currentTotalValue
-      previousTotalValue
-      trend
-      currentPeriodValues {
-        value
-        timestamp
-      }
-      previousPeriodValues {
-        value
-        timestamp
-      }
+      ...PeriodMetrics
     }
     ctr {
-      currentTotalValue
-      previousTotalValue
-      trend
-      currentPeriodValues {
-        value
-        timestamp
-      }
-      previousPeriodValues {
-        value
-        timestamp
-      }
+      ...PeriodMetrics
     }
     totalImpressions {
-      currentTotalValue
-      previousTotalValue
-      trend
-      currentPeriodValues {
-        value
-        timestamp
-      }
-      previousPeriodValues {
-        value
-        timestamp
-      }
+      ...PeriodMetrics
     }
     overallAdSpend {
-      currentTotalValue
-      previousTotalValue
-      trend
-      currentPeriodValues {
-        value
-        timestamp
-      }
-      previousPeriodValues {
-        value
-        timestamp
-      }
+      ...PeriodMetrics
     }
     totalClicks {
-      currentTotalValue
-      previousTotalValue
-      trend
-      currentPeriodValues {
-        value
-        timestamp
-      }
-      previousPeriodValues {
-        value
-        timestamp
-      }
+      ...PeriodMetrics
     }
     eCPM {
-      currentTotalValue
-      previousTotalValue
-      trend
-      currentPeriodValues {
-        value
-        timestamp
-      }
-      previousPeriodValues {
-        value
-        timestamp
-      }
+      ...PeriodMetrics
+    }
+    bidsWon {
+      ...PeriodMetrics
+    }
+    renderRate {
+      ...PeriodMetrics
+    }
+    eCPC {
+      ...PeriodMetrics
     }
   }
 }

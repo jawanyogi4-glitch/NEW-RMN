@@ -27,6 +27,7 @@ import {
 } from '../helpers/media-plan-creative-detail.helper';
 import { AudioCompanionBannerSection } from './audio-companion-banner-section.component';
 import { PlacementPreviewCarousel } from './placement-preview-carousel.component';
+import { NativeCreativeDetailSection } from './native-creative-detail-section.component';
 import { CreativePreviewMedia, isLikelyDirectAudioPreviewUrl } from './creative-preview-media.component';
 
 const isNewEntity = (effectiveStatus: string | null | undefined): boolean => effectiveStatus === 'ADDED';
@@ -141,6 +142,9 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
     expandedCreative && !expandedPreviewUrl && isHierarchicalMediaPlanNativeCreative(expandedCreative.creative)
       ? getHierarchicalCreativeCopyPreviewText(expandedCreative.creative)
       : undefined;
+  const expandedCreativeIsNative = Boolean(
+    expandedCreative && isHierarchicalMediaPlanNativeCreative(expandedCreative.creative),
+  );
 
   const expandedAudioPublishMeta = useMemo((): AudioPlacementPublishMeta | null => {
     if (!expandedCreative?.creative || !expandedCreativeIsAudio) return null;
@@ -366,7 +370,7 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
             </button>
           </div>
 
-          <div className={styles.detail_body}>
+          <div className={styles.detail_body} data-native={expandedCreativeIsNative ? 'true' : undefined}>
             {expandedCreativeIsAudio ? (
               <>
                 <div className={styles.detail_fields}>
@@ -417,6 +421,12 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
                   ) : null}
                 </div>
               </>
+            ) : expandedCreativeIsNative ? (
+              <NativeCreativeDetailSection
+                creative={expandedCreative.creative}
+                adItem={adItem}
+                showNewBadge={isNewEntity(expandedCreative.creative?.effectiveStatus)}
+              />
             ) : (
               <>
                 {expandedNativeCopy ? (

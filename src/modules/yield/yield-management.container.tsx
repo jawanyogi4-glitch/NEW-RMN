@@ -1,6 +1,6 @@
 import { ReactNode, useMemo, useState } from 'react';
 import { Grid } from '@mui/material';
-import { CarterDateRangePicker } from 'shyftlabs-dsl';
+import { carterColors, CarterDateRangePicker, Typography } from 'shyftlabs-dsl';
 import { DateOrTimeView } from '@mui/x-date-pickers';
 import useSWR from 'swr';
 import {
@@ -58,7 +58,9 @@ const YieldContainer = () => {
       <PageHeader title="Yield Management Overview" />
       <div className={styles.container}>
         <div className={styles.header_container}>
-          <p className={styles.title}>Yield Performance</p>
+          <Typography variant="body-large-semibold" color={carterColors['text-900']}>
+            Yield Performance
+          </Typography>
           <CarterDateRangePicker
             value={{ startDate: selectedDate.startDate, endDate: selectedDate.endDate }}
             withTimezone

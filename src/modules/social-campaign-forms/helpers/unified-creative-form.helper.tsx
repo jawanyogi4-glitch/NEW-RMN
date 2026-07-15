@@ -14,6 +14,7 @@ import {
   VideoSourceType,
 } from 'types';
 import logger from '@/common/logger';
+import { placementNameFieldsForApi } from './placement-name-payload.util';
 import {
   NativeCardConfigFormCard,
   NativeCardConfigFormState,
@@ -29,6 +30,19 @@ import {
 import { nativePayloadPlacementRowQualifies } from './native-payload-placement-qualifies.util';
 
 export { nativePayloadPlacementRowQualifies };
+
+export const CREATIVE_CREATE_METHOD = [
+  {
+    label: 'Create from scratch',
+    value: true,
+    description: 'Build a fresh creative from scratch and upload your own assets.',
+  },
+  {
+    label: 'Use existing unified',
+    value: false,
+    description: "Re-use a creative you've built — copy, assets and placements carry over.",
+  },
+];
 
 /**
  * Best-effort pixel size from the asset URL path/filename (e.g. `1080_1350.png`, `1080×1920.jpg`,
@@ -132,8 +146,11 @@ export function buildPlacementAssetsFromFormValues(
             const baseAsset: UnifiedPlacementAssetInput = {
               placementId: String(item.placementId ?? (item as { placement_id?: string }).placement_id ?? ''),
               assetUrl: String(item.assetUrl ?? (item as { asset_url?: string }).asset_url ?? ''),
+              ...placementNameFieldsForApi(item),
               ...(creativeSize ? { creativeSize } : {}),
               ...(item.aspectRatio ? { aspectRatio: item.aspectRatio } : {}),
+              ...(item.assetType ? { assetType: item.assetType } : {}),
+              ...(item.backupImageUrl ? { backupImageUrl: item.backupImageUrl } : {}),
             };
             if (item.templateId || item.templateVariables || item.creativeStudioTemplateId) {
               return {
@@ -166,6 +183,7 @@ export function buildPlacementAssetsFromFormValues(
           const baseAsset: UnifiedPlacementAssetInput = {
             placementId: String(item.placementId ?? (item as { placement_id?: string }).placement_id ?? ''),
             assetUrl: String(item.assetUrl ?? (item as { asset_url?: string }).asset_url ?? ''),
+            ...placementNameFieldsForApi(item),
             ...(creativeSize ? { creativeSize } : {}),
             ...(item.aspectRatio ? { aspectRatio: item.aspectRatio } : {}),
           };
@@ -380,6 +398,9 @@ export type BaseCreativePayload = {
   name?: string;
   size?: string[];
   conversionEventType?: string;
+  impressionTrackingUrls?: string[];
+  favoriteName?: string | null;
+  sourceId?: number | null;
 };
 
 type PayloadTransformer = (values: UnifiedCreativeFormInput, basePayload: BaseCreativePayload) => UnifiedCreativeInput;
@@ -440,12 +461,10 @@ const videoLikePayloadTransformer: PayloadTransformer = (values, base) => {
  * `nativeCardConfig.templateType` + `nativeCardConfig.variables`).
  * Returns `null` when there is nothing to send so callers can fall through to the legacy flow.
  */
-export function buildNativeCardsConfigPayload(
-  state: NativeCardConfigFormState | undefined,
-): NativeCardInput[] | null {
+export function buildNativeCardsConfigPayload(state: NativeCardConfigFormState | undefined): NativeCardInput[] | null {
   if (!state?.cardsByKey) return null;
-  const entries = Object.values(state.cardsByKey).filter(
-    (c): c is NativeCardConfigFormCard => Boolean(c?.templateType && Array.isArray(c.variables)),
+  const entries = Object.values(state.cardsByKey).filter((c): c is NativeCardConfigFormCard =>
+    Boolean(c?.templateType && Array.isArray(c.variables)),
   );
   if (entries.length === 0) return null;
 
@@ -477,11 +496,14 @@ function buildNativePlacementIdAssets(
   placementAssets: UnifiedCreativeFormInput['placementAssets'] | undefined,
 ): UnifiedPlacementAssetInput[] {
   if (!Array.isArray(placementAssets)) return [];
-  return placementAssets
-    .filter(row => row?.isPlacementChecked !== false)
-    .map(row => String(row?.placementId ?? '').trim())
-    .filter(id => id.length > 0)
-    .map(placementId => ({ placementId }));
+  const out: UnifiedPlacementAssetInput[] = [];
+  for (const row of placementAssets) {
+    if (row?.isPlacementChecked === false) continue;
+    const placementId = String(row?.placementId ?? '').trim();
+    if (!placementId) continue;
+    out.push({ placementId, ...placementNameFieldsForApi(row) });
+  }
+  return out;
 }
 
 const AD_TYPE_CONFIGS: Record<
@@ -602,10 +624,7 @@ const AD_TYPE_CONFIGS: Record<
       // Templates (cards-config) flow — produces `nativeCards[].nativeCardConfig.{templateType,variables}` as
       // described by `CreateNativeUnifiedCreative`. Takes precedence when the user is in Templates mode.
       const cardsConfigPayload = buildNativeCardsConfigPayload(values.nativeCardsConfig);
-      if (
-        (values.nativeAuthoringMode === 'templates' || cardsConfigPayload != null) &&
-        cardsConfigPayload != null
-      ) {
+      if ((values.nativeAuthoringMode === 'templates' || cardsConfigPayload != null) && cardsConfigPayload != null) {
         const placementAssetIds = buildNativePlacementIdAssets(values.placementAssets);
         return {
           ...base,
@@ -838,6 +857,8 @@ export const UNIFIED_CREATIVE_FORM_INITIAL_VALUES: UnifiedCreativeFormInput = {
   conversionEventType: 'Purchase',
   description: '',
   destinationUrl: '',
+  favoriteName: null,
+  sourceId: null,
   headline: '',
   nativeCards: [],
   productCard: undefined,
@@ -875,6 +896,12 @@ export const transformFormDataToApiPayload = (
     size: formData.size ?? undefined,
     adType: formData.adType ?? '',
     conversionEventType: formData.conversionEventType || undefined,
+    impressionTrackingUrls: formData.impressionTrackingUrls?.length
+      ? (formData.impressionTrackingUrls as string[])
+      : undefined,
+    favoriteName: formData.sourceId ? null : (formData.favoriteName || null),
+    ...((!formData.sourceId && formData.favoriteName) ? { isFavorite: true } : {}),
+    sourceId: formData.sourceId ?? null,
   };
 
   return adTypeConfig.payloadTransformer(formData, basePayload);
@@ -982,6 +1009,15 @@ function readAspectRatioFromServerPayload(asset: unknown): string | undefined {
   return s || undefined;
 }
 
+function readPlacementNameFromServerPayload(asset: unknown): string | undefined {
+  if (asset == null || typeof asset !== 'object') return undefined;
+  const o = asset as Record<string, unknown>;
+  const raw = o.placementName ?? o.placement_name;
+  if (typeof raw !== 'string') return undefined;
+  const s = raw.trim();
+  return s || undefined;
+}
+
 /**
  * AUDIO (and single-file VIDEO/CTV) often store the file on `assetUrl` while placement rows only carry IDs.
  * Without this, Manage Placement checkboxes stay off even though the creative already has media.
@@ -1040,10 +1076,17 @@ function buildAudioPlacementAssetsFromAdItemInventory(
     if (gid == null) continue;
     const id = String(gid).trim();
     if (!id) continue;
+    const placementName =
+      typeof (p as { name?: string | null }).name === 'string'
+        ? (p as { name?: string }).name?.trim()
+        : typeof (p as { placementName?: string | null }).placementName === 'string'
+        ? (p as { placementName?: string }).placementName?.trim()
+        : undefined;
     rows.push({
       placementId: id,
       assetUrl: main,
       isPlacementChecked: true,
+      ...(placementName ? { placementName } : {}),
     });
   }
   return rows;
@@ -1119,6 +1162,7 @@ export const getUnifiedCreativeInitialValues = async (
         return {
           placementId,
           assetUrl,
+          ...placementNameFieldsForApi({ placementName: readPlacementNameFromServerPayload(asset) }),
           aspectRatio: aspectRatio || undefined,
           templateId: (asset as { templateId?: string }).templateId,
           templateVariables,
@@ -1265,6 +1309,8 @@ export const getUnifiedCreativeInitialValues = async (
       conversionEventType: prevData.conversionEventType || 'Purchase',
       description: prevData.description || '',
       destinationUrl: prevData.destinationUrl || '',
+      favoriteName: prevData.favoriteName || null,
+      sourceId: prevData.sourceId || null,
       headline: prevData.headline || '',
       nativeCards: nativeCardsData as any,
       productCard: (prevData.productCard as UnifiedProductCardInput) || undefined,

@@ -37,3 +37,28 @@
     }
   }
 }
+
+.bid_multiplier_chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bid_multiplier_info_icon {
+  display: inline-flex;
+  align-items: center;
+  color: $carter-brand-400;
+  cursor: pointer;
+}
+
+.bid_multiplier_tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .bid_multiplier_info_container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

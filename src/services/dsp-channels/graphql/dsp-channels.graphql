@@ -167,6 +167,8 @@ query GetDspChannels($page: Int!, $pageSize: Int!, $filters: DspChannelFilters!,
       information
       isEnabled
       isActive
+      type
+      rank
       defaultConfig {
         revenueSharePct
         dspCode

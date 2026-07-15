@@ -296,10 +296,7 @@ export const getAdItemEstimatesPanelState = (
     return { payload: undefined, warning: 'End date must be after Start date to view Ad Item Estimates.' };
   }
 
-  const totalBudget =
-    values.budgetType === BudgetType.Daily
-      ? Number(values.perDayBudget) * getAdItemDayDifference(values?.startDate, values?.endDate)
-      : Number(values.totalBudget);
+  const totalBudget = getAdItemLifetimeBudget(values);
 
   if (!totalBudget) {
     return { payload: undefined, warning: 'Please enter Budget to view Ad Item Estimates.' };
@@ -311,6 +308,14 @@ export const getAdItemEstimatesPanelState = (
 
   if (!Number(values.goalTarget)) {
     return { payload: undefined, warning: 'Please enter Goal Target to view Ad Item Estimates.' };
+  }
+
+  const categories = [];
+  if (values.pageCategoriesInput?.length) {
+    categories.push(...values.pageCategoriesInput.map(item => item.category.sourceId));
+  }
+  if (values.pageCategoriesExactInput?.length) {
+    categories.push(...values.pageCategoriesExactInput.map(item => item.category.sourceId));
   }
 
   return {
@@ -327,6 +332,9 @@ export const getAdItemEstimatesPanelState = (
       ...(values.keywordsInput?.length && {
         keywords: values.keywordsInput.map(item => item.value),
       }),
+      ...(categories.length && {
+        categories,
+      }),
     },
     warning: undefined,
   };
@@ -340,6 +348,23 @@ export const getAdItemDayDifference = (startDate: any, endDate: any) => {
   differenceInHours = Math.ceil(differenceInHours / 24);
 
   return Math.max(differenceInHours, 1);
+};
+
+export const getAdItemLifetimeBudget = (values: AdItemFormInput): number =>
+  values.budgetType === BudgetType.Daily
+    ? Number(values.perDayBudget) * getAdItemDayDifference(values?.startDate, values?.endDate)
+    : Number(values.totalBudget);
+
+export const getAdItemEstimatesNote = (values: AdItemFormInput): string => {
+  const lifetimeBudget = getAdItemLifetimeBudget(values);
+  const formattedLifetimeBudget = numericHelper(lifetimeBudget, { append: '$', includeZero: true });
+
+  if (values.budgetType === BudgetType.Daily) {
+    const formattedPerDayBudget = numericHelper(Number(values.perDayBudget), { append: '$', includeZero: true });
+    return `Estimates are based on your lifetime budget of ${formattedLifetimeBudget} (${formattedPerDayBudget} per Day)`;
+  }
+
+  return `Estimates are based on your lifetime budget of ${formattedLifetimeBudget}`;
 };
 
 export const validateAdItemBudgetForm = (
@@ -956,29 +981,35 @@ export function secondsToTimeFormat(totalSeconds: any) {
     return `${pad(minutes)}:${pad(seconds)}`;
   }
 }
-export const getAdItemDynamicApprovalWarningMessage = () => {
+export const getAdItemDynamicApprovalWarningMessage = (isBidMultiplier = false) => {
   return (
     <div>
       <Typography color={carterColors['text-700']} variant="body-bold">
         Submit for Approval:
       </Typography>
       <Typography color={carterColors['text-700']} variant="body-regular">
-        Select to send your ad item for approval. It will run with current settings until it's approved. Once approved,
-        new settings will be applied.
+        Select to send your {isBidMultiplier ? 'bid multiplier' : 'ad item'} for approval. It will run with current{' '}
+        {isBidMultiplier ? 'multiplier' : 'settings'} until it's approved. Once approved, new settings will be applied.
       </Typography>
-      <br />
-      <Typography color={carterColors['text-700']} variant="body-bold">
-        Save as Draft:
-      </Typography>
-      <Typography color={carterColors['text-700']} variant="body-regular">
-        Select to save your Ad item as Draft. You can submit it for approval as you want.
-      </Typography>
-      <div className={styles.dynamic_approval_note}>
-        <Typography variant="caption-regular">
-          <strong>Note: </strong> If budget related field is changed, it can only be saved as Draft and later you can
-          submit for approval from Campaign screen
-        </Typography>
-      </div>
+      {!isBidMultiplier && (
+        <>
+          <br />
+          <Typography color={carterColors['text-700']} variant="body-bold">
+            Save as Draft:
+          </Typography>
+          <Typography color={carterColors['text-700']} variant="body-regular">
+            Select to save your Ad item as Draft. You can submit it for approval as you want.
+          </Typography>
+        </>
+      )}
+      {!isBidMultiplier && (
+        <div className={styles.dynamic_approval_note}>
+          <Typography variant="caption-regular">
+            <strong>Note: </strong> If budget related field is changed, it can only be saved as Draft and later you can
+            submit for approval from Campaign screen
+          </Typography>
+        </div>
+      )}
     </div>
   );
 };

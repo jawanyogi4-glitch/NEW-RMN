@@ -51,6 +51,8 @@ mutation CreateUnifiedCreative($creative: UnifiedCreativeInput!) {
     placementAssets {
       placementId
       assetUrl
+      assetType
+      backupImageUrl
       aspectRatio
       dimensions
       templateId
@@ -61,7 +63,10 @@ mutation CreateUnifiedCreative($creative: UnifiedCreativeInput!) {
       ...VideoCardFields
     }
     destinationUrl
+    impressionTrackingUrls
     callToAction
+    favoriteName
+    sourceId
     status
     createdAt
     updatedAt
@@ -219,6 +224,8 @@ mutation UpdateUnifiedCreativeCarousel($id: ID!, $creative: UnifiedCreativeInput
     }
     destinationUrl
     callToAction
+    favoriteName
+    sourceId
     status
     createdAt
     updatedAt
@@ -410,6 +417,8 @@ query UnifiedCreative($id: ID!) {
     }
     destinationUrl
     callToAction
+    favoriteName
+    sourceId
     status
     secondaryStatus
     createdAt
@@ -463,6 +472,15 @@ query UnifiedCreatives($page: Int!, $pageSize: Int!, $filters: UnifiedCreativeFi
         description
         nativeTemplateVariables
         metadata
+        mainImageWidth
+        mainImageHeight
+        nativeCardConfig {
+          templateType
+          variables {
+            name
+            value
+          }
+        }
       }
       placementAssets {
         placementId
@@ -481,6 +499,95 @@ query UnifiedCreatives($page: Int!, $pageSize: Int!, $filters: UnifiedCreativeFi
       updatedAt
     }
   }
+}
+
+query GetFavoriteCreatives($page: Int!, $pageSize: Int!, $filters: UnifiedCreativeFilters!, $sort: String) {
+  unifiedCreatives(page: $page, pageSize: $pageSize, filters: $filters, sort: $sort) {
+    totalCount
+    content {
+      id
+      libraryId
+      favoriteName
+      adItemId
+      name
+      type
+      templateId
+      headline
+      description
+      body
+      assetUrl
+      size
+      destinationUrl
+      trackingUrl
+      conversionEventType
+      carouselCards {
+        headline
+        description
+        clickUrl
+        callToAction
+        destinationUrl
+        assetUrl
+        displayOrder
+      }
+      productCard {
+        id
+        name
+        assetUrl
+        description
+        price
+        reviews
+        metadata
+      }
+      nativeCards {
+        templateId
+        templateName
+        assetUrl
+        headline
+        description
+        metadata
+        nativeTemplateVariables
+        placementId
+        nativeCardConfig {
+          templateType
+          variables {
+            name
+            value
+          }
+        }
+      }
+      placementAssets {
+        placementId
+        assetUrl
+        aspectRatio
+        dimensions
+        templateId
+        templateVariables
+        creativeStudioTemplateId
+        channelName
+        channelLogoUrl
+        placementName
+      }
+      videoCard {
+        ...VideoCardFields
+      }
+      audioCard {
+        companionUrl
+        script
+        clickUrl
+        duration
+      }
+      destinationUrl
+      callToAction
+      status
+      secondaryStatus
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+query GetLibraryCreativeAssets($filters: UnifiedLibraryCreativeAssetFilters!) {
+  getLibraryCreativeAssets(filters: $filters)
 }
 
 query UnifiedCreativeSizes($page: Int!, $pageSize: Int!, $filters: CreativeFilterDto!, $sort: String) {
@@ -563,6 +670,7 @@ query GetOffsiteCreatives($page: Int, $pageSize: Int, $filters: OffsiteCreativeF
       size
       adType
       status
+      dspId
       dspChannel
       dspChannelName
       dspLogoUrl
@@ -586,10 +694,13 @@ query GetOffsiteCreatives($page: Int, $pageSize: Int, $filters: OffsiteCreativeF
 query GetOffsiteCreativeById($id: Long!) {
   getOffsiteCreativeById(id: $id) {
     id
+    documentId
+    canEdit
     name
     size
     adType
     status
+    dspId
     dspChannel
     dspChannelName
     dspLogoUrl

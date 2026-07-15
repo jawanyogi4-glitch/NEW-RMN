@@ -1,0 +1,52 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  @include linearGradient();
+  min-height: 100dvh;
+
+  .actions_container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .body_container {
+    padding: 24px;
+    display: flex;
+    overflow-y: auto;
+    @include themeScrollbar();
+    flex: 1;
+
+    .form_container {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 32px;
+      max-width: 1098px;
+      margin: 0 auto;
+
+      .fields_grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        padding: 24px;
+        min-width: 0;
+
+        > * {
+          min-width: 0;
+        }
+      }
+
+      .asset_section {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+
+        .asset_index_title {
+          margin-bottom: 8px;
+        }
+      }
+    }
+  }
+}

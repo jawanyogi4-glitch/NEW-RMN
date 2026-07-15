@@ -1,4 +1,5 @@
 import { useFormikContext } from 'formik';
+import { carterColors, Typography } from 'shyftlabs-dsl';
 import { useAdItemDetails } from '@/modules/social-campaign-forms/contexts/ad-item-details.provider';
 import { UnifiedCreativeFormInput } from '@/modules/social-campaign-forms/helpers/creative-form-type';
 import { isUnifiedVideoLikeAdType } from '@/modules/social-campaign-forms/helpers/constants';
@@ -30,6 +31,20 @@ const UnifiedCreativeForm = () => {
 
   return (
     <div className={styles.container}>
+      <div className={styles.container_header}>
+        <Typography variant="h2-bold" color={carterColors['text-900']}>
+          Creative & Messaging
+        </Typography>
+        <div className={styles.container_sub_header}>
+          <Typography lineHeight="21px">
+            Build a new creative or re-use an existing one, write your ad copy, and upload assets for each selected
+            placement.
+          </Typography>
+
+          <Typography lineHeight="21px">The creative runs across every placement you enable below.</Typography>
+        </div>
+      </div>
+
       <CreativeSetup
         adTypeOptions={adTypeOptions}
         creativeSizeOptions={creativeSizeOptions}

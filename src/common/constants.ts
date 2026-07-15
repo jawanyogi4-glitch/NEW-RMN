@@ -291,6 +291,7 @@ export const DEFAULT_PAGE_SIZE = 10;
 export const REFRESH_INTERVAL = 15 * 60 * 1000;
 
 export const ACCESS_TOKEN_COOKIE = 'rmn_token';
+export const ID_TOKEN_COOKIE = 'rmn_id_token';
 export const NAVIOS_TOKEN_COOKIE = 'navios_access_token';
 export const ACCOUNT_ID_COOKIE = 'account_id';
 export const USER_ACL = 'user_acl';
@@ -299,6 +300,7 @@ export const REDIRECT_URI_COOKIE = 'redirect_uri_cookie';
 export const CHAT_AGENT_DRAWER_WIDTH_STORAGE_KEY = 'chat_agent_drawer_width';
 export const COOKIES_KEYS = [
   ACCESS_TOKEN_COOKIE,
+  ID_TOKEN_COOKIE,
   NAVIOS_TOKEN_COOKIE,
   ACCOUNT_ID_COOKIE,
   USER_ACL,
@@ -520,6 +522,19 @@ export const ALL_OFFSITE_AD_TYPES: Array<{ label: string; value: OffsiteAdType }
   { label: 'CTV', value: OffsiteAdType.CTV },
   { label: 'Audio', value: OffsiteAdType.AUDIO },
 ];
+
+/** Canonical ad-type order used across channel view and ad-type selection. */
+export const OFFSITE_AD_TYPE_ORDER = ALL_OFFSITE_AD_TYPES.map(item => item.value);
+
+export const sortOffsiteAdTypesByCanonicalOrder = (adTypes: string[]): string[] => {
+  const orderIndex = new Map(OFFSITE_AD_TYPE_ORDER.map((value, index) => [value.toUpperCase(), index]));
+  return [...adTypes].sort((a, b) => {
+    const aIndex = orderIndex.get(a.toUpperCase()) ?? Number.MAX_SAFE_INTEGER;
+    const bIndex = orderIndex.get(b.toUpperCase()) ?? Number.MAX_SAFE_INTEGER;
+    if (aIndex !== bIndex) return aIndex - bIndex;
+    return a.localeCompare(b);
+  });
+};
 
 export const BUDGET_FORM_NOTE = {
   [GoalType.Cpm]: `The ad server will target an average CPM equal to or greater than the goal CPM`,
@@ -926,6 +941,21 @@ export interface IAppConfigs {
   enableCarterBidderTemplates?: UserRolePermission;
   enableWalletInvoices?: UserRolePermission;
   enableLedger?: UserRolePermission;
+  enableBidMultiplier?: UserRolePermission;
+  bidMultiplierConfig?: {
+    minMultiplierValue: number;
+    maxMultiplierValue: number;
+  };
+  enableOffsiteWallet?: UserRolePermission;
+  enableAudiex?: UserRolePermission;
+  enableMediaPlansEmbedding?: UserRolePermission;
+  loginPageConfig?: {
+    primaryTitle: string;
+    secondaryTitle: string;
+    description: string;
+  };
+  // Carter media planning workspace embed URL (falls back to env MEDIA_PLANS_EMBED_URL).
+  mediaPlansEmbedUrl?: string;
 }
 
 const publicBasePath = environments.BUCKET_URL || `${environments.APP_BASE_URL}${environments.BASE_PATH}`;
@@ -1080,6 +1110,32 @@ export const defaultConfigs: IAppConfigs = {
   enableLedger: {
     showAdvertiser: false,
     showPublisher: true,
+  },
+  enableBidMultiplier: {
+    showAdvertiser: false,
+    showPublisher: true,
+  },
+  bidMultiplierConfig: {
+    minMultiplierValue: 0.5,
+    maxMultiplierValue: 3,
+  },
+  enableAudiex: {
+    showAdvertiser: true,
+    showPublisher: true,
+  },
+  enableOffsiteWallet: {
+    showAdvertiser: false,
+    showPublisher: false,
+  },
+  enableMediaPlansEmbedding: {
+    showAdvertiser: true,
+    showPublisher: true,
+  },
+  mediaPlansEmbedUrl: '',
+  loginPageConfig: {
+    primaryTitle: 'Your unified era',
+    secondaryTitle: 'Starts here.',
+    description: 'One workspace for every channel, every agent, every signal - orchestrated by Carter.',
   },
 };
 

@@ -1,4 +1,4 @@
-import { FetchResult } from '@apollo/client';
+import { ApolloError, FetchResult } from '@apollo/client';
 import {
   CreateCreativeDocument,
   CreateCreativeMutation,
@@ -178,10 +178,17 @@ export default class CreativeService {
         variables,
         context,
       });
+      // The client is configured with errorPolicy: 'all', so a backend exception (e.g.
+      // InvalidInputException when there are no changes) does NOT reject - it comes back as
+      // response.errors with a null data field. Surface it as a throw so callers can block.
+      if (response.errors?.length) {
+        throw new ApolloError({ graphQLErrors: response.errors });
+      }
       return response.data;
     } catch (error) {
+      logger.error('Error while fetching creative approval rules');
       logger.error(error);
-      return undefined;
+      throw error;
     }
   }
 }

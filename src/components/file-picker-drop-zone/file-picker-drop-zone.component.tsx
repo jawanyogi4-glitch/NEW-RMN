@@ -203,7 +203,7 @@ const FilePickerDropzone = forwardRef<FilePickerDropzoneHandle, IFilePickerDropz
   if (loading) {
     return (
       <div className={shellClassName}>
-        <Skeleton variant="rounded" className={styles.loading_skeleton} />
+        <Skeleton variant="rounded" height="100%" className={styles.loading_skeleton} />
       </div>
     );
   }

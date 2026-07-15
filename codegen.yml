@@ -1,4 +1,5 @@
-schema: https://dev.shyftcommerce.com/api/graphql
+schema:
+  - https://dev.shyftcommerce.com/api/graphql
 documents: '**/*.graphql'
 generates:
   types.ts:

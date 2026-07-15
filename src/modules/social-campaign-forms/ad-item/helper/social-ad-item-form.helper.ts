@@ -8,8 +8,6 @@ import {
   UnifiedPlacement,
   AudienceTargetIncludeKeywordType,
   AudienceTargetExcludeKeywordType,
-  OffsiteCohortsQueryVariables,
-  OffsiteCohort,
   EnumDealType,
   AdAccountInput,
   SeatResponse,
@@ -17,7 +15,6 @@ import {
 } from 'types';
 import { useCallback, useMemo, useState } from 'react';
 import useSWR from 'swr';
-import { unionBy } from 'lodash';
 import { DateUtils } from '@/components/date-picker/helper/date-utils';
 import DateTimeParser from '@/lib/date-time-parser';
 import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
@@ -26,34 +23,28 @@ import { budgetDivideByHundred, budgetMultiplyByHundred } from '@/common/social.
 import useSocialChannels from '@/contexts/social-channels/social-channels.hook';
 import { fetchTerritoryPolygon } from '@/components/geolocation-map/utils/territoryUtils';
 import AudienceService from '@/services/audience/audience.service';
+import AudiexService from '@/services/audiex/audiex.service';
 import { ALL_OFFSITE_AD_TYPES } from '@/common/constants';
 import { showAlert } from '@/redux/actions';
 import {
+  buildAudienceMatchInput,
   mergeAudienceMatchWithChannels,
   buildAudienceInputFromUi,
   buildInterestChannelMatchesFromSavedAudience,
   resolveAudienceForAdItemSubmit,
 } from '@/modules/social-campaign-forms/common/unified-audience-selector/interest-profile-audience.helper';
+import {
+  mapFirstPartyAudienceResponse,
+  mapSavedFirstPartyCohorts,
+} from '@/modules/social-campaign-forms/common/unified-audience-selector/first-party-audience.helper';
 import { ChannelData, PlacementWithSelected } from './placement.types';
-import { AudienceSegmentOperator, AudienceUiState, UnifiedAdItemFormInput } from './social-ad-item-form-types';
+import { flattenAdvancedAdSlotChannels } from './unified-ad-slot-tree.helper';
+import { AudienceUiState, UnifiedAdItemFormInput } from './social-ad-item-form-types';
 
 export const DEFAULT_AUDIENCE_UI: AudienceUiState = {
   idealCustomerProfile: '',
   interestAudienceActive: false,
   purchaseIntentEnabled: true,
-  segmentOperators: [],
-};
-
-export const resizeAudienceSegmentOperators = (
-  prev: AudienceSegmentOperator[],
-  segmentCount: number,
-): AudienceSegmentOperator[] => {
-  const targetLen = Math.max(0, segmentCount - 1);
-  const next = prev.slice(0, targetLen);
-  while (next.length < targetLen) {
-    next.push('AND');
-  }
-  return next;
 };
 
 type TInitialValueConfigs = {
@@ -69,38 +60,8 @@ type TInitialValueConfigs = {
  * Structure: channel.nodes[] (adType) -> adType.nodes[] (deviceType) -> deviceType.nodes[] (placement).
  * Placement has: placementId, placementName, adSlotId, aspectRatios[], sizes[].
  */
-const flattenApiPlacements = (apiResponse: any) => {
-  const flattened: any[] = [];
-
-  apiResponse.channels?.forEach((channel: any) => {
-    channel.nodes?.forEach((adTypeNode: any) => {
-      adTypeNode.nodes?.forEach((deviceTypeNode: any) => {
-        deviceTypeNode.nodes?.forEach((placement: any) => {
-          const aspectRatio = Array.isArray(placement.aspectRatios)
-            ? placement.aspectRatios?.filter(Boolean)[0] ?? null
-            : placement.aspectRatio;
-          const dimensions = Array.isArray(placement.sizes)
-            ? placement.sizes?.filter(Boolean).join(', ') || null
-            : placement.dimensions;
-
-          flattened.push({
-            groupId: placement.placementId,
-            groupName: placement.placementName,
-            name: placement.placementName,
-            __typename: 'UnifiedPlacement',
-            channelName: channel.channelName,
-            adTypeName: adTypeNode.adTypeName,
-            adSlotId: placement.adSlotId,
-            dimensions,
-            aspectRatio,
-          });
-        });
-      });
-    });
-  });
-
-  return flattened;
-};
+const flattenApiPlacements = (apiResponse: UnifiedAdSlotResponseDto | null | undefined) =>
+  flattenAdvancedAdSlotChannels((apiResponse?.channels as ChannelData[]) ?? []);
 
 export const getGoalStrategyInputType = (bidStrategy?: string) => {
   const isBudgetGoalStrategy = ['CPM', 'CPC', 'CPA'].includes(bidStrategy as string);
@@ -149,6 +110,7 @@ export const getSocialAdItemPayload = (
       ...DEFAULT_AUDIENCE_UI,
       ...formValues.audienceUi,
     },
+    firstPartyCohorts: formValues.firstPartyCohorts,
   });
   const { timeZone } = configs;
   let startDate = values.startDate;
@@ -206,7 +168,6 @@ export const getSocialAdItemPayload = (
     maxAge: values.maxAge,
     maxBid: budgetMultiplyByHundred(values.maxBid),
     minAge: values.minAge,
-    cohorts: values?.cohorts || [],
     ...(audience ? { audience } : {}),
   };
   return payload;
@@ -304,7 +265,7 @@ export const getSocialAdItemInitialValues = async (
     minAge: null,
     bidStrategy: BillingStrategy.Cpm,
     bidStrategyGoalValue: '',
-    cohorts: [],
+    firstPartyCohorts: [],
     audienceUi: DEFAULT_AUDIENCE_UI,
   };
 
@@ -391,23 +352,20 @@ export const getSocialAdItemInitialValues = async (
     maxAge: prevData?.maxAge != null ? prevData.maxAge : InitialValues.maxAge,
     maxBid: prevData?.maxBid != null ? budgetDivideByHundred(prevData.maxBid) : InitialValues.maxBid,
     minAge: prevData?.minAge != null ? prevData.minAge : InitialValues.minAge,
-    cohorts: prevData?.cohortMapping?.map((item: any) => ({ ...item, id: Number(item.id) })) || InitialValues.cohorts,
+    firstPartyCohorts:
+      mapSavedFirstPartyCohorts(prevData?.audience?.firstPartyCohorts) || InitialValues.firstPartyCohorts,
     audienceUi: (() => {
-      const savedCohorts =
-        prevData?.cohortMapping?.map((item: any) => ({ ...item, id: Number(item.id) })) || InitialValues.cohorts;
       const savedAudience = prevData?.audience;
       const hasInterestAudience = Boolean(savedAudience?.brief?.trim());
       if (!hasInterestAudience) {
         return DEFAULT_AUDIENCE_UI;
       }
       const interestChannelMatches = buildInterestChannelMatchesFromSavedAudience(savedAudience?.interests);
-      const segmentCount = 1 + savedCohorts.length;
       return {
         ...DEFAULT_AUDIENCE_UI,
         idealCustomerProfile: savedAudience?.brief ?? '',
         interestAudienceActive: true,
         interestChannelMatches,
-        segmentOperators: resizeAudienceSegmentOperators([], segmentCount),
       };
     })(),
   };
@@ -464,24 +422,37 @@ export const getSocialAdItemInitialValues = async (
 
       const flattenedApiPlacements = flattenApiPlacements(apiPlacements);
 
-      const updatedPlacements = (prevData?.inventory?.placements ?? [])
+      const updatedPlacements: PlacementWithSelected[] = (prevData?.inventory?.placements ?? [])
         .map(placement => {
           const placementKey = placement.groupId ?? (placement as any).placementId;
-          return flattenedApiPlacements.find(
-            api => api.groupId === placementKey || String(api.groupId) === String(placementKey),
+          const apiMatch = flattenedApiPlacements.find(
+            api => api.placementId === placementKey || String(api.placementId) === String(placementKey),
           );
-        })
-        .filter(Boolean);
 
-      basePayload.inventory.placements = updatedPlacements.map((placement: any) => ({
-        placementId: placement.groupId,
-        placementName: placement.name,
+          if (!apiMatch) return null;
+
+          const savedAdExchange = Array.isArray(placement.adExchange)
+            ? (placement.adExchange.filter(Boolean) as string[])
+            : undefined;
+
+          return {
+            ...apiMatch,
+            adExchange: savedAdExchange?.length ? savedAdExchange : apiMatch.adExchange,
+          } as PlacementWithSelected;
+        })
+        .filter((placement): placement is PlacementWithSelected => Boolean(placement));
+
+      basePayload.inventory.placements = updatedPlacements.map((placement: PlacementWithSelected) => ({
+        placementId: placement.placementId,
+        placementName: placement.placementName,
         channelName: placement.channelName,
         campaignObjectiveName: placement.campaignObjectiveName,
         adTypeName: placement.adTypeName,
+        deviceTypeName: placement.deviceTypeName,
         adSlotId: placement.adSlotId,
         dimensions: placement.dimensions,
         aspectRatio: placement.aspectRatio,
+        adExchange: placement.adExchange,
       })) as UnifiedPlacement[];
     } catch (error) {
       console.error('Error fetching placement data:', error);
@@ -596,33 +567,9 @@ export const flattenPlacementData = (channels: ChannelData[]): PlacementWithSele
   const flattened: PlacementWithSelected[] = [];
 
   channels?.forEach(channel => {
-    // New structure: getUnifiedAdSlotsAdvanced (channels[].nodes -> nodes -> nodes)
-    const nodes = (channel as any).nodes;
+    const nodes = (channel as ChannelData & { nodes?: unknown[] }).nodes;
     if (nodes && Array.isArray(nodes)) {
-      nodes.forEach((adTypeNode: any) => {
-        adTypeNode.nodes?.forEach((deviceTypeNode: any) => {
-          deviceTypeNode.nodes?.forEach((placement: any) => {
-            const aspectRatio =
-              placement?.aspectRatio ||
-              placement?.metadata?.aspect_ratio ||
-              (Array.isArray(placement.aspectRatios) ? placement.aspectRatios?.filter(Boolean)[0] : undefined);
-            const dimensions =
-              placement?.dimensions ??
-              (Array.isArray(placement.sizes) ? placement.sizes?.filter(Boolean).join(', ') : undefined);
-
-            flattened.push({
-              placementId: placement.placementId,
-              placementName: placement.placementName,
-              adSlotId: placement.adSlotId,
-              dimensions,
-              aspectRatio: aspectRatio ? String(aspectRatio) : undefined,
-              channelName: channel.channelName || undefined,
-              adTypeName: adTypeNode.adTypeName || undefined,
-              isSelected: false,
-            });
-          });
-        });
-      });
+      flattened.push(...flattenAdvancedAdSlotChannels([channel]));
       return;
     }
 
@@ -655,6 +602,7 @@ export const getBreadCrumbForPlacement = (placement: PlacementWithSelected): str
   if (placement.channelName) breadcrumbs.push(placement.channelName);
   if (placement.campaignObjectiveName) breadcrumbs.push(placement.campaignObjectiveName);
   if (placement.adTypeName) breadcrumbs.push(placement.adTypeName);
+  if (placement.deviceTypeName) breadcrumbs.push(placement.deviceTypeName);
   if (placement.platformName) breadcrumbs.push(placement.platformName);
   // if (placement.placementGroupName) breadcrumbs.push(placement.placementGroupName);
 
@@ -665,7 +613,7 @@ export const groupPlacementsByHierarchy = (placements: PlacementWithSelected[]) 
   const grouped = new Map();
 
   placements?.forEach(placement => {
-    const hierarchyKey = `${placement.channelName}-${placement.campaignObjectiveName}-${placement.adTypeName}`;
+    const hierarchyKey = `${placement.channelName}-${placement.campaignObjectiveName}-${placement.adTypeName}-${placement.deviceTypeName}`;
 
     if (!grouped.has(hierarchyKey)) {
       grouped.set(hierarchyKey, {
@@ -854,70 +802,51 @@ export const useChannelPickerForSocialAd = (config: Partial<{ values: UnifiedAdI
   };
 };
 
-export const useOffsiteCohortForAdItem = ({
-  advertiserId,
+export const useFirstPartyAudienceForAdItem = ({
   channels,
 }: {
-  advertiserId?: string;
   channels?: Array<AdAccountInput>;
 }) => {
-  const audienceService = useMemo(() => new AudienceService(), []);
-  const [cohortFilters, setCohortFilters] = useState<OffsiteCohortsQueryVariables>({
-    page: 1,
-    pageSize: 10,
-    filters: {
-      isActive: true,
-    },
-  });
+  const audiexService = useMemo(() => new AudiexService(), []);
+  const [search, setSearch] = useState<string>();
 
-  const [cohortList, setCohortList] = useState<Array<OffsiteCohort>>([]);
-
-  const { data, isLoading, isValidating } = useSWR(
-    { key: 'offsite-cohort', filters: cohortFilters, advertiserId, channels },
-    payload =>
-      audienceService.getOffsiteCohorts(
-        {
-          ...payload.filters,
-          filters: {
-            ...payload.filters.filters,
-            channels: payload.channels?.map(item => item.dspCode as string),
-            advertiserIds: advertiserId ? [advertiserId] : undefined,
-          },
-        },
-        { silent: true },
+  const channelCodes = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          (channels ?? [])
+            .map(item => item.dspCode)
+            .filter((code): code is string => Boolean(code?.trim())),
+        ),
       ),
-    {
-      onSuccess: response => {
-        const responseList = (response?.content as OffsiteCohort[]) ?? [];
-        setCohortList(prev => (cohortFilters.page === 1 ? responseList : unionBy(prev, responseList, 'id')));
-      },
-    },
+    [channels],
   );
 
-  const handleSearch = (search?: string) => {
-    setCohortFilters(prev => ({
-      ...prev,
-      page: 1,
-      filters: {
-        ...prev.filters,
-        search,
-      },
-    }));
-  };
+  const { data, isLoading, isValidating } = useSWR(
+    channelCodes.length > 0 ? { key: 'first-party-audience', channels: channelCodes } : null,
+    payload => audiexService.getFirstPartyAudience({ channels: payload.channels }, { silent: true }),
+  );
 
-  const handleScroll = () => {
-    if (!isLoading && !isValidating) {
-      if (Number(data?.totalCount) > cohortList.length) {
-        setCohortFilters(prev => ({
-          ...prev,
-          page: Number(prev.page) + 1,
-        }));
-      }
+  const list = useMemo(() => {
+    const mapped = mapFirstPartyAudienceResponse(data);
+    if (!search?.trim()) {
+      return mapped;
     }
-  };
+    const query = search.trim().toLowerCase();
+    return mapped.filter(cohort => cohort.cohortName.toLowerCase().includes(query));
+  }, [data, search]);
 
-  return { list: cohortList, isLoading: isLoading || isValidating, handleSearch, handleScroll };
+  const handleSearch = useCallback((value?: string) => {
+    setSearch(value);
+  }, []);
+
+  const handleScroll = useCallback(() => {}, []);
+
+  return { list, isLoading: isLoading || isValidating, handleSearch, handleScroll };
 };
+
+/** @deprecated Use useFirstPartyAudienceForAdItem */
+export const useOffsiteCohortForAdItem = useFirstPartyAudienceForAdItem;
 
 export const useAudienceMatch = () => {
   const audienceService = useMemo(() => new AudienceService(), []);
@@ -925,34 +854,31 @@ export const useAudienceMatch = () => {
   const fetchAudienceMatch = useCallback(
     async ({
       brief,
-      channels,
+      adAccounts,
     }: {
       brief: string;
-      channels: string[];
+      adAccounts: Array<AdAccountInput | null | undefined>;
     }) => {
-      const trimmedBrief = brief.trim();
-      if (!trimmedBrief) {
-        showAlert({ title: 'Enter an ideal customer profile to build an interest audience.', variant: 'warning' });
-        return undefined;
-      }
-      if (channels.length === 0) {
-        showAlert({
-          title: 'Select at least one channel in Ad Item Setup before building an interest audience.',
-          variant: 'warning',
-        });
+      const input = buildAudienceMatchInput(brief, adAccounts);
+      if (!input) {
+        if (!brief.trim()) {
+          showAlert({ title: 'Enter an ideal customer profile to build an interest audience.', variant: 'warning' });
+        } else {
+          showAlert({
+            title: 'Select at least one channel in Ad Item Setup before building an interest audience.',
+            variant: 'warning',
+          });
+        }
         return undefined;
       }
 
       try {
-        const response = await audienceService.getAudienceMatch(
-          { brief: trimmedBrief, channels },
-          { silent: false },
-        );
+        const response = await audienceService.getAudienceMatch(input, { silent: false });
         if (!response) {
           showAlert({ title: 'Unable to build interest audience. Please try again.', variant: 'danger' });
           return undefined;
         }
-        return mergeAudienceMatchWithChannels(channels, response);
+        return mergeAudienceMatchWithChannels(input.channels, response);
       } catch {
         showAlert({ title: 'Unable to build interest audience. Please try again.', variant: 'danger' });
         return undefined;

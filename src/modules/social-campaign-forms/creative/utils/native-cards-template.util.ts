@@ -6,6 +6,7 @@ import {
 } from 'types';
 import {
   ingestApiConstraintsToConstraintValues,
+  resolveIabVariableForNativeTab,
   type ConstraintValues,
 } from '@/modules/creatives/submodules/template/helper/native-template-validation.helper';
 
@@ -17,11 +18,21 @@ export interface OffsiteTemplateCardVariable {
   name: string;
   /** Stable key used as `nativeCardConfigVariable.name` in mutation payload. */
   placeholder: string;
-  /** Maps to `OffsiteTemplateCardVariableType` (TEXT | URL | IMAGE | VIDEO | BOOLEAN | NUMBER). */
+  /** Maps to `OffsiteTemplateCardVariableType` (TEXT | URL | IMAGE | VIDEO | BOOLEAN | NUMBER | MCQ). */
   type?: string | null;
   isRequired?: boolean | null;
   /** Authoring-side constraint map (from API `constraintValues` + `constraints[]`). */
   constraintValues?: ConstraintValues | null;
+  /** MCQ prompt shown to end users. */
+  question?: string | null;
+  /** MCQ choice labels. */
+  mcqOptions?: string[] | null;
+  /** Whether multiple MCQ options can be selected. */
+  isMultiSelect?: boolean | null;
+  /** When true, MCQ options can be extended when filling the creative form. */
+  isEditable?: boolean | null;
+  /** Lead form section (Intro, Questions, Privacy, Thank You) when `formType` is LEAD. */
+  leadFieldCategory?: string | null;
 }
 
 export interface OffsiteTemplateCard {
@@ -106,12 +117,24 @@ export function parseOffsiteTemplateCards(raw: unknown): OffsiteTemplateCard[] {
               const fromConstraints = ingestApiConstraintsToConstraintValues(v.constraints);
               const merged: ConstraintValues = { ...fromNested, ...fromConstraints };
               const constraintValues = Object.keys(merged).length > 0 ? merged : undefined;
+              const mcqOptions = Array.isArray(v.mcqOptions)
+                ? (v.mcqOptions as unknown[]).map(opt => String(opt ?? '').trim()).filter(Boolean)
+                : undefined;
+              const leadFieldCategory =
+                v.leadFieldCategory != null && String(v.leadFieldCategory).trim() !== ''
+                  ? String(v.leadFieldCategory).trim()
+                  : null;
               return {
                 name: String(v.name ?? ''),
                 placeholder,
                 type: v.type == null ? null : String(v.type),
                 isRequired: typeof v.isRequired === 'boolean' ? v.isRequired : null,
                 constraintValues,
+                question: v.question == null ? null : String(v.question),
+                mcqOptions: mcqOptions?.length ? mcqOptions : undefined,
+                isMultiSelect: typeof v.isMultiSelect === 'boolean' ? v.isMultiSelect : null,
+                isEditable: typeof v.isEditable === 'boolean' ? v.isEditable : null,
+                leadFieldCategory,
               };
             })
             .filter(v => v.placeholder.length > 0)
@@ -168,12 +191,79 @@ export function buildCardTabDescriptors(cards: OffsiteTemplateCard[]): NativeCar
 }
 
 /**
+ * Tab keys for native template authoring UI and save payload.
+ * The lead tab is virtual when `createLeadForm` is true — it must not also appear in `cards`
+ * (e.g. after hydrating an existing lead template from the API).
+ */
+export function buildNativeTemplateAuthoringTabKeys(
+  createLeadForm: boolean,
+  cards: ReadonlyArray<{ key: string }>,
+): string[] {
+  const generalKeys = cards.map(c => c.key).filter(k => k !== 'lead');
+  return [...(createLeadForm ? ['lead'] : []), ...generalKeys];
+}
+
+/**
  * Lead-form variables come from the template as `{name, placeholder, type, isRequired}` only.
  * To group them into Intro/Questions/Privacy/Thank-You sections (as in the design) we look up
  * `leadFieldCategory` from the freshly fetched IAB variables (matched by stable `placeholder` key).
  */
 export interface LeadFieldGroupedVariable extends OffsiteTemplateCardVariable {
   leadFieldCategory: LeadFieldCategory | null;
+}
+
+/** Label shown in the lead form Questions list. MCQ uses `question`; other fields use `name`. */
+export function getLeadQuestionDisplayLabel(v: OffsiteTemplateCardVariable): string {
+  const type = normalizeCardVariableType(v.type);
+  if (type === OffsiteTemplateCardVariableType.Mcq) {
+    return v.question?.trim() || v.name;
+  }
+  return v.name;
+}
+
+export function isMcqTemplateVariable(v: Pick<OffsiteTemplateCardVariable, 'type'>): boolean {
+  return normalizeCardVariableType(v.type) === OffsiteTemplateCardVariableType.Mcq;
+}
+
+/** Parses stored MCQ multi-select value (JSON array or comma-separated fallback). */
+export function parseMcqMultiSelectValue(value: string | null | undefined): string[] {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed)) {
+      return parsed.map(item => String(item ?? '').trim()).filter(Boolean);
+    }
+  } catch {
+    // fall through to comma-separated
+  }
+  return raw
+    .split(',')
+    .map(item => item.trim())
+    .filter(Boolean);
+}
+
+/** Serializes MCQ multi-select selections for `nativeCardConfigVariable.value`. */
+export function serializeMcqMultiSelectValue(selected: string[]): string {
+  return JSON.stringify(selected);
+}
+
+/** Serializes editable MCQ choice labels into `nativeCardConfigVariable.value`. */
+export function serializeEditableMcqOptionsValue(options: string[]): string {
+  return JSON.stringify(options.map(item => item.trim()).filter(Boolean));
+}
+
+/** Parses editable MCQ options stored in `value` when the API round-trips JSON arrays. */
+export function parseEditableMcqOptionsValue(value: string | null | undefined): string[] | null {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw || !raw.startsWith('[')) return null;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return null;
+    return parsed.map(item => String(item ?? '').trim()).filter(Boolean);
+  } catch {
+    return null;
+  }
 }
 
 export function groupLeadVariablesByFieldCategory(
@@ -193,10 +283,27 @@ export function groupLeadVariablesByFieldCategory(
   };
   for (const v of vars) {
     const iab = byPlaceholder.get(v.placeholder);
-    const cat = (iab?.leadFieldCategory as LeadFieldCategory | undefined) ?? null;
+    const cat =
+      (v.leadFieldCategory as LeadFieldCategory | undefined) ??
+      (iab?.leadFieldCategory as LeadFieldCategory | undefined) ??
+      null;
     const key = cat ?? 'UNCATEGORIZED';
     if (!groups[key]) groups[key] = [];
-    groups[key].push({ ...v, leadFieldCategory: cat });
+    const isMcq = isMcqTemplateVariable(v);
+    groups[key].push({
+      ...v,
+      leadFieldCategory: cat,
+      // Only enrich MCQ metadata from IAB when the template variable is actually MCQ.
+      ...(isMcq
+        ? {
+            question: v.question ?? iab?.question ?? null,
+            mcqOptions: v.mcqOptions ?? iab?.mcqOptions ?? null,
+            isMultiSelect:
+              typeof v.isMultiSelect === 'boolean' ? v.isMultiSelect : iab?.isMultiSelect ?? null,
+            isEditable: typeof v.isEditable === 'boolean' ? v.isEditable : iab?.isEditable ?? null,
+          }
+        : {}),
+    });
   }
   return groups as Record<LeadFieldCategory | 'UNCATEGORIZED', LeadFieldGroupedVariable[]>;
 }
@@ -221,6 +328,7 @@ export type OffsiteNativeHydrationVariableRef = {
   id: string;
   placeholder: string;
   variable?: string;
+  category?: string | null;
   isRequired?: boolean | null;
 };
 
@@ -235,7 +343,7 @@ export function hydrateOffsiteNativeAuthoringFromTemplate(
 ): {
   cards: Array<{ key: string; label: string }>;
   selectedByTab: Record<string, string[]>;
-  requiredOverrides: Record<string, boolean>;
+  requiredOverrides: Record<string, Record<string, boolean>>;
   constraintValues: Record<string, ConstraintValues>;
   createLeadForm: boolean;
   placementAdByChannel: Record<string, OffsiteNativeAuthoringHydrationPlacement>;
@@ -244,29 +352,21 @@ export function hydrateOffsiteNativeAuthoringFromTemplate(
   if (!parsedCards.length) return null;
 
   const descriptors = buildCardTabDescriptors(parsedCards);
-  const cards = descriptors.map(d => ({ key: d.key, label: d.label }));
+  const cards = descriptors.filter(d => !d.isLead).map(d => ({ key: d.key, label: d.label }));
 
   const selectedByTab: Record<string, string[]> = {};
-  const requiredOverrides: Record<string, boolean> = {};
+  const requiredOverrides: Record<string, Record<string, boolean>> = {};
   const constraintValues: Record<string, ConstraintValues> = {};
-
-  const byPlaceholder = new Map<string, OffsiteNativeHydrationVariableRef>();
-  for (const row of iabVariables) {
-    if (row.placeholder) byPlaceholder.set(row.placeholder, row);
-    if (row.variable && row.variable !== row.placeholder) {
-      byPlaceholder.set(row.variable, row);
-    }
-  }
 
   for (const desc of descriptors) {
     const card = parsedCards[desc.cardIndex];
     const ids: string[] = [];
     for (const tv of card.variables) {
-      const row = byPlaceholder.get(tv.placeholder);
+      const row = resolveIabVariableForNativeTab(desc.key, tv.placeholder, iabVariables);
       if (!row) continue;
       ids.push(row.id);
       const required = typeof tv.isRequired === 'boolean' ? tv.isRequired : Boolean(row.isRequired ?? false);
-      requiredOverrides[row.id] = required;
+      requiredOverrides[desc.key] = { ...(requiredOverrides[desc.key] ?? {}), [row.id]: required };
       if (tv.constraintValues && Object.keys(tv.constraintValues).length > 0) {
         constraintValues[row.id] = { ...(constraintValues[row.id] ?? {}), ...tv.constraintValues };
       }
@@ -302,6 +402,25 @@ export function broadcastFeaturedVariablesToOtherGeneralTabs(
   const next: Record<string, string[]> = { ...selectedByTab, featured: [...nextFeaturedIds] };
   for (const k of nonFeaturedCardKeys) {
     next[k] = [...nextFeaturedIds];
+  }
+  return next;
+}
+
+/**
+ * After the user edits **Featured** required flags, mirror that map onto every other GENERAL card tab.
+ * Other cards may diverge again when edited on their own tab.
+ */
+export function broadcastFeaturedRequiredToOtherGeneralTabs(
+  requiredOverrides: Record<string, Record<string, boolean>>,
+  nonFeaturedCardKeys: readonly string[],
+  nextFeaturedRequired: Record<string, boolean>,
+): Record<string, Record<string, boolean>> {
+  const next: Record<string, Record<string, boolean>> = {
+    ...requiredOverrides,
+    featured: { ...nextFeaturedRequired },
+  };
+  for (const k of nonFeaturedCardKeys) {
+    next[k] = { ...nextFeaturedRequired };
   }
   return next;
 }

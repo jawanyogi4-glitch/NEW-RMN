@@ -1,10 +1,27 @@
 .container {
   display: flex;
+  padding: 24px;
   flex-direction: column;
-  min-width: 0;
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
+  border-bottom: 1px solid $carter-grey-200;
+  background: $carter-grey-100;
+  .option_container {
+    width: 40%;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.08);
+    button {
+      background: $carter-grey-100;
+    }
+    button[data-active='true'] {
+      border-radius: 4px;
+      background: $carter-brand-500;
+      color: $carter-grey-100;
+    }
+  }
 
   .input_container {
-    padding: 24px;
     border-bottom: 1px solid $carter-grey-300;
     background-color: $white-100;
     display: flex;
@@ -42,26 +59,231 @@
     .file_list_row {
       flex-shrink: 0;
     }
+  }
 
-    .helper_notes {
-      background-color: $carter-grey-200;
-      border-radius: 8px;
-      padding: 16px;
+  .html5_section {
+    display: flex;
+    gap: 16px;
+    flex-direction: column;
+    width: 100%;
+    .html5_container {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      align-self: stretch;
+      .html5_upload_panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        flex: 1 0 0;
+        align-self: stretch;
+
+        .html5_dropzone_area {
+          display: flex;
+          justify-content: center;
+          align-items: stretch;
+          flex: 1 0 0;
+          align-self: stretch;
+          border-radius: 8px;
+          overflow: hidden;
+          --file-picker-dropzone-block-height: 100%;
+
+          .html5_dropzone_fill {
+            flex: 1 1 auto;
+            width: 100%;
+          }
+        }
+
+        .html5_paste_area {
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          flex: 1 0 0;
+          align-self: stretch;
+          overflow: hidden;
+          width: 100%;
+          resize: none;
+          padding: 16px;
+          border-radius: 8px;
+          border: 1px dashed $carter-grey-400;
+          background: $carter-grey-200;
+          font-family: Inter, sans-serif;
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: 20px;
+          outline: none;
+
+          &::placeholder {
+            color: $carter-grey-600;
+            white-space: pre;
+          }
+        }
+        .zip_status_container {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          align-items: center;
+          justify-content: center;
+          align-self: center;
+          padding: 20px 16px;
+          .zip_status_row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+
+            .zip_status_info {
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              align-items: flex-start;
+              gap: 4px;
+            }
+          }
+          .replace_zip_btn {
+            border-radius: 8px;
+            border: 1px solid $carter-grey-200;
+            background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0.5) 100%);
+            box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.08);
+          }
+        }
+
+        .html5_upload_actions {
+          display: flex;
+          padding: 4px 8px;
+          justify-content: center;
+          align-items: center;
+          gap: 16px;
+          border-radius: 8px;
+          border: 1px solid $carter-grey-100;
+          background: linear-gradient(180deg, #fff 0%, #f4f5f8 100%);
+          box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.08);
+        }
+      }
+    }
+
+    .size_url_field_container {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      align-self: stretch;
+    }
+    .backup_image_preview {
+      flex-shrink: 0;
+      width: 72px;
+      height: 72px;
+      border-radius: 4px;
+      border: 1px solid $carter-grey-300;
+      position: relative;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+      }
+    }
+
+    .backup_image_thumb {
+      pointer-events: none;
+      object-fit: contain;
+    }
+
+    .backup_image_clear_btn {
+      all: unset;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 4px;
+      right: 2px;
+      background: $carter-red-200;
+      border-radius: 4px;
+      border: 1px solid $carter-red-500;
+      svg {
+        color: $carter-red-700;
+      }
+      &:hover {
+        cursor: pointer;
+        background: rgba(226, 66, 92, 0.62);
+      }
+    }
+
+    .backup_field_container {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      align-items: flex-start;
+      gap: 12px;
       align-self: stretch;
+      .backup_field_header_container {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        align-self: stretch;
+        .backup_field_header {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+      }
+    }
+  }
 
-      ul {
-        margin: 0;
-        padding-left: 20px;
-        list-style-type: disc;
+  .third_party_section {
+    display: flex;
+    gap: 16px;
+    flex-direction: column;
+    width: 100%;
+    .third_party_container {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      align-self: stretch;
+      .third_party_content_container {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        flex: 1 0 0;
+        > div {
+          width: 100%;
+        }
 
-        li {
-          margin-bottom: 4px;
+        .third_party_tag_area {
+          width: 100%;
+          resize: vertical;
+          padding: 10px 12px;
+          border-radius: 8px;
+          border: 1px solid $carter-grey-300;
+          background: $white-100;
+          font-family: Inter, sans-serif;
+          font-size: 13px;
+          font-weight: 400;
+          line-height: 20px;
+          color: $carter-grey-900;
+          outline: none;
+          transition: border-color 0.15s;
 
-          &:last-child {
-            margin-bottom: 0;
+          &::placeholder {
+            color: $carter-grey-400;
+          }
+
+          &:focus {
+            border-color: $carter-brand-500;
+          }
+        }
+
+        .detected_sizes_container {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+
+          .detected_sizes_chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
           }
         }
       }
@@ -71,6 +293,7 @@
   .placement_container {
     display: flex;
     min-height: 320px;
+    width: 100%;
 
     .placement_section {
       flex: 1;
@@ -93,5 +316,53 @@
     align-items: center;
     gap: 8px;
     padding: 16px 24px;
+  }
+}
+
+.html5_zip_dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  .html5_zip_dialog_header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid $carter-grey-200;
+  }
+
+  .html5_zip_dialog_close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    color: $carter-grey-700;
+    flex-shrink: 0;
+
+    &:hover {
+      background: $carter-grey-100;
+    }
+  }
+
+  .html5_zip_dialog_body {
+    padding: 24px;
+    min-height: 200px;
+    display: flex;
+    gap: 16px;
+    flex-direction: column;
+  }
+
+  .html5_zip_dialog_footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 24px;
+    border-top: 1px solid $carter-grey-200;
   }
 }

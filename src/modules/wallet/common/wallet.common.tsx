@@ -1,3 +1,4 @@
+import { PlatformScope, WalletKind } from 'types';
 import ROUTES from '@/common/routes';
 
 /* eslint-disable max-len */
@@ -16,6 +17,8 @@ export const WalletEnums = {
   WALLET_LIMIT_TOOLTIP:
     'Define access permissions for this wallet: Can it be used by all users or just selected teams? If it is advertiser-specific, only users associated with that advertiser should have access.',
   ADVERTISER_INFO: 'Can be selected multiple advertiser for the selected Parent advertiser',
+  WALLET_SCHEDULE_BLOCKED:
+    'Linked Ad Items start before the first contract request date. Wallet scheduling cannot be configured until ad item dates are updated.',
 };
 export interface WalletPaymentOption {
   label: string;
@@ -33,8 +36,31 @@ export interface AdvertiserMapping {
 export const WalletTabs = {
   TEAMS: 'Teams',
   ARCHIVED: 'Archived Wallets',
-  WALLET: 'Wallet',
+  ONSITE_WALLET: 'On-Site Wallet',
+  OFFSITE_WALLET: 'Off-Site Wallet',
   INVOICES: 'Invoices',
+};
+
+export const getWalletListRoute = (kind: WalletKind, platformScope: PlatformScope & { both?: boolean }) => {
+  if (!platformScope.both) {
+    return ROUTES.WALLET.BASE;
+  }
+
+  const tab =
+    kind === WalletKind.Offsite ? WalletTabs.OFFSITE_WALLET.toLowerCase() : WalletTabs.ONSITE_WALLET.toLowerCase();
+
+  return `${ROUTES.WALLET.BASE}?tab=${tab}`;
+};
+
+export const isOffsiteWalletTab = (tab: string) =>
+  tab.replace(/\+/g, ' ').toLowerCase() === WalletTabs.OFFSITE_WALLET.toLowerCase();
+
+export const getAddWalletRoute = (currentTab: string, platformScope: PlatformScope & { both?: boolean }) => {
+  if (platformScope.both && isOffsiteWalletTab(currentTab)) {
+    return `${ROUTES.WALLET.ADD_WALLET}?kind=${WalletKind.Offsite}`;
+  }
+
+  return ROUTES.WALLET.ADD_WALLET;
 };
 
 export const AudienceTabs = {
@@ -45,6 +71,7 @@ export const AudienceTabs = {
 export const WalletDetailsTabs = {
   TRANSACTIONS: 'Transactions',
   AD_ITEMS: 'Ad Items',
+  UNIFIED_CAMPAIGN: 'Unified Campaign',
   LEDGER: 'Ledger',
   LINKED: 'Linked Teams',
   SHARED_WALLET: 'Shared Wallet',

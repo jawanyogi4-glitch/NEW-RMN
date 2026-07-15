@@ -19,6 +19,7 @@ interface PageHeaderProps {
   onPressBackButton?: () => void;
   variant?: PageHeaderVariant;
   testId?: string;
+  sticky?: boolean;
 }
 
 const PageHeaderLink = ({ label, url }: { label: string; url?: string }) => {
@@ -50,6 +51,7 @@ const PageHeader: React.FC<PageHeaderProps> = props => {
     breadcrumbs,
     ActionComponent,
     testId,
+    sticky,
   } = props;
 
   const router = useRouter();
@@ -68,7 +70,7 @@ const PageHeader: React.FC<PageHeaderProps> = props => {
 
   if (variant === 'v2') {
     return (
-      <div className={styles.container_v2}>
+      <div className={styles.container_v2} data-sticky={sticky}>
         <button className={styles.back_button} type="button" data-testid="back-button" onClick={handleBackIconClick}>
           <ChevronLeft color={carterColors['brand-600']} height={24} />
           <Typography variant="body-medium" color={carterColors['brand-600']}>
@@ -84,7 +86,7 @@ const PageHeader: React.FC<PageHeaderProps> = props => {
   }
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-sticky>
       <div className={styles.header_container}>
         {showBackButton && (
           <button className={styles.back_button} type="button" data-testid="back-button" onClick={handleBackIconClick}>

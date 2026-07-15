@@ -2,44 +2,56 @@ import { carterColors, CarterDateRangePicker, Typography } from 'shyftlabs-dsl';
 import { useRouter } from 'next/router';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useSSPPerformanceHelper } from '@/modules/yield/ssp-helpers/ssp-performance.helper';
-import PerformanceCard from '@/modules/dashboard/components/common/performance-card.component';
 import { formatNumber, numericHelper } from '@/common/helpers';
-import { CustomizedAxisTick } from '@/modules/yield/yield-helpers/yield-table.helpers';
-import NoDataPlaceholder from '@/components/no-data-placeholder/no-data-placeholder.component';
+import { CustomizedAxisTick } from '@/modules/yield/yield-helpers/yield-overview.helper';
+import { CircleArrowRight } from '@/lib/icons';
 import styles from './ssp-performance.module.scss';
 
 const SSPPerformance: React.FC = () => {
   const { query } = useRouter();
-  const { isLoading, cards, chart, helper } = useSSPPerformanceHelper({ sspId: query.id as string });
+  const { cards, chart, helper } = useSSPPerformanceHelper({ sspId: query.id as string });
 
   return (
     <div className={styles.container}>
       <div className={styles.filter_container}>
-        <Typography variant="subtitle-medium" color={carterColors['text-900']}>
+        <Typography variant="body-large-semibold" color={carterColors['text-900']}>
           Overall Performance
         </Typography>
         <CarterDateRangePicker {...helper.datePickerConfigs} />
       </div>
-      <div className={styles.cards_wrapper}>
-        {cards.list.map(({ key, ...item }) => (
-          <PerformanceCard
-            {...item}
-            key={key}
-            title={
-              <div className={styles.title_container}>
-                {item.title}
-                {(item as any)?.icon}
+      <div className={styles.performance_cards_container}>
+        {cards.list.map(item => {
+          const growthMode = item.growth > 0 ? 'positive' : item.growth < 0 ? 'negative' : '';
+          return (
+            <button
+              type="button"
+              key={item.key}
+              className={styles.performance_card}
+              data-active={cards.isActive(item.key)}
+              onClick={() => cards.handleClick(item.key)}
+            >
+              <div>
+                <Typography variant="caption-medium" color={carterColors['text-600']}>
+                  {item.title}
+                </Typography>
+                <Typography variant="body-large-semibold" color={carterColors['text-800']}>
+                  {item.value}
+                </Typography>
               </div>
-            }
-            loading={isLoading}
-            active={cards.isActive(key)}
-            activeClass={cards.isActive(key) ? styles.active_card : ''}
-            onClick={() => cards.handleClick(key)}
-          />
-        ))}
+              <div className={styles.growth_container} data-mode={growthMode}>
+                <Typography variant="caption-semibold" color={carterColors['text-800']}>
+                  {item.growth}%
+                </Typography>
+                <div className={styles.growth_icon_container}>
+                  <CircleArrowRight size={14} />
+                </div>
+              </div>
+            </button>
+          );
+        })}
       </div>
-      <div>
-        {chart.data.length > 0 ? (
+      {chart.data.length > 0 && (
+        <div className={styles.chart_container}>
           <ResponsiveContainer width="100%" height={273}>
             <AreaChart
               data={chart.data}
@@ -67,10 +79,8 @@ const SSPPerformance: React.FC = () => {
               <Area type="monotone" dataKey="value" stroke="#8597EA" fill="url(#colorGradient)" />
             </AreaChart>
           </ResponsiveContainer>
-        ) : (
-          <NoDataPlaceholder title="No Data Found" description=" " />
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

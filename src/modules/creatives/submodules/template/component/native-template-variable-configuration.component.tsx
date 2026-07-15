@@ -9,14 +9,24 @@ import {
   SearchInput,
   Typography,
 } from 'shyftlabs-dsl';
-import { Check, ChevronDown, ChevronUp, Minus, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Info, Minus, X } from 'lucide-react';
 import type { ChangeEvent } from 'react';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { OffsiteTemplateCardVariableType, OffsiteTemplateCardVariableTypeConstraintDefinitions } from 'types';
-import { broadcastFeaturedVariablesToOtherGeneralTabs } from '@/modules/social-campaign-forms/creative/utils/native-cards-template.util';
+import WarningBar from '@/components/warning-bar/warning-bar.component';
+import {
+  broadcastFeaturedRequiredToOtherGeneralTabs,
+  broadcastFeaturedVariablesToOtherGeneralTabs,
+} from '@/modules/social-campaign-forms/creative/utils/native-cards-template.util';
+import {
+  canAddNativeTemplateGeneralCard,
+  MAX_NATIVE_TEMPLATE_GENERAL_CARDS,
+} from '../constants/template-form.constants';
+import type { TemplateAdMediaKind } from '../helper/offsite-template-placement.helper';
 import {
   ConstraintValues,
   getAllowedConstraintsForVariable,
+  getMainAssetVariableUiState,
   getSelectedIdsForNativeTab,
   isConstraintValueFilled,
   normalizeVariableType,
@@ -68,17 +78,19 @@ const TYPE_LABELS: Partial<Record<string, string>> = {
   [OffsiteTemplateCardVariableType.Boolean]: 'Boolean',
   [OffsiteTemplateCardVariableType.Video]: 'Video',
   [OffsiteTemplateCardVariableType.Number]: 'Number',
+  [OffsiteTemplateCardVariableType.Mcq]: 'MCQ',
 };
 
 const CONSTRAINT_META: Record<string, { label: string; unit?: string }> = {
   maxLength: { label: 'Max Character limit' },
   maxFileSize: { label: 'Max file size', unit: 'MB' },
   maxFileSizeInMb: { label: 'Max file size', unit: 'MB' },
-  imageWidth: { label: 'Image Width', unit: 'px' },
-  imageHeight: { label: 'Image Height', unit: 'px' },
-  width: { label: 'Image Width', unit: 'px' },
-  height: { label: 'Image Height', unit: 'px' },
-  duration: { label: 'Duration', unit: 'sec' },
+  imageWidth: { label: 'Width', unit: 'px' },
+  imageHeight: { label: 'Height', unit: 'px' },
+  width: { label: 'Width', unit: 'px' },
+  height: { label: 'Height', unit: 'px' },
+  duration: { label: 'Duration in Seconds', unit: 'sec' },
+  durationSeconds: { label: 'Duration in Seconds', unit: 'sec' },
 };
 
 function buildConstraintDraftForDefinitions(cv: ConstraintValues, allowed: ConstraintDefinition[]): ConstraintValues {
@@ -95,6 +107,16 @@ function buildConstraintDraftForDefinitions(cv: ConstraintValues, allowed: Const
     next[c.key] = Number.isFinite(n) ? n : String(r);
   }
   return next;
+}
+
+function areConstraintDraftsEqual(a: ConstraintValues, b: ConstraintValues, allowed: ConstraintDefinition[]): boolean {
+  return allowed.every(c => {
+    const av = a[c.key];
+    const bv = b[c.key];
+    const aStr = av == null || av === '' ? '' : String(av);
+    const bStr = bv == null || bv === '' ? '' : String(bv);
+    return aStr === bStr;
+  });
 }
 
 function buildConstraintSummary(assetType: string | null | undefined, cv: ConstraintValues): string | null {
@@ -120,7 +142,7 @@ function buildConstraintSummary(assetType: string | null | undefined, cv: Constr
     const mfs =
       resolveConstraintValueForInput(cv, 'maxFileSizeInMb') ?? resolveConstraintValueForInput(cv, 'maxFileSize');
     if (isConstraintValueFilled(mfs)) parts.push(`Max ${mfs} MB`);
-    const dur = resolveConstraintValueForInput(cv, 'duration');
+    const dur = resolveConstraintValueForInput(cv, 'durationSeconds');
     if (isConstraintValueFilled(dur)) parts.push(`up to ${dur}s`);
     const ih = resolveConstraintValueForInput(cv, 'height') ?? resolveConstraintValueForInput(cv, 'imageHeight');
     if (isConstraintValueFilled(ih)) parts.push(`${ih}p`);
@@ -165,7 +187,11 @@ const NativeTemplateTabTitle = ({ label, tabKey, closable, hasError, onCloseTab 
     <Typography variant="body-medium" color={carterColors['text-900']}>
       {label}
     </Typography>
-    {hasError ? <span className={styles.tab_error_dot} aria-label="Missing variables" /> : null}
+    <span
+      className={styles.tab_status_dot}
+      data-variant={hasError ? 'error' : 'success'}
+      aria-label={hasError ? 'Missing variables' : 'Variables selected'}
+    />
     {closable ? (
       <button
         type="button"
@@ -187,6 +213,7 @@ type AvailableVariableRowProps = {
   variable: NativeVariableRow;
   isExpanded: boolean;
   isSelected: boolean;
+  isSelectionDisabled?: boolean;
   allowedConstraints: ConstraintDefinition[];
   constraintValuesForRow: ConstraintValues;
   subtitle: string;
@@ -201,6 +228,7 @@ const AvailableVariableRow = ({
   variable: v,
   isExpanded,
   isSelected,
+  isSelectionDisabled = false,
   allowedConstraints,
   constraintValuesForRow,
   subtitle,
@@ -214,30 +242,51 @@ const AvailableVariableRow = ({
     buildConstraintDraftForDefinitions(constraintValuesForRow, allowedConstraints),
   );
 
+  const savedValues = useMemo(
+    () => buildConstraintDraftForDefinitions(constraintValuesForRow, allowedConstraints),
+    [constraintValuesForRow, allowedConstraints],
+  );
+
   useEffect(() => {
-    setDraftValues(buildConstraintDraftForDefinitions(constraintValuesForRow, allowedConstraints));
-  }, [constraintValuesForRow, allowedConstraints]);
+    setDraftValues(savedValues);
+  }, [savedValues]);
+
+  const expandRowRef = useRef<HTMLTableRowElement>(null);
+
+  useEffect(() => {
+    if (isExpanded && expandRowRef.current) {
+      expandRowRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [isExpanded]);
 
   const hasMissingConstraintValue = allowedConstraints.some(c => !isConstraintValueFilled(draftValues[c.key]));
+  const isDirty = !areConstraintDraftsEqual(draftValues, savedValues, allowedConstraints);
+  const canSave = isDirty && !hasMissingConstraintValue;
+
+  const handleRowSelect = () => {
+    if (isSelectionDisabled) return;
+    onToggleSelect();
+  };
 
   return (
     <Fragment>
-      <tr className={styles.data_row} data-selected={isSelected}>
+      <tr className={styles.data_row} data-selected={isSelected} data-disabled={isSelectionDisabled}>
         <td className={styles.td_checkbox} onClick={e => e.stopPropagation()}>
           <CarterCheckbox
             id={`var-select-${v.id}`}
             checked={isSelected}
-            onChange={onToggleSelect}
+            disabled={isSelectionDisabled}
+            onChange={handleRowSelect}
             aria-label={`Select ${v.name}`}
           />
         </td>
         <td className={styles.td_name}>
           <div
             className={styles.row_content}
-            role="button"
-            tabIndex={0}
-            onClick={onToggleSelect}
-            onKeyDown={e => e.key === 'Enter' && onToggleSelect()}
+            role={isSelectionDisabled ? undefined : 'button'}
+            tabIndex={isSelectionDisabled ? undefined : 0}
+            onClick={handleRowSelect}
+            onKeyDown={e => e.key === 'Enter' && handleRowSelect()}
           >
             <div className={styles.row_main}>
               <div className={styles.row_name_line}>
@@ -281,7 +330,7 @@ const AvailableVariableRow = ({
         </td>
       </tr>
       {isExpanded && allowedConstraints.length > 0 ? (
-        <tr key={`${v.id}-expand`} className={styles.expand_row}>
+        <tr ref={expandRowRef} key={`${v.id}-expand`} className={styles.expand_row}>
           <td className={styles.td_expand} colSpan={4}>
             <div className={styles.row_expand}>
               {allowedConstraints.map(c => {
@@ -315,25 +364,24 @@ const AvailableVariableRow = ({
                             }
                           : undefined
                       }
-                      onChange={({ target }: ChangeEvent<HTMLInputElement>) =>
-                        setDraftValues(prev => ({
-                          ...prev,
-                          [c.key]: target.value === '' ? '' : Number(target.value),
-                        }))
-                      }
+                      min={0}
+                      onChange={({ target }: ChangeEvent<HTMLInputElement>) => {
+                        const raw = target.value;
+                        const num = raw === '' ? '' : Math.max(0, Number(raw));
+                        setDraftValues(prev => ({ ...prev, [c.key]: num }));
+                      }}
                     />
                   </div>
                 );
               })}
               <Button
                 type="button"
-                variant="primary"
+                variant={canSave ? 'primary' : 'secondary'}
                 size="small"
                 icon={<Check size={14} />}
-                disabled={hasMissingConstraintValue}
-                className={styles.constraint_save_button}
+                className={`${styles.constraint_save_button}`}
                 aria-label={`Save constraints for ${v.name}`}
-                onClick={() => onConstraintSave(draftValues)}
+                onClick={() => onConstraintSave(buildConstraintDraftForDefinitions(draftValues, allowedConstraints))}
               />
             </div>
           </td>
@@ -347,6 +395,7 @@ type VariablesAvailableColumnProps = {
   rows: NativeVariableRow[];
   expandedRows: Set<string>;
   selectedIdSet: Set<string>;
+  templateAdMediaKind?: TemplateAdMediaKind | null;
   constraintDefinitions: OffsiteTemplateCardVariableTypeConstraintDefinitions[];
   constraintValues: Record<string, ConstraintValues>;
   requiredOverrides: Record<string, boolean>;
@@ -360,6 +409,7 @@ const VariablesAvailableColumn = ({
   rows,
   expandedRows,
   selectedIdSet,
+  templateAdMediaKind,
   constraintDefinitions,
   constraintValues,
   requiredOverrides,
@@ -416,6 +466,8 @@ const VariablesAvailableColumn = ({
             const constraintSummary = buildConstraintSummary(v.assetType, cv);
             const subtitle = buildSubtitle(v, constraintSummary);
             const isRequired = requiredOverrides[v.id] ?? false;
+            const mainAssetUiState = getMainAssetVariableUiState(v, templateAdMediaKind);
+            const isSelectionDisabled = mainAssetUiState === 'disabled';
 
             return (
               <AvailableVariableRow
@@ -423,6 +475,7 @@ const VariablesAvailableColumn = ({
                 variable={v}
                 isExpanded={expandedRows.has(v.id)}
                 isSelected={selectedIdSet.has(v.id)}
+                isSelectionDisabled={isSelectionDisabled}
                 allowedConstraints={allowedConstraints}
                 constraintValuesForRow={cv}
                 subtitle={subtitle}
@@ -506,6 +559,9 @@ type NativeVariablesTabPanelProps = {
   /** Total variables in this tab’s catalog (lead vs general), ignoring search. */
   totalCatalogCount: number;
   onSearch: (query: string) => void;
+  /** Show the TTD carousel-incompatibility alert (Featured tab only). */
+  showTtdCarouselWarning?: boolean;
+  templateAdMediaKind?: TemplateAdMediaKind | null;
 } & VariablesAvailableColumnProps &
   VariablesSelectedColumnProps;
 
@@ -514,6 +570,8 @@ const NativeVariablesTabPanel = ({
   tabLabel,
   totalCatalogCount,
   onSearch,
+  showTtdCarouselWarning,
+  templateAdMediaKind,
   rows,
   selectedRows,
   expandedRows,
@@ -540,6 +598,19 @@ const NativeVariablesTabPanel = ({
           The full predefined variable list is shown below. Selections apply only to this tab.
         </Typography>
       </div>
+      {tabKey === 'featured' && showTtdCarouselWarning ? (
+        <WarningBar
+          compact
+          variant="info"
+          leadingIcon={<Info size={16} color={carterColors['brand-500']} aria-hidden />}
+          label={
+            <>
+              <strong>theTradeDesk DSP</strong> doesn&apos;t support carousel ads &mdash; only the variables from{' '}
+              <strong>Featured</strong> will be used for this channel.
+            </>
+          }
+        />
+      ) : null}
       <div className={styles.search_block}>
         <div className={styles.search}>
           <SearchInput onSearch={onSearch} placeholder="Search" />
@@ -560,6 +631,7 @@ const NativeVariablesTabPanel = ({
             rows={rows}
             expandedRows={expandedRows}
             selectedIdSet={selectedIdSet}
+            templateAdMediaKind={templateAdMediaKind}
             constraintDefinitions={constraintDefinitions}
             constraintValues={constraintValues}
             requiredOverrides={requiredOverrides}
@@ -584,16 +656,20 @@ export type NativeTemplateVariableConfigurationProps = {
   iabVariables: NativeVariableRow[];
   constraintDefinitions?: OffsiteTemplateCardVariableTypeConstraintDefinitions[];
   constraintValues: Record<string, ConstraintValues>;
-  requiredOverrides: Record<string, boolean>;
+  requiredOverrides: Record<string, Record<string, boolean>>;
   activeTab: TabKey;
   selectedByTab: Record<string, string[]>;
   cards: CardTab[];
   emptyTabKeys?: Set<TabKey>;
+  /** Resolved from channel ad types (Display → image_url, Video → video_url). */
+  templateAdMediaKind?: TemplateAdMediaKind | null;
   onCardsChange: (next: CardTab[]) => void;
   onActiveTabChange: (key: TabKey) => void;
   onSelectedByTabChange: (next: Record<string, string[]>) => void;
   onConstraintValuesChange: (next: Record<string, ConstraintValues>) => void;
-  onRequiredOverridesChange: (next: Record<string, boolean>) => void;
+  onRequiredOverridesChange: (next: Record<string, Record<string, boolean>>) => void;
+  /** True when the Trade Desk channel is among the selected channels (triggers Featured-tab carousel warning). */
+  hasTtdChannel?: boolean;
 };
 
 const NativeTemplateVariableConfiguration = (props: NativeTemplateVariableConfigurationProps) => {
@@ -612,6 +688,8 @@ const NativeTemplateVariableConfiguration = (props: NativeTemplateVariableConfig
     onSelectedByTabChange,
     onConstraintValuesChange,
     onRequiredOverridesChange,
+    hasTtdChannel,
+    templateAdMediaKind,
   } = props;
 
   const [search, setSearch] = useState('');
@@ -641,13 +719,17 @@ const NativeTemplateVariableConfiguration = (props: NativeTemplateVariableConfig
   const searchQuery = search.trim().toLowerCase();
 
   const constraintDefinitionsList = useMemo(() => constraintDefinitions ?? [], [constraintDefinitions]);
+  const canAddCard = canAddNativeTemplateGeneralCard(cards);
 
   const handleAddCard = () => {
+    if (!canAddCard) return;
     const key = newCardKey();
     const seed = [...(selectedByTab.featured ?? [])];
+    const featuredRequired = { ...(requiredOverrides.featured ?? {}) };
     const updatedCards = withSequentialCardLabels([...cards, { key, label: '' }]);
     onCardsChange(updatedCards);
     onSelectedByTabChange({ ...selectedByTab, [key]: seed });
+    onRequiredOverridesChange({ ...requiredOverrides, [key]: featuredRequired });
     onActiveTabChange(key);
   };
 
@@ -660,12 +742,30 @@ const NativeTemplateVariableConfiguration = (props: NativeTemplateVariableConfig
         return next;
       })(),
     );
+    onRequiredOverridesChange(
+      (() => {
+        const next = { ...requiredOverrides };
+        delete next[key];
+        return next;
+      })(),
+    );
     if (activeTab === key) onActiveTabChange(createLeadForm ? 'lead' : 'featured');
   };
 
   const handleToggle = (id: string) => {
     const variable = variablesById.get(id);
     if (variable && !variableBelongsOnNativeTab(activeTab, variable.category)) return;
+
+    const mainAssetUiState = variable ? getMainAssetVariableUiState(variable, templateAdMediaKind) : null;
+    if (mainAssetUiState === 'disabled') return;
+
+    const tabSelectedIds =
+      activeTab === 'lead'
+        ? (selectedByTab.lead ?? [])
+        : activeTab === 'featured'
+          ? (selectedByTab.featured ?? [])
+          : (selectedByTab[activeTab] ?? []);
+    if (mainAssetUiState === 'locked' && tabSelectedIds.includes(id)) return;
 
     if (activeTab === 'lead') {
       const curr = selectedByTab[activeTab] ?? [];
@@ -674,6 +774,7 @@ const NativeTemplateVariableConfiguration = (props: NativeTemplateVariableConfig
       onSelectedByTabChange({ ...selectedByTab, [activeTab]: Array.from(new Set(next)) });
       return;
     }
+
     if (activeTab === 'featured') {
       const curr = selectedByTab.featured ?? [];
       const exists = curr.includes(id);
@@ -687,8 +788,18 @@ const NativeTemplateVariableConfiguration = (props: NativeTemplateVariableConfig
     onSelectedByTabChange({ ...selectedByTab, [activeTab]: nextIds });
   };
 
-  const handleRequiredToggle = (id: string, checked: boolean) => {
-    onRequiredOverridesChange({ ...requiredOverrides, [id]: checked });
+  const handleRequiredToggle = (tabKey: TabKey, id: string, checked: boolean) => {
+    const nextTabRequired = { ...(requiredOverrides[tabKey] ?? {}), [id]: checked };
+    if (tabKey === 'featured') {
+      onRequiredOverridesChange(
+        broadcastFeaturedRequiredToOtherGeneralTabs(requiredOverrides, nonFeaturedCardKeys, nextTabRequired),
+      );
+      return;
+    }
+    onRequiredOverridesChange({
+      ...requiredOverrides,
+      [tabKey]: nextTabRequired,
+    });
   };
 
   const handleConstraintSave = (variableId: string, values: ConstraintValues) => {
@@ -741,10 +852,12 @@ const NativeTemplateVariableConfiguration = (props: NativeTemplateVariableConfig
           selectedIdSet: new Set(selectedRowsForTab.map(v => v.id)),
           constraintDefinitions: constraintDefinitionsList,
           constraintValues,
-          requiredOverrides,
+          requiredOverrides: requiredOverrides[t.key] ?? {},
           onSearch: setSearch,
+          showTtdCarouselWarning: t.key === 'featured' && Boolean(hasTtdChannel),
+          templateAdMediaKind,
           onToggleVariable: handleToggle,
-          onRequiredToggle: handleRequiredToggle,
+          onRequiredToggle: (id: string, checked: boolean) => handleRequiredToggle(t.key, id, checked),
           onConstraintSave: handleConstraintSave,
           onToggleExpanded: toggleExpanded,
         },
@@ -752,13 +865,17 @@ const NativeTemplateVariableConfiguration = (props: NativeTemplateVariableConfig
       };
     });
   }, [
+    activeTab,
     constraintDefinitionsList,
     constraintValues,
     emptyTabKeys,
     expandedRows,
     iabVariables,
+    nonFeaturedCardKeys,
     requiredOverrides,
     searchQuery,
+    hasTtdChannel,
+    templateAdMediaKind,
     selectedByTab,
     tabOrder,
     variablesById,
@@ -776,7 +893,17 @@ const NativeTemplateVariableConfiguration = (props: NativeTemplateVariableConfig
             activeTab={activeTab.toLowerCase()}
             onChange={v => onActiveTabChange(v.toLowerCase() as TabKey)}
             ActionComponent={(_activeTab: unknown) => (
-              <button type="button" className={styles.add_card_button} onClick={handleAddCard}>
+              <button
+                type="button"
+                className={styles.add_card_button}
+                onClick={handleAddCard}
+                disabled={!canAddCard}
+                title={
+                  canAddCard
+                    ? undefined
+                    : `Maximum ${MAX_NATIVE_TEMPLATE_GENERAL_CARDS} cards allowed (including Featured). Lead Form is not counted.`
+                }
+              >
                 + Add Card
               </button>
             )}

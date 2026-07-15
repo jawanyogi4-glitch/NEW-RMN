@@ -10,6 +10,7 @@ import useSWR from 'swr';
 import UnifiedMediaPlanService from '@/services/unified-media-plan/unified-media-plan.service';
 import { showAlert } from '@/redux/actions';
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
+import { getOffsiteChannelBrandColor } from '@/common/offsite.helper';
 import { budgetDivideByHundred } from '@/common/social.helper';
 import styles from '../styles/publish-media-plan.module.scss';
 import { getMinimumBudgetMessage } from '../helpers/media-plan-helper';
@@ -48,24 +49,6 @@ const MediaPlanBudgetSection: React.FC<IMediaPlanBudgetSection> = ({ mediaPlan, 
     { revalidateOnFocus: false },
   );
 
-  const getBrandColor = (code: string | undefined | null) => {
-    const brandColors = {
-      META_ADS: '#438FF4',
-      META_FACEBOOK: '#1877F2',
-      META_INSTAGRAM: '#E1306C',
-      YAHOO_DSP: '#9355FE',
-      GOOGLE_ADS: '#4285F4',
-      DV360: '#4285F4',
-      SNAPCHAT: '#FFE135',
-      PINTEREST: '#E60023',
-      TIKTOK: '#69C9DF',
-      TRADE_DESK: '#FF4500',
-    } as const;
-
-    if (!code) return '#6B7280';
-    return brandColors[code as keyof typeof brandColors] || '#6B7280';
-  };
-
   const generateDspConfig = (dspChannels: DspChannelResponse['content']) => {
     return dspChannels?.reduce((config, channel) => {
       if (!channel?.code) return config;
@@ -73,7 +56,7 @@ const MediaPlanBudgetSection: React.FC<IMediaPlanBudgetSection> = ({ mediaPlan, 
         ...config,
         [channel.code]: {
           label: channel?.name || '',
-          color: getBrandColor(channel.code),
+          color: getOffsiteChannelBrandColor(channel.code),
           key: channel.code.toLowerCase().replace(/_/g, ''),
           logoUrl: channel?.logoUrl,
           isEnabled: channel?.isEnabled,
@@ -159,7 +142,8 @@ const MediaPlanBudgetSection: React.FC<IMediaPlanBudgetSection> = ({ mediaPlan, 
     config.length === 1 ||
     mediaPlan?.mediaPlan?.status === StatusType.Completed ||
     mediaPlan?.mediaPlan?.status === 'EXPIRED' ||
-    mediaPlan?.mediaPlan?.status === 'PUBLISHED';
+    mediaPlan?.mediaPlan?.status === 'PUBLISHED' ||
+    mediaPlan?.mediaPlan?.status === 'RETRY_PENDING';
 
   const handleSave = async (values: number[]) => {
     try {
@@ -202,7 +186,7 @@ const MediaPlanBudgetSection: React.FC<IMediaPlanBudgetSection> = ({ mediaPlan, 
             distribution as per your objective.
           </Typography>
         </div>
-        {!showBudgetDistribution && (
+        {!showBudgetDistribution && mediaPlan?.mediaPlan?.status?.toUpperCase()?.trim() !== 'INACTIVE' && (
           <Tooltip
             title={
               disableBudgetUpdate ? 'Budget distribution not available' : 'Edit budget distribution across platforms'

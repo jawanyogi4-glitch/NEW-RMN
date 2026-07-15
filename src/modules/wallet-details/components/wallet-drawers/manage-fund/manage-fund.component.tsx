@@ -1,6 +1,5 @@
 import React, { ChangeEvent, useMemo, useState } from 'react';
 import { useFormik } from 'formik';
-import { useRouter } from 'next/router';
 import { Wallet, WalletActionType, WalletBalanceInput, WalletPaymentMethod } from 'types';
 import {
   CarterInput,
@@ -24,7 +23,7 @@ import useUser from '@/contexts/user-data/user-data.hook';
 import { colors } from '@/lib/material-ui/theme';
 import useDialog from '@/contexts/dialog/dialog.hook';
 import { useManageFundWallet } from '@/modules/wallet/helpers/manage-fund.helper';
-import ROUTES from '@/common/routes';
+
 import { getFundColumns } from '@/modules/wallet/components/fund-approval/fund-columns.helper';
 import PageHeader from '@/components/page-header/page-header.component';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
@@ -39,18 +38,17 @@ export type IManageFundType = {
   getAllWallets: any;
 };
 const ManageFund = (props: IManageFundType) => {
-  const router = useRouter();
   const { showDialog } = useDialog();
   const { onCloseClick, activeWallet, getAllWallets } = props;
   const walletService = new WalletService();
   const { isPublisher } = useUser();
   const [downloadUrl, setDownloadUrl] = useState('');
   const {
-    paymentGateway: { creditCardEnabled },
+    paymentGateway: { creditCardEnabled, paymentGatewayType },
   } = useConfigs();
 
   const { walletList, hasNextPage, isLoading, handleSearch, handleScroll } = useManageFundWallet(
-    { sort: '+name' },
+    { sort: '+name', filters: { kinds: activeWallet.kind ? [activeWallet.kind] : undefined } },
     activeWallet.paymentMethod || undefined,
     isPublisher,
   );
@@ -176,7 +174,21 @@ const ManageFund = (props: IManageFundType) => {
         color: 'inherit',
       },
       confirmHandler: () => {
-        router.push(`${ROUTES.WALLET.PAYMENT}?walletId=${activeWallet.id}&amount=${values.amount}`);
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/api/stripe/create-payment-intent`;
+        const addHidden = (name: string, value: string) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = name;
+          input.value = value;
+          form.appendChild(input);
+        };
+        addHidden('walletId', activeWallet.id);
+        addHidden('amount', String(Number(values.amount)));
+        addHidden('gatewayType', paymentGatewayType);
+        document.body.appendChild(form);
+        form.submit();
       },
       rejectHandler: () => {},
     });
@@ -255,7 +267,12 @@ Total Fund refers to the amount of fund within this wallet.`}
                   width="100%"
                   errorMessage={errors.amount as string}
                   value={values.amount}
-                  onChange={event => setFieldValue('amount', event.target.value)}
+                  onChange={event => {
+                    const val = event.target.value;
+                    if (/^\d*\.?\d*$/.test(val)) {
+                      setFieldValue('amount', val);
+                    }
+                  }}
                 />
               )}
 

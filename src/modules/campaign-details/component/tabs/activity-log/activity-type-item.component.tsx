@@ -36,10 +36,37 @@ const ActivityTypeItem: React.FC<IActivityTypeItem> = props => {
           hyperlink: `${ROUTES.AD_ITEM.BASE}/${data.adItemId}`,
         };
 
+      case ActivityType.EditAdItemKeywordBidMultiplier:
+      case ActivityType.EditAdItemCategoryBidMultiplier:
+        return {
+          type: `Ad Item ${
+            data.activityType === ActivityType.EditAdItemKeywordBidMultiplier ? 'Keyword' : 'Category'
+          } Bid Multiplier`,
+          hypertext: data.adItemName,
+          hyperlink: `${ROUTES.AD_ITEM.BASE}/${data.adItemId}`,
+        };
+
+      case ActivityType.EditCreativeBidMultiplier:
+        return {
+          type: 'Creative Bid Multiplier',
+          hypertext: data.creativeName,
+          hyperlink: `${ROUTES.AD_ITEM.BASE}/${data.adItemId}?creativeId=${data.creativeId}`,
+        };
+
       case ActivityType.AddCreative:
       case ActivityType.EditCreative:
         return {
           type: 'Creative',
+          hypertext: data.creativeName,
+          hyperlink: `${ROUTES.AD_ITEM.BASE}/${data.adItemId}?creativeId=${data.creativeId}`,
+        };
+
+      case ActivityType.EditCreativeKeywordBidMultiplier:
+      case ActivityType.EditCreativeCategoryBidMultiplier:
+        return {
+          type: `Creative ${
+            data.activityType === ActivityType.EditCreativeKeywordBidMultiplier ? 'Keyword' : 'Category'
+          } Bid Multiplier`,
           hypertext: data.creativeName,
           hyperlink: `${ROUTES.AD_ITEM.BASE}/${data.adItemId}?creativeId=${data.creativeId}`,
         };

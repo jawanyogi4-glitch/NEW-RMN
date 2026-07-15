@@ -46,11 +46,11 @@ export const getChangeObjectActivityWithOldValue = (data: DataEntry[]): DataEntr
 
 export const getActivityValue = (item: any[] | string | boolean) => {
   if (Array.isArray(item)) {
-    const isStringArr = item.every(val => typeof val === 'string');
+    const isStringArr = item.every(val => typeof val === 'string' || typeof val === 'number');
     if (isStringArr) {
-      return item.join(', ');
+      return item.map(val => `${val}`).join(', ');
     }
-    return item.map(val => val.name).join(', ');
+    return item.map(val => val.name || val.value).join(', ');
   }
   if (['string', 'number'].includes(typeof item)) {
     return `${item}`;
@@ -141,13 +141,20 @@ export const getActivityLogColumns = (options: TGetActivityLogColumns) => {
 
 const keysToDiscard = ['htmlContent', 'templateContent', 'adItemMapping', 'nativeCards'];
 
+const checkHasValue = (value: any) => {
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
+  return value !== null && value !== undefined;
+};
+
 const getActivityText = ({ field, newValue, oldValue }: { field: string; oldValue?: any; newValue?: any }) => {
   const originalValue = getActivityValue(newValue ?? '');
   const isDateField = ['updatedAt', 'createdAt', 'firstApprovalTimestamp', 'endDate', 'startDate'].includes(field);
   // Check if the string value is 'true' or 'false'
   const isBooleanString = originalValue === 'true' || originalValue === 'false';
-  const hasOldValue = oldValue !== null && oldValue !== undefined;
-  const hasNewValue = newValue !== null && newValue !== undefined;
+  const hasOldValue = checkHasValue(oldValue);
+  const hasNewValue = checkHasValue(newValue);
 
   if (!hasOldValue && hasNewValue) {
     // For boolean string values, just show "added" without the value
@@ -185,6 +192,37 @@ const getActivityText = ({ field, newValue, oldValue }: { field: string; oldValu
     );
   }
   return '';
+};
+
+const creativeActivityTypes = [
+  ActivityType.AddCreative,
+  ActivityType.EditCreative,
+  ActivityType.AddUnifiedCreative,
+  ActivityType.EditUnifiedCreative,
+];
+
+const adItemActivityTypes = [
+  ActivityType.AddAdItem,
+  ActivityType.EditAdItem,
+  ActivityType.AddUnifiedAdItem,
+  ActivityType.EditUnifiedAdItem,
+  ActivityType.EditAdItemRequested,
+];
+
+const campaignActivityTypes = [
+  ActivityType.AddCampaign,
+  ActivityType.EditCampaign,
+  ActivityType.AddUnifiedCampaign,
+  ActivityType.EditUnifiedCampaign,
+];
+
+const getFieldLabel = (field: string, activityType: ActivityType): string => {
+  if (field === 'id') {
+    if (creativeActivityTypes.includes(activityType)) return 'Creative ID';
+    if (adItemActivityTypes.includes(activityType)) return 'Ad Item ID';
+    if (campaignActivityTypes.includes(activityType)) return 'Campaign ID';
+  }
+  return startCase(field);
 };
 
 export const getActivityChanges = (row: ActivityLog) => {
@@ -290,7 +328,7 @@ export const getActivityChanges = (row: ActivityLog) => {
       }
       finalChanges.push(
         <Typography>
-          {startCase(field)} {getActivityText({ field, oldValue, newValue })}
+          {getFieldLabel(field, row.activityType)} {getActivityText({ field, oldValue, newValue })}
         </Typography>,
       );
     });

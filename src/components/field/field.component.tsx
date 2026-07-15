@@ -14,6 +14,7 @@ type TField = {
   footerNote?: string;
   /** Label and control on one row (label left, control right), e.g. chip/radio rows. */
   labelInline?: boolean;
+  compact?: boolean;
 };
 
 const Field: React.FC<PropsWithChildren<TField>> = props => {
@@ -28,16 +29,22 @@ const Field: React.FC<PropsWithChildren<TField>> = props => {
     required = false,
     footerNote,
     labelInline = false,
+    compact = false,
   } = props;
   const header = (
-    <div className={styles.header_container}>
+    <div className={styles.header_container} data-compact={compact}>
       <div className={styles.title_container}>
         {required ? (
           <Typography color={carterColors['text-800']} lineHeight="20px" fontFamily="Roboto">
             {label}&nbsp;&#x2a;
           </Typography>
         ) : (
-          <Typography color={carterColors['text-800']} lineHeight="20px" fontFamily="Roboto">
+          <Typography
+            color={carterColors['text-800']}
+            {...(compact && { variant: 'body-regular' })}
+            lineHeight="20px"
+            fontFamily="Roboto"
+          >
             {label}
           </Typography>
         )}
@@ -52,7 +59,7 @@ const Field: React.FC<PropsWithChildren<TField>> = props => {
   );
 
   return (
-    <div className={`${styles.container} ${className}`} data-fullWidth={fullWidth} data-label-inline={labelInline}>
+    <div className={`${styles.container} ${className}`} data-full-width={fullWidth} data-label-inline={labelInline}>
       {labelInline ? (
         <div className={styles.inline_row}>
           <div className={styles.inline_label}>{header}</div>

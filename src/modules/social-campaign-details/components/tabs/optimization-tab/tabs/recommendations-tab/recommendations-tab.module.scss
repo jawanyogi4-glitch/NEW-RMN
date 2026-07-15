@@ -1,49 +1,134 @@
-.container {
+.recommendation_container {
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  .controls_wrapper {
-    display: flex;
-    align-items: center;
-    padding: 12px 24px;
-    gap: 24px;
-    background-color: $white-100;
-    border-radius: 6px;
-
-    .actions_container {
+  .accordion_container {
+    background: $carter-grey-200;
+    .accordion_main_header {
       display: flex;
       align-items: center;
-      gap: 12px;
-
-      button {
-        all: unset;
+      justify-content: space-between;
+      align-self: stretch;
+      width: 100%;
+      .main_header_title_wrapper {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 4px 10px;
+        .main_header_tag_wrapper {
+          display: flex;
+          width: 65px;
+        }
+        .main_header_title_container {
+          display: flex;
+          gap: 4px;
+        }
+        .dot {
+          width: 2px;
+          height: 2px;
+          background-color: $carter-text-800;
+          border-radius: 50%;
+          align-self: center;
+        }
+      }
+    }
+    .accordion_wrapper {
+      display: flex;
+      padding: 16px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+      align-self: stretch;
+      .content_wrapper {
+        display: flex;
+        padding-bottom: 12px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        align-self: stretch;
         border-radius: 6px;
         border: 1px solid $carter-grey-300;
-        &:hover {
-          cursor: pointer;
-          border-color: $carter-grey-600;
+        background: $carter-grey-100;
+        .content_header {
+          display: flex;
+          padding: 16px;
+          align-items: center;
+          gap: 12px;
+          align-self: stretch;
+          border-bottom: 1px solid $carter-grey-300;
         }
+        .content_body {
+          display: flex;
+          padding: 0 16px;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+          align-self: stretch;
+          .content_accordion_container {
+            background: $carter-grey-100;
+            border: 1px solid $carter-grey-300;
+            .content_accordion_header {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 12px;
+              align-self: stretch;
+              width: 100%;
+              .content_header_tag_wrapper {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+              }
+            }
 
-        &[data-checked='true'] {
-          border-color: $carter-brand-400;
-          background-color: $carter-brand-100;
+            .content_accordion_wrapper {
+              display: flex;
+              padding: 16px 48px;
+              align-items: flex-start;
+              align-content: flex-start;
+              gap: 16px 24px;
+              align-self: stretch;
+              flex-wrap: wrap;
+              background: $carter-grey-200;
+            }
+          }
         }
       }
     }
   }
-  .body_container {
-    background-color: $white-100;
-    padding: 24px;
+}
+.controls_wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  gap: 24px;
+  background-color: $white-100;
+  border-radius: 6px;
+  width: 100%;
+
+  .actions_container {
     display: flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 6px;
-    gap: 8px;
-    background-color: $carter-layout-background;
+    gap: 12px;
+
+    button {
+      all: unset;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid $carter-grey-300;
+      &:hover {
+        cursor: pointer;
+        border-color: $carter-grey-600;
+      }
+
+      &[data-checked='true'] {
+        border-color: $carter-brand-400;
+        background-color: $carter-brand-100;
+      }
+    }
   }
 }

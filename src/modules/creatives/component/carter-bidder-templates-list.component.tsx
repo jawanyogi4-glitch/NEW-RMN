@@ -1,8 +1,8 @@
 import { useRouter } from 'next/router';
-import { Button, ColumnToggle, DataTable, SearchInput, Typography, carterColors, PriorityFilters } from 'shyftlabs-dsl';
+import { ColumnToggle, DataTable, SearchInput, PriorityFilters } from 'shyftlabs-dsl';
 import { useMemo } from 'react';
 import useSWR from 'swr';
-import { DspChannel, OffsiteTemplateDto, StatusType } from 'types';
+import { DspChannel, EnumChannelStatus, OffsiteTemplateDto, StatusType } from 'types';
 import { createFilterManager } from '@/common/helpers/filter-helper';
 import { useQueryHelper } from '@/common/query-helper.hook';
 import useDataTableVisibilityHelper, { getSortBy } from '@/common/data-table.helper';
@@ -13,10 +13,7 @@ import OffsiteNativeCreativeService from '@/services/unified-creatives/offsite-n
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
 import ROUTES from '@/common/routes';
 import { PlatformScope } from '@/common/constants';
-import { showAlert, showDialog } from '@/redux/actions';
-import logger from '@/common/logger';
-import { DataTableActions } from '@/types/common';
-import { BASE_PAGINATION } from '@/common/helpers';
+import { showAlert } from '@/redux/actions';
 import styles from '../styles/template-list.module.scss';
 import { getCarterBidderTemplateColumns } from '../helper/carter-bidder-template-column.helper';
 
@@ -48,13 +45,29 @@ const CarterBidderTemplatesList = () => {
   const templateService = useMemo(() => new OffsiteNativeCreativeService(), []);
 
   const { data: dspData } = useSWR(
-    { key: 'dsp-channels' },
+    { key: 'carter-bidder-template-dsp-channels' },
     () =>
-      dspChannelsService.getDSPChannels({
-        ...BASE_PAGINATION,
-      }),
+      dspChannelsService.getDSPChannels(
+        {
+          page: 1,
+          pageSize: 100,
+          sort: '',
+          filters: {
+            isActive: true,
+            isEnabled: true,
+          },
+        },
+        { silent: true },
+      ),
     { revalidateOnFocus: false },
   );
+
+  const activeDspChannels = useMemo(() => {
+    const raw = dspData?.content?.filter((c): c is DspChannel => c != null) ?? [];
+    return raw.filter(
+      c => c.status === EnumChannelStatus.Active && c.isEnabled !== false && (c.totalActiveSeats ?? 0) > 0,
+    );
+  }, [dspData?.content]);
 
   const updateTemplateStatus = async (template: OffsiteTemplateDto, updateType: StatusType) => {
     const { createdAt: _createdAt, accountId: _accountId, __typename, ...finalPayload } = template;
@@ -73,43 +86,6 @@ const CarterBidderTemplatesList = () => {
     } catch (_err: any) {
       showAlert({ title: 'Failed to update template status', variant: 'danger' });
     }
-  };
-
-  const handleMultipleStatusUpdate = ({
-    selected,
-    status,
-    resetRowSelection,
-  }: DataTableActions<OffsiteTemplateDto> & { status: StatusType }) => {
-    const isToEnable = status === StatusType.Active;
-    showDialog({
-      title: isToEnable ? 'Enable Template ?' : 'Disable Template ?',
-      description: `This action will ${isToEnable ? 'enable' : 'disable'} ${selected.length ?? 0} Template(s)`,
-      variant: isToEnable ? 'active' : 'danger',
-      confirmButtonProps: {
-        label: isToEnable ? 'Yes, Enable' : 'Yes, Disable',
-        onClick: () => {
-          const variables = selected.filter(item => item.enabled !== isToEnable).map(el => el.id);
-
-          templateService
-            .updateOffsiteTemplateBulkStatus({
-              input: {
-                offsiteTemplateIds: variables,
-                enabled: status === StatusType.Active,
-              },
-            })
-            .then(() => {
-              getAllCarterBidderTemplates();
-              resetRowSelection();
-            })
-            .catch(err => {
-              logger.error(err);
-            });
-        },
-      },
-      rejectButtonProps: {
-        title: 'Cancel',
-      },
-    });
   };
 
   const columns = getCarterBidderTemplateColumns({
@@ -166,16 +142,14 @@ const CarterBidderTemplatesList = () => {
             mode="multiple"
             placeholder="Channels"
             fallback="All Channels"
-            options={(dspData?.content || [])
-              .filter((channel): channel is DspChannel => channel !== null)
-              .map((channel: DspChannel) => ({
-                label: channel.name,
-                value: channel.code,
-              }))}
+            options={activeDspChannels.map((channel: DspChannel) => ({
+              label: channel.name,
+              value: channel.code,
+            }))}
             initialValue={
               filters.channels && filters.channels !== ''
                 ? filters.channels.split(',').map((code: string) => {
-                    const channel = dspData?.content?.find(c => c?.code === code);
+                    const channel = activeDspChannels.find(c => c.code === code);
                     return {
                       label: channel?.name || code,
                       value: code,
@@ -206,7 +180,6 @@ const CarterBidderTemplatesList = () => {
       <DataTable
         loading={isLoading || isValidating}
         columns={columns}
-        enableRowSelection={permission?.CREATIVE_TEMPLATE.fullAccess}
         data={(data?.content as Array<OffsiteTemplateDto>) ?? []}
         columnVisibility={columnVisibility}
         onColumnVisibilityChange={handleColumnVisibilityChange}
@@ -215,6 +188,7 @@ const CarterBidderTemplatesList = () => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.totalCount),
+          sort: filters.sortBy ? [{ id: filters.sortBy, desc: filters.sortType === '-' }] : undefined,
         }}
         onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(
@@ -226,39 +200,6 @@ const CarterBidderTemplatesList = () => {
             },
             { resetPage: false },
           );
-        }}
-        renderActionButton={(selected, rowInstance) => {
-          if (selected.length > 0) {
-            const { resetRowSelection } = rowInstance;
-            return (
-              <div className={styles.table_actions}>
-                {selected.some(item => item.enabled) && selected.some(item => !item.enabled) && (
-                  <Typography>No Actions Available</Typography>
-                )}
-                {selected.every(item => !item.enabled) && (
-                  <Button
-                    label="Enable Template"
-                    variant="active"
-                    style={{ color: carterColors['brand-700'] }}
-                    size="small"
-                    onClick={() =>
-                      handleMultipleStatusUpdate({ selected, status: StatusType.Active, resetRowSelection })
-                    }
-                  />
-                )}
-                {selected.every(item => item.enabled) && (
-                  <Button
-                    label="Disable Template"
-                    variant="danger"
-                    size="small"
-                    onClick={() =>
-                      handleMultipleStatusUpdate({ selected, status: StatusType.Inactive, resetRowSelection })
-                    }
-                  />
-                )}
-              </div>
-            );
-          }
         }}
       />
     </div>

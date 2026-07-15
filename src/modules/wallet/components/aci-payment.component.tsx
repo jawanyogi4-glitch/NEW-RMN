@@ -12,7 +12,12 @@ import { CloseIcon } from '@/lib/icons';
 import rmnLogo from '@/assets/images/rmn_login_logo.svg';
 import styles from '../styles/wallet.module.scss';
 
-const AciPayment = () => {
+type AciPaymentProps = {
+  amount: string;
+  walletId: string;
+};
+
+const AciPayment = ({ amount }: AciPaymentProps) => {
   const { client, paymentGateway } = useConfigs();
   const { aci } = paymentGateway;
   const { baseCSS, baseJS, overrideCSS } = aci;
@@ -21,7 +26,6 @@ const AciPayment = () => {
   const [scriptLoadError, setScriptLoadError] = useState<string | null>(null);
   const [statusLoader, setStatusLoader] = useState(false); // need to show loader when user click confirm payment
   const router = useRouter();
-  const { walletId, amount } = router.query;
 
   useEffect(() => {
     if (!baseJS) {
@@ -79,7 +83,7 @@ const AciPayment = () => {
     const win: any = window;
     const BASE_PATH = environments.BASE_PATH ? environments.BASE_PATH : '';
     win?.petcoAciPayment?.init({
-      callbackUrl: `${BASE_PATH}${ROUTES.WALLET.PAYMENT_COMPLETE}?walletId=${walletId}&amount=${amount}`,
+      callbackUrl: `${BASE_PATH}${ROUTES.WALLET.PAYMENT_COMPLETE}`,
       channel: 'WCS',
       hideBillingCheckbox: true,
       handleOnCancel() {
@@ -96,6 +100,7 @@ const AciPayment = () => {
       },
     });
   }, [isPetcoAciPaymentLoaded]);
+
   return (
     <>
       <PageHeader
@@ -151,7 +156,7 @@ const AciPayment = () => {
           <div className={styles.fund_amount}>
             <p>Funding Amount</p>
             <p>
-              {numericHelper(amount as string, {
+              {numericHelper(amount, {
                 append: '$',
               })}
             </p>
@@ -159,7 +164,7 @@ const AciPayment = () => {
           <div className={styles.total_amount}>
             <h1>Total</h1>
             <h1>
-              {numericHelper(amount as string, {
+              {numericHelper(amount, {
                 append: '$',
               })}
             </h1>

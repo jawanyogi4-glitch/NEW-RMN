@@ -67,6 +67,9 @@ query AdItemTargetingPerformanceById(
       adRevenue
       roas
       targetingSourceType
+      bidMultiplier
+      bidMultiplierEnabled
+      categoryId
     }
   }
 }

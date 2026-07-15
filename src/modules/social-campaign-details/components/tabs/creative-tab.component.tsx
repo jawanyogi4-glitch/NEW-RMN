@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import {
+  Button,
   ColumnDef,
   ColumnToggle,
   DataTable,
@@ -10,7 +11,11 @@ import {
   carterColors,
 } from 'shyftlabs-dsl';
 import useSWR from 'swr';
-import { OffsiteCreative } from 'types';
+import { HierarchicalMediaPlanCreative, OffsiteCreative } from 'types';
+import {
+  resolveCreativePreviewMediaUrls,
+  resolveOffsiteCreativePreviewFormat,
+} from '@/modules/social-campaign-publish/helpers/media-plan-creative-detail.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
@@ -33,12 +38,18 @@ interface ICreativesTabProps {
     search: string;
   };
   filterConfigs: any[];
+  filterResetKey?: number;
   onSearch: (search: string) => void;
   onFilterChange: (key: string, value: any) => void;
   onTableChange: (pageNo: number, pageSize: number, sort: any) => void;
   loading?: boolean;
   onCreativeSelect: (creativeId: string) => void;
   selectedCreativeId: string;
+  onEditCreative?: () => void;
+  showCreativeEditButton?: boolean;
+  isCreativeEditDisabled?: boolean;
+  /** @deprecated Use showCreativeEditButton + isCreativeEditDisabled */
+  isEditEnabled?: boolean;
 }
 
 const creativeService = new UnifiedCreativeService();
@@ -50,12 +61,20 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
     filteredTotalCount,
     filters,
     filterConfigs,
+    filterResetKey,
     onSearch,
     onFilterChange,
     onTableChange,
     loading = false,
     selectedCreativeId,
+    onEditCreative,
+    showCreativeEditButton = false,
+    isCreativeEditDisabled = true,
+    isEditEnabled = false,
   } = props;
+
+  const shouldShowEditCreative = showCreativeEditButton || isEditEnabled;
+  const isEditCreativeDisabled = showCreativeEditButton ? isCreativeEditDisabled : !isEditEnabled;
 
   const { enableColumnHiding: enableColumnHidingFromConfig } = useConfigs();
   const isColumnHidingEnabled = enableColumnHidingFromConfig !== false;
@@ -67,9 +86,17 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
   );
 
   const carouselImages = useMemo(() => {
-    if (!selectedCreative?.placementAssets) return [];
-    return selectedCreative.placementAssets.map(asset => asset?.assetUrl).filter(Boolean) as string[];
+    if (!selectedCreative) return [];
+    return resolveCreativePreviewMediaUrls(selectedCreative as unknown as HierarchicalMediaPlanCreative);
   }, [selectedCreative]);
+
+  const previewFormat = useMemo(() => {
+    if (!selectedCreative) return 'IMAGE' as const;
+    return resolveOffsiteCreativePreviewFormat(
+      selectedCreative as unknown as HierarchicalMediaPlanCreative,
+      carouselImages,
+    );
+  }, [selectedCreative, carouselImages]);
 
   const selectedPlacements = useMemo(() => {
     if (!selectedCreative?.placementAssets) return [];
@@ -193,6 +220,7 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
       <div className={styles.filters}>
         <div className={styles.filters_inputs}>
           <SearchInput
+            key={`search-${filterResetKey}`}
             placeholder="Search for creatives"
             initialValue={filters.search}
             onSearch={onSearch}
@@ -203,7 +231,7 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
             const initialValue = typeof filterValue === 'object' ? filterValue : undefined;
             return (
               <PriorityFilters
-                key={index}
+                key={`${config.key}-${filterResetKey ?? index}`}
                 mode="single"
                 options={config.options}
                 placeholder={config.placeholder}
@@ -249,12 +277,23 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
 
       <div>
         <div className={styles.section_header}>
-          <Typography variant="body-large-semibold" color={carterColors['text-800']}>
-            Preview
-          </Typography>
-          <Typography variant="body-medium" color={carterColors['text-600']}>
-            Select thumbnail in table to preview details
-          </Typography>
+          <div className={styles.section_header_titles}>
+            <Typography variant="body-large-semibold" color={carterColors['text-800']}>
+              Preview
+            </Typography>
+            <Typography variant="body-medium" color={carterColors['text-600']}>
+              Select thumbnail in table to preview details
+            </Typography>
+          </div>
+          {shouldShowEditCreative && onEditCreative && (
+            <Button
+              label="Edit Creative"
+              variant="tertiary"
+              size="small"
+              disabled={isEditCreativeDisabled}
+              onClick={onEditCreative}
+            />
+          )}
         </div>
         {selectedCreativeId && (
           <div className={styles.creative_details_section}>
@@ -271,21 +310,19 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
                       </div>
                     ))}
                   </div>
-                  {carouselImages.length > 0 && (
+                  {carouselImages.length > 0 ? (
                     <SocialCreativeCarousel
                       images={carouselImages}
                       selectedPlacements={selectedPlacements}
                       showIndicators={true}
                       showCounter={true}
-                      format={
-                        selectedCreative.adType?.toUpperCase() === 'VIDEO'
-                          ? 'VIDEO'
-                          : selectedCreative.adType?.toUpperCase() === 'AUDIO'
-                            ? 'AUDIO'
-                            : 'IMAGE'
-                      }
+                      format={previewFormat}
                       adType={selectedCreative.adType || undefined}
                     />
+                  ) : (
+                    <Typography variant="body-regular" color={carterColors['text-600']}>
+                      No preview media available for this creative.
+                    </Typography>
                   )}
                 </div>
               </>

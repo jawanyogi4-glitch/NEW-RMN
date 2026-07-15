@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Maybe, SectionType, SharedWallet, SharedWalletFilters, SharedWalletsQueryVariables, StatusType } from 'types';
-import { createColumnHelper, ColumnDef, carterColors, Typography } from 'shyftlabs-dsl';
+import { createColumnHelper, ColumnDef, carterColors, Typography, StatusChip } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { useRouter } from 'next/router';
 import { truncateString } from '@/common/helpers';
 import { DATE_FORMAT } from '@/common/constants';
-import StatusChip from '@/components/status-chip/status-chip.component';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
 import { LabelToolTip, RoundingTooltip } from '@/components/tooltip';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import MoreMenu, { MenuItemProps } from '@/components/menu/menu.component';
 import WalletService from '@/services/wallet/wallet.service';
 import { showDialog } from '@/redux/actions';
+import { parseTableSort, toApiSort } from '@/common/data-table.helper';
 import NumericHelper from '../numeric-helper/numeric-helper.component';
 
 type SharedWalletColumnHandlers = {
@@ -150,6 +150,8 @@ const createSharedWalletColumns = (isEditAllowed: Maybe<boolean> | undefined, ha
   return columns;
 };
 
+const DEFAULT_SORT = '-updatedAt';
+
 export const useSharedWalletTabHelper = (options: TSharedWalletTableHelperOptions) => {
   const { additionalFilters, isEditAllowed, isWalletSection, onActionComplete } = options;
   const router = useRouter();
@@ -163,6 +165,7 @@ export const useSharedWalletTabHelper = (options: TSharedWalletTableHelperOption
     page: 1,
     pageSize: 10,
     filters: {},
+    sort: DEFAULT_SORT,
   });
   const [filterKey, setFilterKey] = useState<number>(0);
   const [visibleDialogType, setVisibleDialogType] = useState<VisibleDialogType | undefined>(undefined);
@@ -196,7 +199,7 @@ export const useSharedWalletTabHelper = (options: TSharedWalletTableHelperOption
       ...prev,
       page,
       pageSize,
-      sort: sort?.[0]?.id && sort?.[0]?.desc ? `${sort[0].desc ? '-' : '+'}${sort[0].id}` : undefined,
+      sort: toApiSort(sort, { id: 'updatedAt', desc: true }),
     }));
   };
 
@@ -323,6 +326,7 @@ export const useSharedWalletTabHelper = (options: TSharedWalletTableHelperOption
         pageSize: Number(sharedWalletFilters.pageSize),
         pageNo: Number(sharedWalletFilters.page),
         totalCount: data?.sharedWallets.totalCount ?? 0,
+        sort: parseTableSort(sharedWalletFilters.sort, { id: 'updatedAt', desc: true }),
       },
       handlePagination: handlePaginationChange,
     },

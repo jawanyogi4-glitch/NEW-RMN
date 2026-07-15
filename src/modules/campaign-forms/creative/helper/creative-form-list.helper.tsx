@@ -37,7 +37,11 @@ export const useTemplateForCreativeForm = (filters: TemplateFilters) => {
     {
       onSuccess: res => {
         const localList =
-          res?.content?.map(item => ({ label: item?.name as string, value: item?.id as string, item })) ?? [];
+          res?.content?.map(item => ({
+            label: `${item?.name} - ${item?.platformName}`,
+            value: item?.id as string,
+            item,
+          })) ?? [];
         setTemplateList(prev => (templateFilters.page === 1 ? localList : unionBy(prev, localList, 'value')));
       },
     },

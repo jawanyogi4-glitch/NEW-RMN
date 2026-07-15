@@ -27,6 +27,14 @@ const VersionSelector: React.FC<IVersionSelectorProps> = ({
     onVersionChange(selectedMediaPlanId);
   };
 
+  // Find the latest (highest) version string in the group that contains the current URL ID
+  const currentGroupLatestVersionString = React.useMemo(
+    () =>
+      versionGroups.find(g => g.versions?.some(v => v.mediaPlan?.id === currentMediaPlanId))?.versions?.[0]
+        ?.versionString ?? null,
+    [versionGroups, currentMediaPlanId],
+  );
+
   // filter array with only one record with .0 version but change its value to top version
   const transformed: { majorVersion: any; versions: any[] }[] = [];
 
@@ -139,7 +147,7 @@ const VersionSelector: React.FC<IVersionSelectorProps> = ({
   return (
     <div className={styles.version_selector}>
       <span className={styles.current_version}>
-        Version {versionLookup[currentMediaPlanId]?.versionString}{' '}
+        Version {currentGroupLatestVersionString ?? versionLookup[currentMediaPlanId]?.versionString}{' '}
         {versionLookup[currentMediaPlanId]?.mediaPlan?.status !== 'EXPIRED' ? '(Current)' : ''}
       </span>
 

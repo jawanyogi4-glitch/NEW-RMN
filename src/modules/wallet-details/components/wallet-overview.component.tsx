@@ -1,95 +1,168 @@
-import React from 'react';
-import { WalletByIdQuery, WalletType } from 'types';
-import { carterColors, StatusChip, Typography } from 'shyftlabs-dsl';
+import React, { useMemo } from 'react';
+import { WalletByIdQuery, WalletKind, WalletType } from 'types';
+import { carterColors, StatusChip } from 'shyftlabs-dsl';
 import useUser from '@/contexts/user-data/user-data.hook';
-import useDateParser from '@/common/hooks/data-parser.hook';
 import { DATE_FORMAT } from '@/common/constants';
 import FieldItem from '@/components/field-item/field-item.component';
 import { formatCurrency, toTitleCase } from '@/common/helpers';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import styles from '../styles/wallet-overview.module.scss';
+import WalletStatCard from './wallet-stat-card.component';
 
 const WalletOverview = ({ overview }: { overview?: WalletByIdQuery }) => {
   const { isPublisher } = useUser();
-  const { getParsedDate } = useDateParser();
   const { walletById } = overview || {};
 
-  if (!walletById) return null;
+  const overviewFields = useMemo(() => {
+    if (!walletById) return [];
 
-  const getAdvertisers = () => {
-    if (walletById.type === WalletType.AdvertiserSpecific) {
-      return walletById.advertiserName ?? '';
+    const dateStyle = { fontWeight: 'regular', color: carterColors['text-900'] };
+
+    const getAdvertisers = () => {
+      if (walletById.type === WalletType.AdvertiserSpecific) {
+        return walletById.advertiserName ?? '';
+      }
+      if (walletById.type === WalletType.ParentLevel) {
+        return <TableMoreItem options={walletById.parentLevelAdvertisersMapping || []} dataKey="name" />;
+      }
+      return 'All';
+    };
+
+    const fields: Array<{
+      label: string;
+      value: React.ReactNode;
+      tooltip?: React.ReactNode;
+      className?: string;
+    }> = [
+      {
+        label: 'Status',
+        value: <StatusChip label={walletById.status as string} />,
+      },
+    ];
+
+    if (isPublisher) {
+      fields.push({
+        label: 'Wallet Type',
+        value: toTitleCase(walletById.type),
+      });
     }
-    if (walletById.type === WalletType.ParentLevel) {
-      return <TableMoreItem options={walletById.parentLevelAdvertisersMapping || []} dataKey="name" />;
+
+    if (walletById.parentCompany?.name) {
+      fields.push({
+        label: 'Parent Company',
+        value: walletById.parentCompany.name,
+      });
     }
-    return 'All';
-  };
+
+    fields.push(
+      {
+        label: 'Advertiser',
+        value: getAdvertisers(),
+      },
+      {
+        label: 'Created on',
+        value: (
+          <DateTime
+            date={walletById.createdAt}
+            hideTime
+            dateStyle={dateStyle}
+            dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
+          />
+        ),
+      },
+      {
+        label: 'Created By',
+        value: walletById.ownerName,
+      },
+    );
+
+    if (walletById.startDate) {
+      fields.push({
+        label: 'Start Date',
+        value: (
+          <DateTime
+            date={walletById.startDate}
+            hideTime
+            dateStyle={dateStyle}
+            dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
+          />
+        ),
+      });
+    }
+
+    if (walletById.endDate) {
+      fields.push({
+        label: 'End Date',
+        value: (
+          <DateTime
+            date={walletById.endDate}
+            roundOff
+            hideTime
+            dateStyle={dateStyle}
+            dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
+          />
+        ),
+      });
+    }
+
+    return fields;
+  }, [walletById, isPublisher]);
+
+  const statCards = useMemo(() => {
+    const cards: Array<{ title: string; value: React.ReactNode; description?: string }> = [];
+    if (walletById) {
+      const isOffsiteWallet = walletById.kind === WalletKind.Offsite;
+      cards.push(
+        {
+          title: 'Available Balance',
+          value: formatCurrency(walletById.currentBalance),
+          description: `of ${formatCurrency(walletById.totalAmount)} Total Fund`,
+        },
+        {
+          title: 'Total Ad Spend',
+          value: formatCurrency(walletById.adSpent),
+          description: isOffsiteWallet ? 'Across all channels' : 'Across all advertisers',
+        },
+      );
+
+      if (isOffsiteWallet) {
+        cards.push(
+          {
+            title: 'Total Media Fees',
+            value: formatCurrency(walletById.mediaFees),
+          },
+          {
+            title: 'Billed to date',
+            value: formatCurrency(walletById.billedToDate ?? 0),
+          },
+        );
+      }
+    }
+    return cards;
+  }, [walletById]);
+
+  if (!walletById) return null;
 
   return (
     <div className={styles.container}>
       <div className={styles.content_wrapper}>
         <div className={styles.main_section}>
-          <FieldItem label="Wallet ID" value={walletById.id} />
-          <FieldItem label="Status" value={<StatusChip label={walletById.status as string} />} />
-
-          {isPublisher && <FieldItem label={'Wallet Type'} value={toTitleCase(walletById.type)} />}
-
-          {walletById.parentCompany?.name && <FieldItem label="Parent Company" value={walletById.parentCompany.name} />}
-
-          <FieldItem label="Advertiser" value={getAdvertisers()} />
-          <FieldItem label="Created on" value={getParsedDate(walletById.createdAt, DATE_FORMAT.MMM_DD_YYYY_HH_MM)} />
-          <FieldItem
-            label="Available Balance"
-            tooltip="The amount of fund that can be allocated to different ad items."
-            value={formatCurrency(walletById.currentBalance)}
-          />
-          <FieldItem
-            label="Total Ad Spend/ Total Fund"
-            className={styles.fund_width}
-            tooltip={
-              <>
-                <Typography color={carterColors['brand-600']}>
-                  Total Ad Spend is the amount already spent by ad items that are associated with this wallet to date.
-                </Typography>
-                <br />
-                <Typography color={carterColors['brand-600']}>
-                  Total Fund refers to the amount of fund within this wallet.
-                </Typography>
-              </>
-            }
-            value={`${formatCurrency(walletById.adSpent as number)} / ${formatCurrency(walletById.totalAmount)}`}
-          />
-          {walletById.startDate && (
+          {overviewFields.map(field => (
             <FieldItem
-              label="Start Date"
-              value={
-                <DateTime
-                  date={walletById.startDate}
-                  hideTime
-                  dateStyle={{ fontWeight: 'Semibold', color: carterColors['text-900'] }}
-                  dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-                />
-              }
+              key={field.label}
+              label={field.label}
+              value={field.value}
+              tooltip={field.tooltip}
+              className={field.className}
             />
-          )}
-
-          {walletById.endDate && (
-            <FieldItem
-              label="End Date"
-              value={
-                <DateTime
-                  date={walletById.endDate}
-                  roundOff
-                  hideTime
-                  dateStyle={{ fontWeight: 'Semibold', color: carterColors['text-900'] }}
-                  dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-                />
-              }
-            />
-          )}
+          ))}
         </div>
+      </div>
+      <div className={styles.stat_section}>
+        {statCards.map(card => (
+          <WalletStatCard key={card.title} title={card.title} value={card.value} description={card.description} />
+        ))}
       </div>
     </div>
   );

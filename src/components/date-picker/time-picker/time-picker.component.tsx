@@ -15,7 +15,8 @@ const TimePicker: React.FC<ITimePicker> = props => {
   const minDateTime: DateTimeType = config.minDateTime;
   const { timeZone } = useAccount();
   const maxDateTime: DateTimeType = config.maxDateTime;
-  const selectedDate: DateTimeType = config.value || DateTimeParser.tz(timeZone);
+  const selectedDate: DateTimeType =
+    config.value || (type === 'endDate' && minDateTime ? minDateTime.clone() : DateTimeParser.tz(timeZone));
 
   const isPastDisabled = minDateTime ? selectedDate?.isSame(minDateTime, 'day') : config?.disablePast;
   const isFutureDisabled = maxDateTime ? selectedDate?.isSame(maxDateTime, 'day') : config?.disableFuture;

@@ -3,6 +3,7 @@ import { setCookie } from 'cookies-next';
 import { ACCESS_TOKEN_COOKIE, ACCOUNT_ID_COOKIE, REDIRECT_URI_COOKIE } from '@/common/constants';
 import environments from '@/common/environments';
 import ROUTES from '@/common/routes';
+import { cookiesOptions } from '@/common/helpers';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const accessToken = req.cookies[ACCESS_TOKEN_COOKIE];
@@ -40,7 +41,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         ).toString()}`,
       );
   } else {
-    setCookie(REDIRECT_URI_COOKIE, JSON.stringify(req.query), { req, res });
+    setCookie(REDIRECT_URI_COOKIE, JSON.stringify(req.query), { req, res, ...(cookiesOptions as any) });
     res.status(200).redirect(`${environments.BASE_PATH ?? ''}${ROUTES.AUTH.LOGIN}`);
   }
 }

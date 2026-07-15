@@ -275,12 +275,13 @@ const ReportScheduleDrawerEdit: React.FC<IReportScheduleDrawerEdit> = props => {
                 loading={isLoading || isValidating}
                 selectedOptions={values?.recipientIds}
                 hasNextPage={Number(usersListItem?.data.usersAdvanced.totalCount) > Number(usersList.length)}
-                handleSearch={val =>
+                handleSearch={search =>
                   setUserFilters(prev => ({
                     ...prev,
                     page: 1,
                     filters: {
-                      search: val,
+                      ...prev.filters,
+                      search,
                     },
                   }))
                 }

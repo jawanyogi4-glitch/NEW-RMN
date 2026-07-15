@@ -172,7 +172,10 @@ const PlacementTabComponent = ({
       <div className={styles.placement_panel}>
         <div className={styles.placement_panel_header}>
           <div className={styles.placement_panel_title_row}>
-            <div className={styles.panel_dot} />
+            <div
+              className={styles.panel_dot}
+              style={{ background: getPerformanceChannelChartColor(filteringDSPChannelCode ?? '') }}
+            />
             <Typography variant="caption-bold" color={carterColors['text-900']}>
               {channelTitle ?? filteringDSPChannelCode}
             </Typography>

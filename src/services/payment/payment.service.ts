@@ -1,10 +1,8 @@
-import { getAppBaseUrl } from "@/common/helpers";
-import { HttpService } from "../network/http.service";
+import { getAppBaseUrl } from '@/common/helpers';
+import { HttpService } from '../network/http.service';
 
 export type CreatePaymentIntentPayload = {
-  amount: number;
-  walletId: string;
-  paymentMethodId: string;
+  rawData: string;
 };
 
 export default class PaymentService extends HttpService {
@@ -21,4 +19,3 @@ export default class PaymentService extends HttpService {
     return response;
   }
 }
-

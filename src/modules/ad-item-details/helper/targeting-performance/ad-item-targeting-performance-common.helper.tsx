@@ -1,18 +1,37 @@
 import { carterColors, ColumnDef, createColumnHelper, StatusChip, Tooltip, Typography } from 'shyftlabs-dsl';
 import {
+  AdItem,
   AdItemTargetingPerformance,
   AdItemTargetingPerformanceByIdQuery,
   Maybe,
   PerformanceMatchingType,
   TargetingSourceType,
 } from 'types';
-import { Sparkles } from '@/lib/icons';
+import { Sparkles, InfoIcon } from '@/lib/icons';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
 import { AI_TOOLTIP_TITLE } from '@/common/constants';
 import styles from '../../component/ad-item-targeting-performance-v2/ad-item-targeting-performance-v2.module.scss';
 
-export const getAdItemTargetingPerformanceCommonColumns = () => {
+const DEFAULT_BID_MULTIPLIER = 1;
+
+export type TargetingPerformanceColumnOptions = {
+  showBidMultiplier?: boolean;
+  adItem?: Maybe<AdItem>;
+};
+
+const formatMultiplierLabel = (value?: number | null) => {
+  const multiplier = value ?? DEFAULT_BID_MULTIPLIER;
+  return `${Number.parseFloat(String(multiplier))}x`;
+};
+
+const getFinalBid = (avgBid: number, bidMultiplier?: number | null) =>
+  Number.parseFloat((avgBid * (bidMultiplier ?? DEFAULT_BID_MULTIPLIER)).toFixed(2));
+
+export const getAdItemTargetingPerformanceCommonColumns = (
+  multipliersArgs?: TargetingPerformanceColumnOptions | undefined,
+) => {
+  const { showBidMultiplier = false, adItem } = multipliersArgs ?? {};
   const columnHelper = createColumnHelper<AdItemTargetingPerformance>();
   const columns: ColumnDef<AdItemTargetingPerformance, any>[] = [
     columnHelper.accessor('creativeIds', {
@@ -78,21 +97,59 @@ export const getAdItemTargetingPerformanceCommonColumns = () => {
     columnHelper.accessor('avgBid', {
       header: 'Avg Bid',
       enableSorting: false,
-      cell: ({ getValue }) => <Typography>{getValue()}</Typography>,
+      cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip />,
     }),
     columnHelper.accessor('totalAdSpent', {
       header: 'Total Ad Spend',
       cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip />,
     }),
   ];
+  if (showBidMultiplier) {
+    columns.push({
+      header: 'Bid Multi',
+      enableSorting: false,
+      cell: ({ row: { original } }) => {
+        const multiplier = original.bidMultiplier ?? DEFAULT_BID_MULTIPLIER;
+        const isCreative = original.matchingType === PerformanceMatchingType.Creative;
+        const creativeName = (original.creativeNames ?? []).join(', ');
+
+        return (
+          <div className={styles.bid_multi_cell}>
+            <Typography variant="body-semibold">{formatMultiplierLabel(multiplier)}</Typography>
+            {isCreative && (
+              <Tooltip
+                variant="warning"
+                title={`A greater multiplier may be applied by ${creativeName || 'this creative'}.`}
+              >
+                <span className={styles.bid_multi_info_icon}>
+                  <InfoIcon size={14} color={carterColors['orange-700']} />
+                </span>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
+    });
+    columns.push({
+      header: 'Final Bid',
+      enableSorting: false,
+      cell: ({ row: { original } }) => (
+        <NumericHelper
+          value={getFinalBid(adItem?.goalTarget ?? 0, original.bidMultiplier)}
+          showTooltip
+          mode="currency"
+        />
+      ),
+    });
+  }
   return columns;
 };
 
-const TitleWithSparkle: React.FC<{ name?: Maybe<Array<string>>; isGenerated?: boolean; toolTipTitle?: string }> = ({
-  name = [],
-  isGenerated,
-  toolTipTitle = 'System Generated',
-}) => {
+export const TitleWithSparkle: React.FC<{
+  name?: Maybe<Array<string>>;
+  isGenerated?: boolean;
+  toolTipTitle?: string;
+}> = ({ name = [], isGenerated, toolTipTitle = 'System Generated' }) => {
   return (
     <div className={styles.targeting_name_container}>
       <TableMoreItem options={(name ?? []).map(item => ({ label: item }))} />
@@ -115,39 +172,43 @@ const TitleWithSparkle: React.FC<{ name?: Maybe<Array<string>>; isGenerated?: bo
   );
 };
 
-export const getAdItemTargetingPerformanceKeywordColumns = () => {
+export const getAdItemTargetingPerformanceKeywordColumns = (multipliersArgs: TargetingPerformanceColumnOptions) => {
   const columnHelper = createColumnHelper<AdItemTargetingPerformance>();
-  const columns: ColumnDef<AdItemTargetingPerformance, any>[] = getAdItemTargetingPerformanceCommonColumns();
-  columns.unshift(
-    columnHelper.accessor('name', {
-      header: 'Keyword Name',
-      cell: ({ row: { original } }) => (
-        <TitleWithSparkle
-          name={original.name}
-          isGenerated={original.targetingSourceType === TargetingSourceType.Auto}
-          toolTipTitle={AI_TOOLTIP_TITLE.KEYWORD}
-        />
-      ),
-    }),
-  );
+  const nameColumn = columnHelper.accessor('name', {
+    header: 'Keyword Name',
+    enableSorting: true,
+    cell: ({ row: { original } }) => (
+      <TitleWithSparkle
+        name={original.name}
+        isGenerated={original.targetingSourceType === TargetingSourceType.Auto}
+        toolTipTitle={AI_TOOLTIP_TITLE.KEYWORD}
+      />
+    ),
+  });
+
+  const columns: ColumnDef<AdItemTargetingPerformance, any>[] =
+    getAdItemTargetingPerformanceCommonColumns(multipliersArgs);
+  columns.unshift(nameColumn);
   return columns;
 };
 
-export const getAdItemTargetingPerformanceCategoryColumns = () => {
+export const getAdItemTargetingPerformanceCategoryColumns = (multipliersArgs: TargetingPerformanceColumnOptions) => {
   const columnHelper = createColumnHelper<AdItemTargetingPerformance>();
-  const columns: ColumnDef<AdItemTargetingPerformance, any>[] = getAdItemTargetingPerformanceCommonColumns();
-  columns.unshift(
-    columnHelper.accessor('name', {
-      header: 'Category Name',
-      cell: ({ row: { original } }) => (
-        <TitleWithSparkle
-          name={original.name}
-          isGenerated={original.targetingSourceType === TargetingSourceType.Auto}
-          toolTipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
-        />
-      ),
-    }),
-  );
+  const nameColumn = columnHelper.accessor('name', {
+    header: 'Category Name',
+    enableSorting: true,
+    cell: ({ row: { original } }) => (
+      <TitleWithSparkle
+        name={original.name}
+        isGenerated={original.targetingSourceType === TargetingSourceType.Auto}
+        toolTipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
+      />
+    ),
+  });
+
+  const columns: ColumnDef<AdItemTargetingPerformance, any>[] =
+    getAdItemTargetingPerformanceCommonColumns(multipliersArgs);
+  columns.unshift(nameColumn);
   return columns;
 };
 

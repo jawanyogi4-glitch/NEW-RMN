@@ -1,6 +1,4 @@
 .container {
-  background-color: $carter-layout-background;
-  @include containerBoxShadow();
   height: 100%;
   .header_actions {
     display: flex;
@@ -11,6 +9,7 @@
     flex-direction: column;
     gap: 24px;
     margin: 24px;
+    margin-left: 0px;
 
     .sections_container {
       @include containerBoxShadow();

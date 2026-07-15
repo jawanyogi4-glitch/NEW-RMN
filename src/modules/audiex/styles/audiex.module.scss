@@ -1,0 +1,41 @@
+.audiex_container {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  background-color: $carter-grey-100;
+}
+
+.audiex_iframe {
+  flex: 1 1 auto;
+  width: 100%;
+  border: 0;
+  background-color: $carter-grey-100;
+}
+
+.audiex_status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  font-size: 14px;
+  color: #475467;
+}
+
+.audiex_retry {
+  appearance: none;
+  border: 1px solid #d0d5dd;
+  background-color: $carter-grey-100;
+  color: #344054;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+
+  &:hover {
+    background-color: #f9fafb;
+  }
+}

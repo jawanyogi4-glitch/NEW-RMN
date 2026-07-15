@@ -7,7 +7,7 @@ export type OffsiteEditSnapshot = {
   createLeadForm: boolean;
   cards: Array<{ key: string; label: string }>;
   selectedByTab: Record<string, string[]>;
-  requiredOverrides: Record<string, boolean>;
+  requiredOverrides: Record<string, Record<string, boolean>>;
   constraintValues: Record<string, Record<string, number | string>>;
   placementAdByChannel: Record<string, { placement: string; adType: string }>;
 };
@@ -25,6 +25,16 @@ export function normalizeChannelsForOffsiteSnapshot(
 
 function sortRecordKeys<T>(record: Record<string, T>): Record<string, T> {
   return Object.fromEntries(Object.entries(record).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+function sortRequiredOverridesByTab(
+  record: Record<string, Record<string, boolean>>,
+): Record<string, Record<string, boolean>> {
+  const out: Record<string, Record<string, boolean>> = {};
+  for (const [tabKey, overrides] of Object.entries(record).sort(([a], [b]) => a.localeCompare(b))) {
+    out[tabKey] = sortRecordKeys(overrides);
+  }
+  return out;
 }
 
 /** Stable shape for lodash `isEqual` dirty checks in offsite template edit mode. */
@@ -47,7 +57,7 @@ export function normalizeOffsiteEditSnapshot(snapshot: OffsiteEditSnapshot): Off
     createLeadForm: snapshot.createLeadForm,
     cards: snapshot.cards.map(c => ({ key: String(c.key), label: c.label })),
     selectedByTab,
-    requiredOverrides: sortRecordKeys(snapshot.requiredOverrides),
+    requiredOverrides: sortRequiredOverridesByTab(snapshot.requiredOverrides),
     constraintValues: sortRecordKeys(
       Object.fromEntries(
         Object.entries(snapshot.constraintValues).map(([varId, cv]) => [varId, sortRecordKeys(cv)]),
@@ -63,7 +73,7 @@ export function buildOffsiteEditSnapshot(args: {
   createLeadForm: boolean;
   cards: Array<{ key: string; label: string }>;
   selectedByTab: Record<string, string[]>;
-  requiredOverrides: Record<string, boolean>;
+  requiredOverrides: Record<string, Record<string, boolean>>;
   constraintValues: Record<string, Record<string, number | string>>;
   placementAdByChannel: Record<string, PerChannelSelection>;
 }): OffsiteEditSnapshot {
@@ -73,7 +83,9 @@ export function buildOffsiteEditSnapshot(args: {
     createLeadForm: args.createLeadForm,
     cards: args.cards.map(c => ({ key: String(c.key), label: c.label })),
     selectedByTab: { ...args.selectedByTab },
-    requiredOverrides: { ...args.requiredOverrides },
+    requiredOverrides: Object.fromEntries(
+      Object.entries(args.requiredOverrides).map(([tabKey, overrides]) => [tabKey, { ...overrides }]),
+    ),
     constraintValues: args.constraintValues,
     placementAdByChannel: { ...args.placementAdByChannel },
   });

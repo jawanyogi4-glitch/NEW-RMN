@@ -220,13 +220,18 @@ export const getWalletRequestsColumn = ({
       enableSorting: false,
       cell: ({ getValue }) => <LabelToolTip label={getValue()} />,
     }),
-    columnHelper.accessor('pendingBalance', {
-      header: () => <RoundingTooltip>Adding Fund</RoundingTooltip>,
+    columnHelper.accessor(`${isArchived ? 'processedAmount' : 'pendingBalance'}`, {
+      header: () => <RoundingTooltip>{isArchived ? 'Added Fund' : 'Adding Fund'}</RoundingTooltip>,
+      enableSorting: false,
+      cell: ({ getValue }) => <NumericHelper showTooltip value={getValue()} fallback="--" />,
+    }),
+    columnHelper.accessor('totalAmount', {
+      header: () => <RoundingTooltip>Total Wallet Fund</RoundingTooltip>,
       enableSorting: false,
       cell: ({ getValue }) => <NumericHelper showTooltip value={getValue()} />,
     }),
     columnHelper.accessor('currentBalance', {
-      header: () => <RoundingTooltip>Total Wallet Fund</RoundingTooltip>,
+      header: () => <RoundingTooltip>Current Balance</RoundingTooltip>,
       enableSorting: false,
       cell: ({ getValue }) => <NumericHelper showTooltip value={getValue()} />,
     }),

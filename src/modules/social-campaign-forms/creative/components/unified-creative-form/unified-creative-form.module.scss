@@ -3,4 +3,19 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
+  min-width: 0;
+  .container_header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    align-self: stretch;
+    .container_sub_header {
+      display: flex;
+      width: 760px;
+      max-width: 760px;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
 }

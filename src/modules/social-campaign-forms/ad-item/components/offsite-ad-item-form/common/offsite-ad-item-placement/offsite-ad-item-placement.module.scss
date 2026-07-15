@@ -1,0 +1,178 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+
+  .section_title {
+    line-height: 20px;
+  }
+
+  .placement_panel {
+    border: 1px solid $carter-grey-400;
+    border-radius: 6px;
+    overflow: hidden;
+    box-sizing: border-box;
+
+    .column_headers {
+      display: flex;
+      width: 100%;
+
+      .column_header {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 4px 8px;
+        box-sizing: border-box;
+        background-color: $carter-grey-200;
+        border-bottom: 1px solid $carter-grey-400;
+
+        &:first-child {
+          border-right: 1px solid $carter-grey-400;
+        }
+      }
+    }
+
+    .columns {
+      display: flex;
+      min-height: 478px;
+
+      .available_column {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid $carter-grey-400;
+
+        .search_toolbar {
+          flex-shrink: 0;
+          border-bottom: 1px solid $carter-grey-400;
+
+          .search_input {
+            width: 100%;
+            border-radius: 0;
+
+            &:focus-within {
+              outline: none;
+            }
+          }
+
+          :global(.MuiOutlinedInput-root),
+          :global(.MuiInputBase-root),
+          :global(.MuiTextField-root) {
+            border-radius: 0;
+          }
+
+          :global(.MuiOutlinedInput-notchedOutline) {
+            border-radius: 0;
+          }
+
+          :global(.MuiOutlinedInput-root.Mui-focused) {
+            box-shadow: none;
+          }
+
+          :global(.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline) {
+            border-width: 1px;
+            border-color: $carter-grey-400;
+          }
+
+          :global(.MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline) {
+            border-color: $carter-grey-400;
+          }
+
+          input:focus,
+          input:focus-visible {
+            outline: none;
+          }
+        }
+
+        .select_all_row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          min-height: 48px;
+          padding: 6px 16px;
+          box-sizing: border-box;
+
+          .select_all_checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          }
+        }
+
+        .available_list {
+          flex: 1;
+          min-height: 0;
+          overflow-y: auto;
+          @include themeScrollbar();
+
+          .placement_row {
+            display: flex;
+            align-items: center;
+            min-height: 48px;
+            padding: 6px 16px;
+            box-sizing: border-box;
+            gap: 8px;
+          }
+
+          .empty_state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            padding: 16px;
+          }
+        }
+      }
+
+      .selected_column {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+
+        .selected_body {
+          flex: 1;
+          min-height: 0;
+          padding: 16px;
+          overflow-y: auto;
+          @include themeScrollbar();
+
+          .selected_list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            .selected_item {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              padding: 6px 10px;
+              background-color: $carter-brand-100;
+              border: 1px solid $carter-brand-200;
+              border-radius: 4px;
+
+              .remove_icon {
+                cursor: pointer;
+                flex-shrink: 0;
+              }
+            }
+          }
+
+          .empty_state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 320px;
+          }
+        }
+      }
+    }
+  }
+
+  .error_message {
+    margin-top: 4px;
+  }
+}

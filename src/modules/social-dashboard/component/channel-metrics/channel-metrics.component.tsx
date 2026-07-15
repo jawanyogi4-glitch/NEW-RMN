@@ -102,10 +102,13 @@ export const ChannelMetricsComponent = ({ crossPlatformChannelPerformance }: Cha
 
     if (!selectedMetricData) return [];
 
-    return Object.entries(selectedMetricData.metrics).map(([channel, value]) => ({
+    const data = Object.entries(selectedMetricData.metrics).map(([channel, value]) => ({
       name: channel,
       value: value || 0,
     }));
+
+    const hasNonZeroData = data.some(entry => entry.value > 0);
+    return hasNonZeroData ? data : [];
   }, [crossPlatformChannelPerformance, selectedMetric]);
 
   // Custom XAxis tick component to display channel icons
@@ -171,7 +174,7 @@ export const ChannelMetricsComponent = ({ crossPlatformChannelPerformance }: Cha
           </ResponsiveContainer>
         ) : (
           <div className={styles.no_data}>
-            <Typography>No Data Found</Typography>
+            <Typography>No Record Found</Typography>
           </div>
         )}
       </div>

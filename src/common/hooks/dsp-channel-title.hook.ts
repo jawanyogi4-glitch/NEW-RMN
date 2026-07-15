@@ -1,22 +1,13 @@
-import { useMemo } from 'react';
-import useSWR from 'swr';
-import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
-import { BASE_PAGINATION } from '@/common/helpers';
+import { useContext, useMemo } from 'react';
 import { toTitleCase } from '@/common/utils';
+import { DSPChannelsCatalogContext } from '@/contexts/dsp-channels-catalog/dsp-channels-catalog.provider';
 
-const dspChannelsService = new DSPChannelsService();
-
-function useDSPChannelsContent() {
-  const { data } = useSWR(
-    { key: 'dsp-channels' },
-    () => dspChannelsService.getDSPChannels({ ...BASE_PAGINATION }, { silent: true }),
-    { revalidateOnFocus: false },
-  );
-  return data?.content;
+function useDSPChannelsCatalog() {
+  return useContext(DSPChannelsCatalogContext).channels;
 }
 
 export function useDSPChannelTitle(filteringDSPChannelCode: string | undefined): string | undefined {
-  const content = useDSPChannelsContent();
+  const content = useDSPChannelsCatalog();
   return useMemo(() => {
     if (!filteringDSPChannelCode || !content) return undefined;
     return content.find(ch => ch?.code === filteringDSPChannelCode)?.name ?? undefined;
@@ -24,7 +15,7 @@ export function useDSPChannelTitle(filteringDSPChannelCode: string | undefined):
 }
 
 export function useDSPChannelTitleResolver(): (code: string) => string {
-  const content = useDSPChannelsContent();
+  const content = useDSPChannelsCatalog();
   return useMemo(() => {
     const map = new Map(content?.filter(Boolean).map(ch => [ch!.code, ch!.name]) ?? []);
     return (code: string) => map.get(code) ?? toTitleCase(code.replace(/_/g, ' '));

@@ -13,16 +13,43 @@ import { annotateApprovalChanges } from '@/modules/change-requests/helpers/chang
 import ProductCardCompact from '@/components/product-card-compact/product-card-compact.component';
 import styles from './approval-creative-configuration.module.scss';
 
+const TRACKER_FIELDS = [
+  { key: 'impressionUrl', label: 'Impression Tracker' },
+  { key: 'clickUrl', label: 'Clicks Tracker' },
+  { key: 'conversionUrl', label: 'Conversion Tracker' },
+] as const;
+
+type TrackerFieldKey = (typeof TRACKER_FIELDS)[number]['key'];
+
+type TrackerFieldItem = {
+  label: string;
+  value: string;
+  updatedValue?: Maybe<string>;
+  isRemoved?: boolean;
+};
+
 interface IApprovalCreativeDetails {
   creative: Creative;
+  adItemId?: number;
 }
 
 const ApprovalCreativeConfiguration: React.FC<IApprovalCreativeDetails> = props => {
-  const { creative = {} } = props;
+  const { creative = {}, adItemId } = props;
   const { timeZone } = useAccount();
   const { variables } = useVariablesForCreativeForm({ templateId: creative?.templateId as string });
-  const { isDynamicApproval, getItemUpdatedFields } = useChangeRequestDetailsHelper();
+  const {
+    isDynamicApproval,
+    isBidMultiplierChangeRequest,
+    isArchived,
+    getItemUpdatedFields,
+    getCreativeLevelBidMultiplierChangeForCreative,
+  } = useChangeRequestDetailsHelper();
   const updatedFields = getItemUpdatedFields(Number(creative?.id), 'creative');
+  const resolvedAdItemId = creative?.adItemId ?? adItemId;
+  const bidMultiplierChange =
+    isBidMultiplierChangeRequest && creative?.id && resolvedAdItemId
+      ? getCreativeLevelBidMultiplierChangeForCreative(Number(resolvedAdItemId), Number(creative.id))
+      : undefined;
 
   const previewContent = useMemo(() => {
     const content = {
@@ -143,6 +170,38 @@ const ApprovalCreativeConfiguration: React.FC<IApprovalCreativeDetails> = props 
       updatedValue: updatedFields?.clickThroughUrl,
     });
 
+    if (
+      [CreativeSizeType.Product, CreativeSizeType.Display, CreativeSizeType.Video].includes(
+        creative?.sizeType as CreativeSizeType
+      )
+    ) {
+      fields.push({
+        label: 'Creative Content URL',
+        value: creative.contentUrl,
+        updatedValue: updatedFields?.contentUrl,
+      });
+    }
+
+    if (creative?.sizeType === CreativeSizeType.Video) {
+      fields.push({
+        label: 'Subtitle URL',
+        value: creative.subtitleUrl,
+        updatedValue: updatedFields?.subtitleUrl,
+      });
+    }
+
+    if (
+      [CreativeSizeType.NativeDynamic, CreativeSizeType.NativeFixed].includes(
+        creative?.sizeType as CreativeSizeType
+      )
+    ) {
+      fields.push({
+        label: 'HTML Content',
+        value: creative.htmlContent,
+        updatedValue: updatedFields?.htmlContent,
+      });
+    }
+
     if (shouldConsiderUpdate) {
       if (Number(updatedFields?.variable?.length) > 0) {
         updatedFields?.variable?.sort((a, b) => a.name.trim().localeCompare(b.name.trim()));
@@ -167,6 +226,59 @@ const ApprovalCreativeConfiguration: React.FC<IApprovalCreativeDetails> = props 
     if (!updatedFields) {
       fields = fields.map(({ updatedValue: _updatedValue, ...rest }) => rest);
     }
+
+    if (bidMultiplierChange) {
+      if (isArchived) {
+        fields.push({
+          label: 'Bid Multiplier',
+          value: `${bidMultiplierChange.newBidMultiplier}x`,
+        });
+      } else {
+        fields.push({
+          label: 'Bid Multiplier',
+          value: `${bidMultiplierChange.oldBidMultiplier}x`,
+          updatedValue: `${bidMultiplierChange.newBidMultiplier}x`,
+        });
+      }
+    }
+
+    return fields;
+  }, [creative, updatedFields, isDynamicApproval, bidMultiplierChange, timeZone]);
+
+  const trackerFields = useMemo(() => {
+    const shouldConsiderUpdate = isDynamicApproval && updatedFields !== undefined;
+    const fields: TrackerFieldItem[] = [];
+
+    TRACKER_FIELDS.forEach(({ key, label }) => {
+      const oldValue = (creative[key as TrackerFieldKey] as string) ?? '';
+
+      if (!shouldConsiderUpdate) {
+        if (oldValue) {
+          fields.push({ label, value: oldValue });
+        }
+        return;
+      }
+
+      const newValue = updatedFields[key as TrackerFieldKey] as string | null | undefined;
+      const isRemoved = newValue === null && !!oldValue;
+      const hasChange = isRemoved || (newValue != null && newValue !== oldValue);
+
+      if (!oldValue && !hasChange) {
+        return;
+      }
+
+      if (isRemoved) {
+        fields.push({ label, value: oldValue, isRemoved: true });
+        return;
+      }
+
+      if (hasChange) {
+        fields.push({ label, value: oldValue, updatedValue: newValue ?? '' });
+        return;
+      }
+
+      fields.push({ label, value: oldValue });
+    });
 
     return fields;
   }, [creative, updatedFields, isDynamicApproval]);
@@ -213,6 +325,24 @@ const ApprovalCreativeConfiguration: React.FC<IApprovalCreativeDetails> = props 
           ))}
         </div>
       </div>
+      {trackerFields.length > 0 && (
+        <div className={styles.trackers_container}>
+          <Typography variant="caption-medium" color={carterColors['text-600']}>
+            Third Party Trackers
+          </Typography>
+          <div className={styles.trackers_layout}>
+            {trackerFields.map(field => (
+              <FieldItem
+                key={field.label}
+                label={field.label}
+                value={field.value}
+                updatedValue={field.updatedValue}
+                isRemoved={field.isRemoved}
+              />
+            ))}
+          </div>
+        </div>
+      )}
       <div className={styles.linked_products_container}>
         <Typography variant="caption-medium" color={carterColors['text-600']}>
           Linked Product Ads

@@ -18,6 +18,7 @@ type TGetLinkedCreativeColumns = {
   onViewClick: (creative: Creative) => void;
   handleViewDetailsClick: (creative: Creative) => void;
   isAdvertiser?: boolean;
+  enableBidMultiplier?: boolean;
 };
 
 export const getCreativeColumnsForAdItemDetails = (options: TGetLinkedCreativeColumns) => {
@@ -30,6 +31,7 @@ export const getCreativeColumnsForAdItemDetails = (options: TGetLinkedCreativeCo
     handleViewDetailsClick,
     hasEditAccess,
     isAdvertiser,
+    enableBidMultiplier,
   } = options;
   const columnHelper = createColumnHelper<Creative>();
   const columns: ColumnDef<Creative, any>[] = [];
@@ -56,12 +58,12 @@ export const getCreativeColumnsForAdItemDetails = (options: TGetLinkedCreativeCo
         const tooltip =
           Number(row.warnings?.length) > 0
             ? row.warnings?.map(item => (
-                <>
-                  {AdItemWarnings[item as WarningType]}
-                  .
-                  <br />
-                </>
-              ))
+              <>
+                {AdItemWarnings[item as WarningType]}
+                .
+                <br />
+              </>
+            ))
             : undefined;
         return (
           <StatusChip
@@ -164,6 +166,19 @@ export const getCreativeColumnsForAdItemDetails = (options: TGetLinkedCreativeCo
       enableSorting: true,
       cell: ({ getValue }) => <NumericHelper value={getValue()} showTooltip fallback="--" />,
     }),
+  );
+  if (enableBidMultiplier) {
+    columns.push(
+      columnHelper.accessor('bidMultiplier', {
+        header: 'Bid Multiplier',
+        enableSorting: false,
+        cell: ({ row: { original } }) => (
+          <Typography variant="body-regular">{original.bidMultiplier ? `${original.bidMultiplier}X` : '--'}</Typography>
+        ),
+      }),
+    );
+  }
+  columns.push(
     columnHelper.accessor('updatedAt', {
       header: 'Updated At',
       enableSorting: true,

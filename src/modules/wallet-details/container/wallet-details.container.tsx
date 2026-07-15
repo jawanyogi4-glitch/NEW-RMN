@@ -2,18 +2,16 @@ import { useRouter } from 'next/router';
 import useSWR from 'swr';
 import { useMemo, useState } from 'react';
 import { Drawer } from '@mui/material';
-import { StatusType } from 'types';
-import { Button as CarterButton, CarterTabs as Tabs } from 'shyftlabs-dsl';
+import { StatusType, WalletKind } from 'types';
+import { Button as CarterButton, CarterTabType, Chip, CarterTabs as Tabs, Typography } from 'shyftlabs-dsl';
 import PageHeader from '@/components/page-header/page-header.component';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
-import { PenLineIcon } from '@/lib/icons';
 import WalletService from '@/services/wallet/wallet.service';
 import useAlert from '@/contexts/alert/alert.hook';
 import { AlertVariant } from '@/contexts/alert/alert.provider';
 import useUser from '@/contexts/user-data/user-data.hook';
 import logger from '@/common/logger';
 import { ADVERTISER_STATUS } from '@/common/constants';
-import { LabelToolTip } from '@/components/tooltip';
 import { NextPageWithLayout } from '@/types/common';
 import ROUTES from '@/common/routes';
 import { WalletDetailsTabs } from '@/modules/wallet/common/wallet.common';
@@ -27,6 +25,7 @@ import LinkedTeamWallet from '../components/Tabs/linked-team.component';
 import ManageFund from '../components/wallet-drawers/manage-fund/manage-fund.component';
 import SharedWalletTab from '../components/Tabs/shared-wallet.component';
 import WalletLedger from '../components/Tabs/wallet-ledger/wallet-ledger.component';
+import UnifiedCampaignForWalletComponent from '../components/Tabs/unified-campaign-for-wallet/unified-campaign-for-wallet.component';
 
 const WalletDetails: NextPageWithLayout = () => {
   const { query, replace, push } = useRouter();
@@ -48,7 +47,9 @@ const WalletDetails: NextPageWithLayout = () => {
   );
 
   const tabs = useMemo(() => {
-    let tabsList = [
+    const isOnsiteWallet = walletInfo?.walletById?.kind === WalletKind.Onsite;
+    const isOffsiteWallet = walletInfo?.walletById?.kind === WalletKind.Offsite;
+    let tabsList: Array<CarterTabType> = [
       {
         title: WalletDetailsTabs.TRANSACTIONS,
         component: WalletTransaction,
@@ -56,12 +57,23 @@ const WalletDetails: NextPageWithLayout = () => {
           walletInfo: walletInfo?.walletById,
         },
       },
-      {
+    ];
+    if (isOnsiteWallet) {
+      tabsList.push({
         title: WalletDetailsTabs.AD_ITEMS,
         component: WalletAddItems,
-      },
-    ];
-    if (enableLedger) {
+      });
+    }
+    if (isOffsiteWallet) {
+      tabsList.push({
+        title: WalletDetailsTabs.UNIFIED_CAMPAIGN,
+        component: UnifiedCampaignForWalletComponent,
+        additionalData: {
+          wallet: walletInfo?.walletById,
+        },
+      });
+    }
+    if (enableLedger && isOnsiteWallet) {
       tabsList.push({
         title: WalletDetailsTabs.LEDGER,
         component: WalletLedger,
@@ -74,7 +86,7 @@ const WalletDetails: NextPageWithLayout = () => {
       title: WalletDetailsTabs.LINKED,
       component: LinkedTeamWallet,
     });
-    if (enableSharedWallet) {
+    if (enableSharedWallet && isOnsiteWallet) {
       tabsList.push({
         title: WalletDetailsTabs.SHARED_WALLET,
         component: SharedWalletTab,
@@ -131,7 +143,14 @@ const WalletDetails: NextPageWithLayout = () => {
   return (
     <div className={styles.container}>
       <PageHeader
-        title={<LabelToolTip label={walletInfo?.walletById?.name || 'Wallet Details'} />}
+        title={
+          <div className={styles.page_title}>
+            <Chip disabled label={walletInfo?.walletById?.id || ''} />
+            <Typography variant="body-large-semibold" trimLength={30}>
+              {walletInfo?.walletById?.name || 'Wallet Details'}
+            </Typography>
+          </div>
+        }
         showBackButton
         breadcrumbs={[
           { label: 'Wallet', url: ROUTES.WALLET.BASE },
@@ -162,16 +181,15 @@ const WalletDetails: NextPageWithLayout = () => {
               />
               <CarterButton
                 onClick={() => walletEventHandler('manage')}
-                label="Manage Funds"
-                variant="secondary"
+                label="Manage Fund"
+                variant="tertiary"
                 size="small"
               />
               <CarterButton
                 onClick={() => walletEventHandler('edit')}
-                label="Edit Wallet Details"
+                label="Edit Wallet"
                 variant="primary"
                 size="small"
-                icon={<PenLineIcon size={16} />}
               />
             </div>
           ) : null;

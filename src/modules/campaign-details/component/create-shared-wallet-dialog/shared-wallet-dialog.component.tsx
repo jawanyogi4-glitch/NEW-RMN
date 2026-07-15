@@ -4,9 +4,9 @@ import { EligibleSharedWalletMapping } from 'types';
 import { WalletIcon } from '@/lib/icons';
 import { SharedWalletDetailFormSchema } from '@/common/schemas/shared-wallet-schema.yup';
 import FormHeaderSnippet from '@/modules/campaign-forms/ad-item/component/sections/common/form-header-snippet.component';
-import SuccessDialog from '@/components/success-dialog/success-dialog.component';
 import WalletService from '@/services/wallet/wallet.service';
 import logger from '@/common/logger';
+import { showAlert } from '@/redux/actions';
 import SharedWalletDetailsForm from './shared-wallet-details-form/shared-wallet-details-form.component';
 import styles from './shared-wallet-dialog.module.scss';
 import SharedWalletSelectionForm from './shared-wallet-selection-form/shared-wallet-selection-form.component';
@@ -30,7 +30,6 @@ export interface SharedWalletDialogProps {
 enum DialogStep {
   SELECTION = 'selection',
   CONFIGURATION = 'configuration',
-  SUCCESS = 'success',
 }
 
 const SharedWalletDialog: React.FC<SharedWalletDialogProps> = ({ onClose, onComplete, eligibleWallets }) => {
@@ -47,20 +46,19 @@ const SharedWalletDialog: React.FC<SharedWalletDialogProps> = ({ onClose, onComp
   };
 
   const handleClose = () => {
-    const wasSuccess = currentStep === DialogStep.SUCCESS;
     handleReset();
-    if (wasSuccess) {
-      onComplete();
-    } else {
-      onClose();
-    }
+    onClose();
   };
 
   const handleSubmit = async (values: SharedWalletDialogFormValues) => {
     try {
       const response = await walletService.bulkCreateSharedWallet(getSubmitPayload(values));
       if (response?.bulkCreateSharedWallets?.length) {
-        setCurrentStep(DialogStep.SUCCESS);
+        showAlert({
+          title: 'Your ad items are now linked under a shared wallet.',
+          variant: 'success',
+        });
+        onComplete();
       }
     } catch (error) {
       logger.error('Failed to create shared wallet:', error);
@@ -89,13 +87,11 @@ const SharedWalletDialog: React.FC<SharedWalletDialogProps> = ({ onClose, onComp
 
         return (
           <div className={styles.container}>
-            {currentStep !== DialogStep.SUCCESS && (
-              <FormHeaderSnippet
-                icon={<WalletIcon />}
-                title="Add New Shared Wallet"
-                subTitle="Choose Ad Items to add to a Shared Wallet"
-              />
-            )}
+            <FormHeaderSnippet
+              icon={<WalletIcon />}
+              title="Add New Shared Wallet"
+              subTitle="Choose Ad Items to add to a Shared Wallet"
+            />
 
             {currentStep === DialogStep.SELECTION && (
               <SharedWalletSelectionForm
@@ -114,17 +110,6 @@ const SharedWalletDialog: React.FC<SharedWalletDialogProps> = ({ onClose, onComp
                   formik.setValues(restoreAllEligibleWallets(formik.values, eligibleWallets));
                   setCurrentStep(DialogStep.SELECTION);
                 }}
-              />
-            )}
-
-            {currentStep === DialogStep.SUCCESS && (
-              <SuccessDialog
-                title="Shared Wallet Created!"
-                message={
-                  "Your ad items are now linked under a shared wallet. We'll keep an eye on performance " +
-                  'and help make the most of your budget, automatically!'
-                }
-                onClose={handleClose}
               />
             )}
           </div>

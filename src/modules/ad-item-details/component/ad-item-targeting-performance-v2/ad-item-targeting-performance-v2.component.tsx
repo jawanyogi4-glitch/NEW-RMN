@@ -2,6 +2,7 @@ import { Button, carterColors, CarterTabs, CarterTabType, Typography } from 'shy
 import { ReportType } from 'types';
 import { DownloadIcon } from 'lucide-react';
 import { useMemo } from 'react';
+import { useSubTabChangeHelper } from '@/common/hooks/tab-change.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import { DATE_FORMAT } from '@/common/constants';
 import ReportService from '@/services/reports/reports.service';
@@ -15,6 +16,7 @@ import AdItemCategories from './ad-item-categories/ad-item-categories.component'
 import AdItemAdTagPerformance from './ad-item-ad-tag/ad-item-ad-tag-performance.component';
 
 const AdItemTargetingPerformanceV2 = () => {
+  const { currentSubTab, handleSubTabChange } = useSubTabChangeHelper();
   const { targetingPerfNote } = useConfigs();
   const { timeZone } = useAccount();
   const { adItem } = useAdItemDetailsView();
@@ -83,7 +85,14 @@ const AdItemTargetingPerformanceV2 = () => {
           </Typography>
         </div>
       )}
-      <CarterTabs tabs={tabs} variant="pill" noPadding className={styles.tabs_container} />
+      <CarterTabs
+        tabs={tabs}
+        variant="pill"
+        noPadding
+        className={styles.tabs_container}
+        activeTab={currentSubTab}
+        onChange={handleSubTabChange}
+      />
     </div>
   );
 };

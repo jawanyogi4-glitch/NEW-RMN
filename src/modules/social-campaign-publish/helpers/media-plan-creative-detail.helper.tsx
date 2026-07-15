@@ -70,12 +70,12 @@ const collectMediaUrlsFromCreativeDeep = (creative: HierarchicalMediaPlanCreativ
   const seen = new Set<string>();
   walkJsonCollectMediaUrls(creative?.dspTranslations, out, seen, 0, 10);
   walkJsonCollectMediaUrls(creative?.metadata, out, seen, 0, 10);
-  walkJsonCollectMediaUrls(creative?.nativeCard, out, seen, 0, 6);
+  walkJsonCollectMediaUrls(creative?.nativeCards, out, seen, 0, 6);
   creative?.carouselCards?.forEach(c => walkJsonCollectMediaUrls(c, out, seen, 0, 4));
   return out;
 };
 
-const formatUrlValue = (value: string): React.ReactNode => {
+export const formatUrlValue = (value: string): React.ReactNode => {
   if (!value || typeof value !== 'string') return value;
 
   const handleCopyClick = async () => {
@@ -178,8 +178,7 @@ function finalizePlacementSizerLabels(labels: string[]): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
   preferred.forEach(l => {
-    const next =
-      isPureAspectRatioSizerLabel(l) ? aspectRatioLabelToRepresentativeWxh(l) ?? l : l;
+    const next = isPureAspectRatioSizerLabel(l) ? aspectRatioLabelToRepresentativeWxh(l) ?? l : l;
     if (!seen.has(next)) {
       seen.add(next);
       result.push(next);
@@ -215,7 +214,10 @@ export const extractPlacementSizerLabelsFromCreative = (
       const countBefore = out.length;
       const sub = slide.subtitle?.trim();
       if (sub && sub !== '—') {
-        const segments = sub.split('·').map(part => part.trim()).filter(Boolean);
+        const segments = sub
+          .split('·')
+          .map(part => part.trim())
+          .filter(Boolean);
         const dimensionSegments = segments.filter(isDimensionLikeSizerLabel);
         const toPush = dimensionSegments.length ? dimensionSegments : segments;
         toPush.forEach(seg => pushPlacementSizerToken(out, seen, seg));
@@ -232,7 +234,10 @@ export const extractPlacementSizerLabelsFromCreative = (
 function firstDimensionSegmentFromSubtitle(subtitle: string): string | undefined {
   const s = subtitle?.trim();
   if (!s || s === '—') return undefined;
-  for (const part of s.split('·').map(p => p.trim()).filter(Boolean)) {
+  for (const part of s
+    .split('·')
+    .map(p => p.trim())
+    .filter(Boolean)) {
     if (isDimensionLikeSizerLabel(part)) return part.trim();
   }
   return undefined;
@@ -259,13 +264,16 @@ export function resolvePlacementSlideFooterLabel(slide: PlacementSlideMeta): str
   }
 
   if (sub && sub !== '—') {
-    const segments = sub.split('·').map(p => p.trim()).filter(Boolean);
+    const segments = sub
+      .split('·')
+      .map(p => p.trim())
+      .filter(Boolean);
     const withoutPureRatio = segments.filter(seg => !isPureAspectRatioSizerLabel(seg));
     if (withoutPureRatio.length) return withoutPureRatio.join(' · ');
     return sub;
   }
 
-  return ar || '—';
+  return ar || '';
 }
 
 /**
@@ -275,7 +283,10 @@ export function resolvePlacementSlideFooterLabel(slide: PlacementSlideMeta): str
 export function resolvePlacementSlideAspectCssValue(slide: PlacementSlideMeta): string | undefined {
   const sub = slide.subtitle?.trim();
   if (sub && sub !== '—') {
-    for (const part of sub.split('·').map(p => p.trim()).filter(Boolean)) {
+    for (const part of sub
+      .split('·')
+      .map(p => p.trim())
+      .filter(Boolean)) {
       const m = part.match(/(\d+(?:\.\d+)?)\s*[xX×]\s*(\d+(?:\.\d+)?)/);
       if (m) return `${m[1]} / ${m[2]}`;
     }
@@ -473,8 +484,7 @@ export const extractAudioPlacementPublishMeta = (
         if (k === 'nonSkippable') takeNonSkippableFlag(t.value);
         else takeSkippable(t.value);
       }
-      if (k === 'companionBanner' || k === 'companionUrl' || k === 'supportingAssetUrl')
-        takeCompanion(t.value);
+      if (k === 'companionBanner' || k === 'companionUrl' || k === 'supportingAssetUrl') takeCompanion(t.value);
       visit(t.value, 0);
     } else {
       visit(entryResolved, 0);
@@ -498,9 +508,7 @@ const COMPANION_IMAGE_DSP_KEYS = ['companionBanner', 'companionUrl', 'supporting
 /**
  * First companion-banner image URL on the creative (`companionBanner`, `companionUrl`, or `supportingAssetUrl`).
  */
-export const extractCompanionBannerImageUrl = (
-  creative: HierarchicalMediaPlanCreative,
-): string | undefined => {
+export const extractCompanionBannerImageUrl = (creative: HierarchicalMediaPlanCreative): string | undefined => {
   const tryUrl = (raw: unknown): string | undefined => {
     if (typeof raw === 'string' && raw.trim() && looksLikeHttpUrl(raw.trim())) return raw.trim();
     return undefined;
@@ -640,6 +648,7 @@ export function buildPlacementNamesByIdForPublish(
     collectPlacementIdNamePairsFromJson(adItem.metadata, out);
     collectPlacementIdNamePairsFromJson(adItem.dspTranslations, out);
     collectPlacementIdNamePairsFromJson(adItem.placement, out);
+    collectPlacementIdNamePairsFromJson(adItem.targetingMetadata, out);
   }
   return out;
 }
@@ -675,6 +684,34 @@ export type ExtractPlacementSlidesOptions = {
   placementNamesByPlacementId?: Map<string, string>;
 };
 
+/** Slides from placement asset rows (media optional — used when only placementId is present). */
+const slidesFromPlacementAssetRows = (
+  creative: HierarchicalMediaPlanCreative,
+  placementNamesById?: Map<string, string>,
+): PlacementSlideMeta[] | null => {
+  const raw = creative?.placementAssets?.filter(Boolean);
+  if (!raw?.length) return null;
+  return raw.map((a, i) => {
+    const row = a as Record<string, unknown>;
+    const title = resolveSlideTitleFromPlacementRow(row, i, placementNamesById);
+    const aspectParts = [
+      row.dimensions,
+      row.creativeSize,
+      Array.isArray(row.sizes) ? (row.sizes as unknown[]).filter(Boolean).join(', ') : null,
+      row.aspectRatio,
+      Array.isArray(row.aspectRatios) ? (row.aspectRatios as unknown[]).filter(Boolean).join(' or ') : null,
+    ].filter(Boolean);
+    const subtitle = aspectParts.length ? aspectParts.join(' · ') : '—';
+    const assetUrl = typeof a?.assetUrl === 'string' ? a.assetUrl.trim() : '';
+    return {
+      title,
+      subtitle,
+      imageUrl: assetUrl || undefined,
+      aspectRatio: typeof a?.aspectRatio === 'string' ? a.aspectRatio : undefined,
+    };
+  });
+};
+
 /** First image URL from creative.placementAssets (API may include extra fields at runtime). */
 const slidesFromPlacementAssets = (
   creative: HierarchicalMediaPlanCreative,
@@ -702,6 +739,32 @@ const slidesFromPlacementAssets = (
   });
 };
 
+/** Slides from offsite/native carousel rows in dspTranslations (e.g. TTD `imageUrl` + `headline` arrays, including empty `key`). */
+const slidesFromDspCarouselNativeItems = (creative: HierarchicalMediaPlanCreative): PlacementSlideMeta[] | null => {
+  const slides: PlacementSlideMeta[] = [];
+  const dspTranslations = (creative?.dspTranslations || []) as DspTranslation[];
+
+  dspTranslations.forEach(translation => {
+    const { value } = translation;
+    if (!Array.isArray(value)) return;
+    value.forEach(item => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+      const row = item as Record<string, unknown>;
+      const imageUrl = typeof row.imageUrl === 'string' ? row.imageUrl.trim() : '';
+      if (!imageUrl || !isLikelyMediaAssetUrl(imageUrl)) return;
+      const headline = typeof row.headline === 'string' ? row.headline.trim() : '';
+      const description = typeof row.description === 'string' ? row.description.trim() : '';
+      slides.push({
+        title: headline || `Slide ${slides.length + 1}`,
+        subtitle: description || '—',
+        imageUrl,
+      });
+    });
+  });
+
+  return slides.length ? slides : null;
+};
+
 /** Slides built from TikTok-style `imageIds` (URLs) when `placementAssets` is empty. */
 const slidesFromDspImageIds = (creative: HierarchicalMediaPlanCreative): PlacementSlideMeta[] | null => {
   const translations = (creative?.dspTranslations || []) as DspTranslation[];
@@ -717,7 +780,7 @@ const slidesFromDspImageIds = (creative: HierarchicalMediaPlanCreative): Placeme
   }));
 };
 
-/** Slides from GraphQL `carouselCards` / `nativeCard` / `productCard` when the API does not flatten into `placementAssets`. */
+/** Slides from GraphQL `carouselCards` / `nativeCards` / `productCard` when the API does not flatten into `placementAssets`. */
 const slidesFromCarouselNativeProduct = (creative: HierarchicalMediaPlanCreative): PlacementSlideMeta[] | null => {
   const slides: PlacementSlideMeta[] = [];
   const raw = (creative?.carouselCards ?? []).filter(Boolean);
@@ -733,12 +796,19 @@ const slidesFromCarouselNativeProduct = (creative: HierarchicalMediaPlanCreative
       imageUrl: url,
     });
   });
-  const nc = creative?.nativeCard;
-  if (nc && typeof nc.assetUrl === 'string' && nc.assetUrl.trim()) {
-    slides.push({
-      title: nc.templateName?.trim() || 'Native image',
-      subtitle: nc.headline?.trim() || nc.description?.trim() || '—',
-      imageUrl: nc.assetUrl.trim(),
+  const nc = creative?.nativeCards;
+  if (nc?.length) {
+    nc.forEach((card, i) => {
+      const url =
+        (typeof card?.assetUrl === 'string' ? card.assetUrl.trim() : '') ||
+        resolveNativeCardConfigMediaUrlFromCard(card, creative) ||
+        '';
+      if (!url) return;
+      slides.push({
+        title: card?.templateName?.trim() || card?.headline?.trim() || `Native card ${i + 1}`,
+        subtitle: card?.headline?.trim() || card?.description?.trim() || '—',
+        imageUrl: url,
+      });
     });
   }
   const pc = creative?.productCard;
@@ -788,7 +858,9 @@ export const resolveCreativePreviewAssetUrl = (creative: HierarchicalMediaPlanCr
     .find(Boolean);
   if (carouselFirst) return carouselFirst;
 
-  const nativeUrl = typeof creative?.nativeCard?.assetUrl === 'string' ? creative.nativeCard.assetUrl.trim() : '';
+  const nativeUrl =
+    (typeof creative?.nativeCards?.[0]?.assetUrl === 'string' ? creative.nativeCards[0].assetUrl.trim() : '') ||
+    resolveNativeCardsMediaPreviewUrl(creative);
   if (nativeUrl) return nativeUrl;
 
   const productUrl = typeof creative?.productCard?.assetUrl === 'string' ? creative.productCard.assetUrl.trim() : '';
@@ -801,6 +873,54 @@ export const resolveCreativePreviewAssetUrl = (creative: HierarchicalMediaPlanCr
   return deep[0];
 };
 
+/** All distinct preview media URLs for a creative (placement rows, dsp carousel, deep walk). */
+export const resolveCreativePreviewMediaUrls = (creative: HierarchicalMediaPlanCreative): string[] => {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const push = (raw?: string | null) => {
+    const url = raw?.trim();
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    out.push(url);
+  };
+
+  (creative?.placementAssets ?? []).forEach(a => push(a?.assetUrl));
+  extractPlacementSlidesFromCreative(creative).forEach(s => push(s.imageUrl));
+  collectMediaUrlsFromCreativeDeep(creative).forEach(u => push(u));
+  push(resolveCreativePreviewAssetUrl(creative));
+
+  return out;
+};
+
+/** Carousel preview format for offsite channel-status UI (`NATIVE_VIDEO` → VIDEO). */
+export const resolveOffsiteCreativePreviewFormat = (
+  creative: { adType?: string | null; type?: string | null; dspTranslations?: HierarchicalMediaPlanCreative['dspTranslations'] },
+  previewUrls: string[],
+): 'IMAGE' | 'VIDEO' | 'AUDIO' => {
+  const adType = String(creative?.adType ?? creative?.type ?? '')
+    .trim()
+    .toUpperCase();
+  if (adType === 'VIDEO') return 'VIDEO';
+  if (adType === 'AUDIO') return 'AUDIO';
+
+  const dsp = (creative?.dspTranslations || []) as DspTranslation[];
+  const nativeType = String(dsp.find(t => t.key === 'nativeType')?.value ?? '').toUpperCase();
+  const subType = String(dsp.find(t => t.key === 'subType')?.value ?? '').toUpperCase();
+  const format = String(dsp.find(t => t.key === 'format')?.value ?? '').toUpperCase();
+  if (nativeType.includes('VIDEO') || subType.includes('VIDEO') || format.includes('VIDEO')) {
+    return 'VIDEO';
+  }
+
+  const first = previewUrls[0];
+  if (first) {
+    const pathOnly = first.split(/[?#]/)[0].toLowerCase();
+    if (/\.(mp4|webm|m4v|mov)(\?|#|$)/i.test(pathOnly)) return 'VIDEO';
+    if (/\.(mp3|mpeg|wav|ogg|m4a)(\?|#|$)/i.test(pathOnly)) return 'AUDIO';
+  }
+
+  return 'IMAGE';
+};
+
 /** Hierarchical API `type` may be `AUDIO`, `AUDIO (AUDIO_HOSTED)`, etc. */
 export const isHierarchicalMediaPlanAudioCreative = (creative: HierarchicalMediaPlanCreative): boolean => {
   const t = creative?.type?.toUpperCase() ?? '';
@@ -811,6 +931,12 @@ export const isHierarchicalMediaPlanAudioCreative = (creative: HierarchicalMedia
 export const isHierarchicalMediaPlanNativeCreative = (creative: HierarchicalMediaPlanCreative): boolean => {
   const t = creative?.type?.toUpperCase() ?? '';
   return t.includes('NATIVE');
+};
+
+/** Hierarchical `type` may be `NATIVE (NATIVE_VIDEO)`, etc. */
+export const isHierarchicalMediaPlanNativeVideoCreative = (creative: HierarchicalMediaPlanCreative): boolean => {
+  const t = creative?.type?.toUpperCase() ?? '';
+  return t.includes('NATIVE') && t.includes('VIDEO');
 };
 
 /**
@@ -881,6 +1007,14 @@ export const extractPlacementSlidesFromCreative = (
   }
 
   if (isGenericFallbackSlide(slides)) {
+    const fromAssetRows = slidesFromPlacementAssetRows(creative, options?.placementNamesByPlacementId);
+    if (fromAssetRows?.length) {
+      const previewUrl = resolveCreativePreviewAssetUrl(creative);
+      if (previewUrl && fromAssetRows.some(s => !s.imageUrl)) {
+        return fromAssetRows.map(s => (s.imageUrl ? s : { ...s, imageUrl: previewUrl }));
+      }
+      return fromAssetRows;
+    }
     const fromAssets = slidesFromPlacementAssets(creative, options?.placementNamesByPlacementId);
     if (fromAssets?.length) {
       return fromAssets;
@@ -888,6 +1022,10 @@ export const extractPlacementSlidesFromCreative = (
     const fromImageIds = slidesFromDspImageIds(creative);
     if (fromImageIds?.length) {
       return fromImageIds;
+    }
+    const fromDspCarousel = slidesFromDspCarouselNativeItems(creative);
+    if (fromDspCarousel?.length) {
+      return fromDspCarousel;
     }
     const fromCards = slidesFromCarouselNativeProduct(creative);
     if (fromCards?.length) {
@@ -953,8 +1091,7 @@ export const buildAudioCompanionBannerSectionModel = (
   const sec = resolvedDurationSeconds ?? publishMeta.durationSeconds;
   const duration = sec != null && sec > 0 ? `${Math.round(sec)} seconds` : '—';
 
-  const skipType =
-    publishMeta.skippable === undefined ? '—' : publishMeta.skippable ? 'Skippable' : 'Non-skippable';
+  const skipType = publishMeta.skippable === undefined ? '—' : publishMeta.skippable ? 'Skippable' : 'Non-skippable';
 
   return {
     imageUrl,
@@ -1076,8 +1213,7 @@ export const getCreativeFields = (
 };
 
 /** Detail rows whose values should match placement preview dimensions when placement metadata exists. */
-const DETAIL_SIZE_FIELD_LABEL_RE =
-  /^(layout|sizes|dimensions|creative size|dimension|placement dimensions)$/i;
+const DETAIL_SIZE_FIELD_LABEL_RE = /^(layout|sizes|dimensions|creative size|dimension|placement dimensions)$/i;
 
 export const getCreativeDetailFields = (creative: HierarchicalMediaPlanCreative) => {
   const base = getCreativeFields(creative, { omitPlacementEmbeds: true });
@@ -1096,4 +1232,370 @@ export const getCreativeDetailFields = (creative: HierarchicalMediaPlanCreative)
     if (!DETAIL_SIZE_FIELD_LABEL_RE.test(labelCore)) return row;
     return { ...row, value: uniqueFooters.join(', ') };
   });
+};
+
+/** Normalized native card for media-plan publish detail UI. */
+export type NativeMediaPlanCardView = {
+  cardIndex: number;
+  label: string;
+  templateType: string;
+  headline?: string;
+  description?: string;
+  assetUrl?: string;
+  destinationUrl?: string;
+  callToAction?: string;
+  variables?: Array<{ name: string; value?: string }>;
+};
+
+export type NativeMediaPlanCardsResult = {
+  leadCard: NativeMediaPlanCardView | null;
+  generalCards: NativeMediaPlanCardView[];
+};
+
+const isLeadTemplateType = (raw: string | null | undefined): boolean =>
+  String(raw ?? '')
+    .trim()
+    .toUpperCase() === 'LEAD';
+
+const trimOrUndefined = (raw: unknown): string | undefined => {
+  if (raw == null) return undefined;
+  const s = String(raw).trim();
+  return s || undefined;
+};
+
+const readMetadataField = (metadata: unknown, key: string): string | undefined => {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return undefined;
+  return trimOrUndefined((metadata as Record<string, unknown>)[key]);
+};
+
+const isDspCarouselItem = (item: unknown): item is Record<string, unknown> =>
+  Boolean(item && typeof item === 'object' && !Array.isArray(item));
+
+const hasDspCarouselItemShape = (item: Record<string, unknown>): boolean =>
+  Object.keys(item).some(k => k.startsWith('creative_item_') || k === 'creative_primaryText');
+
+const resolveCreativeLevelCallToAction = (creative: HierarchicalMediaPlanCreative): string | undefined => {
+  const fromTop = trimOrUndefined(creative?.callToAction);
+  if (fromTop) return fromTop;
+  const dsp = (creative?.dspTranslations || []) as DspTranslation[];
+  for (const key of ['callToActionName', 'callToAction']) {
+    const hit = dsp.find(t => t.key === key);
+    const v = trimOrUndefined(hit?.value);
+    if (v) return v;
+  }
+  return undefined;
+};
+
+const resolveCreativeLevelDestinationUrl = (creative: HierarchicalMediaPlanCreative): string | undefined => {
+  const fromTop = trimOrUndefined(creative?.destinationUrl);
+  if (fromTop) return fromTop;
+  const dsp = (creative?.dspTranslations || []) as DspTranslation[];
+  for (const key of ['globalUrl', 'landingPageUrl']) {
+    const hit = dsp.find(t => t.key === key);
+    const v = trimOrUndefined(hit?.value);
+    if (v) return v;
+  }
+  return undefined;
+};
+
+const nativeCardHasUsableData = (card: NonNullable<HierarchicalMediaPlanCreative['nativeCards']>[number]): boolean => {
+  if (!card) return false;
+  if (trimOrUndefined(card.headline) || trimOrUndefined(card.description) || trimOrUndefined(card.assetUrl)) {
+    return true;
+  }
+  const cfg = card.nativeCardConfig;
+  if (cfg?.variables?.some(v => trimOrUndefined(v?.name) || trimOrUndefined(v?.value))) return true;
+  if (readMetadataField(card.metadata, 'destinationUrl') || readMetadataField(card.metadata, 'callToAction')) {
+    return true;
+  }
+  return false;
+};
+
+const readNativeCardConfigVariable = (
+  variables: Array<{ name: string; value?: string }> | undefined,
+  ...keys: string[]
+): string | undefined => {
+  if (!variables?.length) return undefined;
+  const normalized = new Map(variables.map(v => [v.name.toLowerCase(), v.value]));
+  for (const key of keys) {
+    const val = trimOrUndefined(normalized.get(key.toLowerCase()));
+    if (val) return val;
+  }
+  return undefined;
+};
+
+const resolveNativeCardConfigMediaUrlFromCard = (
+  card: NonNullable<HierarchicalMediaPlanCreative['nativeCards']>[number],
+  creative: HierarchicalMediaPlanCreative,
+): string | undefined => {
+  const variables =
+    card?.nativeCardConfig?.variables
+      ?.map(v => ({
+        name: trimOrUndefined(v?.name) ?? '',
+        value: trimOrUndefined(v?.value),
+      }))
+      .filter(v => v.name) ?? [];
+  const videoUrl = readNativeCardConfigVariable(variables, 'video_url', 'videoUrl');
+  const imageUrl = readNativeCardConfigVariable(variables, 'image_url', 'imageUrl', 'creative_url');
+  const preferVideo = isHierarchicalMediaPlanNativeVideoCreative(creative);
+  const chosen = preferVideo ? videoUrl ?? imageUrl : imageUrl ?? videoUrl;
+  if (!chosen || !isUrl(chosen)) return undefined;
+  return isLikelyMediaAssetUrl(chosen) ? chosen : undefined;
+};
+
+/** First image/video URL from native card `nativeCardConfig.variables` (e.g. `video_url` for NATIVE_VIDEO). */
+export const resolveNativeCardsMediaPreviewUrl = (creative: HierarchicalMediaPlanCreative): string | undefined => {
+  for (const card of creative?.nativeCards ?? []) {
+    const url = resolveNativeCardConfigMediaUrlFromCard(card, creative);
+    if (url) return url;
+  }
+  return undefined;
+};
+
+const readDspCarouselItemAtIndex = (
+  creative: HierarchicalMediaPlanCreative,
+  index: number,
+): Record<string, unknown> | null => {
+  const dsp = (creative?.dspTranslations || []) as DspTranslation[];
+  for (const translation of dsp) {
+    if (!Array.isArray(translation.value)) continue;
+    const item = translation.value[index];
+    if (isDspCarouselItem(item) && hasDspCarouselItemShape(item)) {
+      return item;
+    }
+  }
+  return null;
+};
+
+const mapNativeCardToView = (
+  card: NonNullable<HierarchicalMediaPlanCreative['nativeCards']>[number],
+  cardIndex: number,
+  creative: HierarchicalMediaPlanCreative,
+): NativeMediaPlanCardView => {
+  const templateType = String(card?.nativeCardConfig?.templateType ?? 'GENERAL').toUpperCase();
+  const ctaFallback = resolveCreativeLevelCallToAction(creative);
+  const urlFallback = resolveCreativeLevelDestinationUrl(creative);
+  const dspItem = readDspCarouselItemAtIndex(creative, cardIndex);
+  const variables =
+    card?.nativeCardConfig?.variables
+      ?.map(v => ({
+        name: trimOrUndefined(v?.name) ?? '',
+        value: trimOrUndefined(v?.value),
+      }))
+      .filter(v => v.name) ?? undefined;
+
+  const headline =
+    trimOrUndefined(card?.headline) ??
+    readNativeCardConfigVariable(variables, 'heading', 'headline') ??
+    trimOrUndefined(dspItem?.creative_item_heading) ??
+    trimOrUndefined(creative?.headline);
+  const description =
+    trimOrUndefined(card?.description) ??
+    readNativeCardConfigVariable(variables, 'description', 'primary_text', 'primaryText') ??
+    trimOrUndefined(dspItem?.creative_item_description);
+  const mediaFromConfig = resolveNativeCardConfigMediaUrlFromCard(card, creative);
+  const assetUrl =
+    trimOrUndefined(card?.assetUrl) ??
+    mediaFromConfig ??
+    (() => {
+      const fromDsp = trimOrUndefined(dspItem?.creative_item_creativeUrl);
+      return fromDsp && isUrl(fromDsp) && isLikelyMediaAssetUrl(fromDsp) ? fromDsp : undefined;
+    })();
+  const destinationUrl =
+    readMetadataField(card?.metadata, 'destinationUrl') ??
+    readNativeCardConfigVariable(variables, 'destination_url', 'destinationUrl') ??
+    trimOrUndefined(dspItem?.creative_item_destinationUrl) ??
+    urlFallback;
+  const callToAction =
+    readMetadataField(card?.metadata, 'callToAction') ??
+    readNativeCardConfigVariable(variables, 'cta', 'call_to_action', 'callToAction') ??
+    ctaFallback;
+
+  return {
+    cardIndex,
+    label: isLeadTemplateType(templateType) ? 'Lead Form' : `Card ${cardIndex + 1}`,
+    templateType,
+    headline,
+    description,
+    assetUrl,
+    destinationUrl,
+    callToAction,
+    variables,
+  };
+};
+
+const extractGeneralCardsFromDspCarouselItems = (
+  creative: HierarchicalMediaPlanCreative,
+): NativeMediaPlanCardView[] => {
+  const dsp = (creative?.dspTranslations || []) as DspTranslation[];
+  const ctaFallback = resolveCreativeLevelCallToAction(creative);
+  const urlFallback = resolveCreativeLevelDestinationUrl(creative);
+  const cards: NativeMediaPlanCardView[] = [];
+
+  dsp.forEach(translation => {
+    const { value } = translation;
+    if (!Array.isArray(value)) return;
+    value.forEach((item, idx) => {
+      if (!isDspCarouselItem(item) || !hasDspCarouselItemShape(item)) return;
+      const headline = trimOrUndefined(item.creative_item_heading);
+      const description = trimOrUndefined(item.creative_item_description);
+      const assetUrl = trimOrUndefined(item.creative_item_creativeUrl);
+      const destinationUrl = trimOrUndefined(item.creative_item_destinationUrl) ?? urlFallback;
+      if (!headline && !description && !assetUrl && !destinationUrl) return;
+      cards.push({
+        cardIndex: idx,
+        label: `Card ${cards.length + 1}`,
+        templateType: 'GENERAL',
+        headline,
+        description,
+        assetUrl: assetUrl && isUrl(assetUrl) ? assetUrl : undefined,
+        destinationUrl,
+        callToAction: ctaFallback,
+      });
+    });
+  });
+
+  return cards;
+};
+
+const extractGeneralCardsFromMediaUrlArrays = (creative: HierarchicalMediaPlanCreative): NativeMediaPlanCardView[] => {
+  const dsp = (creative?.dspTranslations || []) as DspTranslation[];
+  const ctaFallback = resolveCreativeLevelCallToAction(creative);
+  const urlFallback = resolveCreativeLevelDestinationUrl(creative);
+  const headlineFallback = trimOrUndefined(creative?.headline);
+  const descFallback = trimOrUndefined(creative?.description);
+  const adText = trimOrUndefined(dsp.find(t => t.key === 'adText')?.value);
+
+  const urlLists: string[][] = [];
+  for (const key of ['imageIds', 'storyMediaUrls']) {
+    const entry = dsp.find(t => t.key === key);
+    if (Array.isArray(entry?.value)) {
+      const urls = entry.value.filter((u): u is string => typeof u === 'string' && isUrl(u));
+      if (urls.length) urlLists.push(urls);
+    }
+  }
+
+  const urls = urlLists[0] ?? [];
+  if (!urls.length) return [];
+
+  return urls.map((assetUrl, idx) => ({
+    cardIndex: idx,
+    label: `Card ${idx + 1}`,
+    templateType: 'GENERAL',
+    headline: headlineFallback,
+    description: adText ?? descFallback,
+    assetUrl,
+    destinationUrl: urlFallback,
+    callToAction: ctaFallback,
+  }));
+};
+
+/** Splits native cards into LEAD vs GENERAL buckets for the publish detail panel. */
+export const extractNativeMediaPlanCards = (creative: HierarchicalMediaPlanCreative): NativeMediaPlanCardsResult => {
+  let leadCard: NativeMediaPlanCardView | null = null;
+  const generalCards: NativeMediaPlanCardView[] = [];
+
+  const rawNativeCards = (creative?.nativeCards ?? []).filter(Boolean);
+  const hasPopulatedNativeCards = rawNativeCards.some(nativeCardHasUsableData);
+
+  if (hasPopulatedNativeCards) {
+    let generalIndex = 0;
+    rawNativeCards.forEach((card, idx) => {
+      if (!nativeCardHasUsableData(card)) return;
+      const view = mapNativeCardToView(card, idx, creative);
+      if (isLeadTemplateType(view.templateType)) {
+        leadCard = view;
+        return;
+      }
+      generalCards.push({ ...view, label: `Card ${generalIndex + 1}`, cardIndex: generalIndex });
+      generalIndex += 1;
+    });
+  } else {
+    generalCards.push(...extractGeneralCardsFromDspCarouselItems(creative));
+    if (!generalCards.length) {
+      generalCards.push(...extractGeneralCardsFromMediaUrlArrays(creative));
+    }
+  }
+
+  return { leadCard, generalCards };
+};
+
+const formatNativeLeadFieldValue = (raw: unknown): React.ReactNode => {
+  if (raw === null || raw === undefined || raw === '') return '—';
+  if (typeof raw === 'string' && isUrl(raw)) return formatUrlValue(raw);
+  if (typeof raw === 'boolean') return raw ? 'Yes' : 'No';
+  return formatMediaPlanDisplayValue(raw);
+};
+
+/** Grid rows for the Lead Form tab from LEAD card `nativeCardConfig.variables`. */
+export const getNativeLeadFormFields = (
+  leadCard: NativeMediaPlanCardView,
+): Array<{ label: string; value: React.ReactNode }> => {
+  const vars = leadCard.variables ?? [];
+  if (!vars.length) return [];
+
+  return vars.map(v => ({
+    label: `${camelCaseToReadable(v.name)}:`,
+    value: formatNativeLeadFieldValue(v.value),
+  }));
+};
+
+/** Short placement label for "Cards — Feed" section header. */
+const shortNativeCardsPlacementLabel = (full: string): string => {
+  const t = full.trim();
+  if (!t) return t;
+  const l = t.toLowerCase();
+  if (l.includes('reel')) return 'Reels';
+  if (l.includes('story') || l.includes('stories')) return 'Story';
+  if (l.includes('feed') && !l.includes('carousel')) return 'Feed';
+  return (
+    t
+      .replace(/^facebook\s+/i, '')
+      .replace(/^meta\s+/i, '')
+      .replace(/^instagram\s+/i, '')
+      .replace(/\s+video$/i, '')
+      .trim() || t
+  );
+};
+
+/** Placement preview for native cards section — prefers inventory/placementId names over generic "Image N". */
+export function resolveNativePlacementPreviewSlide(
+  creative: HierarchicalMediaPlanCreative,
+  adItem?: HierarchicalMediaPlanAdItem | null,
+): PlacementSlideMeta {
+  const placementNamesById = buildPlacementNamesByIdForPublish(creative, adItem);
+  const previewUrl = resolveCreativePreviewAssetUrl(creative);
+
+  const fromAssetRows = slidesFromPlacementAssetRows(creative, placementNamesById);
+  if (fromAssetRows?.length) {
+    const slide = fromAssetRows[0];
+    if (previewUrl && !slide.imageUrl) {
+      return { ...slide, imageUrl: previewUrl };
+    }
+    return slide;
+  }
+
+  const inventoryPlacements = adItem?.targetingMetadata?.inventory?.placements ?? [];
+  if (inventoryPlacements.length) {
+    const p = inventoryPlacements[0];
+    const groupId = p?.groupId != null ? String(p.groupId).trim() : '';
+    const title =
+      (typeof p?.name === 'string' && p.name.trim()) || (groupId && placementNamesById.get(groupId)) || 'Placement';
+    return { title, subtitle: '—', imageUrl: previewUrl };
+  }
+
+  return { title: 'Placement', subtitle: '—', imageUrl: previewUrl };
+}
+
+/** Resolves placement subtitle for the native cards carousel section (e.g. "Feed"). */
+export const resolveNativeCardsSectionPlacementLabel = (
+  creative: HierarchicalMediaPlanCreative,
+  adItem?: HierarchicalMediaPlanAdItem | null,
+): string => {
+  const slide = resolveNativePlacementPreviewSlide(creative, adItem);
+  const title = slide.title.trim();
+  if (title && title !== 'Placement') {
+    return shortNativeCardsPlacementLabel(title);
+  }
+  return 'Placement';
 };

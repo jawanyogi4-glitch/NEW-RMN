@@ -1,0 +1,63 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .divider {
+    height: 1px;
+    background-color: $carter-grey-300;
+  }
+
+  .funding_method_section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    .funding_method_header {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .funding_method_radio_group {
+      display: flex;
+      gap: 24px;
+
+      .funding_method_inactive,
+      .funding_method_active {
+        flex: 1;
+        display: flex;
+        align-items: flex-start;
+        padding: 16px;
+        border-radius: 8px;
+        border: 1px solid $carter-grey-300;
+        background: $white-100;
+
+        .funding_method_label {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+      }
+
+      .funding_method_active {
+        border-color: $carter-brand-600;
+        background: $carter-brand-100;
+      }
+    }
+  }
+
+  .wallet_fund_input_section {
+    display: flex;
+    gap: 24px;
+
+    .contract_container {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .empty_div {
+      flex: 1;
+    }
+  }
+}

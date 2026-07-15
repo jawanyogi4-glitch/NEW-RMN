@@ -9,14 +9,16 @@ interface IFieldItem {
   tooltip?: React.ReactNode;
   value?: React.ReactNode;
   updatedValue?: Maybe<string>;
+  isRemoved?: boolean;
   className?: string;
 }
 
 const FieldItem: React.FC<IFieldItem> = props => {
-  const { label, value, tooltip, updatedValue, className } = props;
+  const { label, value, tooltip, updatedValue, isRemoved = false, className } = props;
   const updatedSpanRef = useRef<HTMLSpanElement | null>(null);
   const spanRef = useRef<HTMLSpanElement | null>(null);
   const hasNewField =
+    !isRemoved &&
     typeof value === 'string' &&
     typeof updatedValue === 'string' &&
     updatedValue !== undefined &&
@@ -54,7 +56,9 @@ const FieldItem: React.FC<IFieldItem> = props => {
             </Tooltip>
           )}
           <Tooltip title={isValueTruncated ? value : undefined}>
-            <span ref={spanRef}>{!hasNewField && !value ? '--' : value}</span>
+            <span ref={spanRef} className={isRemoved ? styles.removed_value : undefined}>
+              {!hasNewField && !isRemoved && !value ? '--' : value}
+            </span>
           </Tooltip>
         </div>
       ) : (

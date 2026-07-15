@@ -231,6 +231,11 @@
   flex-direction: column;
   gap: 16px;
   padding: 16px;
+
+  &[data-native='true'] {
+    padding: 0;
+    gap: 0;
+  }
 }
 
 /** Header above main audio player: title + spot / skippable chips (ref. placement preview strip). */

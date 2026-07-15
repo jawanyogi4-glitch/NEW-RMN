@@ -1,14 +1,39 @@
 import * as yup from 'yup';
-import { WalletPaymentMethod, WalletType } from 'types';
+import { WalletKind, WalletPaymentMethod, WalletType } from 'types';
 import { ManageFundTypes } from '@/services/wallet/interfaces/wallet.interfaces';
 import DateTimeParser from '@/lib/date-time-parser';
 import { CHARACTER_LIMIT } from '../constants';
 
 const CONTRACT_NO_REGEX = /^[a-zA-Z0-9]+[a-zA-Z0-9._-]*[a-zA-Z0-9]+$/;
 
+const getChannelAllocatedBudgetTotal = (channelConfig?: Array<{ enabled?: boolean; budget?: string }>) =>
+  (channelConfig ?? []).reduce((sum, item) => {
+    if (!item.enabled) {
+      return sum;
+    }
+
+    const budget = Number(item.budget) || 0;
+    return budget > 0 ? sum + budget : sum;
+  }, 0);
+
+const getWalletFundForChannelAllocation = (parent: { amount?: string | number; totalAmount?: number }) =>
+  Number(parent.amount) || Number(parent.totalAmount) || 0;
+
+const validateChannelAllocation = (
+  channelConfig: Array<{ enabled?: boolean; budget?: string }> | undefined,
+  walletAmount: number,
+) => {
+  const allocatedTotal = getChannelAllocatedBudgetTotal(channelConfig);
+
+  if (allocatedTotal <= 0 || walletAmount >= allocatedTotal) {
+    return true;
+  }
+
+  return 'Channel allocations exceed your wallet balance. Please add funds to continue.';
+};
+
 export const addWalletSchema = yup.object().shape({
   name: yup.string().max(256, `Wallet name ${CHARACTER_LIMIT.inputMax}`).required('Wallet name is required'),
-  channel: yup.string().required('Wallet Channel is required'),
   advertiserId: yup
     .array()
     .nullable()
@@ -19,10 +44,26 @@ export const addWalletSchema = yup.object().shape({
   amount: yup.number().when('isAddFundToWallet', {
     is: true,
     then: schema =>
-      schema.lessThan(10000000, 'You cannot exceed $9,999,999').when('paymentMethod', {
-        is: WalletPaymentMethod.CreditCard,
-        then: schema => schema.min(5, 'Minimum $5 is required').required('Total fund is required'),
-      }),
+      schema
+        .lessThan(10000000, 'You cannot exceed $9,999,999')
+        .test('max-decimals', 'Amount can have at most 2 decimal places', function (value) {
+          if (value == null) return true;
+          return /^\d+(\.\d{1,2})?$/.test(String((this as any).originalValue ?? value));
+        })
+        .test('channel-allocation-check', function (value) {
+          const walletAmount = Number(value ?? this.parent.amount) || Number(this.parent.totalAmount) || 0;
+          const errorMessage = validateChannelAllocation(this.parent.channelConfig, walletAmount);
+
+          if (errorMessage === true) {
+            return true;
+          }
+
+          return this.createError({ message: errorMessage });
+        })
+        .when('paymentMethod', {
+          is: WalletPaymentMethod.CreditCard,
+          then: schema => schema.min(5, 'Minimum $5 is required').required('Total fund is required'),
+        }),
   }),
   paymentMethod: yup.string().when('isAddFundToWallet', {
     is: true,
@@ -74,6 +115,19 @@ export const addWalletSchema = yup.object().shape({
       is: WalletType.ParentLevel,
       then: schema => schema.min(1, 'Please select advertisers').required(),
     }),
+  channelConfig: yup.array().when('kind', {
+    is: WalletKind.Offsite,
+    then: schema =>
+      schema.test('channel-allocation-check', function (channelConfig) {
+        const errorMessage = validateChannelAllocation(channelConfig, getWalletFundForChannelAllocation(this.parent));
+
+        if (errorMessage === true) {
+          return true;
+        }
+
+        return this.createError({ message: errorMessage });
+      }),
+  }),
 });
 
 export const manageFundSchema = yup.object().shape({
@@ -88,6 +142,11 @@ export const manageFundSchema = yup.object().shape({
       return value;
     })
     .lessThan(10000000, 'You cannot exceed $9,999,999')
+    .test('max-decimals', 'Amount can have at most 2 decimal places', function (value) {
+      if (this.parent.actionType === ManageFundTypes.TRANSFER) return true;
+      if (value == null) return true;
+      return /^\d+(\.\d{1,2})?$/.test(String((this as any).originalValue ?? value));
+    })
     .when('actionType', {
       is: ManageFundTypes.TRANSFER,
       then: schema =>

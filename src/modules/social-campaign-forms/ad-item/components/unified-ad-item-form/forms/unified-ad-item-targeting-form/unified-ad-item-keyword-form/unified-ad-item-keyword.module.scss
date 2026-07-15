@@ -1,0 +1,27 @@
+.marginTop {
+  margin-top: 16px;
+}
+.container {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .row_wrapper {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+
+    .switch_container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .age_select_wrapper {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+  }
+}

@@ -1,0 +1,28 @@
+.media_plans_container {
+  position: relative;
+  width: 100%;
+  // Full workspace: fill the viewport minus the app top bar so the embedded
+  // app has real height (matches the Activation/Audiex embed).
+  height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  background-color: $carter-grey-100;
+}
+
+.media_plans_iframe {
+  flex: 1 1 auto;
+  width: 100%;
+  border: 0;
+  background-color: $carter-grey-100;
+}
+
+.media_plans_status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  background-color: $carter-grey-100;
+}

@@ -1,21 +1,34 @@
 import { useMemo, useState } from 'react';
 import useSWR from 'swr';
-import { AdItem, PerformanceMatchingType, TargetingPerfDimension, TargetingPerfGroupByType } from 'types';
+import {
+  AdItem,
+  AdItemTargetingPerformance,
+  PerformanceMatchingType,
+  TargetingPerfDimension,
+  TargetingPerfGroupByType,
+} from 'types';
 import AdItemPerformanceService from '@/services/ad-item/ad-item-performance.service';
+import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import {
   AD_ITEM_CATEGORY_PERFORMANCE_GROUP_BY_OPTIONS,
   TARGETING_PERFORMANCE_TYPE_OPTIONS,
 } from '@/common/picker-options';
+import { isTargetedPerfDimension } from '../bid-multiplier/bid-multiplier-row.helper';
 import {
   getAdItemTargetingPerformanceCategoryColumns,
   getHeatmapDataForAdItemTargetingPerformance,
 } from './ad-item-targeting-performance-common.helper';
 import { useCreativesListForAdItemTargetingPerformance } from './ad-item-creatives-targeting-performance.helper';
 import { AdItemPerformanceQueryVariables } from './ad-item-keyword-targeting-performance.helper';
+import useBidMultiplierTargetingPerformance from './use-bid-multiplier-targeting-performance.helper';
+import {
+  CATEGORY_TARGETING_PERFORMANCE_SWR_KEYS,
+  mutateAdItemTargetingPerformanceByKeys,
+} from './ad-item-targeting-performance-mutate.helper';
 
 const useAdItemCategoriesTargetingPerformance = ({ adItem }: { adItem: AdItem }) => {
   const adItemPerformanceService = useMemo(() => new AdItemPerformanceService(), []);
-  const columns = getAdItemTargetingPerformanceCategoryColumns();
+  const { enableBidMultiplier } = useFeatureFlag();
 
   const [targetingPerfDimension, setTargetingPerfDimension] = useState<TargetingPerfDimension>(
     TargetingPerfDimension.PageCategoryTargeted,
@@ -39,6 +52,11 @@ const useAdItemCategoriesTargetingPerformance = ({ adItem }: { adItem: AdItem })
       targetingPerfGroupByType: TargetingPerfGroupByType.PageCategory,
     },
   });
+
+  const showBidMultiplierListing =
+    enableBidMultiplier &&
+    isTargetedPerfDimension(targetingPerfDimension) &&
+    !listFilters?.filters.targetingPerfGroupByType;
 
   const handleKeywordTypeChange = (value: TargetingPerfDimension) => {
     setTargetingPerfDimension(value);
@@ -94,6 +112,30 @@ const useAdItemCategoriesTargetingPerformance = ({ adItem }: { adItem: AdItem })
           creativeIds: payload.variables?.filters?.creativeIds?.map(item => item.value),
         },
       }),
+  );
+
+  const listContent = useMemo(
+    () =>
+      (listData?.adItemTargetingPerformanceById.content ?? []).filter(
+        (row): row is AdItemTargetingPerformance => !!row,
+      ),
+    [listData?.adItemTargetingPerformanceById.content],
+  );
+
+  const bidMultiplier = useBidMultiplierTargetingPerformance({
+    adItem,
+    targetingPerfDimension,
+    listData: listContent,
+    listFilters: listFilters.filters,
+  });
+
+  const columns = useMemo(
+    () =>
+      getAdItemTargetingPerformanceCategoryColumns({
+        showBidMultiplier: showBidMultiplierListing,
+        adItem,
+      }),
+    [showBidMultiplierListing, adItem],
   );
 
   const handleSearch = (search?: string) => {
@@ -190,7 +232,9 @@ const useAdItemCategoriesTargetingPerformance = ({ adItem }: { adItem: AdItem })
       filters: listFilters,
       loading: isLoadingList,
       columns,
-      data: listData?.adItemTargetingPerformanceById.content ?? [],
+      data: bidMultiplier.tableData,
+      swrKey: 'page-category-targeting-performance-list',
+      showBidMultiplierListing,
       pagination: {
         pageNo: listFilters.pageNumber ?? 1,
         pageSize: listFilters.pageSize ?? 10,
@@ -199,6 +243,8 @@ const useAdItemCategoriesTargetingPerformance = ({ adItem }: { adItem: AdItem })
       },
       handlePagination,
     },
+    bidMultiplier,
+    refetchAll: () => mutateAdItemTargetingPerformanceByKeys(CATEGORY_TARGETING_PERFORMANCE_SWR_KEYS),
   };
 };
 

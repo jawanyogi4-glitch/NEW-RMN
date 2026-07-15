@@ -12,6 +12,7 @@ import { budgetDivideByHundred } from '@/common/social.helper';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
 import { toTitleCase } from '@/common/helpers';
 import styles from '../styles/channel-status.module.scss';
+import { isChannelStatusNonInteractive } from './channel-edit.helper';
 
 export interface OffsiteCampaignWithAdItems extends OffsiteCampaign {
   subRows?: OffsiteAdItem[];
@@ -101,8 +102,7 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
       cell: ({ row }) => {
         const data = row.original;
         const isActive = data.nextAction === 'PAUSED';
-        const isInActive =
-          data.nextAction === 'NONE' || ['INITIATED', 'FAILED', 'ARCHIVED', 'COMPLETED'].includes(data.status ?? '');
+        const isInActive = data.nextAction === 'NONE' || isChannelStatusNonInteractive(data.status);
 
         return (
           <CarterSwitch
@@ -293,11 +293,6 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
       header: 'Conversions',
       size: 100,
       cell: info => <NumericHelper value={info.getValue()} mode="none" />,
-    }),
-    columnHelper.accessor('updateType', {
-      header: 'Update Type',
-      size: 100,
-      cell: info => <Typography>{info.getValue()}</Typography>,
     }),
     columnHelper.accessor('lastUpdatedAt', {
       header: 'Updated At',

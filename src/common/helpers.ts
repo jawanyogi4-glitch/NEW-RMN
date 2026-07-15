@@ -1,6 +1,5 @@
 import { NextRouter } from 'next/router';
 import { ValidationError } from 'yup';
-import { deleteCookie, OptionsType } from 'cookies-next';
 import { saveAs } from 'file-saver';
 import {
   AdItem,
@@ -14,11 +13,13 @@ import {
   BackgroundJobStatusType,
 } from 'types';
 import { Moment } from 'moment';
+import { deleteCookie, getCookie, OptionsType } from 'cookies-next';
 import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
 import StorageService, { STORAGE_KEYS } from '@/services/storage/storage.service';
+import { getStore } from '@/redux/store';
 import environments from './environments';
 import logger from './logger';
-import { COOKIES_KEYS } from './constants';
+import { ACCOUNT_ID_COOKIE, COOKIES_KEYS } from './constants';
 
 export const pxToCh = (valueRef: HTMLDivElement | null) => {
   if (valueRef) {
@@ -550,9 +551,19 @@ export const getBudgetConsumptionWarning = (item: any = {}): string | undefined 
 export const cookiesOptions: OptionsType = environments.ALLOW_INSECURE
   ? {}
   : {
+      httpOnly: true,
       sameSite: 'strict',
       secure: true,
     };
+
+export const getAccountId = (): string | undefined => {
+  const accountIdFromCookie = getCookie(ACCOUNT_ID_COOKIE);
+  if (typeof accountIdFromCookie === 'string' && accountIdFromCookie) {
+    return accountIdFromCookie;
+  }
+
+  return getStore()?.getState()?.common?.user?.accountId ?? undefined;
+};
 
 export const getSpendPortion = ({ total, value }: { total: string | number; value: number }) => {
   if (total === undefined || total === null) {
@@ -635,7 +646,7 @@ export const getChronJobStatusLabel = (status: BackgroundJobStatusType) => {
   if (status === BackgroundJobStatusType.Todo) {
     return 'Processing';
   }
-  return convertToTitleCase(status);
+  return status;
 };
 
 export type TriggerDownloadByURLOptions = {

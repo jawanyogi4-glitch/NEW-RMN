@@ -15,9 +15,10 @@ import ROUTES from '@/common/routes';
 import SocialChannelProvider from '@/contexts/social-channels/social-channels.provider';
 import AdItemFormProvider from '../context/ad-item-form.provider';
 import CampaignDetailsProvider, { useCampaignDetails } from '../../contexts/campaign-details.provider';
-import SocialAdItemForm from '../components/ad-item-form.component';
+import SocialAdItemForm from '../components/unified-ad-item-form/ad-item-form.component';
 import { useMultiStepValidation } from '../helper/use-multi-step-form.hook';
 import { PlacementWithSelected } from '../helper/placement.types';
+import { toUnifiedPlacementInput } from '../helper/unified-ad-slot-tree.helper';
 import { useCampaignFormQueryHelper } from '../../campaign/helper/campaign-progress.helper';
 import AdItemDetailsProvider, { useAdItemDetails } from '../../contexts/ad-item-details.provider';
 import {
@@ -41,11 +42,9 @@ const EditAdItem: NextPageWithLayout = () => {
     const { ...adItem } = adItemInput;
 
     const transformedPlacements: UnifiedInventoryInput['placements'] =
-      (adItemInput.inventory?.placements as PlacementWithSelected[])?.map((placement: PlacementWithSelected) => ({
-        groupId: placement.placementId,
-        groupName: placement.placementGroupName,
-        name: placement.placementName,
-      })) || [];
+      (adItemInput.inventory?.placements as PlacementWithSelected[])?.map((placement: PlacementWithSelected) =>
+        toUnifiedPlacementInput(placement),
+      ) || [];
 
     const updateValues: UnifiedAdItemInput = {
       ...adItem,
@@ -94,16 +93,13 @@ const EditAdItem: NextPageWithLayout = () => {
       delete updateValues.dailyBudget;
     }
 
-    if (adItemInput?.cohorts) {
-      updateValues.cohorts = adItemInput.cohorts.map((cohort: any) => Number(cohort.id));
-    }
-
     if (adItemInput.audience) {
       updateValues.audience = adItemInput.audience;
     } else {
       delete updateValues.audience;
     }
     delete (updateValues as any).audienceUi;
+    delete (updateValues as any).firstPartyCohorts;
 
     if (typeof adItemInput?.platforms === 'string' && adItemInput.platforms === 'ALL') {
       updateValues.platforms = null;

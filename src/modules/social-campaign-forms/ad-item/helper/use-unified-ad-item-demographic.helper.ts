@@ -75,6 +75,7 @@ export const useUnifiedAdItemDemographicTargeting = () => {
     configService.findOffsiteCampaignConfig({
       channels: Array.from(new Set(values.adAccounts?.map(adAccount => adAccount?.dspCode).filter(Boolean) ?? [])),
       requestedFields: ['devices', 'gender'],
+      sort: '+rank',
       context: [
         {
           fieldName: 'ad_type',

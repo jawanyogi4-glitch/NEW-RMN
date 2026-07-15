@@ -19,23 +19,28 @@ export type AdItemMapping = {
 
 interface ISocialConfig {
   campaignId?: string;
+  isModalOpen?: boolean;
 }
 
 const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
-  const { campaignId } = options;
+  const { campaignId, isModalOpen = false } = options;
 
   const offsiteChangeRequestService = useMemo(() => new OffsiteChangeRequestService(), []);
 
-  const { data } = useSWR({ key: 'unified-ad-item-mapping', campaignId }, payload =>
-    payload.campaignId
-      ? offsiteChangeRequestService.getUnifiedCampaignHierarchy({
-          id: payload.campaignId,
-          excludeIncomplete: true,
-        })
-      : undefined,
+  const { data, mutate: revalidateHierarchy } = useSWR(
+    campaignId ? { key: 'unified-ad-item-mapping', campaignId } : null,
+    payload =>
+      offsiteChangeRequestService.getUnifiedCampaignHierarchy({
+        id: payload.campaignId,
+        excludeIncomplete: true,
+      }),
+    { revalidateOnMount: true, revalidateIfStale: true },
   );
 
-  const adItemMapping = (data?.adItems as Array<AdItemMapping>) ?? [];
+  const adItemMapping = useMemo(
+    () => (data?.adItems as Array<AdItemMapping>) ?? [],
+    [data?.adItems],
+  );
 
   const [expandedAdItem, setExpandedAdItem] = useState<AdItemMapping>();
   const [selectedEntities, setSelectedEntities] = useState<Array<AdItemMapping>>([]);
@@ -46,8 +51,13 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
   const isAlreadyInMediaPlan = (status?: Maybe<StatusType>) =>
     [StatusType.Active, StatusType.Pending, StatusType.Completed].includes(status as StatusType);
 
+  const activeAdItemMapping = useMemo(
+    () => adItemMapping.filter(item => item.status !== StatusType.Inactive),
+    [adItemMapping],
+  );
+
   const selectAllStats = useMemo(() => {
-    const found = adItemMapping.reduce((acc, curr) => {
+    const found = activeAdItemMapping.reduce((acc, curr) => {
       const isAdItemSelectable = isSelectable(curr.status) || isAlreadyInMediaPlan(curr.status);
       const activeCreativesCount =
         curr.creativeMapping?.filter(creative => creative.status !== StatusType.Inactive).length || 0;
@@ -69,18 +79,19 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
       checked,
       indeterminate,
     };
-  }, [selectedEntities, adItemMapping]);
+  }, [selectedEntities, activeAdItemMapping]);
 
   const adItemList = useMemo(() => {
+    const activeItems = adItemMapping.filter(item => item.status !== StatusType.Inactive);
     if (adItemSearch) {
       const lowerCased = adItemSearch.toLowerCase();
       return (
-        adItemMapping.filter(
+        activeItems.filter(
           item => item.name.toLowerCase().includes(lowerCased) || `${item.id}`.includes(lowerCased),
         ) ?? []
       );
     }
-    return adItemMapping ?? [];
+    return activeItems ?? [];
   }, [adItemSearch, adItemMapping]);
 
   const adItemSelectAllStats = useMemo(() => {
@@ -108,41 +119,46 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
     };
   }, [selectedEntities, adItemList]);
 
+  /** Always read creatives from the latest hierarchy — `expandedAdItem` alone can be a stale snapshot. */
+  const expandedAdItemFromHierarchy = useMemo(() => {
+    if (!expandedAdItem?.id) return undefined;
+    return adItemMapping.find(item => item.id === expandedAdItem.id) ?? expandedAdItem;
+  }, [adItemMapping, expandedAdItem]);
+
   const creativeList = useMemo(() => {
-    let baseList: Array<CreativeMapping> = [];
-    if (expandedAdItem) {
-      baseList = (expandedAdItem.creativeMapping ?? []).filter(item => item.status !== StatusType.Inactive);
-      if (creativeSearch) {
-        const lowerCased = creativeSearch.toLowerCase();
-        return baseList.filter(
-          item => item.name.toLowerCase().includes(lowerCased) || `${item.id}`.includes(lowerCased),
-        );
-      }
+    const source = expandedAdItemFromHierarchy;
+    if (!source) return [];
+    const baseList = (source.creativeMapping ?? []).filter(item => item.status !== StatusType.Inactive);
+    if (creativeSearch) {
+      const lowerCased = creativeSearch.toLowerCase();
+      return baseList.filter(
+        item => item.name.toLowerCase().includes(lowerCased) || `${item.id}`.includes(lowerCased),
+      );
     }
     return baseList;
-  }, [expandedAdItem, creativeSearch, adItemMapping]);
+  }, [expandedAdItemFromHierarchy, creativeSearch]);
 
   const creativeSelectAllStats = useMemo(() => {
     const found = creativeList.length;
     const selectedCreativeMapping =
-      selectedEntities.find(entity => entity.id === expandedAdItem?.id)?.creativeMapping || [];
+      selectedEntities.find(entity => entity.id === expandedAdItemFromHierarchy?.id)?.creativeMapping ?? [];
 
-    // Count unique selected creatives (avoid double counting already selected ones)
-    const selectedCreativeIds = new Set(selectedCreativeMapping.map(c => c.id));
-    const alreadySelectedCreatives = creativeList.filter(creative => isAlreadyInMediaPlan(creative.status));
-    alreadySelectedCreatives.forEach(creative => selectedCreativeIds.add(creative.id));
+    const selectedInList = creativeList.filter(
+      creative =>
+        selectedCreativeMapping.some(selected => selected.id === creative.id) ||
+        isAlreadyInMediaPlan(creative.status),
+    ).length;
 
-    const selected = selectedCreativeIds.size;
-    const checked = selected > 0 && found > 0 && selected === found;
+    const checked = found > 0 && selectedInList === found;
 
     return {
-      selected,
+      selected: selectedInList,
       found,
       checked,
-      indeterminate: selected > 0 && !checked,
+      indeterminate: selectedInList > 0 && selectedInList < found,
       disabled: !found,
     };
-  }, [selectedEntities, creativeList, expandedAdItem]);
+  }, [selectedEntities, creativeList, expandedAdItemFromHierarchy]);
 
   const canSubmit = useMemo(() => {
     return selectedEntities.some(
@@ -157,11 +173,63 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
   }, [selectedEntities]);
 
   useEffect(() => {
+    if (!isModalOpen) return;
+    setSelectedEntities([]);
+    setExpandedAdItem(undefined);
+    setAdItemSearch(undefined);
+    setCreativeSearch(undefined);
+    void revalidateHierarchy();
+  }, [isModalOpen, revalidateHierarchy]);
+
+  useEffect(() => {
+    if (!isModalOpen || !adItemMapping.length) return;
+
+    setSelectedEntities(prev =>
+      prev
+        .map((entity): AdItemMapping | null => {
+          const freshAdItem = adItemMapping.find(item => item.id === entity.id);
+          if (!freshAdItem || freshAdItem.status === StatusType.Inactive) {
+            return null;
+          }
+
+          const activeCreatives = entity.creativeMapping?.filter(creative => {
+            const freshCreative = freshAdItem.creativeMapping?.find(item => item.id === creative.id);
+            return freshCreative && freshCreative.status !== StatusType.Inactive;
+          });
+
+          return {
+            ...entity,
+            status: freshAdItem.status,
+            creativeMapping: activeCreatives,
+          };
+        })
+        .filter((entity): entity is AdItemMapping => entity !== null)
+        .filter(
+          entity =>
+            isAlreadyInMediaPlan(entity.status) ||
+            isSelectable(entity.status) ||
+            (entity.creativeMapping?.length ?? 0) > 0,
+        ),
+    );
+  }, [adItemMapping, isModalOpen]);
+
+  useEffect(() => {
     if (adItemMapping.length > 0 && !expandedAdItem?.id) {
       const initialAdItem =
         adItemMapping?.find(item => item.creativeMapping?.some(creative => creative.status !== StatusType.Inactive)) ||
         adItemMapping?.[0];
       setExpandedAdItem(initialAdItem);
+    }
+
+    if (expandedAdItem?.id) {
+      const fresh = adItemMapping.find(item => item.id === expandedAdItem.id);
+      if (fresh) {
+        const prevCreativeIds = (expandedAdItem.creativeMapping ?? []).map(c => c.id).join(',');
+        const nextCreativeIds = (fresh.creativeMapping ?? []).map(c => c.id).join(',');
+        if (prevCreativeIds !== nextCreativeIds) {
+          setExpandedAdItem(fresh);
+        }
+      }
     }
 
     // Pre-select items that are already in a media plan as checked and disabled
@@ -189,9 +257,9 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
         return [...prev, ...newEntities];
       });
     }
-  }, [adItemMapping]);
+  }, [adItemMapping, expandedAdItem?.id]);
 
-  const isAdItemExpanded = (item: AdItemMapping) => item.id === expandedAdItem?.id;
+  const isAdItemExpanded = (item: AdItemMapping) => item.id === expandedAdItemFromHierarchy?.id;
 
   const isAdItemChecked = (item: AdItemMapping) =>
     selectedEntities.some(
@@ -262,7 +330,7 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
   };
 
   const isCreativeChecked = (item: CreativeMapping) => {
-    const selectedAdItem = selectedEntities.find(entity => entity.id === expandedAdItem?.id);
+    const selectedAdItem = selectedEntities.find(entity => entity.id === expandedAdItemFromHierarchy?.id);
     return (
       selectedAdItem?.creativeMapping?.some(creativeEntity => creativeEntity.id === item.id) ||
       isAlreadyInMediaPlan(item.status)
@@ -270,7 +338,7 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
   };
 
   const handleCreativeCheckChange = (item: CreativeMapping) => {
-    const selectedAdItem = selectedEntities.find(entity => entity.id === expandedAdItem?.id);
+    const selectedAdItem = selectedEntities.find(entity => entity.id === expandedAdItemFromHierarchy?.id);
     if (selectedAdItem?.id) {
       const isChecked = selectedAdItem?.creativeMapping?.some(entity => entity.id === item.id);
       const updatedAdItem = {
@@ -296,7 +364,7 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
     }
     // When adding a creative to an ad item that's not yet selected,
     // ensure the parent ad item is also marked as selected if it's selectable
-    const parentAdItem = expandedAdItem;
+    const parentAdItem = expandedAdItemFromHierarchy;
     if (parentAdItem && isSelectable(parentAdItem.status)) {
       setSelectedEntities(prev =>
         prev.concat([
@@ -318,7 +386,7 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
       setSelectedEntities(prev =>
         prev.concat([
           {
-            ...expandedAdItem,
+            ...expandedAdItemFromHierarchy,
             creativeMapping: [
               {
                 id: item.id,
@@ -333,21 +401,24 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
   };
 
   const handleCreativeCheckAll = () => {
+    const expandedId = expandedAdItemFromHierarchy?.id;
+    if (!expandedId) return;
+
     if (creativeSelectAllStats.checked) {
       setSelectedEntities(prev =>
-        prev.map(prevItem => (prevItem.id === expandedAdItem?.id ? { ...prevItem, creativeMapping: [] } : prevItem)),
+        prev.map(prevItem => (prevItem.id === expandedId ? { ...prevItem, creativeMapping: [] } : prevItem)),
       );
       return;
     }
-    const isAlreadyAddedEntity = selectedEntities.some(entity => entity.id === expandedAdItem?.id);
-    const updatedCreativeMapping = expandedAdItem?.creativeMapping?.map(creativeItem => ({
+    const isAlreadyAddedEntity = selectedEntities.some(entity => entity.id === expandedId);
+    const updatedCreativeMapping = creativeList.map(creativeItem => ({
       ...creativeItem,
-      status: StatusType.Pending,
+      status: isAlreadyInMediaPlan(creativeItem.status) ? creativeItem.status : StatusType.Pending,
     }));
     if (isAlreadyAddedEntity) {
       setSelectedEntities(prev =>
         prev.map(prevItem =>
-          prevItem.id === expandedAdItem?.id
+          prevItem.id === expandedId
             ? {
                 ...prevItem,
                 creativeMapping: updatedCreativeMapping,
@@ -356,13 +427,12 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
         ),
       );
     } else {
-      // Ensure parent ad item is selected when selecting all creatives
-      const parentAdItem = expandedAdItem;
+      const parentAdItem = expandedAdItemFromHierarchy;
       const parentStatus =
         parentAdItem && isSelectable(parentAdItem.status) ? StatusType.Pending : parentAdItem?.status;
       setSelectedEntities(prev =>
         prev.concat({
-          ...expandedAdItem,
+          ...parentAdItem,
           status: parentStatus,
           creativeMapping: updatedCreativeMapping,
         } as AdItemMapping),
@@ -376,7 +446,7 @@ const useSocialSubmitForReviewHelper = (options: ISocialConfig) => {
       return;
     }
     setSelectedEntities(
-      adItemMapping.map(adItem => ({
+      activeAdItemMapping.map(adItem => ({
         ...adItem,
         status: isSelectable(adItem.status) ? StatusType.Pending : adItem.status,
         creativeMapping:

@@ -199,6 +199,26 @@ mutation UpdateAdItemStatus($id: ID!, $status: String!) {
 query AdItemById($id: ID!) {
   adItemById(id: $id) {
     ...AdItemResult
+    keywordsResponse {
+      value
+      targetingSourceType
+      bidMultiplier
+    }
+    excludedKeywordsResponse {
+      value
+      targetingSourceType
+      bidMultiplier
+    }
+    pageCategoriesResponse {
+      value
+      targetingSourceType
+      bidMultiplier
+    }
+    pageCategoriesExactResponse {
+      value
+      targetingSourceType
+      bidMultiplier
+    }
     underReview
     recommendations
   }

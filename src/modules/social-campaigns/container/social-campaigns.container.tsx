@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Button, CarterTabs, CarterTabType } from 'shyftlabs-dsl';
+import { CircularProgress } from '@mui/material';
 import { useRouter } from 'next/router';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import { PlusIcon } from '@/lib/icons';
@@ -22,7 +23,7 @@ const Campaign: NextPageWithLayout = () => {
   const { hasFullAccess } = useSocialCampaignPermission();
   const { currentTab, handleTabChange } = useTabChangeHelper();
 
-  const { seats, activeSeats } = useSocialChannels();
+  const { seats, activeSeats, isLoading } = useSocialChannels();
 
   const tabs: CarterTabType[] = useMemo(() => {
     const tabList: CarterTabType[] = [
@@ -34,7 +35,13 @@ const Campaign: NextPageWithLayout = () => {
         },
       },
     ];
-    if (seats.length) {
+    if (isLoading) {
+      tabList.push({
+        title: <CircularProgress size={14} />,
+        tabKey: 'loading',
+        component: () => null,
+      });
+    } else if (seats.length) {
       seats.forEach(item =>
         tabList.push({
           title: item.channelName ?? '',
@@ -65,7 +72,7 @@ const Campaign: NextPageWithLayout = () => {
       },
     });
     return tabList;
-  }, [seats]);
+  }, [seats, isLoading]);
 
   const selectedChannelCode = tabs.find(
     tab => typeof tab?.title === 'string' && tab.title.toLowerCase() === String(currentTab).toLowerCase(),
@@ -101,7 +108,13 @@ const Campaign: NextPageWithLayout = () => {
       />
       <div className={styles.body_container}>
         <SocialCampaignOverview channelCode={selectedChannelCode} />
-        <CarterTabs tabs={tabs} noPadding variant="pill" onChange={handleTabChange} activeTab={currentTab} />
+        <CarterTabs
+          tabs={tabs}
+          noPadding
+          variant="pill"
+          onChange={tab => tab !== 'loading' && handleTabChange(tab)}
+          activeTab={currentTab}
+        />
       </div>
     </div>
   );

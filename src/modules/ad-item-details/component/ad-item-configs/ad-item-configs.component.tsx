@@ -1,6 +1,6 @@
 import { carterColors, Chips, Typography } from 'shyftlabs-dsl';
 import { useMemo } from 'react';
-import { AdItem, BidType, BudgetType, GoalType, TargetingSourceType } from 'types';
+import { AdItem, BidType, BudgetType, GoalType } from 'types';
 import FieldItem from '@/components/field-item/field-item.component';
 import { AI_TOOLTIP_TITLE, BOOLEAN_ENUM } from '@/common/constants';
 import { numericHelper, sortArrayV2, toTitleCase } from '@/common/helpers';
@@ -9,6 +9,7 @@ import { useAdItemHelper } from '@/modules/campaign/helpers/campaign-navigation.
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import { buildPageCategoryChipLists } from '@/modules/creatives/helper/use-creative-details-drawer.hook';
 import { useAdItemDetailsView } from '../../context/ad-item-details-view.context';
+import { useAdItemConfigsHelper } from '../../helper/ad-item-configs.helper';
 import styles from './ad-item-configs.module.scss';
 import AdItemTargetingWrapper from './ad-item-targeting-wrapper/ad-item-targeting-wrapper.component';
 import AdItemConfigWrapper from './ad-item-config-wrapper/ad-item-config-wrapper.component';
@@ -178,6 +179,8 @@ const AdItemConfigs = () => {
     return items;
   }, []);
 
+  const { targetingChipsCommonProps } = useAdItemConfigsHelper();
+
   const handleEdit = (section?: string) =>
     handleAdItemEdit(adItem as AdItem, section ? { validate: true, section } : undefined);
 
@@ -215,10 +218,8 @@ const AdItemConfigs = () => {
               </Typography>
               <Chips
                 options={targetingItems.pageCategoriesExact}
-                getLabel={item => item.value}
-                aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
                 aiTooltipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
-                fallback="--"
+                {...targetingChipsCommonProps}
               />
             </div>
             <div className={styles.audience_sub_section}>
@@ -227,10 +228,8 @@ const AdItemConfigs = () => {
               </Typography>
               <Chips
                 options={targetingItems.pageCategories}
-                getLabel={item => item.value}
-                aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
                 aiTooltipTitle={AI_TOOLTIP_TITLE.PAGE_CATEGORY}
-                fallback="--"
+                {...targetingChipsCommonProps}
               />
             </div>
           </AdItemTargetingWrapper>
@@ -242,10 +241,8 @@ const AdItemConfigs = () => {
               </Typography>
               <Chips
                 options={targetingItems.keywords}
-                getLabel={item => item.value}
-                aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
                 aiTooltipTitle={AI_TOOLTIP_TITLE.KEYWORD}
-                fallback="--"
+                {...targetingChipsCommonProps}
               />
             </div>
             <div className={styles.audience_sub_section}>
@@ -254,10 +251,8 @@ const AdItemConfigs = () => {
               </Typography>
               <Chips
                 options={targetingItems.excludedKeywords}
-                getLabel={item => item.value}
-                aiGenerated={item => item.targetingSourceType === TargetingSourceType.Auto}
                 aiTooltipTitle={AI_TOOLTIP_TITLE.KEYWORD}
-                fallback="--"
+                {...targetingChipsCommonProps}
               />
             </div>
           </AdItemTargetingWrapper>

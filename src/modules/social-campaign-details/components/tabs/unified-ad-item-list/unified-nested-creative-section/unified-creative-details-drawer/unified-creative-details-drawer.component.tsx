@@ -12,7 +12,9 @@ import { getStatusChipForSocialCampaign } from '@/modules/social-campaigns/helpe
 import UnifiedCreativeService from '@/services/unified-creatives/unified-creatives.service';
 import { useCreativeHelper } from '@/modules/social-campaigns/helpers/social-campaign-navigation.helper';
 import useSocialCampaignPermission from '@/contexts/social-campaign-permission/social-campaign-permission.hook';
+import { resolveLinkedPlacements } from '@/modules/social-campaign-details/helpers/native-creative-preview.helper';
 import UnifiedCreativePreviewCard from './unified-creative-preview-card/unified-creative-preview-card.component';
+import UnifiedNativeCreativeDetailSection from './unified-native-creative-detail-section/unified-native-creative-detail-section.component';
 import styles from './unified-creative-details.drawer.module.scss';
 
 interface UnifiedCreativeDetailsDrawerProps {
@@ -49,9 +51,13 @@ const UnifiedCreativeDetailsDrawerSkeleton: React.FC = () => (
   </>
 );
 
-const CreativeTypeField: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => {
+const CreativeTypeField: React.FC<{ label: string; value: React.ReactNode; className?: string }> = ({
+  label,
+  value,
+  className,
+}) => {
   return (
-    <div className={styles.creative_type_field}>
+    <div className={`${styles.creative_type_field}${className ? ` ${className}` : ''}`}>
       <Typography variant="caption-medium" color={carterColors['text-600']}>
         {label}
       </Typography>
@@ -98,6 +104,13 @@ const UnifiedCreativeDetailsDrawer: React.FC<UnifiedCreativeDetailsDrawerProps> 
     }
     return 'other';
   }, [creative?.type]);
+
+  const isNativeCreative = creative?.type === 'NATIVE';
+
+  const linkedPlacements = useMemo(
+    () => (isNativeCreative && creative ? resolveLinkedPlacements(creative as UnifiedCreative) : []),
+    [creative, isNativeCreative],
+  );
 
   if (showSkeleton) {
     return (
@@ -158,22 +171,46 @@ const UnifiedCreativeDetailsDrawer: React.FC<UnifiedCreativeDetailsDrawerProps> 
             <Hyperlink target="_blank" label={creative?.destinationUrl ?? ''} url={creative?.destinationUrl ?? ''} />
           }
         />
+        {linkedPlacements.length > 0 ? (
+          <CreativeTypeField
+            className={styles.linked_placements_field}
+            label="Linked Placements"
+            value={
+              <div className={styles.linked_placements_chip_row}>
+                {linkedPlacements.map(placement => (
+                  <div key={placement.placementId} className={styles.placement_chip}>
+                    {placement.logoUrl ? <img src={placement.logoUrl} alt="" /> : null}
+                    <Typography variant="caption-medium" color={carterColors['text-800']}>
+                      {placement.label}
+                    </Typography>
+                  </div>
+                ))}
+              </div>
+            }
+          />
+        ) : null}
       </div>
 
-      <div className={styles.placement_preview_container}>
-        <Typography variant="body-medium" color={carterColors['text-600']}>
-          Placement Preview
-        </Typography>
-        <div className={styles.preview_container}>
-          {(creative?.placementAssets ?? []).map(asset => (
-            <UnifiedCreativePreviewCard
-              key={asset?.placementId ?? asset?.assetUrl}
-              asset={asset as UnifiedPlacementAsset}
-              assetType={assetType}
-            />
-          ))}
+      {isNativeCreative ? (
+        <div className={styles.native_detail_wrapper}>
+          <UnifiedNativeCreativeDetailSection creative={creative as UnifiedCreative} ctaLabel={ctaValue ?? undefined} />
         </div>
-      </div>
+      ) : (
+        <div className={styles.placement_preview_container}>
+          <Typography variant="body-medium" color={carterColors['text-600']}>
+            Placement Preview
+          </Typography>
+          <div className={styles.preview_container}>
+            {(creative?.placementAssets ?? []).map(asset => (
+              <UnifiedCreativePreviewCard
+                key={asset?.placementId ?? asset?.assetUrl}
+                asset={asset as UnifiedPlacementAsset}
+                assetType={assetType}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

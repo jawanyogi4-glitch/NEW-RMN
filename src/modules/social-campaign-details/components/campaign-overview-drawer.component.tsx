@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Button,
   Typography,
@@ -22,10 +22,10 @@ import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaig
 import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
 import { DATE_FORMAT } from '@/common/constants';
 import { budgetDivideByHundred } from '@/common/social.helper';
-import { SOCIAL_AD_ITEM_STATUS } from '@/common/picker-options';
 import { getUnifiedFieldsAndValues } from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form.helper';
 import ROUTES from '@/common/routes';
 import { LabelToolTip } from '@/components/tooltip';
+import { isOffsiteEditDisabled, shouldShowOffsiteEditButton } from '../helpers/channel-edit.helper';
 import { getCampaignAdItemsColumns } from '../helpers/campaign-overview.helper';
 import styles from '../styles/campaign-overview-drawer.module.scss';
 import AdItemDrawer from './ad-item-drawer.component';
@@ -52,12 +52,13 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
   campaignId,
   unifiedCampaignId,
   configData,
-  onAdItemClick
+  onAdItemClick,
 }) => {
   const router = useRouter();
   const [selectedAdItemId, setSelectedAdItemId] = useState<string>('');
   const [adItemDrawerOpen, setAdItemDrawerOpen] = useState(false);
 
+  const [filterResetKey, setFilterResetKey] = useState(0);
   const [tableState, setTableState] = useState({
     pageNo: 1,
     pageSize: 10,
@@ -67,6 +68,12 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
     filters: {} as Record<string, any>,
   });
 
+  useEffect(() => {
+    if (!open) {
+      setTableState({ pageNo: 1, pageSize: 10, sortBy: 'dspChannel', sortType: '-', search: '', filters: {} });
+      setFilterResetKey(k => k + 1);
+    }
+  }, [open]);
   const { data: campaignData } = useSWR(open && campaignId ? ['campaign', campaignId] : null, () =>
     campaignService.getOffsiteCampaignById({ id: parseInt(campaignId, 10) }),
   );
@@ -78,8 +85,7 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
   } = useSWR(open && campaignId ? ['ad-items', campaignId, tableState] : null, async () => {
     const filters = {
       campaignLinkId: campaignId,
-      statusId: tableState.filters.status?.value,
-      adType: tableState.filters.adType?.value,
+      adTypes: tableState.filters.adType?.value,
       search: tableState.search || undefined,
     };
 
@@ -113,22 +119,25 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
     }));
   }, []);
 
-  const handleAdItemClick = useCallback((id: string) => {
-    if (onAdItemClick) {
-      onAdItemClick(id, campaignId, campaignData?.name ?? undefined);
-    } else {
-      setSelectedAdItemId(id);
-      setAdItemDrawerOpen(true);
-    }
-  }, [onAdItemClick, campaignId, campaignData?.name]);
+  const handleAdItemClick = useCallback(
+    (id: string) => {
+      if (onAdItemClick) {
+        onAdItemClick(id, campaignId, campaignData?.name ?? undefined);
+      } else {
+        setSelectedAdItemId(id);
+        setAdItemDrawerOpen(true);
+      }
+    },
+    [onAdItemClick, campaignId, campaignData?.name],
+  );
 
-  const handleEditCampaign = useCallback(() => {
-    const unifiedId = unifiedCampaignId ?? (Array.isArray(router.query.id) ? router.query.id[0] : router.query.id);
+  const handleEditCampaign = () => {
+    const unifiedId = unifiedCampaignId ?? (router.query.id as string);
     router.push({
       pathname: ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_OFFSITE_EDIT,
-      query: { id: unifiedId as string, campaignId },
+      query: { documentId: campaignData?.documentId, unifiedCampaignId: unifiedId },
     });
-  }, [router, campaignId, unifiedCampaignId]);
+  };
 
   const columns = useMemo(() => getCampaignAdItemsColumns(handleAdItemClick), [handleAdItemClick]) as ColumnDef<
     OffsiteAdItem | null,
@@ -149,11 +158,6 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
 
   const filterConfigs = useMemo(
     () => [
-      {
-        key: 'status',
-        options: SOCIAL_AD_ITEM_STATUS,
-        placeholder: 'Status',
-      },
       {
         key: 'adType',
         options: getUnifiedFieldsAndValues(configData, 'ad_type').map(i => ({
@@ -199,8 +203,14 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
                       onClick={() => window.open(campaignData?._links?.self?.href || '', '_blank')}
                     />
                   )}
-                  {isActionable && (
-                    <Button label="Edit Campaign" variant="tertiary" size="small" onClick={handleEditCampaign} />
+                  {shouldShowOffsiteEditButton(campaignData, isActionable) && (
+                    <Button
+                      label="Edit Campaign"
+                      variant="tertiary"
+                      size="small"
+                      disabled={isOffsiteEditDisabled(campaignData)}
+                      onClick={handleEditCampaign}
+                    />
                   )}
                 </div>
               </div>
@@ -230,10 +240,15 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
               </Typography>
 
               <div className={styles.filters_container}>
-                <SearchInput placeholder="Search ad items" initialValue={tableState.search} onSearch={handleSearch} />
+                <SearchInput
+                  key={`search-${filterResetKey}`}
+                  placeholder="Search ad items"
+                  initialValue={tableState.search}
+                  onSearch={handleSearch}
+                />
                 {filterConfigs.map(cfg => (
                   <PriorityFilters
-                    key={cfg.key}
+                    key={`${cfg.key}-${filterResetKey}`}
                     mode="single"
                     options={cfg.options}
                     placeholder={cfg.placeholder}
@@ -245,7 +260,7 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
 
               <div className={styles.table_wrapper}>
                 <DataTable
-                  columns={columns}
+                  columns={columns as any}
                   data={adItemsResponse?.content?.filter(Boolean) ?? []}
                   loading={isLoadingAdItems || isAdItemsValidating}
                   pagination={{

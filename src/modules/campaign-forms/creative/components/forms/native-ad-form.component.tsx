@@ -70,7 +70,7 @@ const NativeAdForm: React.FC<INativeAdForm> = props => {
     const selectedTemplate = templateList.find(item => item.value === templateId);
     const baseValues = {
       templateId: selectedTemplate?.value ?? '',
-      templateName: selectedTemplate?.label ?? '',
+      templateName: selectedTemplate?.item?.name ?? '',
       templateContent: selectedTemplate?.item?.htmlContent ?? '',
       variable: [],
     };
@@ -96,7 +96,7 @@ const NativeAdForm: React.FC<INativeAdForm> = props => {
     let variableValues = [];
     const currentTemplateId = isCompanionAd ? values.templateId : creative?.templateId;
     if (templateId === currentTemplateId) {
-      variableValues = isCompanionAd ? (values.variable ?? []) : (creative?.variable ?? []);
+      variableValues = isCompanionAd ? values.variable ?? [] : creative?.variable ?? [];
     } else {
       variableValues = newVariables.map(item => ({
         key: item?.id,
@@ -129,8 +129,10 @@ const NativeAdForm: React.FC<INativeAdForm> = props => {
             onLoadMore={handleScroll}
             value={values.templateId ?? ''}
             fallbackLabel={values.templateName ?? ''}
-            trimLabelLength={30}
-            onChange={({ target }) => handleTemplateChange(target.value)}
+            trimLabelLength={50}
+            onChange={({ target }) => {
+              handleTemplateChange(target.value);
+            }}
           />
         </Field>
         <VariableFields

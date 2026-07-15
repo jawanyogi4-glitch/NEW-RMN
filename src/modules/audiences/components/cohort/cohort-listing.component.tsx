@@ -242,7 +242,7 @@ const CohortListingComponent = () => {
       {
         pageNo,
         pageSize,
-        sortBy: sort?.[0]?.id,
+        sortBy: sort?.[0]?.id || 'createdAt',
         sortType: sort?.[0]?.desc ? '-' : '+',
       },
       { resetPage: false },

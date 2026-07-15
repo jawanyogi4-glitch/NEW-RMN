@@ -1,0 +1,28 @@
+.container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(#{$carter-spatial-02} + #{$carter-spatial-01});
+  height: $carter-spatial-08;
+  padding: $carter-spatial-03;
+  border: none;
+  border-radius: $border-radius-section;
+  background-color: $carter-brand-200;
+  color: $carter-brand-700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    background-color: $carter-brand-300;
+    color: $carter-brand-100;
+    box-shadow: 0 4px 2px rgba(248, 250, 251, 0.1);
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+}

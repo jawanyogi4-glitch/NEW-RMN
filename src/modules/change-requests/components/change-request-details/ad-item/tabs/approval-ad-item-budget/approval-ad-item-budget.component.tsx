@@ -116,26 +116,32 @@ const ApprovalAdItemBudget: React.FC<IApprovalAdItemBudget> = props => {
       },
     );
 
-    if (adItem?.dailyUpperLimitFlag || updatedFields?.dailyUpperLimitFlag) {
-      const hasUpdatedLimit = !!updatedFields?.dailyUpperLimitAmount;
-      const isLimitRemoved = updatedFields?.dailyUpperLimitFlag === false;
-      const showUpdatedValue = hasUpdatedLimit || isLimitRemoved;
+    const hasLimitUpdate = updatedFields && 'dailyUpperLimitAmount' in updatedFields;
+    if (adItem?.dailyUpperLimitFlag || hasLimitUpdate) {
+      const isLimitRemoved = updatedFields?.dailyUpperLimitAmount === null;
+      let updatedValue = undefined;
 
-      const updatedValue = showUpdatedValue
-        ? numericHelper(updatedFields?.dailyUpperLimitAmount as number, {
+      if (hasLimitUpdate) {
+        updatedValue = isLimitRemoved
+          ? 'N/A'
+          : numericHelper(updatedFields?.dailyUpperLimitAmount as number, {
+              append: '$',
+              shorten: true,
+              includeZero: true,
+            });
+      }
+
+      const value = adItem?.dailyUpperLimitFlag
+        ? numericHelper(adItem?.dailyUpperLimitAmount as number, {
             append: '$',
             shorten: true,
             includeZero: true,
           })
-        : undefined;
+        : 'N/A';
 
       fields.push({
         label: 'Daily Spend Target',
-        value: numericHelper(adItem?.dailyUpperLimitAmount as number, {
-          append: '$',
-          shorten: true,
-          includeZero: true,
-        }),
+        value,
         updatedValue,
       });
     }

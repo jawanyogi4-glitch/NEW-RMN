@@ -9,6 +9,7 @@ import { createFilterManager, getCommonFilterConfigs } from '@/common/helpers/fi
 import AdvertiserDropdown from '@/components/dropdowns/advertiser-dropdown.component';
 import ParentCompanyDropdown from '@/components/dropdowns/parent-company-dropdown.component';
 import { AD_TYPE_OPTIONS, GOAL_OPTIONS, STATUS_OPTIONS_WITH_LIVE_AND_UNDER_REVIEW } from '@/common/picker-options';
+import { DATE_FORMAT } from '@/common/constants';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import AdItemService from '@/services/ad-item/ad-item.service';
 import { getStatusWithLiveFilter, useAdItemHelper } from '@/modules/campaign/helpers/campaign-navigation.helper';
@@ -85,8 +86,12 @@ const AdItemList = () => {
       sharedWalletId,
       goalTypeId: goalType,
     } = payload;
-    const startDateFilter = selectedDate.startDate ? selectedDate.startDate : undefined;
-    const endDateFilter = selectedDate.endDate ? selectedDate.endDate : undefined;
+    const startDateFilter = selectedDate.startDate
+      ? selectedDate.startDate.clone().startOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+      : undefined;
+    const endDateFilter = selectedDate.endDate
+      ? selectedDate.endDate.clone().endOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+      : undefined;
     return adItemService.getAdItems(
       {
         page: Number(pageNo),
@@ -257,7 +262,7 @@ const AdItemList = () => {
         </div>
 
         <div className={styles.actions_container}>
-          <DateRangeFilter key={`date-${dateFilterKey}`} onDateChange={setSelectedDate} />
+          <DateRangeFilter key={`date-${dateFilterKey}`} onDateChange={setSelectedDate} withoutUTCConversion />
           <ColumnToggle
             enableColumnHiding={enableColumnHiding}
             columns={columns}

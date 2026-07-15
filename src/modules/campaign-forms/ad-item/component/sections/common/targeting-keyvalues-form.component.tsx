@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { Button, carterColors, CarterMultiSelect, CarterSelect, Typography } from 'shyftlabs-dsl';
 import { FieldArray } from 'formik';
 import { AudienceTargetKeyValues } from 'types';
@@ -34,7 +35,7 @@ type TKeyValueRow = {
   handleScroll?: () => void;
 };
 
-const KeyValueRow: React.FC<TKeyValueRow> = props => {
+const KeyValueRow = memo(function KeyValueRow(props: TKeyValueRow) {
   const {
     values,
     item,
@@ -49,12 +50,18 @@ const KeyValueRow: React.FC<TKeyValueRow> = props => {
     isLoading,
   } = props;
 
-  const filteredList =
-    masterList.filter(masterItem =>
-      values.keyValues?.every((keyVal: any) => keyVal?.name !== masterItem.value || item?.name === masterItem.value),
-    ) ?? [];
+  const filteredList = useMemo(
+    () =>
+      masterList.filter(masterItem =>
+        values.keyValues?.every((keyVal: any) => keyVal?.name !== masterItem.value || item?.name === masterItem.value),
+      ) ?? [],
+    [masterList, values.keyValues, item?.name],
+  );
 
-  const availableValues = item.options ?? masterList.find(keyVal => keyVal.label === item.name)?.item?.values ?? [];
+  const availableValues = useMemo(
+    () => item.options ?? masterList.find(keyVal => keyVal.label === item.name)?.item?.values ?? [],
+    [item.options, item.name, masterList],
+  );
 
   return (
     <div className={styles.key_val_row}>
@@ -105,7 +112,7 @@ const KeyValueRow: React.FC<TKeyValueRow> = props => {
       </div>
     </div>
   );
-};
+});
 
 interface ITargetingKeyValuesForm {
   enableFetch?: boolean;

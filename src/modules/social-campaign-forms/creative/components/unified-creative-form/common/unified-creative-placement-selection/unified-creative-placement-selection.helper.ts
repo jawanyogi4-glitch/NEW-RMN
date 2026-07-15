@@ -1,9 +1,11 @@
-import { UnifiedPlacementAssetInput } from 'types';
+import type { ReactNode } from 'react';
 import type { UnifiedPlacementAssetFormRow } from '@/modules/social-campaign-forms/helpers/creative-form-type';
 import {
   UnifiedDisplayChannelGroup,
   UnifiedDisplayPlacementEntry,
 } from '@/modules/social-campaign-forms/creative/helpers/unified-display-ad.helper';
+
+export { placementNameFieldsForApi } from '@/modules/social-campaign-forms/helpers/placement-name-payload.util';
 
 export function isUnifiedPlacementRowChecked(row: UnifiedPlacementAssetFormRow | undefined): boolean {
   if (!row) return false;
@@ -16,9 +18,7 @@ export function isUnifiedPlacementRowChecked(row: UnifiedPlacementAssetFormRow |
 /** For validation / “missing placements” lists: unchecked, or checked but no asset URL. */
 export function isUnifiedPlacementRowMissingAsset(row: UnifiedPlacementAssetFormRow | undefined): boolean {
   const hasUrl = typeof row?.assetUrl === 'string' && row.assetUrl.trim().length > 0;
-  const checked =
-    row != null &&
-    (row.isPlacementChecked === true || (row.isPlacementChecked !== false && hasUrl));
+  const checked = row != null && (row.isPlacementChecked === true || (row.isPlacementChecked !== false && hasUrl));
   return !checked || !hasUrl;
 }
 
@@ -44,8 +44,22 @@ export type UnifiedCreativePlacementSelectionProps = {
   placementAssetThumbnailMode?: UnifiedCreativePlacementAssetThumbnailMode;
   /** When true, only one placement may be explicitly selected; other rows are disabled until cleared. */
   exclusiveSinglePlacementSelection?: boolean;
+  /** Template-linked placement ids; when set, selection is read-only (visibility-only for other rows). */
+  lockedPlacementIds?: ReadonlySet<string>;
   /** Hides the grey thumbnail cell when there is no asset URL (e.g. native templates manage placements). */
   hideEmptyPlacementThumbnail?: boolean;
+  /** Overrides the default ClipboardPenLine icon shown in the per-placement action button. */
+  placementActionIcon?: ReactNode;
+  /**
+   * Icon rendered in the thumbnail cell when a placement has a linked asset URL. When provided
+   * the image/video thumbnail is replaced by this icon (e.g. a code or link icon for HTML5 / 3rd party tabs).
+   */
+  placementLinkedIcon?: ReactNode;
+  /**
+   * Per-placement control of the action button. When provided it takes precedence over
+   * `notesActionEnabled` for each row. Return true to show the button for that placement.
+   */
+  getPlacementActionEnabled?: (asset: UnifiedPlacementAssetFormRow | undefined) => boolean;
   onNotesClick?: (placement: UnifiedDisplayPlacementEntry) => void;
   onChannelToggle?: (dspChannelCode: string, isChecked?: boolean) => void;
   onPlacementCheck?: (placement: UnifiedDisplayPlacementEntry, isChecked?: boolean) => void;
@@ -55,6 +69,7 @@ export type UnifiedCreativePlacementSelectionProps = {
 export type UnifiedCreativePlacementChannelAccordionTitleProps = {
   item: UnifiedDisplayChannelGroup;
   channelChecked: boolean;
+  channelSwitchDisabled?: boolean;
   onChannelToggle?: (dspChannelCode: string, isChecked?: boolean) => void;
 };
 
@@ -67,23 +82,12 @@ export type UnifiedCreativePlacementRowProps = {
   isEditable?: boolean;
   placementAssetThumbnailMode?: UnifiedCreativePlacementAssetThumbnailMode;
   hideEmptyPlacementThumbnail?: boolean;
+  placementActionIcon?: ReactNode;
+  placementLinkedIcon?: ReactNode;
   onPlacementCheck?: (placement: UnifiedDisplayPlacementEntry, isChecked?: boolean) => void;
   onNotesClick?: (placement: UnifiedDisplayPlacementEntry) => void;
   onPlacementAssetImageClick?: (assetUrl: string) => void;
 };
-
-export function buildUnifiedCreativePlacementAssetMap(
-  assets: UnifiedPlacementAssetInput[],
-): Map<string, UnifiedPlacementAssetInput> {
-  const m = new Map<string, UnifiedPlacementAssetInput>();
-  for (const a of assets) {
-    if (a?.placementId == null) continue;
-    const url = typeof a.assetUrl === 'string' ? a.assetUrl.trim() : '';
-    if (!url) continue;
-    m.set(String(a.placementId), a);
-  }
-  return m;
-}
 
 export function filterUnifiedCreativePlacementChannelGroups(
   groups: Array<UnifiedDisplayChannelGroup>,

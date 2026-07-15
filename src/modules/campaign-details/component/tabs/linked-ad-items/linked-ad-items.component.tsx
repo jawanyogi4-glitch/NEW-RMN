@@ -17,6 +17,7 @@ import {
   GOAL_OPTIONS,
   STATUS_OPTIONS_WITH_LIVE_AND_UNDER_REVIEW,
 } from '@/common/picker-options';
+import { DATE_FORMAT } from '@/common/constants';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import { showDialog } from '@/redux/actions';
 import logger from '@/common/logger';
@@ -97,8 +98,12 @@ const LinkedAdItems: React.FC<LinkedAdItemInterface> = props => {
         goalTypeId: goalType,
         sharedWalletId,
       } = payload.filters;
-      const startDateFilter = selectedDate.startDate ? selectedDate.startDate : undefined;
-      const endDateFilter = selectedDate.endDate ? selectedDate.endDate : undefined;
+      const startDateFilter = selectedDate.startDate
+        ? selectedDate.startDate.clone().startOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+        : undefined;
+      const endDateFilter = selectedDate.endDate
+        ? selectedDate.endDate.clone().endOf('day').format(DATE_FORMAT.DEFAULT_DATE_TIME)
+        : undefined;
       return payload.campaignId
         ? adItemService.getAdItems(
             {
@@ -266,7 +271,7 @@ const LinkedAdItems: React.FC<LinkedAdItemInterface> = props => {
         </div>
 
         <div className={styles.tools_container}>
-          <DateRangeFilter key={`date-${dateFilterKey}`} onDateChange={setSelectedDate} />
+          <DateRangeFilter key={`date-${dateFilterKey}`} onDateChange={setSelectedDate} withoutUTCConversion />
           <ColumnToggle
             enableColumnHiding={enableColumnHiding}
             columns={columns}

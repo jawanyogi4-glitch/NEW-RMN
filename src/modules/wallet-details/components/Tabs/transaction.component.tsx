@@ -2,17 +2,16 @@ import React from 'react';
 import useSWR from 'swr';
 import { useRouter } from 'next/router';
 import { ColumnToggle, DataTable, PriorityFilters } from 'shyftlabs-dsl';
-import { SectionType, Wallet, WalletHistory } from 'types';
+import { SectionType, Wallet, WalletHistory, WalletKind } from 'types';
 import WalletService from '@/services/wallet/wallet.service';
 import { DATE_FORMAT, WalletHistoryTypeOptions } from '@/common/constants';
 import { useQueryHelper } from '@/common/query-helper.hook';
 import { createFilterManager } from '@/common/helpers/filter-helper';
-import useDataTableVisibilityHelper from '@/common/data-table.helper';
+import useDataTableVisibilityHelper, { getSortBy } from '@/common/data-table.helper';
 import { transactionColumns } from '@/modules/wallet/helpers/transaction-column.helper';
 import UsersDropdown from '@/components/dropdowns/user-dropdown.component';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
-import { getSortBy } from '@/common/data-table.helper';
 import styles from './wallet-tabs.module.scss';
 
 interface TransactionProps {
@@ -101,16 +100,18 @@ const WalletTransaction = ({ walletInfo }: TransactionProps) => {
               section: SectionType.Wallet,
             }}
           />
-          <PriorityFilters
-            key={`activityType-${router.asPath}`}
-            placeholder="Activity Type"
-            initialValue={getFilterQuery('activityType', 'multiple')}
-            options={WalletHistoryTypeOptions}
-            mode="multiple"
-            onChange={selected => {
-              updateFilterQuery('activityType', selected);
-            }}
-          />
+          {walletInfo?.kind === WalletKind.Onsite && (
+            <PriorityFilters
+              key={`activityType-${router.asPath}`}
+              placeholder="Activity Type"
+              initialValue={getFilterQuery('activityType', 'multiple')}
+              options={WalletHistoryTypeOptions}
+              mode="multiple"
+              onChange={selected => {
+                updateFilterQuery('activityType', selected);
+              }}
+            />
+          )}
         </div>
         <div className={styles.actions}>
           <ColumnToggle

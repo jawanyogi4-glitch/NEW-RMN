@@ -1,8 +1,7 @@
-import { ColumnDef, createColumnHelper } from 'shyftlabs-dsl';
+import { ColumnDef, createColumnHelper, StatusChip } from 'shyftlabs-dsl';
 import { SharedWallet, StatusType } from 'types';
 import { DATE_FORMAT } from '@/common/constants';
 import { numericHelper } from '@/common/helpers';
-import StatusChip from '@/components/status-chip/status-chip.component';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
 import MoreMenu from '@/components/menu/menu.component';
 import { LabelToolTip, RoundingTooltip } from '@/components/tooltip';

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
-import { StatusType, WalletRequest, WalletRequestsQueryVariables } from 'types';
+import { StatusType, WalletKind, WalletRequest, WalletRequestsQueryVariables } from 'types';
 import { DataTable, SearchInput, ColumnToggle } from 'shyftlabs-dsl';
 import { Dialog } from '@/lib/material-ui';
 import useAlert from '@/contexts/alert/alert.hook';
@@ -17,11 +17,12 @@ import WalletDeclineDescDialog from './dialogs/decline-desc-dialog.component';
 
 interface IFundRequest {
   isArchived?: boolean;
+  kinds: Array<WalletKind>;
   handleRequestUpdate?: () => void;
 }
 
 const FundRequest: React.FC<IFundRequest> = props => {
-  const { isArchived, handleRequestUpdate } = props;
+  const { isArchived, kinds, handleRequestUpdate } = props;
   const walletService = useMemo(() => new WalletService(), []);
   const { showAlert } = useAlert();
   const { enableColumnHiding } = useConfigs();
@@ -39,12 +40,13 @@ const FundRequest: React.FC<IFundRequest> = props => {
     isLoading,
     isValidating,
     mutate: getAllRequests,
-  } = useSWR({ key: 'wallet-requests', walletRequestFilters, isArchived }, payload =>
+  } = useSWR({ key: 'wallet-requests', walletRequestFilters, isArchived, kinds }, payload =>
     walletService.getWalletRequests(
       {
         ...payload.walletRequestFilters,
         filters: {
           ...payload.walletRequestFilters.filters,
+          kinds: payload.kinds,
           archived: payload.isArchived,
         },
       },

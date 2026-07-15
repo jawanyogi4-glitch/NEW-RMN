@@ -1,0 +1,42 @@
+query GetMediaPlanEntityForEdit($documentId: String!, $entityType: MediaPlanEntityType!) {
+  getMediaPlanEntityForEdit(documentId: $documentId, entityType: $entityType) {
+    entityType
+    documentId
+    dspCode
+    canEditAll
+    data
+    translations {
+      key
+      value
+      type
+      valueType
+      isEditable
+      possibleValues
+      isMultiValued
+    }
+  }
+}
+
+mutation UpdateMediaPlanCreative($documentId: String!, $updateInput: [JSON!]!, $assets: [UnifiedCreativeAssetInput!]) {
+  updateMediaPlanCreative(documentId: $documentId, updateInput: $updateInput, assets: $assets) {
+    success
+    failure
+    message
+  }
+}
+
+mutation UpdateMediaPlanCampaign($documentId: String!, $updateInput: [JSON]!) {
+  updateMediaPlanCampaign(documentId: $documentId, updateInput: $updateInput) {
+    success
+    failure
+    message
+  }
+}
+
+mutation UpdateMediaPlanAdItem($documentId: String!, $updateInput: [JSON!]!, $geographies: [UnifiedGeographyInput!]) {
+  updateMediaPlanAdItem(documentId: $documentId, updateInput: $updateInput, geographies: $geographies) {
+    success
+    failure
+    message
+  }
+}

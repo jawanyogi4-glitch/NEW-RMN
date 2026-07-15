@@ -41,8 +41,13 @@ $nt-radius: 8px;
   border-radius: 6px;
   white-space: nowrap;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: $grey-100;
+  }
+
+  &:disabled {
+    color: $grey-400;
+    cursor: not-allowed;
   }
 }
 
@@ -52,13 +57,20 @@ $nt-radius: 8px;
   gap: 8px;
 }
 
-.tab_error_dot {
+.tab_status_dot {
   display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: $red-500;
   flex-shrink: 0;
+
+  &[data-variant='error'] {
+    background: $red-500;
+  }
+
+  &[data-variant='success'] {
+    background: $carter-green-500;
+  }
 }
 
 .tab_close {
@@ -221,8 +233,16 @@ $nt-radius: 8px;
     background: $carter-brand-100;
   }
 
-  &:hover:not([data-selected='true']) td {
+  &:hover:not([data-selected='true']):not([data-disabled='true']) td {
     background: $grey-100;
+  }
+
+  &[data-disabled='true'] {
+    opacity: 0.55;
+
+    .row_content {
+      cursor: not-allowed;
+    }
   }
 }
 
@@ -299,6 +319,17 @@ $nt-radius: 8px;
   height: 34px;
   align-self: flex-end;
   margin-left: auto;
+}
+
+.constraint_save_button_saved {
+  background-color: $grey-300 !important;
+  border-color: $grey-300 !important;
+  color: $grey-600 !important;
+  cursor: default;
+
+  &:disabled {
+    opacity: 1;
+  }
 }
 
 /* ── Row internals ─────────────────────────────── */

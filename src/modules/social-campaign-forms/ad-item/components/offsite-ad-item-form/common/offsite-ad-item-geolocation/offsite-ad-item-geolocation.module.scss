@@ -1,0 +1,14 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+
+  .section_title {
+    line-height: 20px;
+  }
+
+  .error_message {
+    margin-top: 4px;
+  }
+}

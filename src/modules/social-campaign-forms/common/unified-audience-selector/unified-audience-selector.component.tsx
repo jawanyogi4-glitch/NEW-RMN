@@ -3,7 +3,7 @@ import { Check, Trash2 } from 'lucide-react';
 import { useFormikContext } from 'formik';
 import {
   Button,
-  ButtonGroup,
+  CarterCheckbox,
   CarterInput,
   CarterSwitch,
   CarterTabs,
@@ -12,48 +12,53 @@ import {
   Typography,
   carterColors,
 } from 'shyftlabs-dsl';
-import { OffsiteCohort } from 'types';
-import { formatNumberWithSuffix } from '@/common/helpers';
 import {
   DEFAULT_AUDIENCE_UI,
-  resizeAudienceSegmentOperators,
   useAudienceMatch,
 } from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form.helper';
-import { AudienceUiState, UnifiedAdItemFormInput } from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form-types';
+import {
+  AudienceUiState,
+  UnifiedAdItemFormInput,
+} from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form-types';
 import useSocialChannels from '@/contexts/social-channels/social-channels.hook';
+import {
+  formatAudienceCpm,
+  formatAudienceScore,
+  formatAudienceSize,
+  formatSelectedAudienceSummary,
+  getChannelEmptyDetail,
+  InterestChannelMatchStatus,
+  mapMatchStatus,
+} from '@/modules/social-campaign-forms/common/unified-audience-selector/interest-profile-audience.helper';
+import {
+  FirstPartyAudienceListItem,
+  FirstPartyCohortFormValue,
+  FirstPartyDisplayChannel,
+  toFirstPartyCohortFormValue,
+  toFirstPartyDisplayChannels,
+} from '@/modules/social-campaign-forms/common/unified-audience-selector/first-party-audience.helper';
 import styles from './unified-audience-selector.module.scss';
 
-function simpleHash(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i += 1) {
-    h = (h * 31 + s.charCodeAt(i)) | 0;
-  }
-  return Math.abs(h);
-}
-
-function placeholderUserCountLabel(cohortId: number | string): string {
-  const n = 5000 + (simpleHash(String(cohortId)) % 15000);
-  return formatNumberWithSuffix(n, 1).toLowerCase();
-}
-
-function renderChannelIcons(channels?: OffsiteCohort['channels']) {
+function renderChannelIcons(channels?: FirstPartyDisplayChannel[]) {
   return (
     <div className={styles.row_channels}>
-      {(channels ?? []).slice(0, 8).map(ch => (
-        <img key={ch.id} src={ch.logoUrl} alt="" className={styles.channel_icon} />
-      ))}
+      {(channels ?? []).slice(0, 8).map(ch =>
+        ch.logoUrl ? (
+          <img key={ch.id} src={ch.logoUrl} alt="" className={styles.channel_icon} />
+        ) : null,
+      )}
     </div>
   );
 }
 
 type FirstPartyTabProps = {
-  cohortList: Array<OffsiteCohort>;
+  cohortList: Array<FirstPartyAudienceListItem>;
   isLoadingCohorts: boolean;
   handleCohortSearch: (search?: string) => void;
   onCohortListScroll: (e: React.UIEvent<HTMLDivElement>) => void;
   disabled: boolean;
-  cohorts: Array<{ id: number; name: string }>;
-  onToggleCohort: (cohort: OffsiteCohort) => void;
+  firstPartyCohorts: Array<FirstPartyCohortFormValue>;
+  onToggleCohort: (cohort: FirstPartyAudienceListItem) => void;
 };
 
 const FirstPartyAudienceTab: React.FC<FirstPartyTabProps> = ({
@@ -62,7 +67,7 @@ const FirstPartyAudienceTab: React.FC<FirstPartyTabProps> = ({
   handleCohortSearch,
   onCohortListScroll,
   disabled,
-  cohorts,
+  firstPartyCohorts,
   onToggleCohort,
 }) => (
   <div className={styles.tab_panel}>
@@ -79,28 +84,25 @@ const FirstPartyAudienceTab: React.FC<FirstPartyTabProps> = ({
         </Typography>
       ) : (
         cohortList.map(cohort => {
-          const selected = cohorts.some(c => c.id === Number(cohort.id));
+          const selected = firstPartyCohorts.some(c => c.audiexCohortId === cohort.audiexCohortId);
           return (
             <button
-              key={cohort.id}
+              key={cohort.audiexCohortId}
               type="button"
               className={`${styles.row} ${selected ? styles.row_selected : ''}`}
               onClick={() => onToggleCohort(cohort)}
               disabled={disabled}
             >
-              <span
-                className={`${styles.select_mark} ${selected ? styles.select_mark_on : styles.select_mark_off}`}
-              >
+              <span className={`${styles.select_mark} ${selected ? styles.select_mark_on : styles.select_mark_off}`}>
                 {selected ? <Check size={14} strokeWidth={3} /> : null}
               </span>
               <div className={styles.row_body}>
                 <div className={styles.row_title_row}>
                   <Typography variant="body-semibold" color={carterColors['text-900']}>
-                    {cohort.name}
+                    {cohort.cohortName}
                   </Typography>
-                  <span className={styles.count}>{placeholderUserCountLabel(cohort.id)} users</span>
                 </div>
-                {renderChannelIcons(cohort.channels ?? undefined)}
+                {renderChannelIcons(cohort.channels)}
               </div>
             </button>
           );
@@ -129,7 +131,7 @@ const InterestProfileAudienceTab: React.FC<InterestTabProps> = ({
   <div className={styles.tab_panel}>
     <div className={styles.interest_sections}>
       <Typography variant="body-semibold" color={carterColors['text-900']}>
-        Ideal Customer Profile      
+        Ideal Customer Profile
       </Typography>
       <Typography variant="body-regular" color={carterColors['text-600']}>
         Describe your ideal customer — we map this to built-in channel audiences automatically.
@@ -183,14 +185,14 @@ const InterestProfileAudienceTab: React.FC<InterestTabProps> = ({
 );
 
 export interface UnifiedAudienceSelectorProps {
-  cohortList: Array<OffsiteCohort>;
+  cohortList: Array<FirstPartyAudienceListItem>;
   isLoadingCohorts: boolean;
   handleCohortSearch: (search?: string) => void;
   handleCohortScroll: () => void;
   disabled?: boolean;
 }
 
-type Segment = { kind: 'interest' } | { kind: 'cohort'; cohortId: number };
+type Segment = { kind: 'interest' } | { kind: 'cohort'; audiexCohortId: string };
 
 const AUDIENCE_TAB_FIRST_PARTY = '1st party';
 const AUDIENCE_TAB_INTEREST = 'Interest Profile';
@@ -207,18 +209,6 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
   const { fetchAudienceMatch } = useAudienceMatch();
   const [activeAudienceTab, setActiveAudienceTab] = useState<string>(AUDIENCE_TAB_FIRST_PARTY);
 
-  const selectedChannelCodes = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          (values.adAccounts ?? [])
-            .map(account => account?.dspCode)
-            .filter((code): code is string => Boolean(code?.trim())),
-        ),
-      ),
-    [values.adAccounts],
-  );
-
   const audienceUi: AudienceUiState = useMemo(
     () => ({
       ...DEFAULT_AUDIENCE_UI,
@@ -227,7 +217,7 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
     [values.audienceUi],
   );
 
-  const cohorts = values.cohorts ?? [];
+  const firstPartyCohorts = values.firstPartyCohorts ?? [];
 
   const onCohortListScroll = useCallback(
     (e: React.UIEvent<HTMLDivElement>) => {
@@ -252,49 +242,38 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
   );
 
   const toggleCohortRow = useCallback(
-    (cohort: OffsiteCohort) => {
+    (cohort: FirstPartyAudienceListItem) => {
       if (disabled) return;
-      const id = Number(cohort.id);
-      const exists = cohorts.some(c => c.id === id);
+      const exists = firstPartyCohorts.some(c => c.audiexCohortId === cohort.audiexCohortId);
       const nextCohorts = exists
-        ? cohorts.filter(c => c.id !== id)
-        : [...cohorts, { id, name: cohort.name }];
-      const nextCount = (audienceUi.interestAudienceActive ? 1 : 0) + nextCohorts.length;
-      setFieldValue('cohorts', nextCohorts);
-      patchAudienceUi({
-        segmentOperators: resizeAudienceSegmentOperators(audienceUi.segmentOperators, nextCount),
-      });
+        ? firstPartyCohorts.filter(c => c.audiexCohortId !== cohort.audiexCohortId)
+        : [...firstPartyCohorts, toFirstPartyCohortFormValue(cohort)];
+      setFieldValue('firstPartyCohorts', nextCohorts);
     },
-    [disabled, cohorts, audienceUi, setFieldValue, patchAudienceUi],
+    [disabled, firstPartyCohorts, setFieldValue],
   );
 
   const removeCohortCard = useCallback(
-    (cohortId: number) => {
+    (audiexCohortId: string) => {
       if (disabled) return;
-      const nextCohorts = cohorts.filter(c => c.id !== cohortId);
-      const nextCount = (audienceUi.interestAudienceActive ? 1 : 0) + nextCohorts.length;
-      setFieldValue('cohorts', nextCohorts);
-      patchAudienceUi({
-        segmentOperators: resizeAudienceSegmentOperators(audienceUi.segmentOperators, nextCount),
-      });
+      const nextCohorts = firstPartyCohorts.filter(c => c.audiexCohortId !== audiexCohortId);
+      setFieldValue('firstPartyCohorts', nextCohorts);
     },
-    [disabled, cohorts, audienceUi.interestAudienceActive, audienceUi.segmentOperators, setFieldValue, patchAudienceUi],
+    [disabled, firstPartyCohorts, setFieldValue],
   );
 
   const removeInterestCard = useCallback(() => {
     if (disabled) return;
-    const nextCount = cohorts.length;
     patchAudienceUi({
       interestAudienceActive: false,
       interestChannelMatches: [],
-      segmentOperators: resizeAudienceSegmentOperators(audienceUi.segmentOperators, nextCount),
     });
-  }, [disabled, cohorts.length, audienceUi.segmentOperators, patchAudienceUi]);
+  }, [disabled, patchAudienceUi]);
 
   const resolveChannelLogo = useCallback(
-    (channelName: string, channelLogo?: string | null) => {
+    (channelCode: string, channelLogo?: string | null) => {
       if (channelLogo) return channelLogo;
-      const seat = seats.find(s => s.channelCode?.toUpperCase() === channelName.toUpperCase());
+      const seat = seats.find(s => s.channelCode?.toUpperCase() === channelCode.toUpperCase());
       return seat?.logoUrl ?? undefined;
     },
     [seats],
@@ -306,39 +285,82 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
 
     const matches = await fetchAudienceMatch({
       brief: audienceUi.idealCustomerProfile,
-      channels: selectedChannelCodes,
+      adAccounts: values.adAccounts ?? [],
     });
     if (!matches) return;
 
-    const nextCount = 1 + cohorts.length;
     patchAudienceUi({
       interestChannelMatches: matches,
       interestAudienceActive: true,
-      segmentOperators: resizeAudienceSegmentOperators(audienceUi.segmentOperators, nextCount),
     });
   }, [
     disabled,
     audienceUi.idealCustomerProfile,
-    audienceUi.segmentOperators,
-    cohorts.length,
     patchAudienceUi,
     fetchAudienceMatch,
-    selectedChannelCodes,
+    values.adAccounts,
   ]);
 
-  const setOperatorAt = useCallback(
-    (index: number, op: 'AND' | 'OR') => {
+  const interestChannelRows = audienceUi.interestChannelMatches ?? [];
+
+  const allInterests = useMemo(
+    () => interestChannelRows.flatMap(row => row.interests),
+    [interestChannelRows],
+  );
+
+  const selectedInterestCount = useMemo(
+    () => allInterests.filter(interest => interest.selected).length,
+    [allInterests],
+  );
+
+  const allInterestsSelected = allInterests.length > 0 && selectedInterestCount === allInterests.length;
+  const someInterestsSelected = selectedInterestCount > 0 && !allInterestsSelected;
+
+  const toggleInterestSelection = useCallback(
+    (channelCode: string, interestId: string, checked: boolean) => {
       if (disabled) return;
-      const ops = [...audienceUi.segmentOperators];
-      ops[index] = op;
-      patchAudienceUi({ segmentOperators: ops });
+      const nextRows = interestChannelRows.map(row => {
+        if (row.channelCode !== channelCode) return row;
+        return {
+          ...row,
+          interests: row.interests.map(interest =>
+            interest.id === interestId ? { ...interest, selected: checked } : interest,
+          ),
+        };
+      });
+      patchAudienceUi({ interestChannelMatches: nextRows });
     },
-    [disabled, audienceUi.segmentOperators, patchAudienceUi],
+    [disabled, interestChannelRows, patchAudienceUi],
+  );
+
+  const toggleAllInterests = useCallback(
+    (checked: boolean) => {
+      if (disabled) return;
+      const nextRows = interestChannelRows.map(row => ({
+        ...row,
+        interests: row.interests.map(interest => ({ ...interest, selected: checked })),
+      }));
+      patchAudienceUi({ interestChannelMatches: nextRows });
+    },
+    [disabled, interestChannelRows, patchAudienceUi],
   );
 
   const resolveCohort = useCallback(
-    (id: number): OffsiteCohort | undefined => cohortList.find(c => Number(c.id) === id),
+    (audiexCohortId: string): FirstPartyAudienceListItem | undefined =>
+      cohortList.find(c => c.audiexCohortId === audiexCohortId),
     [cohortList],
+  );
+
+  const resolveCohortChannels = useCallback(
+    (audiexCohortId: string): FirstPartyDisplayChannel[] => {
+      const fromList = resolveCohort(audiexCohortId);
+      if (fromList) {
+        return toFirstPartyDisplayChannels(fromList);
+      }
+      const saved = firstPartyCohorts.find(c => c.audiexCohortId === audiexCohortId);
+      return toFirstPartyDisplayChannels(saved);
+    },
+    [resolveCohort, firstPartyCohorts],
   );
 
   const segments: Segment[] = useMemo(() => {
@@ -346,11 +368,9 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
     if (audienceUi.interestAudienceActive) {
       out.push({ kind: 'interest' });
     }
-    cohorts.forEach(c => out.push({ kind: 'cohort', cohortId: c.id }));
+    firstPartyCohorts.forEach(c => out.push({ kind: 'cohort', audiexCohortId: c.audiexCohortId }));
     return out;
-  }, [audienceUi.interestAudienceActive, cohorts]);
-
-  const operators = audienceUi.segmentOperators;
+  }, [audienceUi.interestAudienceActive, firstPartyCohorts]);
 
   const audienceTabs: CarterTabType[] = useMemo(
     () => [
@@ -363,7 +383,7 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
           handleCohortSearch,
           onCohortListScroll,
           disabled,
-          cohorts,
+          firstPartyCohorts,
           onToggleCohort: toggleCohortRow,
         },
       },
@@ -384,7 +404,7 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
       handleCohortSearch,
       onCohortListScroll,
       disabled,
-      cohorts,
+      firstPartyCohorts,
       toggleCohortRow,
       audienceUi,
       patchAudienceUi,
@@ -392,9 +412,10 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
     ],
   );
 
-  const interestChannelRows = audienceUi.interestChannelMatches ?? [];
-
-  const renderStatusLabel = (status: 'matched' | 'partial' | 'none') => {
+  const renderStatusLabel = (status: InterestChannelMatchStatus | null) => {
+    if (!status) {
+      return null;
+    }
     if (status === 'matched') {
       return (
         <span className={styles.status_matched}>
@@ -454,32 +475,12 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
           </div>
         ) : (
           <div className={styles.canvas_inner}>
-            {segments.map((seg, idx) => (
-              <div key={seg.kind === 'cohort' ? `c-${seg.cohortId}` : 'interest'}>
-                {idx > 0 && operators[idx - 1] !== undefined && (
-                  <div className={styles.logic_toggle}>
-                    <ButtonGroup
-                      key={`${idx - 1}-${operators[idx - 1]}`}
-                      initialActive={operators[idx - 1] === 'OR' ? 'OR' : 'AND'}
-                      buttons={[
-                        {
-                          label: 'AND',
-                          size: 'small',
-                          onClick: () => setOperatorAt(idx - 1, 'AND'),
-                        },
-                        {
-                          label: 'OR',
-                          size: 'small',
-                          onClick: () => setOperatorAt(idx - 1, 'OR'),
-                        },
-                      ]}
-                    />
-                  </div>
-                )}
+            {segments.map(seg => (
+              <div key={seg.kind === 'cohort' ? `c-${seg.audiexCohortId}` : 'interest'}>
                 <div className={styles.card}>
                   {seg.kind === 'interest' ? (
                     <>
-                      <div className={styles.card_head}>
+                      <div className={`${styles.card_head} ${styles.interest_card_head}`}>
                         <div className={`${styles.card_title_block} ${styles.interest_card_title_block}`}>
                           <Typography variant="body-semibold" color={carterColors['text-900']}>
                             Interest profile audience
@@ -490,17 +491,18 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
                         </div>
                         <div className={styles.tag_row}>
                           <Chip label="Interest" />
+                          <CarterCheckbox
+                            checked={allInterestsSelected}
+                            indeterminate={someInterestsSelected}
+                            disabled={disabled || allInterests.length === 0}
+                            onChange={e => toggleAllInterests(e.target.checked)}
+                          />
                           <button
                             type="button"
                             aria-label="Remove interest audience"
                             disabled={disabled}
                             onClick={removeInterestCard}
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              padding: 4,
-                              cursor: disabled ? 'default' : 'pointer',
-                            }}
+                            className={styles.icon_button}
                           >
                             <Trash2 size={18} color={carterColors['text-600']} />
                           </button>
@@ -508,24 +510,90 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
                       </div>
                       <div className={styles.interest_rows}>
                         {interestChannelRows.map(row => {
-                          const logoUrl = resolveChannelLogo(row.channelName, row.channelLogo);
+                          const logoUrl = resolveChannelLogo(row.channelCode, row.channelLogo);
+                          const selectedSummary = formatSelectedAudienceSummary(row.interests);
+                          const cohortCount = row.interests.length;
+                          const emptyDetail = getChannelEmptyDetail(row.interests);
+
                           return (
-                          <div key={row.channelName} className={styles.interest_row}>
-                            <div className={styles.interest_row_top}>
-                              <div className={styles.interest_row_left}>
-                                {logoUrl ? (
-                                  <img src={logoUrl} alt="" className={styles.interest_channel_logo} />
-                                ) : null}
-                                <Typography variant="body-semibold" color={carterColors['text-900']}>
-                                  {row.displayName}
-                                </Typography>
-                                <Typography variant="body-regular" color={carterColors['text-600']}>
-                                  <span className={styles.description}>{row.detail}</span>
-                                </Typography>
+                            <div key={row.channelCode} className={styles.interest_channel_section}>
+                              <div className={styles.interest_channel_header}>
+                                <div className={styles.interest_channel_header_left}>
+                                  {logoUrl ? (
+                                    <img src={logoUrl} alt="" className={styles.interest_channel_logo} />
+                                  ) : null}
+                                  <Typography variant="body-semibold" color={carterColors['text-900']}>
+                                    {row.displayName}
+                                  </Typography>
+                                  {cohortCount > 0 && (
+                                    <Typography variant="caption-regular" color={carterColors['text-600']}>
+                                      {cohortCount} cohort{cohortCount !== 1 ? 's' : ''}
+                                    </Typography>
+                                  )}
+                                </div>
+                                <div className={styles.interest_channel_stats}>
+                                  {emptyDetail ? (
+                                    <Typography variant="caption-regular" color={carterColors['text-600']}>
+                                      {emptyDetail}
+                                    </Typography>
+                                  ) : null}
+                                  {selectedSummary ? (
+                                    <Typography variant="caption-regular" color={carterColors['text-600']}>
+                                      {selectedSummary}
+                                    </Typography>
+                                  ) : null}
+                                </div>
                               </div>
-                              {renderStatusLabel(row.status)}
+                              {row.interests.length > 0 ? (
+                                <div className={styles.interest_item_list}>
+                                  {row.interests.map(interest => {
+                                    const interestStatus = mapMatchStatus(interest.matchStatus);
+                                    const scoreLabel = formatAudienceScore(interest.score);
+                                    const audienceSizeLabel = formatAudienceSize(
+                                      interest.audienceSize != null ? Number(interest.audienceSize) : null,
+                                    );
+                                    const cpmLabel = formatAudienceCpm(interest.cpm);
+
+                                    return (
+                                      <div key={interest.id} className={styles.interest_item_row}>
+                                        <div className={styles.interest_item_main}>
+                                          <Typography variant="body-semibold" color={carterColors['text-900']}>
+                                            {interest.name}
+                                          </Typography>
+                                          {scoreLabel ? (
+                                            <span className={styles.interest_item_score}>
+                                              <Typography variant="caption-regular" color={carterColors['text-600']}>
+                                                {scoreLabel}
+                                              </Typography>
+                                            </span>
+                                          ) : null}
+                                        </div>
+                                        <div className={styles.interest_item_metrics}>
+                                          {audienceSizeLabel ? (
+                                            <Typography variant="caption-regular" color={carterColors['text-600']}>
+                                              {audienceSizeLabel}
+                                            </Typography>
+                                          ) : null}
+                                          {cpmLabel ? (
+                                            <Typography variant="caption-regular" color={carterColors['text-600']}>
+                                              {cpmLabel}
+                                            </Typography>
+                                          ) : null}
+                                          {renderStatusLabel(interestStatus)}
+                                          <CarterCheckbox
+                                            checked={interest.selected}
+                                            disabled={disabled}
+                                            onChange={e =>
+                                              toggleInterestSelection(row.channelCode, interest.id!, e.target.checked)
+                                            }
+                                          />
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : null}
                             </div>
-                          </div>
                           );
                         })}
                       </div>
@@ -536,15 +604,12 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
                         <div className={styles.card_title_block}>
                           <div className={styles.card_title_block_left}>
                             <Typography variant="body-semibold" color={carterColors['text-900']}>
-                              {resolveCohort(seg.cohortId)?.name ??
-                                cohorts.find(x => x.id === seg.cohortId)?.name ??
+                              {resolveCohort(seg.audiexCohortId)?.cohortName ??
+                                firstPartyCohorts.find(x => x.audiexCohortId === seg.audiexCohortId)?.cohortName ??
                                 'Audience'}
                             </Typography>
-                            <Typography variant="caption-regular" color={carterColors['text-600']}>
-                              {placeholderUserCountLabel(seg.cohortId)} users
-                            </Typography>
-                            </div>
-                          {renderChannelIcons(resolveCohort(seg.cohortId)?.channels ?? undefined)}
+                          </div>
+                          {renderChannelIcons(resolveCohortChannels(seg.audiexCohortId))}
                         </div>
                         <div className={styles.tag_row}>
                           <Chip label="1st Party" />
@@ -552,13 +617,8 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
                             type="button"
                             aria-label="Remove audience"
                             disabled={disabled}
-                            onClick={() => removeCohortCard(seg.cohortId)}
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              padding: 4,
-                              cursor: disabled ? 'default' : 'pointer',
-                            }}
+                            onClick={() => removeCohortCard(seg.audiexCohortId)}
+                            className={styles.icon_button}
                           >
                             <Trash2 size={18} color={carterColors['text-600']} />
                           </button>

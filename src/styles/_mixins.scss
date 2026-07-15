@@ -28,8 +28,6 @@
 @mixin section-boiler-plate {
   background-color: $white-100;
   border-radius: var(--border-radius-common);
-  // padding: 24px;
-  margin: 0 24px;
 }
 
 @mixin section-title-boiler-plate {
@@ -68,6 +66,11 @@
   border-radius: $border-radius;
 }
 
+@mixin dspCardShadow {
+  box-shadow: 0 26px 7px 0 rgba(173, 182, 225, 0), 0 17px 7px 0 rgba(173, 182, 225, 0.03),
+    0 9px 6px 0 rgba(173, 182, 225, 0.1), 0 4px 4px 0 rgba(173, 182, 225, 0.17), 0 1px 2px 0 rgba(173, 182, 225, 0.2);
+}
+
 @mixin cardLikeShadow {
   box-shadow: 0px 4px 8px 3px rgba(0, 0, 0, 0.02), 0px 1px 3px 0px rgba(0, 0, 0, 0.02);
 }
@@ -96,4 +99,18 @@
 
 @mixin linearGradient {
   background: linear-gradient(49deg, rgba(255, 194, 133, 0.08) 0%, rgba(98, 122, 228, 0.08) 76.41%), #fbfbfb;
+}
+
+@mixin dotted-divider {
+  border-bottom: none;
+  background-image: repeating-linear-gradient(
+    to right,
+    $carter-grey-300 0,
+    $carter-grey-300 1.5px,
+    transparent 2.5px,
+    transparent 5px
+  );
+  background-size: 100% 1.5px;
+  background-position: left bottom;
+  background-repeat: repeat-x;
 }

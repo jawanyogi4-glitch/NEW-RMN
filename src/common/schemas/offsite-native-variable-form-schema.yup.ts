@@ -1,5 +1,10 @@
 import { IabVariableCategory, LeadFieldCategory, OffsiteTemplateCardVariableType } from 'types';
 import * as yup from 'yup';
+import { MAX_MCQ_OPTIONS, MIN_MCQ_OPTIONS } from '@/modules/creatives/submodules/template/constants/template-form.constants';
+
+function cardVariableTypeUsesOptionList(val: OffsiteTemplateCardVariableType) {
+  return val === OffsiteTemplateCardVariableType.Mcq;
+}
 
 export function createOffsiteNativeVariableFormValidationSchema() {
   const cardVariableTypeValues = Object.values(OffsiteTemplateCardVariableType) as OffsiteTemplateCardVariableType[];
@@ -23,13 +28,27 @@ export function createOffsiteNativeVariableFormValidationSchema() {
       .mixed<OffsiteTemplateCardVariableType>()
       .oneOf(cardVariableTypeValues)
       .required('Field type is required'),
-    // mcqOptions: yup
-    //   .array()
-    //   .of(yup.string().trim().required('Option is required'))
-    //   .when('fieldType', {
-    //     is: (val: OffsiteTemplateCardVariableType) => cardVariableTypeUsesOptionList(val),
-    //     then: schema => schema.min(2, 'At least 2 options are required').required(),
-    //     otherwise: schema => schema.notRequired(),
-    //   }),
+    isMultiSelect: yup.boolean(),
+    isEditable: yup.boolean(),
+    question: yup.string().when('fieldType', {
+      is: (val: OffsiteTemplateCardVariableType) => cardVariableTypeUsesOptionList(val),
+      then: schema => schema.trim().required('Question is required'),
+      otherwise: schema => schema.notRequired(),
+    }),
+    mcqOptions: yup
+      .array()
+      .of(yup.string())
+      .when('fieldType', {
+        is: (val: OffsiteTemplateCardVariableType) => cardVariableTypeUsesOptionList(val),
+        then: schema =>
+          schema
+            .min(MIN_MCQ_OPTIONS, `At least ${MIN_MCQ_OPTIONS} options are required`)
+            .max(MAX_MCQ_OPTIONS, `Maximum ${MAX_MCQ_OPTIONS} options allowed`)
+            .test('non-empty-options', 'All options must have a name', options =>
+              (options ?? []).every(opt => typeof opt === 'string' && opt.trim().length > 0),
+            )
+            .required(),
+        otherwise: schema => schema.notRequired(),
+      }),
   });
 }

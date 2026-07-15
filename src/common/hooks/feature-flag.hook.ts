@@ -23,10 +23,14 @@ const useFeatureFlag = () => {
     enableCarterBidderTemplates,
     enableWalletInvoices,
     enableLedger,
+    enableBidMultiplier,
     showAdItemsInsights,
     showTargetingPerformance,
     showVideoPerformance,
     showYieldManagementPermission,
+    enableAudiex,
+    enableOffsiteWallet,
+    enableMediaPlansEmbedding,
   } = useConfigs();
   const { isPublisher } = useUser();
 
@@ -60,6 +64,10 @@ const useFeatureFlag = () => {
     enableCarterBidderTemplates: getFeatureFlagValue(enableCarterBidderTemplates, false),
     enableWalletInvoices: getFeatureFlagValue(enableWalletInvoices, false),
     enableLedger: getFeatureFlagValue(enableLedger, false),
+    enableBidMultiplier: getFeatureFlagValue(enableBidMultiplier, false),
+    enableAudiex: getFeatureFlagValue(enableAudiex, false),
+    enableOffsiteWallet: getFeatureFlagValue(enableOffsiteWallet, false),
+    enableMediaPlansEmbedding: getFeatureFlagValue(enableMediaPlansEmbedding, true),
   };
 };
 

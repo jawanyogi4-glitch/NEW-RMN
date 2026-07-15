@@ -18,9 +18,8 @@
   }
 
   .body_container {
-    padding: 8px 24px 24px 24px;
+    padding: 8px 24px 0px 24px;
     border-top: 1px solid $carter-grey-200;
-    border-bottom: 1px solid $carter-grey-200;
     row-gap: 16px;
     column-gap: 24px;
     display: grid;
@@ -30,6 +29,33 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .linked_placements_field {
+      grid-column: 1 / -1;
+    }
+
+    .linked_placements_chip_row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .placement_chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: $carter-grey-200;
+      border: 1px solid $carter-grey-300;
+
+      img {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        object-fit: contain;
+      }
     }
   }
 
@@ -48,6 +74,14 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 24px;
     }
+  }
+
+  .native_detail_wrapper {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .skeleton_field {

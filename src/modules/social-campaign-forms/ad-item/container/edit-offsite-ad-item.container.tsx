@@ -1,91 +1,92 @@
 import { useMemo } from 'react';
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
-import { Button, Typography, carterColors } from 'shyftlabs-dsl';
-import { Formik, useFormikContext } from 'formik';
+import { Button } from 'shyftlabs-dsl';
+import { Form, Formik } from 'formik';
+import { MediaPlanEntityType, UnifiedAdItem } from 'types';
 import { NextPageWithLayout } from '@/types/common';
 import DataLayout from '@/layouts/data-layout/data-layout.component';
 import { showAlert } from '@/redux/actions';
 import logger from '@/common/logger';
-import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
 import ROUTES from '@/common/routes';
-import { ChevronLeftIcon } from '@/lib/icons';
-import LabelToolTip from '@/components/tooltip/label-tooltip/label-tooltip.component';
 import { AlertVariant } from '@/contexts/alert/alert.provider';
+import PageHeader from '@/components/page-header/page-header.component';
+import useAccount from '@/contexts/account/account-data.hook';
+import OffsiteEntityService from '@/services/offsite-entity/offsite-entity.service';
+import {
+  editableFormValuesToTranslations,
+  applyCanEditAllToTranslations,
+  getChangedEditableFormFieldKeys,
+  hasEditableTranslations,
+} from '../../helpers/dsp-translation-field.helper';
+import {
+  buildOffsiteAdItemFormInitialValues,
+  createOffsiteAdItemValidationSchema,
+  isOffsiteAdItemGeolocationChanged,
+  isOffsiteAdItemGeolocationKey,
+  OFFSITE_AD_ITEM_GEOLOCATION_KEY,
+} from '../helper/offsite-ad-item-form.helper';
+import { toUnifiedGeographyInputs } from '../components/offsite-ad-item-form/common/offsite-ad-item-geolocation/offsite-ad-item-geolocation.helper';
 import styles from '../styles/offsite-ad-item-edit-form.module.scss';
-import { DspTranslation } from '../../types/dsp-translation.types';
-import OffsiteAdItemEditForm from '../components/offsite-ad-item-edit-form.component';
-import { dspTranslationsToFormValues, formValuesToDspTranslations } from '../../helpers/dsp-translation-field.helper';
-
-interface FormHeaderProps {
-  adItemData: any;
-  handleCancel: () => void;
-}
-
-const OffsiteAdItemFormHeader: React.FC<FormHeaderProps> = ({ adItemData, handleCancel }) => {
-  const { submitForm } = useFormikContext();
-
-  return (
-    <div className={styles.header_container}>
-      <div className={styles.title_container}>
-        <Button
-          className={styles.back_actions}
-          variant="tertiary"
-          onClick={handleCancel}
-          icon={<ChevronLeftIcon color={carterColors['brand-600']} />}
-          iconPosition="left"
-          size="small"
-        />
-        <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-          <LabelToolTip
-            buttonProps={{
-              style: { color: carterColors['links-blue'] },
-            }}
-            label={`Edit  ${adItemData?.dspChannelName || ''} Ad Item`}
-          />
-        </Typography>
-        <div className={styles.actions_container}>
-          <Button size="small" variant="text-only" label="Back" onClick={handleCancel} />
-          <Button size="small" variant="tertiary" type="button" label="Submit Changes" onClick={submitForm} />
-        </div>
-      </div>
-    </div>
-  );
-};
+import OffsiteAdItemEditForm from '../components/offsite-ad-item-form/offsite-ad-item-form.component';
 
 const EditOffsiteAdItemContent: NextPageWithLayout = () => {
   const router = useRouter();
   const { query } = router;
-  const adItemId = query.adItemId as string;
-  const campaignId = query.campaignId as string;
-  const adItemService = useMemo(() => new UnifiedAdItemService(), []);
+  const { timeZone } = useAccount();
+  const documentId = query.documentId as string;
+  const unifiedCampaignId = query.unifiedCampaignId as string;
+  const offsiteEntityService = useMemo(() => new OffsiteEntityService(), []);
 
-  // Fetch ad item data
-  const { data: adItemData } = useSWR(adItemId ? ['offsite-ad-item', adItemId] : null, () =>
-    adItemService.getOffsiteAdItemById({ id: parseInt(adItemId, 10) }),
+  const { data } = useSWR(
+    documentId ? { key: 'media-plan-entity-for-edit-offsite-ad-item', documentId, unifiedCampaignId } : null,
+    () =>
+      offsiteEntityService.getMediaPlanEntityForEdit({
+        documentId,
+        entityType: MediaPlanEntityType.AdItem,
+      }),
   );
 
-  const dspTranslations: DspTranslation[] = adItemData?.dspTranslations || [];
-  const initialValues = useMemo(() => dspTranslationsToFormValues(dspTranslations), [dspTranslations]);
+  const canEditAll = Boolean(data?.canEditAll);
+  const translations = useMemo(
+    () => applyCanEditAllToTranslations(data?.translations || [], canEditAll),
+    [data?.translations, canEditAll],
+  );
+  const unifiedAdItem = data?.data as UnifiedAdItem | undefined;
 
-  const handleFormSubmit = async (values: Record<string, any>) => {
+  const initialValues = useMemo(
+    () => buildOffsiteAdItemFormInitialValues(translations, timeZone, unifiedAdItem),
+    [translations, timeZone, unifiedAdItem],
+  );
+
+  const validationSchema = useMemo(() => createOffsiteAdItemValidationSchema(translations), [translations]);
+  const canSubmitChanges = useMemo(() => hasEditableTranslations(translations), [translations]);
+
+  const handleFormSubmit = async (values: Record<string, unknown>) => {
     try {
-      const updatedTranslations = formValuesToDspTranslations(values, dspTranslations);
+      const changedFieldKeys = getChangedEditableFormFieldKeys(values, initialValues, translations, timeZone);
 
-      const editedAdItemResponse = await adItemService.updateOffsiteAdItemById(
-        {
-          id: parseInt(adItemId, 10),
-          updateInput: updatedTranslations,
-        },
-        { silent: false },
-      );
+      const geolocationChanged = isOffsiteAdItemGeolocationChanged(values, initialValues);
+      const updateFieldKeys = changedFieldKeys.filter(key => !isOffsiteAdItemGeolocationKey(key));
+
+      const updatedTranslations = updateFieldKeys.length
+        ? editableFormValuesToTranslations(values, translations, timeZone, updateFieldKeys)
+        : [];
+
+      const editedAdItemResponse = await offsiteEntityService.updateMediaPlanAdItem({
+        documentId: data?.documentId || documentId,
+        updateInput: updatedTranslations,
+        ...(geolocationChanged && {
+          geographies: toUnifiedGeographyInputs(values[OFFSITE_AD_ITEM_GEOLOCATION_KEY]),
+        }),
+      });
 
       const hasSuccessfulEdit = editedAdItemResponse?.success;
 
-           if (hasSuccessfulEdit) {
+      if (hasSuccessfulEdit) {
         showAlert({ title: 'Ad Item Updated Successfully!', variant: 'success' });
-        router.push({
-          pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${campaignId}`,
+        router.replace({
+          pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${unifiedCampaignId}`,
           query: { tab: 'channel status' },
         });
       } else {
@@ -99,18 +100,38 @@ const EditOffsiteAdItemContent: NextPageWithLayout = () => {
   };
 
   const handleCancel = () => {
-    router.push({
-      pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${campaignId}`,
+    router.replace({
+      pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${unifiedCampaignId}`,
       query: { tab: 'channel status' },
     });
   };
 
   return (
-    <Formik initialValues={initialValues} onSubmit={handleFormSubmit} enableReinitialize>
-      <div className={styles.container}>
-        <OffsiteAdItemFormHeader adItemData={adItemData} handleCancel={handleCancel} />
-        <OffsiteAdItemEditForm dspTranslations={dspTranslations} />
-      </div>
+    <Formik
+      initialValues={initialValues}
+      validationSchema={validationSchema}
+      onSubmit={handleFormSubmit}
+      enableReinitialize
+      validateOnChange
+    >
+      {({ dirty }) => (
+        <Form className={styles.container}>
+          <PageHeader
+            title="Edit Offsite Ad Item"
+            showBackButton
+            variant="v2"
+            ActionComponent={() => (
+              <div className={styles.actions_container}>
+                <Button size="small" variant="text-only" label="Close" onClick={handleCancel} />
+                <Button size="small" variant="tertiary" type="submit" label="Submit Changes" disabled={!dirty || !canSubmitChanges} />
+              </div>
+            )}
+          />
+          <div className={styles.body_container}>
+            <OffsiteAdItemEditForm translations={translations} />
+          </div>
+        </Form>
+      )}
     </Formik>
   );
 };

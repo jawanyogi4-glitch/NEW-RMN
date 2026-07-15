@@ -219,6 +219,7 @@ const TemplateList = () => {
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.totalCount),
+          sort: filters.sortBy ? [{ id: filters.sortBy, desc: filters.sortType === '-' }] : undefined,
         }}
         onPaginationChange={(pageNo, pageSize, sort) => {
           updateRegularQuery(

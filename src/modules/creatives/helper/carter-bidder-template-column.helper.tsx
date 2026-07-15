@@ -51,7 +51,11 @@ export const getCarterBidderTemplateColumns = (options: TCarterBidderTemplateCol
       id: 'templateName',
       header: 'Template Name',
       enableHiding: false,
-      cell: ({ getValue }) => <Typography>{getValue()}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-regular" color={carterColors['text-900']} trimLength={40}>
+          {getValue() ?? ''}
+        </Typography>
+      ),
     }),
     columnHelper.accessor('id', {
       id: 'id',

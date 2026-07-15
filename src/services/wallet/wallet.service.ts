@@ -68,11 +68,9 @@ import {
   UnresolvedWalletRequestsQuery,
   UnresolvedWalletRequestsQueryVariables,
 } from 'types';
-import { getCookie } from 'cookies-next';
 import { AdvanceApolloContext, TMediaType } from '@/index';
 import logger from '@/common/logger';
-import { getAppBaseUrl, parseFileName } from '@/common/helpers';
-import { ACCOUNT_ID_COOKIE } from '@/common/constants';
+import { getAccountId, getAppBaseUrl, parseFileName } from '@/common/helpers';
 import GRAPHQL_CLIENT from '../network/graphql.service';
 import { HttpService } from '../network/http.service';
 
@@ -343,7 +341,7 @@ export default class WalletService {
 
   async uploadLegalContract(mediaFile: any, fileName?: string): Promise<TMediaType> {
     try {
-      const accountId = getCookie(ACCOUNT_ID_COOKIE);
+      const accountId = getAccountId();
       const formData = new FormData();
       formData.append('file', mediaFile, fileName);
       const response = await httpService.post(`/v1/wallets/upload/${accountId}`, formData, {

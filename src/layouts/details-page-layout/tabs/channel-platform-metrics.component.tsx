@@ -14,7 +14,7 @@ const ChannelPlatformMetricsComponent = ({ metrics }: Props) => {
   return (
     <div className={styles.expand_wrapper}>
       <Typography variant="caption-semibold" color={carterColors['text-700']}>
-        PLATFORM-SPECIFIC METRICS:
+        PLATFORM-SPECIFIC METRICS
       </Typography>
 
       <div className={styles.expand_card_wrapper}>

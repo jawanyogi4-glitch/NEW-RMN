@@ -69,6 +69,14 @@ export interface NativeCardConfigFormVariable {
   isRequired?: boolean | null;
   /** Template-driven limits (e.g. `maxLength`); mirrored from offsite template `cards[].variables`. */
   constraintValues?: Record<string, number | string> | null;
+  /** MCQ prompt (lead questions). */
+  question?: string | null;
+  /** MCQ choice labels. */
+  mcqOptions?: string[] | null;
+  /** Whether multiple MCQ options can be selected. */
+  isMultiSelect?: boolean | null;
+  /** When true, MCQ choice labels can be extended in the creative form. */
+  isEditable?: boolean | null;
 }
 
 export interface NativeCardConfigFormCard {
