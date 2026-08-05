@@ -130,7 +130,7 @@ const CarterBidderTemplatesList = () => {
         <div className={styles.filters_container}>
           <SearchInput
             key="search-creative-templates"
-            placeholder="Search for Offsite Templates"
+            placeholder="Search for Unified Templates"
             initialValue={getRegularQuery('search')}
             onSearch={search => {
               updateRegularQuery({ search });

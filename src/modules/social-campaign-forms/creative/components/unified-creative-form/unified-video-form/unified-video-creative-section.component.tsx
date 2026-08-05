@@ -5,6 +5,7 @@ import { useCreativeFormContext } from '@/modules/social-campaign-forms/creative
 import { UnifiedCreativeFormInput } from '@/modules/social-campaign-forms/helpers/creative-form-type';
 import { useUnifiedDisplayPlacementState } from '@/modules/social-campaign-forms/creative/hooks/use-unified-display-placement-state.hook';
 import CreativeMissingAssets from '../common/creative-missing-assets/creative-missing-assets.component';
+import CreativeTrackingSectionComponent from '../common/creative-tracking-section/creative-tracking-section.component';
 import UnifiedVideoForm from './unified-video-form.component';
 
 export type UnifiedVideoCreativeSectionProps = {
@@ -26,6 +27,7 @@ const UnifiedVideoCreativeSection: React.FC<UnifiedVideoCreativeSectionProps> = 
   return (
     <>
       <UnifiedVideoForm channelGroups={channelGroups} />
+      <CreativeTrackingSectionComponent />
       <CreativeMissingAssets missingPlacements={missingPlacements} assetKind="video" />
     </>
   );

@@ -61,6 +61,8 @@ const AdItemFormProvider: React.FC<ISocialAdItemFormProvider> = props => {
 
   const needsPlacements = !!(adItemId && placementChannels.length && placementAdTypes.length);
 
+  const campaignObjective = campaign?.objective;
+
   const { data: preloadedPlacements } = useSWR(
     needsPlacements
       ? {
@@ -68,6 +70,7 @@ const AdItemFormProvider: React.FC<ISocialAdItemFormProvider> = props => {
           channels: placementChannels,
           adTypes: placementAdTypes,
           devices: adItem?.devices,
+          campaignObjective,
         }
       : null,
     params =>
@@ -78,6 +81,7 @@ const AdItemFormProvider: React.FC<ISocialAdItemFormProvider> = props => {
             adTypes: params.adTypes,
             deviceTypes: Array.isArray(params.devices) ? params.devices : params.devices ? [params.devices] : [],
             dealType: adItem?.dealType as string,
+            ...(params.campaignObjective ? { campaignObjectives: [params.campaignObjective] } : {}),
           },
         },
         { silent: true },

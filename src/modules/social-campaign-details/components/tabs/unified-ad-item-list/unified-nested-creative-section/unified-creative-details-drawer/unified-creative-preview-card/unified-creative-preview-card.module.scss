@@ -19,6 +19,21 @@
       border-radius: 6px;
     }
 
+    .preview_not_available {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: $carter-grey-100;
+      border-radius: 6px;
+      color: $carter-text-400;
+      text-align: center;
+      padding: 12px;
+    }
+
     .video_card {
       width: 100%;
       border-radius: 8px;

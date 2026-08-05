@@ -1,0 +1,73 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 24px;
+  background-color: $white-100;
+  border: 1px solid $grey-200;
+  border-radius: 8px;
+  @include infoBoxShadow();
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid $grey-200;
+
+    .title_row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sparkle_icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background-color: $carter-brand-100;
+      flex-shrink: 0;
+    }
+  }
+
+  .actions_list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .action_item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background-color: $carter-brand-100;
+    border: 1px solid $carter-brand-200;
+
+    .icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      svg {
+        width: 16px;
+        height: 16px;
+        color: $carter-brand-400;
+      }
+    }
+
+    .content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cta {
+      flex-shrink: 0;
+    }
+  }
+}

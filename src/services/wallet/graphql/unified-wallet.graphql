@@ -1,0 +1,36 @@
+query WalletBalanceAndLimit($walletId: ID!) {
+  walletBalanceAndLimit(walletId: $walletId) {
+    perChannelSpendLimitInfo
+    budgetRules {
+      title
+      description
+    }
+    seatRules {
+      title
+      description
+    }
+    fundingSource {
+      paymentMethod
+      fundingSource
+    }
+    balanceSummary {
+      totalWalletBalance
+      consumedAmount
+      totalUnusedAmount
+      lockedInCampaigns
+      feeReserve
+      feeReserveDescription
+      availableForCampaigns
+      availableBalance
+      currentBalance
+      infoText
+    }
+    perChannelSpendLimits {
+      channelCode
+      channelName
+      logoUrl
+      spend
+      totalAllowed
+    }
+  }
+}

@@ -46,6 +46,7 @@
       }
     }
     .connect_button {
+      background-color: $carter-brand-100;
       color: $carter-text-600;
       svg {
         color: $carter-brand-400;
@@ -79,12 +80,25 @@
       overflow-y: auto;
     }
     .no_data_container,
-    .card_body_illustration {
+    .card_body_illustration,
+    .card_body_empty_state {
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
       min-height: 200px;
+    }
+    .card_body_empty_state {
+      flex-direction: column;
+      gap: 8px;
+      padding: 24px 0;
+      text-align: center;
+      .card_body_illustration {
+        min-height: unset;
+      }
+      .illustration_image {
+        max-height: 152px;
+      }
     }
     .card_body_illustration {
       .illustration_image {

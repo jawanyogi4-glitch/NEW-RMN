@@ -1,6 +1,12 @@
 import { carterColors, Chip, ColumnDef, createColumnHelper, StatusChip, Typography } from 'shyftlabs-dsl';
 import { Creative, CreativeSizeType, StatusType, WarningType } from 'types';
-import { AD_ITEM_SIZE, AD_ITEM_TYPE, AdItemWarnings, DATE_FORMAT, DYNAMIC_APPROVAL_TOOLTIP } from '@/common/constants';
+import {
+  AD_ITEM_SIZE,
+  AD_ITEM_TYPE,
+  CreativeWarnings,
+  DATE_FORMAT,
+  DYNAMIC_APPROVAL_TOOLTIP,
+} from '@/common/constants';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import MoreMenu from '@/components/menu/menu.component';
 import { getCreativeOptions } from '@/modules/campaign/helpers/campaign-navigation.helper';
@@ -62,7 +68,7 @@ export const getLinkedCreativesColumns = (options: TGetLinkedCreativeColumns) =>
           Number(row.warnings?.length) > 0
             ? row.warnings?.map(item => (
                 <>
-                  {AdItemWarnings[item as WarningType]}.
+                  {CreativeWarnings[item as WarningType]}.
                   <br />
                 </>
               ))

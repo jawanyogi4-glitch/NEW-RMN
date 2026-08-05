@@ -222,21 +222,21 @@ const useBulkCampaignImportHelper = ({
           : await bulkCampaignService.uploadBulkCampaignTemplate(file, config, signal);
       if (res) {
         const jobId = res.jobId;
+        setFileUploads(prev =>
+          prev.map(upload =>
+            upload.file.name === fileName
+              ? { ...upload, status: FileUploadStatus.COMPLETED, progress: 100, timeRemaining: 0 }
+              : upload,
+          ),
+        );
+        storageService.setStorage((STORAGE_KEYS.JOB_ID_NOTIFIED + jobId) as keyof typeof STORAGE_KEYS, 'true');
+        showAlert({ title: 'Bulk Campaign Uploaded Successfully !', variant: 'success' });
         await mutate({ key: 'background-job', jobId });
         storageService.setStorage('JOB_ID' as keyof typeof STORAGE_KEYS, jobId);
         onJobIdStore?.();
-        setFileUploads([]);
         setEnableFileImportSection?.(true);
         return;
       }
-      // Update status to completed
-      setFileUploads(prev =>
-        prev.map(upload =>
-          upload.file.name === fileName
-            ? { ...upload, status: FileUploadStatus.COMPLETED, progress: 100, timeRemaining: 0 }
-            : upload,
-        ),
-      );
     } catch (error) {
       // Update status to error
       setFileUploads(prev =>

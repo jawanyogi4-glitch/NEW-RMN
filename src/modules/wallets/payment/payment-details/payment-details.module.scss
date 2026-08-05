@@ -1,0 +1,48 @@
+.payment_status_page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background: $grey-900;
+}
+
+.payment_status_card {
+  width: min(100%, 560px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 40px 32px;
+  text-align: center;
+}
+
+.payment_status_icon {
+  svg {
+    fill: $green-500;
+    color: $white-100;
+  }
+}
+
+.payment_status_icon_failure {
+  svg {
+    fill: $red-400;
+  }
+}
+
+.payment_status_copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.payment_status_progress {
+  color: $carter-brand-600;
+}
+
+.payment_status_actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}

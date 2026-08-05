@@ -1,3 +1,3 @@
-import Wallet from '@/modules/wallet/container/wallet.container';
+import Wallet from '@/modules/wallets/wallet/wallet.container';
 
 export default Wallet;

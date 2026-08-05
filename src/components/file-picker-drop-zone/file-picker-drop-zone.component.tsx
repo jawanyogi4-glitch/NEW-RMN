@@ -1,12 +1,12 @@
 import { carterColors, Typography } from 'shyftlabs-dsl';
-import { forwardRef, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { forwardRef, useId, useImperativeHandle, useRef, useState } from 'react';
 import { Skeleton } from '@/lib/material-ui';
 import { showAlert } from '@/redux/actions';
-import MediaService from '@/services/media/media.service';
 import UnifiedCreativeAssetPreview, {
   type UnifiedCreativeAssetPreviewProps,
   // eslint-disable-next-line max-len
 } from '@/modules/social-campaign-forms/creative/components/unified-creative-form/common/unified-creative-asset-preview/unified-creative-asset-preview.component';
+import useFileUploadHelper, { FileUploadMode } from '@/common/hooks/file-upload-helper.hook';
 import { filesToFileList, getAcceptDropZoneIcon, partitionFilesByAccept } from './file-picker-drop-zone-accept.helper';
 import styles from './file-picker-drop-zone.module.scss';
 
@@ -20,7 +20,7 @@ type IFilePickerDropzoneBase = {
   assetPreview?: UnifiedCreativeAssetPreviewProps;
 };
 
-export type FilePickerUploadMode = 'legacy' | 'presigned';
+export type FilePickerUploadMode = FileUploadMode;
 
 /** Passes selected files to the parent without uploading. */
 type IFilePickerDropzoneRawFiles = IFilePickerDropzoneBase & {
@@ -48,8 +48,7 @@ const FilePickerDropzone = forwardRef<FilePickerDropzoneHandle, IFilePickerDropz
 
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const mediaService = useMemo(() => new MediaService(), []);
+  const { uploadFiles: uploadMediaFiles, isLoading: isUploading } = useFileUploadHelper();
 
   const resetInput = () => {
     if (inputRef.current) {
@@ -61,67 +60,26 @@ const FilePickerDropzone = forwardRef<FilePickerDropzoneHandle, IFilePickerDropz
     if (!props.uploadOnSelect) {
       return;
     }
-    const uploadMode = props.uploadMode ?? 'presigned';
-    setIsUploading(true);
-    try {
-      const fileArray = Array.from(files);
-      const toUpload = multiple ? fileArray : fileArray.slice(0, 1);
-      const settled = await Promise.allSettled(
-        toUpload.map(file =>
-          uploadMode === 'legacy'
-            ? mediaService.uploadMedia(file, file.name)
-            : mediaService.uploadMediaViaPresignedUrl(file, file.name),
-        ),
-      );
+    const fileArray = Array.from(files);
+    const toUpload = multiple ? fileArray : fileArray.slice(0, 1);
+    const { urls, failures } = await uploadMediaFiles(toUpload, {
+      uploadMode: props.uploadMode ?? 'presigned',
+    });
 
-      const urls: string[] = [];
-      const failures: string[] = [];
-
-      settled.forEach((result, i) => {
-        const label = toUpload[i]?.name ?? `File ${i + 1}`;
-        if (result.status === 'fulfilled') {
-          const r = result.value;
-          const raw = r.downloadUrl || r.signedUrl;
-          const sanitized = raw?.split(/\s/).join('') ?? '';
-          if (sanitized) {
-            urls.push(sanitized);
-          } else {
-            failures.push(`${label}: empty upload URL`);
-          }
-        } else {
-          const reason = result.reason;
-          let msg = 'Upload failed';
-          if (reason instanceof Error) {
-            msg = reason.message;
-          } else if (reason && typeof reason === 'object') {
-            const r = reason as { data?: { message?: string }; message?: string };
-            msg = r.data?.message ?? r.message ?? msg;
-          }
-          failures.push(`${label}: ${msg}`);
-        }
-      });
-
-      if (urls.length > 0 && props.uploadOnSelect === true) {
-        props.handleFileSelect(urls);
-      }
-
-      if (failures.length > 0) {
-        const preview = failures.slice(0, 2).join(' · ');
-        const more = failures.length > 2 ? ` (+${failures.length - 2} more)` : '';
-        showAlert({
-          title: `${failures.length} of ${toUpload.length} failed: ${preview}${more}`,
-          variant: 'danger',
-        });
-      }
-    } catch (error: unknown) {
-      const message =
-        (error as { data?: { message?: string }; message?: string })?.data?.message ||
-        (error instanceof Error ? error.message : 'Failed to upload file. Please try again.');
-      showAlert({ title: message, variant: 'danger' });
-    } finally {
-      setIsUploading(false);
-      resetInput();
+    if (urls.length > 0 && props.uploadOnSelect === true) {
+      props.handleFileSelect(urls);
     }
+
+    if (failures.length > 0) {
+      const preview = failures.slice(0, 2).join(' · ');
+      const more = failures.length > 2 ? ` (+${failures.length - 2} more)` : '';
+      showAlert({
+        title: `${failures.length} of ${toUpload.length} failed: ${preview}${more}`,
+        variant: 'danger',
+      });
+    }
+
+    resetInput();
   };
 
   const deliverFiles = (files: FileList) => {

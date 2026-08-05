@@ -33,14 +33,14 @@ const ReportList: NextPageWithLayout = () => {
     const baseTabs: Array<CarterTabType> = [];
     if (platformScope.onsite) {
       baseTabs.push({
-        title: 'Onsite-Report',
+        title: 'Onsite Report',
         component: ReportsTab,
         additionalData: { campaignType: CampaignType.Standard },
       });
     }
     if (platformScope.offsite && hasSocialCampaignAccess) {
       baseTabs.push({
-        title: 'Offsite-Report',
+        title: 'Unified Report',
         component: ReportsTab,
         additionalData: { campaignType: CampaignType.Offsite },
       });

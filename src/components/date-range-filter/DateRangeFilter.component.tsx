@@ -4,12 +4,17 @@ import { DateOrTimeView } from '@mui/x-date-pickers';
 import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
 import useAccount from '@/contexts/account/account-data.hook';
 import { datePickerView, DATE_FORMAT } from '@/common/constants';
-import { WalletDatePickerCustomStyle } from '../../modules/wallet/common/wallet.common';
 
 type DateRangeFilterProps = {
   onDateChange: (value: { startDate: DateTimeType | null; endDate: DateTimeType | null }) => void;
   withoutUTCConversion?: boolean;
   initialValue?: { startDate?: string; endDate?: string } | null;
+};
+
+export const DATE_PICKER_CUSTOM_STYLE = {
+  '& .MuiInputBase-root': {
+    height: '40px',
+  },
 };
 
 const toFilteredStart = (m: DateTimeType, timeZone: string, withoutUTCConversion: boolean) => {
@@ -97,7 +102,7 @@ const DateRangeFilter = ({ onDateChange, withoutUTCConversion = false, initialVa
         startDatePicker: {
           views: datePickerView.default as DateOrTimeView[],
           format: DATE_FORMAT.MM_DD_YYYY,
-          sx: WalletDatePickerCustomStyle,
+          sx: DATE_PICKER_CUSTOM_STYLE,
           label: 'Start Date',
           minDateTime,
           maxDateTime: selectedDate.endDate ?? undefined,
@@ -105,7 +110,7 @@ const DateRangeFilter = ({ onDateChange, withoutUTCConversion = false, initialVa
         endDatePicker: {
           views: datePickerView.default as DateOrTimeView[],
           format: DATE_FORMAT.MM_DD_YYYY,
-          sx: WalletDatePickerCustomStyle,
+          sx: DATE_PICKER_CUSTOM_STYLE,
           label: 'End Date',
           disablePast: false,
           minDateTime: selectedDate.startDate ?? undefined,

@@ -572,7 +572,7 @@ const TemplateForm: NextPageWithLayout = () => {
 
           if (response?.id) {
             showAlert({
-              title: `"${name}" Offsite Template Updated Successfully`,
+              title: `"${name}" Unified Template Updated Successfully`,
               variant: 'success',
             });
             router.replace({
@@ -589,7 +589,7 @@ const TemplateForm: NextPageWithLayout = () => {
 
           if (response?.id) {
             showAlert({
-              title: `"${name}" Offsite Template Created Successfully`,
+              title: `"${name}" Unified Template Created Successfully`,
               variant: 'success',
             });
             router.replace({

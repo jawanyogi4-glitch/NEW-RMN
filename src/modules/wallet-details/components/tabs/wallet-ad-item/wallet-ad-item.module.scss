@@ -1,0 +1,40 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+
+  .filters_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carter-spatial-04;
+    padding: $carter-spatial-07;
+    padding-bottom: 0;
+
+    .search_input {
+      min-width: 320px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: $carter-spatial-04;
+    }
+  }
+}
+
+.live_indicator {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: $carter-neutral-400;
+  flex-shrink: 0;
+  cursor: pointer;
+
+  &[data-live='true'] {
+    background-color: $carter-green-500;
+  }
+}

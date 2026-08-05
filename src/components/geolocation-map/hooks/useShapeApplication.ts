@@ -77,11 +77,12 @@ export const useShapeApplication = (mapRefs: MapRefs) => {
               throw new Error('No territory data found for this location');
             }
 
-            if (!data[0]?.geojson) {
+            const geometry = data[0]?.geojson;
+
+            if (!geometry || !validateGeometry(geometry)) {
               throw new Error('No polygon data available for this location. Try using Circle mode instead.');
             }
 
-            const geometry = data[0].geojson;
             setCurrentGeometry(geometry);
 
             const layer = L.geoJSON(geometry, {
@@ -90,9 +91,7 @@ export const useShapeApplication = (mapRefs: MapRefs) => {
             layer.addTo(mapRefs.mapRef.current);
             mapRefs.currentLayerRef.current = layer;
 
-            if (validateGeometry(geometry)) {
-              mapRefs?.mapRef?.current.fitBounds(layer.getBounds(), { maxZoom: DEFAULT_LOCATION_ZOOM });
-            }
+            mapRefs?.mapRef?.current.fitBounds(layer.getBounds(), { maxZoom: DEFAULT_LOCATION_ZOOM });
 
             setTerritoryError(null);
           } catch (error) {

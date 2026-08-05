@@ -30,6 +30,7 @@ const useFeatureFlag = () => {
     showYieldManagementPermission,
     enableAudiex,
     enableOffsiteWallet,
+    enableUmm,
     enableMediaPlansEmbedding,
   } = useConfigs();
   const { isPublisher } = useUser();
@@ -67,6 +68,7 @@ const useFeatureFlag = () => {
     enableBidMultiplier: getFeatureFlagValue(enableBidMultiplier, false),
     enableAudiex: getFeatureFlagValue(enableAudiex, false),
     enableOffsiteWallet: getFeatureFlagValue(enableOffsiteWallet, false),
+    enableUmm: getFeatureFlagValue(enableUmm, false),
     enableMediaPlansEmbedding: getFeatureFlagValue(enableMediaPlansEmbedding, true),
   };
 };

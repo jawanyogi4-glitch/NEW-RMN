@@ -43,3 +43,52 @@ mutation UpsertOffsiteFees($input: OffsiteFeesInput!) {
     }
   }
 }
+
+query GetOffsiteSpendTierProjection {
+  getOffsiteSpendTierProjection {
+    currentTier {
+      ownSeat {
+        tierIndex
+        feePct
+      }
+      carterSeat {
+        tierIndex
+        feePct
+      }
+    }
+    monthSpend {
+      ownSeat
+      carterSeat
+    }
+    projectedTier {
+      ownSeat {
+        tierIndex
+        feePct
+      }
+      carterSeat {
+        tierIndex
+        feePct
+      }
+    }
+    ownSeatProgressBar {
+      spend
+      totalBudget
+    }
+    carterSeatProgressBar {
+      spend
+      totalBudget
+    }
+    channelWiseSpend {
+      channel
+      channelName
+      ownSeat {
+        spend
+        totalBudget
+      }
+      carterSeat {
+        spend
+        totalBudget
+      }
+    }
+  }
+}

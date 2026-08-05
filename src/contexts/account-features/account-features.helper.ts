@@ -19,7 +19,9 @@ export const useRestrictRoutesBasedOnACL = ({
 
   if (permission) {
     if (permission.ACCOUNT_SETUP?.noAccess) {
-      noAccessRoutes.push(ROUTES.ACCOUNT.BASE);
+      noAccessRoutes.push(ROUTES.ACCOUNT.GLOBAL_SETTINGS);
+      noAccessRoutes.push(ROUTES.ACCOUNT.BRANDING);
+      noAccessRoutes.push(ROUTES.ACCOUNT.PAGE_TYPE_ACL);
     }
     if (permission.ADVERTISER_MANAGEMENT?.noAccess) {
       noAccessRoutes.push(ACL_ROUTES.ADVERTISER_MANAGEMENT);
@@ -76,6 +78,10 @@ export const useRestrictRoutesBasedOnACL = ({
   // Check offsite campaigns
   if (permission?.OFFSITE_CAMPAIGNS?.noAccess || !isOffsiteEnabled) {
     noAccessRoutes.push(ROUTES.SOCIAL_CAMPAIGNS.BASE);
+  }
+
+  if (permission?.OFFSITE_FEE?.noAccess) {
+    noAccessRoutes.push(ROUTES.ACCOUNT.OFFSITE_FEES);
   }
 
   // Block create/edit routes if user doesn't have FULL_ACCESS, COMPREHENSIVE_ACCESS, ALL_REQUESTS, or MANAGE_WALLET

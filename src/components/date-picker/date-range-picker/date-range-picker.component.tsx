@@ -52,6 +52,12 @@ const DateRangePicker: React.FC<IDateRangePicker<DateRangeType>> = props => {
   }, [unifiedImmediatelyChecked]);
 
   useEffect(() => {
+    if (value.endDate) {
+      setIsEndDateChanged(true);
+    }
+  }, [value.endDate]);
+
+  useEffect(() => {
     if (!value.startDate && !value.endDate) {
       setIsStartDateChanged(false);
       setIsEndDateChanged(false);

@@ -4,6 +4,7 @@ import { initializeStore } from '@/redux/store';
 import { IAppConfigs } from '@/common/constants';
 import { AlertProps } from '@/types/common';
 import { CarterPopupProps } from '@/components/carter-popup/carter-popup.types';
+import type { CarterDialogState, ShowCarterDialogPayload } from '@/components/carter-dialog/carter-dialog.types';
 import { AGENT } from '../common/constants';
 import * as types from './types';
 
@@ -71,6 +72,18 @@ export const showDialog = (payload: CarterDialogProps) => {
   });
 };
 
+export const showCarterDialog = <P extends object = Record<string, never>>(
+  payload: ShowCarterDialogPayload<P>,
+) => {
+  store.dispatch({
+    type: types.SET_CARTER_DIALOG,
+    payload: {
+      ...payload,
+      instanceId: Date.now(),
+    } as CarterDialogState,
+  });
+};
+
 export const showPopup = (payload: CarterPopupProps) => {
   store.dispatch({
     type: types.SET_POPUP,
@@ -87,6 +100,12 @@ export const closePopup = () => {
 export const closeDialog = () => {
   store.dispatch({
     type: types.REMOVE_DIALOG,
+  });
+};
+
+export const closeCarterDialog = () => {
+  store.dispatch({
+    type: types.REMOVE_CARTER_DIALOG,
   });
 };
 

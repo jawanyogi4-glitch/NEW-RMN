@@ -33,3 +33,10 @@
   gap: 4px;
   cursor: default;
 }
+// will remove once add carter-dsl select
+.select_wrapper {
+  div {
+    padding: 0px;
+    background-color: transparent !important;
+  }
+}

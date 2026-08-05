@@ -1,6 +1,5 @@
 import { carterColors, Chip, ColumnDef, createColumnHelper, StatusChip, Tooltip, Typography } from 'shyftlabs-dsl';
 import {
-  ChannelCode,
   EnumUnifiedCampaignStatus,
   Maybe,
   StatusType,
@@ -177,19 +176,26 @@ export const getSocialCampaignColumns = (options: TGetSocialCampaignColumns) => 
         />
       ),
     }),
-    columnHelper.accessor('spend', {
-      header: 'Spend',
+    columnHelper.accessor('totalSpend', {
+      header: 'Total Spend',
       enableSorting: true,
       cell: ({ row: { original } }) => (
         <NumericHelper
-          value={budgetDivideByHundred(
-            Number(channelCode === ChannelCode.CarterDsp ? original.totalSpend ?? 0 : original.spend ?? 0),
-          )}
+          value={budgetDivideByHundred(Number(original.totalSpend ?? original.spend ?? 0))}
           mode="currency"
           showTooltip
         />
       ),
     }),
+    ...(['mediaCost', 'platformCost', 'totalCost'] as const).map(key =>
+      columnHelper.accessor(key, {
+        header: key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+        enableSorting: true,
+        cell: ({ getValue }) => (
+          <NumericHelper value={budgetDivideByHundred(Number(getValue() ?? 0))} mode="currency" showTooltip />
+        ),
+      }),
+    ),
     columnHelper.accessor('impressions', {
       header: 'Impressions',
       enableSorting: true,
@@ -333,11 +339,26 @@ export const getArchivedSocialCampaignColumns = () => {
         </div>
       ),
     }),
-    columnHelper.accessor('spend', {
-      header: 'Spend',
+    columnHelper.accessor('totalSpend', {
+      header: 'Total Spend',
       enableSorting: true,
-      cell: ({ getValue }) => <NumericHelper value={budgetDivideByHundred(getValue())} mode="currency" showTooltip />,
+      cell: ({ row: { original } }) => (
+        <NumericHelper
+          value={budgetDivideByHundred(Number(original.totalSpend ?? original.spend ?? 0))}
+          mode="currency"
+          showTooltip
+        />
+      ),
     }),
+    ...(['mediaCost', 'platformCost', 'totalCost'] as const).map(key =>
+      columnHelper.accessor(key, {
+        header: key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+        enableSorting: true,
+        cell: ({ getValue }) => (
+          <NumericHelper value={budgetDivideByHundred(Number(getValue() ?? 0))} mode="currency" showTooltip />
+        ),
+      }),
+    ),
     columnHelper.display({
       id: 'seatIds',
       header: 'Seat IDs',

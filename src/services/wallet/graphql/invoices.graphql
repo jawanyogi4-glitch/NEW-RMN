@@ -15,10 +15,47 @@ query CcInvoices($page: Int, $pageSize: Int, $filters: CCInvoiceFilters, $sort: 
       paymentMethod
       status
       downloadable
+      dspLogoUrls
+      paid
+      receiptUrl
+      invoicePdfUrl
+      transactionType
     }
   }
 }
 
-query DownloadWalletCCInvoicePdf($invoiceNumber: String!) {
-  downloadWalletCCInvoicePdf(invoiceNumber: $invoiceNumber)
+query DownloadWalletCCInvoicePdf($invoiceNumber: String!, $kind: String) {
+  downloadWalletCCInvoicePdf(invoiceNumber: $invoiceNumber, kind: $kind)
+}
+
+mutation MarkCCInvoicePaid($invoiceNumber: String!, $paid: String!, $receiptUrl: String) {
+  markCCInvoicePaid(invoiceNumber: $invoiceNumber, paid: $paid, receiptUrl: $receiptUrl) {
+    invoiceNumber
+    fileName
+    paymentDate
+    walletId
+    walletName
+    userName
+    advertiserName
+    amount
+    currency
+    cardBrand
+    paymentMethod
+    status
+    downloadable
+    dspLogoUrls
+    paid
+    receiptUrl
+    invoicePdfUrl
+    transactionType
+  }
+}
+
+query CcInvoicesSummary($filters: CCInvoiceFilters) {
+  ccInvoicesSummary(filters: $filters) {
+    billed
+    collected
+    outstanding
+    overdue
+  }
 }

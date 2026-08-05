@@ -1,5 +1,6 @@
 import React from 'react';
 import { HierarchicalMediaPlanAdItem, HierarchicalMediaPlanCreative } from 'types';
+import { resolveDisplayAssetPreviewImage, isDisplayHtmlAssetType } from '@/common/helpers/display-asset-preview.helper';
 import { CopyIcon } from '@/lib/icons';
 import { formatMediaPlanDisplayValue, truncateString } from '@/common/helpers';
 import { showAlert } from '@/redux/actions';
@@ -703,10 +704,11 @@ const slidesFromPlacementAssetRows = (
     ].filter(Boolean);
     const subtitle = aspectParts.length ? aspectParts.join(' · ') : '—';
     const assetUrl = typeof a?.assetUrl === 'string' ? a.assetUrl.trim() : '';
+    const resolvedImageUrl = resolveDisplayAssetPreviewImage(assetUrl, a?.assetType, a?.backupImageUrl) ?? undefined;
     return {
       title,
       subtitle,
-      imageUrl: assetUrl || undefined,
+      imageUrl: resolvedImageUrl,
       aspectRatio: typeof a?.aspectRatio === 'string' ? a.aspectRatio : undefined,
     };
   });
@@ -733,7 +735,7 @@ const slidesFromPlacementAssets = (
     return {
       title,
       subtitle,
-      imageUrl: typeof a.assetUrl === 'string' ? a.assetUrl : undefined,
+      imageUrl: resolveDisplayAssetPreviewImage(a.assetUrl, a.assetType, a.backupImageUrl) ?? undefined,
       aspectRatio: typeof a.aspectRatio === 'string' ? a.aspectRatio : undefined,
     };
   });
@@ -849,9 +851,25 @@ const extractStandaloneAssetUrlFromDspTranslations = (creative: HierarchicalMedi
  * `landingPageUrl` are intentionally ignored for thumbnails.
  */
 export const resolveCreativePreviewAssetUrl = (creative: HierarchicalMediaPlanCreative): string | undefined => {
-  if (creative?.assetUrl) return creative.assetUrl;
-  const fromPlacement = creative?.placementAssets?.find(a => a?.assetUrl)?.assetUrl;
-  if (fromPlacement) return fromPlacement;
+  const hasDisplayHtmlPlacements = creative?.placementAssets?.some(a => isDisplayHtmlAssetType(a?.assetType));
+  const assetUrlCoveredByPlacements = Boolean(
+    creative?.assetUrl && creative?.placementAssets?.some(a => a?.assetUrl === creative.assetUrl),
+  );
+
+  if (creative?.assetUrl && !hasDisplayHtmlPlacements && !assetUrlCoveredByPlacements) {
+    const resolved = resolveDisplayAssetPreviewImage(creative.assetUrl, undefined, undefined);
+    if (resolved) return resolved;
+  }
+  const assetPlacement = creative?.placementAssets?.find(a => a?.assetUrl);
+  if (assetPlacement?.assetUrl) {
+    const resolved = resolveDisplayAssetPreviewImage(assetPlacement.assetUrl, assetPlacement.assetType, assetPlacement.backupImageUrl);
+    if (resolved) return resolved;
+  }
+
+  // Display HTML creatives (ZIP, Code, 3rd Party Tag) stop here.
+  // DSP-translation and deep-walk fallbacks are not safe for these types —
+  // they can return HTML/binary asset URLs that would render as broken images.
+  if (hasDisplayHtmlPlacements) return undefined;
 
   const carouselFirst = creative?.carouselCards
     ?.map(c => (typeof c?.assetUrl === 'string' ? c.assetUrl.trim() : ''))
@@ -894,7 +912,11 @@ export const resolveCreativePreviewMediaUrls = (creative: HierarchicalMediaPlanC
 
 /** Carousel preview format for offsite channel-status UI (`NATIVE_VIDEO` → VIDEO). */
 export const resolveOffsiteCreativePreviewFormat = (
-  creative: { adType?: string | null; type?: string | null; dspTranslations?: HierarchicalMediaPlanCreative['dspTranslations'] },
+  creative: {
+    adType?: string | null;
+    type?: string | null;
+    dspTranslations?: HierarchicalMediaPlanCreative['dspTranslations'];
+  },
   previewUrls: string[],
 ): 'IMAGE' | 'VIDEO' | 'AUDIO' => {
   const adType = String(creative?.adType ?? creative?.type ?? '')

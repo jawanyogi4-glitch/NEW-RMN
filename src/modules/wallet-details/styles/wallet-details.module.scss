@@ -1,28 +1,10 @@
 .container {
-  .page_title {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-05;
+  .actions_container {
     display: flex;
-    gap: 8px;
+    gap: $carter-spatial-03;
     align-items: center;
-  }
-  .headerActionWrapper {
-    display: flex;
-    gap: 24px;
-    align-items: center;
-
-    .danger_archive {
-      background-color: $carter-red-200;
-      color: $carter-red-700;
-      &:disabled {
-        background-color: $carter-grey-200;
-        color: $carter-text-200;
-      }
-    }
-  }
-  .body_container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 24px;
-    padding-left: 0px;
   }
 }

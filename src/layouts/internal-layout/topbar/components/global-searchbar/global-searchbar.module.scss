@@ -2,10 +2,10 @@
   display: flex;
   align-items: center;
   gap: $carter-spatial-05;
-  height: $carter-spatial-08;
+  height: $carter-spatial-10;
   width: 100%;
   max-width: 500px;
-  padding: $carter-spatial-01 $carter-spatial-03;
+  padding: $carter-spatial-01 $carter-spatial-04;
   background-color: $carter-brand-800;
   border: 1px solid transparent;
   border-radius: $border-radius-section;
@@ -78,7 +78,7 @@
 }
 
 .popover {
-  border-radius: $carter-spatial-03;
+  border-radius: $carter-spatial-04;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
   border: 1px solid $carter-border-default;

@@ -1,3 +1,3 @@
-import Advertisers from '@/modules/advertisers/container/advertiser.container';
+import Advertisers from '@/modules/advertisers/advertisers/advertiser.container';
 
 export default Advertisers;

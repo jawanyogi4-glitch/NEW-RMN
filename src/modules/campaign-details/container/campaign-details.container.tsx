@@ -1,8 +1,8 @@
 import { useRouter } from 'next/router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { carterColors, CarterTabs, CarterTabType, StatusChip, Typography } from 'shyftlabs-dsl';
-import { StatusType } from 'types';
+import { EnumCtaScenario, EnumEntityType, StatusType } from 'types';
 import isEmpty from 'lodash/isEmpty';
 import PageHeader from '@/components/page-header/page-header.component';
 import { LabelToolTip } from '@/components/tooltip';
@@ -17,6 +17,9 @@ import { DATE_FORMAT, NUMERIC_ROUNDING_FIVE_TOOLTIP, NUMERIC_ROUNDING_TWO_TOOLTI
 import { convertToTitleCase, numericHelper } from '@/common/helpers';
 import { Dialog, Skeleton } from '@/lib/material-ui';
 import WarningBar from '@/components/warning-bar/warning-bar.component';
+import SuggestedActionsSection from '@/components/suggested-actions-section/suggested-actions-section.component';
+import useCtaScenarios from '@/common/hooks/cta-scenarios.hook';
+import { getCampaignCtaHandler as getCampaignCtaHandlerFromMap } from '@/modules/campaign-details/helper/campaign-cta.helper';
 import useTabChangeHelper from '@/common/hooks/tab-change.hook';
 import useCampaignWarning from '@/contexts/campaign-warning/campaign-warning.hook';
 import FieldItem from '@/components/field-item/field-item.component';
@@ -40,7 +43,7 @@ const CampaignDetails: NextPageWithLayout = () => {
   const { isPublisher } = useUser();
   const { setChatContext } = useChatAgent();
   const { showConfirmationDialog } = useCampaignWarning();
-  const { handleCampaignEdit } = useCampaignNavHelper();
+  const { handleCampaignEdit, handleCampaignStatusUpdate } = useCampaignNavHelper();
   const { currentTab, handleTabChange } = useTabChangeHelper();
   const { refetchNotificationCount } = useNotificationCount();
   const { refetchRequestCount } = useApprovalRequestCount();
@@ -74,6 +77,21 @@ const CampaignDetails: NextPageWithLayout = () => {
   const campaign = data?.data?.campaignById;
   const isLoadingCampaign = isLoading || isValidating;
 
+  const { scenarios: ctaScenarios, refetchScenarios } = useCtaScenarios(EnumEntityType.Campaign, campaignId);
+
+  const refetchCampaignDetails = () => {
+    getCampaignDetails();
+    refetchScenarios();
+  };
+
+  const getCampaignCtaHandler = (scenario?: EnumCtaScenario | null) =>
+    getCampaignCtaHandlerFromMap(scenario, {
+      onAddAdItem: () => router.push({ pathname: ROUTES.AD_ITEM.ADD, query: { campaignId } }),
+      onResumeCampaign: campaign ? () => handleCampaignStatusUpdate(campaign, refetchCampaignDetails) : undefined,
+      onEditCampaign: () => handleCampaignEdit(campaign),
+      onSubmitForApproval: handleSubmitForApprovalModalShow,
+    });
+
   const handleSubmitForApprovalModalShow = () => {
     if (campaign?.isSubmittedForApproval || campaign?.isSubmittedForActiveUnderReviewApproval) {
       showConfirmationDialog({
@@ -87,6 +105,17 @@ const CampaignDetails: NextPageWithLayout = () => {
     }
   };
 
+  useEffect(() => {
+    if (!campaign || router.query.submitForApproval !== 'true') {
+      return;
+    }
+
+    handleSubmitForApprovalModalShow();
+
+    const { submitForApproval: _submitForApproval, ...restQuery } = router.query;
+    router.replace({ pathname: router.pathname, query: restQuery }, undefined, { shallow: true });
+  }, [campaign?.id, router.query.submitForApproval]);
+
   const handleSubmitModalClose = () => {
     setIsSubmitModalVisible(false);
   };
@@ -97,7 +126,7 @@ const CampaignDetails: NextPageWithLayout = () => {
       refetchRequestCount();
     }
     refetchNotificationCount();
-    getCampaignDetails();
+    refetchCampaignDetails();
   };
 
   const tabs: CarterTabType[] = [
@@ -106,7 +135,7 @@ const CampaignDetails: NextPageWithLayout = () => {
       component: LinkedAdItems,
       additionalData: {
         campaign,
-        getCampaignDetails,
+        getCampaignDetails: refetchCampaignDetails,
       },
     },
     {
@@ -114,7 +143,7 @@ const CampaignDetails: NextPageWithLayout = () => {
       component: LinkedCreatives,
       additionalData: {
         campaign,
-        getCampaignDetails,
+        getCampaignDetails: refetchCampaignDetails,
       },
     },
     {
@@ -132,7 +161,7 @@ const CampaignDetails: NextPageWithLayout = () => {
       component: SharedWalletTab,
       additionalData: {
         campaign,
-        refetchCampaignDetails: getCampaignDetails,
+        refetchCampaignDetails: refetchCampaignDetails,
       },
     });
   }
@@ -259,16 +288,19 @@ const CampaignDetails: NextPageWithLayout = () => {
         )}
         {campaign?.status === StatusType.Draft && isDraftBarVisible && (
           <WarningBar
-            label={`This Campaign is still in Draft status.${
-              isEmpty(campaign?.adItemMapping) ? ` Click on "+ New Ad Item" on top navigation bar to continue` : ''
-            } ${
-              campaign?.allowSubmitForApproval
+            label={`This Campaign is
+              still in Draft status.
+              ${isEmpty(campaign?.adItemMapping) ? ` Click on "+ New Ad Item" on top navigation bar to continue` : ''}
+              } ${campaign?.allowSubmitForApproval
                 ? ' Remember to Click “Submit for Approval” on top navigation bar once you finished.'
                 : ''
-            } `}
+              } `}
             containerClass={styles.draft_campaign_bar}
             onCloseClick={() => setIsDraftBarVisible(false)}
           />
+        )}
+        {!isLoadingCampaign && !!ctaScenarios.length && (
+          <SuggestedActionsSection scenarios={ctaScenarios} getCtaHandler={getCampaignCtaHandler} />
         )}
         <CarterTabs tabs={tabs} noPadding variant="pill" onChange={handleTabChange} activeTab={currentTab} />
       </div>

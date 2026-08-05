@@ -5,6 +5,7 @@ import { useCreativeFormContext } from '@/modules/social-campaign-forms/creative
 import { UnifiedCreativeFormInput } from '@/modules/social-campaign-forms/helpers/creative-form-type';
 import { useUnifiedDisplayPlacementState } from '@/modules/social-campaign-forms/creative/hooks/use-unified-display-placement-state.hook';
 import CreativeMissingAssets from '../common/creative-missing-assets/creative-missing-assets.component';
+import CreativeTrackingSectionComponent from '../common/creative-tracking-section/creative-tracking-section.component';
 import UnifiedDisplayForm from './unified-display-form.component';
 
 export type UnifiedDisplayCreativeSectionProps = {
@@ -26,6 +27,7 @@ const UnifiedDisplayCreativeSection: React.FC<UnifiedDisplayCreativeSectionProps
   return (
     <>
       <UnifiedDisplayForm channelGroups={channelGroups} />
+      <CreativeTrackingSectionComponent />
       <CreativeMissingAssets missingPlacements={missingPlacements} />
     </>
   );

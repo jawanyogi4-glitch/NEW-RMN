@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/router';
 import unionBy from 'lodash/unionBy';
 import useSWR from 'swr';
 import { Advertiser, AdvertisersQueryVariables } from 'types';
@@ -32,9 +31,6 @@ const useAdvertiser = (options: Partial<AdvertisersQueryVariables>) => {
 export const useAdvertiserForDropdown = (options: AdvertisersQueryVariables = {}, loadData: boolean = true) => {
   const [activePage, setActivePage] = useState<number>(1);
   const [searchText, setSearchText] = useState<string>();
-  const { query } = useRouter();
-  const advertiserId = query?.advertiserId as string;
-  const advertiserName = query?.advertiserName as string;
   const advertiserService = useMemo(() => new AdvertiserService(), []);
   const [advertiserList, setAdvertiserList] = useState<AdvertiserDropDownItem[]>([]);
 
@@ -97,17 +93,9 @@ export const useAdvertiserForDropdown = (options: AdvertisersQueryVariables = {}
         label: item?.name as string,
         value: item?.id,
       }));
-
-      // Only add advertiser from query params if it's not already in the list
-      if (advertiserId && advertiserName && !advList.some(item => item.value === advertiserId)) {
-        advList.push({
-          label: advertiserName,
-          value: advertiserId,
-        });
-      }
       setAdvertiserList(prev => (activePage === 1 ? advList : unionBy(prev, advList, 'value')));
     }
-  }, [data, advertiserId, advertiserName]);
+  }, [data, activePage]);
 
   return {
     advertiserList,

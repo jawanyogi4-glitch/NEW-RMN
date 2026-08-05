@@ -9,13 +9,13 @@
   }
 
   .card_container {
-    margin: 24px;
-    padding: 24px;
+    margin: $carter-spatial-07 0;
+    padding: $carter-spatial-08;
     background-color: $white-100;
     border-radius: 6px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: $carter-spatial-07;
 
     .section {
       .ssp_card {

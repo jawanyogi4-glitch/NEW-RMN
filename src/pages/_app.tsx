@@ -9,6 +9,7 @@ import '@/components/geolocation-map/leaflet-overrides.css';
 import { ReactFlowProvider } from 'reactflow';
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import { Provider } from 'react-redux';
 import { StyledEngineProvider } from '@mui/material/styles';
 import { LocalizationProvider } from '@mui/x-date-pickers';
@@ -17,12 +18,14 @@ import { SWRConfig } from 'swr';
 import { AppProps } from 'next/app';
 import NextNProgress from 'nextjs-progressbar';
 import { CacheProvider, EmotionCache } from '@emotion/react';
+import { LinkProvider } from 'carter-dsl';
 import createEmotionCache from '@/common/emotion-cache';
 import { useStore } from '@/redux/store';
 import ToastMessage from '@/components/toast-store-message/toast-store-message.component';
 import DialogProvider from '@/contexts/dialog/dialog.provider';
 import ErrorBoundary from '@/components/error-boundary/error-boundary.component';
 import RMNDialog from '@/components/dialog/dialog-v2.component';
+import CarterDialogContainer from '@/components/carter-dialog/carter-dialog.container';
 import RMNAlert from '@/components/alert/alert.container';
 import { setAppConfigs, showLoader } from '@/redux/actions';
 import { fetchAppConfigs } from '@/common/app-config.helper';
@@ -69,30 +72,33 @@ const App = (props: Props) => {
         <Provider store={store}>
           <StyledEngineProvider injectFirst>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <AlertProvider>
-                <DialogProvider>
-                  <SWRConfig
-                    value={{
-                      revalidateOnFocus: false,
-                      revalidateOnMount: true,
-                    }}
-                  >
-                    <ErrorBoundary>
-                      <MainLayout>
-                        <NextNProgress color="#0a2c45" />
-                        <ReactFlowProvider>
-                          {isMaintenanceEnabled ? <MaintenancePage /> : getLayout(<Component {...pageProps} />)}
-                        </ReactFlowProvider>
-                        <DataLoader />
-                        <ToastMessage />
-                      </MainLayout>
-                      <RMNDialog />
-                      <RMNPopup />
-                      <RMNAlert />
-                    </ErrorBoundary>
-                  </SWRConfig>
-                </DialogProvider>
-              </AlertProvider>
+              <LinkProvider component={Link}>
+                <AlertProvider>
+                  <DialogProvider>
+                    <SWRConfig
+                      value={{
+                        revalidateOnFocus: false,
+                        revalidateOnMount: true,
+                      }}
+                    >
+                      <ErrorBoundary>
+                        <MainLayout>
+                          <NextNProgress color="#0a2c45" />
+                          <ReactFlowProvider>
+                            {isMaintenanceEnabled ? <MaintenancePage /> : getLayout(<Component {...pageProps} />)}
+                          </ReactFlowProvider>
+                          <DataLoader />
+                          <ToastMessage />
+                        </MainLayout>
+                        <RMNDialog />
+                        <CarterDialogContainer />
+                        <RMNPopup />
+                        <RMNAlert />
+                      </ErrorBoundary>
+                    </SWRConfig>
+                  </DialogProvider>
+                </AlertProvider>
+              </LinkProvider>
             </LocalizationProvider>
           </StyledEngineProvider>
         </Provider>

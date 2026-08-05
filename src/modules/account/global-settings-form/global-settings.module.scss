@@ -1,0 +1,81 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+  width: 100%;
+  min-width: 0;
+
+  .section_card {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-09;
+    width: 100%;
+  }
+
+  .section_header {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-02;
+
+    .section_title {
+      font-weight: 600;
+    }
+  }
+
+  .form_row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $carter-spatial-07;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .toggle_list {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-09;
+    width: 100%;
+  }
+
+  .change_request_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carter-spatial-04;
+    width: 100%;
+  }
+
+  .expand_button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: transform 250ms ease;
+
+    &.expand_button_open {
+      transform: rotate(180deg);
+    }
+  }
+
+  .approval_sections {
+    @include collapsible-section($carter-spatial-09);
+    width: 100%;
+  }
+
+  .approval_sections_expanded {
+    @include collapsible-section-expanded();
+  }
+
+  .approval_sections_inner {
+    @include collapsible-section-inner();
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-09;
+  }
+}

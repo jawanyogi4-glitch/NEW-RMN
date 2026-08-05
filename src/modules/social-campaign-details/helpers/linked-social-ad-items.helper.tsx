@@ -110,7 +110,7 @@ export const getLinkedSocialAdItemColumns = (options: TLinkedOffsiteAdItemColumn
       enableSorting: false,
       cell: ({ row }) => {
         const totalBudget = budgetDivideByHundred(row.original?.lifetimeBudget || 0);
-        const adSpent = budgetDivideByHundred(row.original?.spend || 0);
+        const adSpent = budgetDivideByHundred(row.original?.totalSpend ?? row.original?.spend ?? 0);
         return (
           <DataTracker
             startValue={adSpent}
@@ -125,6 +125,21 @@ export const getLinkedSocialAdItemColumns = (options: TLinkedOffsiteAdItemColumn
         );
       },
     }),
+    ...(['totalSpend', 'mediaCost', 'platformCost', 'totalCost'] as const).map(key =>
+      columnHelper.accessor(key, {
+        header: key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+        enableSorting: true,
+        cell: ({ row, getValue }) => (
+          <NumericHelper
+            value={budgetDivideByHundred(
+              Number(key === 'totalSpend' ? row.original.totalSpend ?? row.original.spend ?? 0 : getValue() ?? 0),
+            )}
+            mode="currency"
+            showTooltip
+          />
+        ),
+      }),
+    ),
     columnHelper.accessor('startDate', {
       header: 'Start Date',
       enableSorting: true,

@@ -117,8 +117,15 @@ export const useSidebarSections = () => {
   const { hasViewAccess, hasFullAccess } = useCampaignPermission();
   const { permission, isPublisher } = useUser();
   const isMobile = useMobileMediaQuery();
-  const { enableYieldManagement, enableSocialCampaign, enableAudiex, enableOffsiteWallet, enableMediaPlansEmbedding } =
-    useFeatureFlag();
+  const {
+    enableYieldManagement,
+    enableSocialCampaign,
+    enableAudiex,
+    enableOffsiteWallet,
+    enableMediaPlansEmbedding,
+    enableUmm,
+    enableWalletInvoices,
+  } = useFeatureFlag();
   const { platformScope } = useAccountFeatures();
   const hasSocialCampaignAccess =
     enableSocialCampaign && !permission?.OFFSITE_CAMPAIGNS.noAccess && platformScope.offsite;
@@ -182,7 +189,7 @@ export const useSidebarSections = () => {
         subItems.push({
           id: 'campaigns:offsite',
           testId: 'social-campaigns',
-          label: 'Off-Site Campaigns',
+          label: 'Unified Campaigns',
           onClick: () => navigateToLink(router, ROUTES.SOCIAL_CAMPAIGNS.BASE),
         });
       }
@@ -269,6 +276,38 @@ export const useSidebarSections = () => {
         subItems: insightSubItems.length > 0 ? insightSubItems : undefined,
       });
     }
+    if (isItemVisible(enableUmm)) {
+      const ummTab = (tab: string, label: string): SidebarSubItem => ({
+        id: `umm:${tab}`,
+        testId: `umm-${tab}`,
+        label,
+        onClick: () => navigateToLink(router, `${ROUTES.UMM}?tab=${tab}`),
+      });
+      // Screens live in the embedded UMM app; ?tab drives it (option A).
+      // Groups are collapsible SidebarItems (carter-dsl sub-items can't nest a 3rd level).
+      measurementItems.push({
+        id: 'umm-pixel',
+        testId: 'umm-grp-pixel',
+        label: 'Pixel & Events',
+        icon: <LayersIcon width={16} height={16} />,
+        subItems: [
+          ummTab('pixel-setup', 'Pixel Setup'),
+          ummTab('identity', 'Identity Resolution'),
+          ummTab('integrations', 'In-Store POS'),
+        ],
+      });
+      measurementItems.push({
+        id: 'umm-attr',
+        testId: 'umm-grp-attr',
+        label: 'Attribution',
+        icon: <ChartColumnStackedIcon width={16} height={16} />,
+        subItems: [
+          ummTab('attribution', 'Multi-Touch Attribution'),
+          ummTab('reach', 'Reach, LTV & Value'),
+          ummTab('journey', 'Customer Journey'),
+        ],
+      });
+    }
     if (measurementItems.length > 0) {
       result.push({ id: 'measurement', label: 'Measurement', items: measurementItems });
     }
@@ -340,12 +379,31 @@ export const useSidebarSections = () => {
         ),
       )
     ) {
+      const canViewWalletInvoices = Boolean(permission?.WALLET.fullAccess || permission?.WALLET.manageWallet);
+      const walletSubItems: Array<SidebarSubItem> = [
+        {
+          id: 'wallet:container',
+          testId: 'wallet-container',
+          label: 'Wallet',
+          onClick: () => navigateToLink(router, ROUTES.WALLET.BASE),
+        },
+      ];
+      if (canViewWalletInvoices && enableWalletInvoices) {
+        walletSubItems.push({
+          id: 'wallet:invoices',
+          testId: 'wallet-invoices',
+          label: 'Invoices',
+          onClick: () => navigateToLink(router, ROUTES.WALLET.INVOICES),
+        });
+      }
+
       accountsItems.push({
         id: 'wallet',
         testId: 'wallet',
         label: 'Wallet',
         icon: <WalletIcon />,
         onClick: () => navigateToLink(router, ROUTES.WALLET.BASE),
+        subItems: walletSubItems.length > 0 ? walletSubItems : undefined,
       });
     }
     if (isItemVisible(Boolean(permission?.USER_MANAGEMENT.fullAccess || permission?.USER_MANAGEMENT.viewAccess))) {
@@ -377,16 +435,71 @@ export const useSidebarSections = () => {
     }
     if (
       isItemVisible(
-        Boolean(isPublisher && (permission?.ACCOUNT_SETUP.fullAccess || permission?.ACCOUNT_SETUP.viewAccess)),
+        Boolean(
+          isPublisher &&
+            (permission?.ACCOUNT_SETUP.fullAccess ||
+              permission?.ACCOUNT_SETUP.viewAccess ||
+              permission?.OFFSITE_FEE?.fullAccess ||
+              permission?.OFFSITE_FEE?.viewAccess),
+        ),
       )
     ) {
-      systemItems.push({
-        id: 'settings',
-        testId: 'account-settings',
-        label: 'Settings',
-        icon: <SettingsIcon />,
-        onClick: () => navigateToLink(router, ROUTES.ACCOUNT.BASE),
-      });
+      const hasAccountSetupAccess = permission?.ACCOUNT_SETUP.fullAccess || permission?.ACCOUNT_SETUP.viewAccess;
+      const hasOffsiteFeeAccess = permission?.OFFSITE_FEE?.fullAccess || permission?.OFFSITE_FEE?.viewAccess;
+      const settingsLink =
+        platformScope.onsite && hasAccountSetupAccess
+          ? ROUTES.ACCOUNT.GLOBAL_SETTINGS
+          : hasOffsiteFeeAccess
+          ? ROUTES.ACCOUNT.OFFSITE_FEES
+          : hasAccountSetupAccess
+          ? ROUTES.ACCOUNT.BRANDING
+          : ROUTES.ACCOUNT.GLOBAL_SETTINGS;
+      const settingsItems: Array<SidebarItem> = [];
+      if (platformScope.onsite && hasAccountSetupAccess) {
+        settingsItems.push({
+          id: 'settings:global',
+          testId: 'global-settings',
+          label: 'Global Settings',
+          onClick: () => navigateToLink(router, ROUTES.ACCOUNT.GLOBAL_SETTINGS),
+        });
+      }
+
+      if (hasAccountSetupAccess) {
+        settingsItems.push({
+          id: 'settings:branding',
+          testId: 'branding-settings',
+          label: 'Branding',
+          onClick: () => navigateToLink(router, ROUTES.ACCOUNT.BRANDING),
+        });
+      }
+
+      if (platformScope.onsite && hasAccountSetupAccess) {
+        settingsItems.push({
+          id: 'settings:page-category',
+          testId: 'page-category-settings',
+          label: 'Platform Settings',
+          onClick: () => navigateToLink(router, ROUTES.ACCOUNT.PAGE_TYPE_ACL),
+        });
+      }
+
+      if (platformScope.offsite && enableOffsiteWallet && hasOffsiteFeeAccess) {
+        settingsItems.push({
+          id: 'settings:offsite-fees',
+          testId: 'offsite-fees-settings',
+          label: 'Fees & Billing',
+          onClick: () => navigateToLink(router, ROUTES.ACCOUNT.OFFSITE_FEES),
+        });
+      }
+      if (settingsItems.length > 0) {
+        systemItems.push({
+          id: 'settings',
+          testId: 'account-settings',
+          label: 'Settings',
+          icon: <SettingsIcon />,
+          subItems: settingsItems,
+          onClick: () => navigateToLink(router, settingsLink),
+        });
+      }
     }
     if (systemItems.length > 0) {
       result.push({ id: 'system', label: 'System', items: systemItems });
@@ -417,10 +530,15 @@ export const useSidebarSections = () => {
       }
     }
 
+    const ummActiveTab = isActiveRoute(router, ROUTES.UMM)
+      ? new URLSearchParams(router.asPath.split('?')[1] || '').get('tab') || 'pixel-setup'
+      : null;
+
     for (const section of sections) {
       for (const item of section.items) {
         for (const subItem of item.subItems ?? []) {
           if (subItem.id.startsWith('insights:')) continue;
+          if (ummActiveTab && subItem.id === `umm:${ummActiveTab}`) return subItem.id;
 
           if (subItem.id === 'campaigns:onsite' && isActiveRoute(router, ROUTES.CAMPAIGN.BASE)) return subItem.id;
           if (subItem.id === 'campaigns:offsite' && isActiveRoute(router, ROUTES.SOCIAL_CAMPAIGNS.BASE))
@@ -428,6 +546,20 @@ export const useSidebarSections = () => {
           if (subItem.id === 'campaigns:creatives' && isActiveRoute(router, ROUTES.CREATIVE.BASE)) return subItem.id;
           if (subItem.id === 'yield-management:groups' && isActiveRoute(router, ROUTES.YIELD.GROUP)) return subItem.id;
           if (subItem.id === 'yield-management:ssp' && isActiveRoute(router, ROUTES.YIELD.SSP)) return subItem.id;
+          if (subItem.id === 'settings:global' && isActiveRoute(router, ROUTES.ACCOUNT.GLOBAL_SETTINGS))
+            return subItem.id;
+          if (subItem.id === 'settings:branding' && isActiveRoute(router, ROUTES.ACCOUNT.BRANDING)) return subItem.id;
+          if (subItem.id === 'settings:page-category' && isActiveRoute(router, ROUTES.ACCOUNT.PAGE_TYPE_ACL))
+            return subItem.id;
+          if (subItem.id === 'settings:offsite-fees' && isActiveRoute(router, ROUTES.ACCOUNT.OFFSITE_FEES))
+            return subItem.id;
+          if (subItem.id === 'wallet:invoices' && isActiveRoute(router, ROUTES.WALLET.INVOICES)) return subItem.id;
+          if (
+            subItem.id === 'wallet:container' &&
+            isActiveRoute(router, ROUTES.WALLET.BASE) &&
+            !isActiveRoute(router, ROUTES.WALLET.INVOICES)
+          )
+            return subItem.id;
         }
 
         if (item.id === 'dashboard' && isActiveRoute(router, ROUTES.DASHBOARD)) return item.id;

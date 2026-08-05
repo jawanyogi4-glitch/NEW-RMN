@@ -1,10 +1,9 @@
-import { carterColors, CarterDrawer, NoDataPlaceholder, Typography } from 'shyftlabs-dsl';
-import { useMemo, useCallback, useState } from 'react';
+import { carterColors, NoDataPlaceholder, Typography } from 'shyftlabs-dsl';
+import { useMemo } from 'react';
 import useSWR, { KeyedMutator } from 'swr';
 import { useRouter } from 'next/router';
 import { DspAccount, DspChannel, DspChannelType, GetDspChannelsQuery } from 'types';
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
-import IntegrateAdAccountDrawer from '@/modules/integrate-ad-account/container/integrate-ad-account-drawer.container';
 import ROUTES from '@/common/routes';
 import styles from '../styles/social-integrations.module.scss';
 import IntegrationChannelCard from './integration-channel-card/integration-channel-card.component';
@@ -20,7 +19,7 @@ interface IntegratedChannelsProps {
 
 const IntegratedChannels = ({
   channels,
-  mutateDspChannels,
+  mutateDspChannels: _mutateDspChannels,
   showDsp = true,
   showSocial = true,
   showOnsite = true,
@@ -28,8 +27,6 @@ const IntegratedChannels = ({
 }: IntegratedChannelsProps) => {
   const dspChannelsService = useMemo(() => new DSPChannelsService(), []);
   const { push } = useRouter();
-  const [isDrawerVisible, setIsDrawerVisible] = useState<boolean>(false);
-  const [selectedChannelCode, setSelectedChannelCode] = useState<string>('');
 
   const { data: seatsData, isLoading: isSeatsLoading } = useSWR({ key: 'seats' }, () =>
     dspChannelsService.getAllCarterSeats({}, { silent: true }),
@@ -83,20 +80,6 @@ const IntegratedChannels = ({
   //   }
   // };
 
-  const handleOpenDrawer = useCallback((channelCode: string) => {
-    setSelectedChannelCode(channelCode);
-    setIsDrawerVisible(true);
-  }, []);
-
-  const handleCloseDrawer = useCallback(() => {
-    setIsDrawerVisible(false);
-    setSelectedChannelCode('');
-  }, []);
-
-  const handleIntegrationSuccess = useCallback(() => {
-    mutateDspChannels();
-  }, [mutateDspChannels]);
-
   const renderSection = (channels: DspChannel[], title: string) => {
     const seatCount = channels.reduce((sum, c) => sum + getChannelSeats(c.code).length, 0);
     return (
@@ -136,7 +119,6 @@ const IntegratedChannels = ({
                 key={channel.id}
                 channel={channel}
                 onCardClick={onEditClick}
-                onConnect={handleOpenDrawer}
                 seats={getChannelSeats(channel.code)}
                 isSeatsLoading={isSeatsLoading}
               />
@@ -154,13 +136,6 @@ const IntegratedChannels = ({
       {showOnsite && renderSection(channelsByType[DspChannelType.Onsite], 'Onsite Platforms')}
       {showDirectInventory &&
         renderSection(channelsByType[DspChannelType.DirectInventory], 'Direct Inventory')}
-      <CarterDrawer open={isDrawerVisible} onClose={handleCloseDrawer}>
-        <IntegrateAdAccountDrawer
-          channelCode={selectedChannelCode}
-          onClose={handleCloseDrawer}
-          onSuccess={handleIntegrationSuccess}
-        />
-      </CarterDrawer>
     </>
   );
 };

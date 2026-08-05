@@ -8,7 +8,7 @@ import { toTitleCase } from '@/common/helpers';
 import CreativeService from '@/services/creative/creative.service';
 import { CloseIcon } from '@/lib/icons';
 import PageHeader from '@/components/page-header/page-header.component';
-import { AdItemWarnings, AI_TOOLTIP_TITLE } from '@/common/constants';
+import { AI_TOOLTIP_TITLE, CreativeWarnings } from '@/common/constants';
 import Hyperlink from '@/components/hyperlink/hyperlink.component';
 import FieldItem from '@/components/field-item/field-item.component';
 import CreativePreview from '@/components/creative-preview/creative-preview.component';
@@ -209,7 +209,7 @@ const CreativeDetailsDrawer: React.FC<ICreativeDetailsDrawer> = props => {
         <div className={styles.warnings_container}>
           {creativeWarnings.map(item => (
             <WarningBar
-              label={item ? AdItemWarnings[item] : ''}
+              label={item ? CreativeWarnings[item] : ''}
               key={item}
               onCloseClick={() => setCreativeWarnings(prev => prev.filter(prevItem => prevItem !== item))}
             />

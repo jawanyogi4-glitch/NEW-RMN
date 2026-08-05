@@ -1,0 +1,22 @@
+.container {
+  @include card-like-container();
+
+  .title {
+    color: $carter-brand-800;
+  }
+
+  .row_container {
+    display: flex;
+    align-items: flex-start;
+    gap: $carter-spatial-07;
+
+    > * {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .radio_group {
+      width: 100%;
+    }
+  }
+}

@@ -254,6 +254,8 @@ const UserForm: NextPageWithLayout = () => {
       per[PermissionType.Wallet] = PERMISSION_LEVELS.MANAGE_WALLET;
       per[PermissionType.OffsiteIntegrations] = PERMISSION_LEVELS.NO_ACCESS;
       per[PermissionType.OffsiteCampaigns] = PERMISSION_LEVELS.NO_ACCESS;
+      per[PermissionType.OffsiteFee] = PERMISSION_LEVELS.NO_ACCESS;
+      per[PermissionType.OffsiteBilling] = PERMISSION_LEVELS.NO_ACCESS;
       userForm.setValues(prev => ({
         ...prev,
         userType,
@@ -291,8 +293,9 @@ const UserForm: NextPageWithLayout = () => {
       } else {
         showAlert('Your API key has been generation failed', AlertVariant.ERROR);
       }
-    } catch (_error) {
-      showAlert('Your API key has been generation failed', AlertVariant.ERROR);
+    } catch (error: any) {
+      const backendMessage = error?.graphQLErrors?.[0]?.message;
+      showAlert(backendMessage || 'Your API key has been generation failed', AlertVariant.ERROR);
     }
   };
 

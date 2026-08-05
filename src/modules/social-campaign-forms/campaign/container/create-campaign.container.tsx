@@ -117,7 +117,7 @@ const CreateSocialCampaign: NextPageWithLayout = () => {
 };
 
 CreateSocialCampaign.getLayout = page => (
-  <DataLayout title="Create Social Campaign">
+  <DataLayout title="Create Unified Campaign">
     <CampaignDetailsProvider>
       <AdItemDetailsProvider>{page}</AdItemDetailsProvider>
     </CampaignDetailsProvider>

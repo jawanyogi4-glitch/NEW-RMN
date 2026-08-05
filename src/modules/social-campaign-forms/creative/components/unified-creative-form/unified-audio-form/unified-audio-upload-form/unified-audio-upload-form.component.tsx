@@ -1,57 +1,72 @@
-import { CarterInput, Typography } from 'shyftlabs-dsl';
 import { useFormikContext } from 'formik';
-import { KeyboardEvent, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ButtonGroup } from 'carter-dsl';
 import { ImageIcon as Image } from '@/lib/icons';
 import FormCardLayout from '@/components/form-card-layout/form-card-layout.component';
-import Field from '@/components/field/field.component';
-import FilePickerDropzone from '@/components/file-picker-drop-zone/file-picker-drop-zone.component';
-import {
-  type UnifiedCreativeFormInput,
-  type UnifiedPlacementAssetFormRow,
-} from '@/modules/social-campaign-forms/helpers/creative-form-type';
-import { UnifiedDisplayChannelGroup } from '@/modules/social-campaign-forms/creative/helpers/unified-display-ad.helper';
-import MediaService from '@/services/media/media.service';
+import { type UnifiedCreativeFormInput, type UnifiedPlacementAssetFormRow } from '@/modules/social-campaign-forms/helpers/creative-form-type';
+import { type UnifiedDisplayChannelGroup } from '@/modules/social-campaign-forms/creative/helpers/unified-display-ad.helper';
+import { useUnifiedAudioUpload } from '@/modules/social-campaign-forms/creative/hooks/use-unified-audio-upload.hook';
+import { useUnifiedAudioThirdParty } from '@/modules/social-campaign-forms/creative/hooks/use-unified-audio-third-party.hook';
 import CopiedFromWarning from '../../common/copied-from-warning/copied-from-warning.component';
 import styles from './unified-audio-upload-form.module.scss';
 
-function applyAudioUrlToPlacements(
-  channelGroups: UnifiedDisplayChannelGroup[],
-  url: string,
-  currentPlacementAssets: UnifiedPlacementAssetFormRow[] | undefined,
-): UnifiedPlacementAssetFormRow[] {
-  const placements = channelGroups.flatMap(g => g.placements);
-  const next: UnifiedPlacementAssetFormRow[] = Array.isArray(currentPlacementAssets) ? [...currentPlacementAssets] : [];
-
-  for (const p of placements) {
-    const placementId = String(p.placementId);
-    const aspectRatio = p.aspectRatios?.[0] ?? p.aspectRatio;
-    const idx = next.findIndex(a => String(a.placementId) === placementId);
-    const row: UnifiedPlacementAssetFormRow = {
-      ...(idx >= 0 ? next[idx] : {}),
-      placementId,
-      assetUrl: url,
-      isPlacementChecked: true,
-      ...(aspectRatio ? { aspectRatio } : {}),
-    };
-    if (idx >= 0) next[idx] = row;
-    else next.push(row);
-  }
-  return next;
-}
+const AUDIO_SOURCE_OPTIONS = [
+  { label: 'Upload Assets', value: 'upload' },
+  { label: '3rd Party Assets URL', value: 'third-party' },
+  { label: 'Generate VAST', value: 'generate-vast', additionalProps: { disabled: true } },
+];
 
 export type UnifiedAudioUploadFormProps = {
   channelGroups: UnifiedDisplayChannelGroup[];
 };
-
-function firstAssetUrl(assetUrl: string | string[] | undefined): string | undefined {
-  if (assetUrl === undefined) return undefined;
-  return Array.isArray(assetUrl) ? assetUrl[0] : assetUrl;
-}
+type AudioInputMode = (typeof AUDIO_SOURCE_OPTIONS)[number]['value'];
 
 const UnifiedAudioUploadForm = ({ channelGroups }: UnifiedAudioUploadFormProps) => {
-  const { errors, values, setFieldValue, handleChange } = useFormikContext<UnifiedCreativeFormInput>();
-  const hasUploadedAudio = Boolean(firstAssetUrl(values.assetUrl)?.trim());
+  const { values, setFieldValue } = useFormikContext<UnifiedCreativeFormInput>();
   const hasAutoFilledDuration = useRef<boolean>(false);
+  const [audioInputMode, setAudioInputMode] = useState<AudioInputMode>(
+    () => (values as any).audioCreativeMode ?? 'upload',
+  );
+  const audioEditInitialized = useRef(false);
+  const audioTabStashRef = useRef<
+    Partial<Record<AudioInputMode, { assetUrl: string; duration: string; clickUrl: string; placementAssets: UnifiedPlacementAssetFormRow[] }>>
+  >({});
+
+  // Sync audioTabStashRef from Formik: re-seeds on mount/ad-type-remount AND resets when cleared externally.
+  useEffect(() => {
+    const persisted = (values as any).audioTabStash;
+    if (persisted && typeof persisted === 'object') {
+      audioTabStashRef.current = persisted;
+    } else {
+      audioTabStashRef.current = {};
+    }
+  }, [(values as any).audioTabStash]);
+
+  // Reset audioInputMode state when audioCreativeMode is cleared externally (e.g. switch to "use existing").
+  useEffect(() => {
+    const mode = (values as any).audioCreativeMode as AudioInputMode | undefined;
+    if (!mode) {
+      setAudioInputMode('upload');
+    }
+  }, [(values as any).audioCreativeMode]);
+
+  useEffect(() => {
+    audioEditInitialized.current = false;
+  }, [values.sourceId]);
+
+  useEffect(() => {
+    if (audioEditInitialized.current) return;
+    const assets = Array.isArray(values.placementAssets) ? values.placementAssets : [];
+    const first = assets.find(a => a?.assetUrl?.trim());
+    if (!first?.assetUrl?.trim()) return;
+    const assetType = (first as { assetType?: string }).assetType;
+    if (assetType === 'THIRD_PARTY_TAG') {
+      setAudioInputMode('third-party');
+    } else {
+      setAudioInputMode('upload');
+    }
+    audioEditInitialized.current = true;
+  }, [values.placementAssets]);
 
   const onMainAudioClear = () => {
     hasAutoFilledDuration.current = false;
@@ -64,27 +79,44 @@ const UnifiedAudioUploadForm = ({ channelGroups }: UnifiedAudioUploadFormProps) 
       'placementAssets',
       current.map(a => {
         const u = typeof a.assetUrl === 'string' ? a.assetUrl.trim() : '';
-        if (u === trimmed) {
-          return { ...a, assetUrl: '', isPlacementChecked: false };
-        }
+        if (u === trimmed) return { ...a, assetUrl: '', isPlacementChecked: false };
         return a;
       }),
     );
   };
 
-  const onMainAudioUpload = (urls: string[]) => {
-    const url = urls[0];
-    if (typeof url !== 'string' || !url.trim()) return;
-    setFieldValue('assetUrl', url);
-    setFieldValue('placementAssets', applyAudioUrlToPlacements(channelGroups, url, values.placementAssets));
-    const mediaService = new MediaService();
-    mediaService.getAudioMetadataFromUrl(url).then(response => {
-      if (response?.durationSeconds) {
-        hasAutoFilledDuration.current = true;
-      }
-      setFieldValue('audioCard.duration', Number(response?.durationSeconds).toFixed(0));
-    });
+  const switchAudioMode = (mode: AudioInputMode) => {
+    if (mode === audioInputMode) return;
+
+    // Stash current mode before switching
+    audioTabStashRef.current[audioInputMode] = {
+      assetUrl: typeof values.assetUrl === 'string' ? values.assetUrl : '',
+      duration: String(values.audioCard?.duration ?? ''),
+      clickUrl: String(values.audioCard?.clickUrl ?? ''),
+      placementAssets: Array.isArray(values.placementAssets)
+        ? values.placementAssets.map(r => ({ ...r }))
+        : [],
+    };
+
+    setAudioInputMode(mode);
+    setFieldValue('audioCreativeMode', mode);
+    setFieldValue('audioTabStash', { ...audioTabStashRef.current });
+
+    const stash = audioTabStashRef.current[mode];
+    if (stash) {
+      hasAutoFilledDuration.current = false;
+      setFieldValue('assetUrl', stash.assetUrl);
+      setFieldValue('audioCard.duration', stash.duration);
+      setFieldValue('audioCard.clickUrl', stash.clickUrl);
+      setFieldValue('placementAssets', stash.placementAssets);
+    } else {
+      onMainAudioClear();
+      setFieldValue('audioCard.clickUrl', '');
+    }
   };
+
+  const audioUpload = useUnifiedAudioUpload(channelGroups, hasAutoFilledDuration, onMainAudioClear);
+  const audioThirdParty = useUnifiedAudioThirdParty(channelGroups, audioInputMode === 'third-party');
 
   return (
     <FormCardLayout
@@ -94,85 +126,22 @@ const UnifiedAudioUploadForm = ({ channelGroups }: UnifiedAudioUploadFormProps) 
         subTitle: 'Upload relevant audio as per the placements selected, in High Definition',
       }}
     >
-      <CopiedFromWarning />
       <div className={styles.container}>
-        <div className={styles.row_wrapper}>
-          <Field label="Audio Upload" required fullWidth className={styles.uploadField} errorMessage={errors.assetUrl}>
-            <FilePickerDropzone
-              className={styles.uploadTarget}
-              secondaryTitle="MP3 or AAC; 15 or 30 sec; –14 LUFS; max 1 MB"
-              acceptTypes="audio/*"
-              uploadOnSelect
-              handleFileSelect={onMainAudioUpload}
-              assetPreview={{
-                url: firstAssetUrl(values.assetUrl) ?? '',
-                assetType: 'audio',
-                onClear: onMainAudioClear,
-              }}
-            />
-          </Field>
-          <Field label="Companion Banner" fullWidth className={styles.uploadField}>
-            <FilePickerDropzone
-              className={styles.uploadTarget}
-              secondaryTitle="300×250; for non-fullscreen CTV environments"
-              uploadOnSelect
-              acceptTypes="image/*"
-              handleFileSelect={value => {
-                setFieldValue('audioCard.companionUrl', value[0]);
-              }}
-              assetPreview={{
-                url: values.audioCard?.companionUrl ?? '',
-                assetType: 'image',
-                onClear: () => setFieldValue('audioCard.companionUrl', ''),
-              }}
-            />
-          </Field>
-        </div>
-        <Field label="Script / Transcript" errorMessage={(errors.audioCard as any)?.script}>
-          <CarterInput
-            id="audioCard.script"
-            name="audioCard.script"
-            placeholder="Enter script / transcript"
-            value={values.audioCard?.script ?? ''}
-            onChange={handleChange}
-          />
-        </Field>
-        <div className={styles.row_wrapper}>
-          <Field label="Duration" required fullWidth errorMessage={(errors.audioCard as any)?.duration}>
-            <CarterInput
-              id="audioCard.duration"
-              name="audioCard.duration"
-              placeholder="0.0"
-              value={values.audioCard?.duration ?? ''}
-              onChange={handleChange}
-              disabled={hasUploadedAudio || hasAutoFilledDuration.current}
-              hideSpinButtons
-              type="number"
-              iconProps={{ end: [{ icon: <Typography>seconds</Typography> }] }}
-              onKeyDown={(evt: KeyboardEvent<HTMLInputElement>) => {
-                if (evt.key === 'e' || evt.key === 'E') {
-                  evt.preventDefault();
-                }
-              }}
-              onInput={(e: any) => {
-                const value = e.target.value;
-                const decimalPart = value.split('.')[1];
-                if (decimalPart && decimalPart.length > 2) {
-                  e.target.value = Number.parseFloat(value).toFixed(2);
-                }
-              }}
-            />
-          </Field>
-          <Field label="Click URL" required fullWidth errorMessage={(errors.audioCard as any)?.clickUrl}>
-            <CarterInput
-              id="audioCard.clickUrl"
-              name="audioCard.clickUrl"
-              value={values.audioCard?.clickUrl ?? ''}
-              onChange={handleChange}
-              placeholder="Link used to redirect"
-            />
-          </Field>
-        </div>
+        <CopiedFromWarning />
+        <ButtonGroup
+          value={AUDIO_SOURCE_OPTIONS.find(o => o.value === audioInputMode)?.label}
+          buttons={AUDIO_SOURCE_OPTIONS.map(o => ({
+            label: o.label,
+            disabled: Boolean(o.additionalProps?.disabled),
+          }))}
+          onChange={(label: string) => {
+            const option = AUDIO_SOURCE_OPTIONS.find(o => o.label === label);
+            if (option) switchAudioMode(option.value);
+          }}
+        />
+
+        {audioInputMode === 'upload' && audioUpload.renderSection()}
+        {audioInputMode === 'third-party' && audioThirdParty.renderSection()}
       </div>
     </FormCardLayout>
   );

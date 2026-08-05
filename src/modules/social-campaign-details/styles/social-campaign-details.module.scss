@@ -7,12 +7,13 @@
   .body_container {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    margin: 24px;
-    margin-left: 0px;
+    gap: $carter-spatial-07;
+    margin: $carter-spatial-07 0;
   }
 }
-
+.suggested_actions_container {
+  margin: $carter-spatial-07 0;
+}
 .performance_section {
   border-radius: 6px;
   padding: 16px 24px;

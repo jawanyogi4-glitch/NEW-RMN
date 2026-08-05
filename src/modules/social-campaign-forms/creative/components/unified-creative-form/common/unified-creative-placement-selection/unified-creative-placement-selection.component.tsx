@@ -7,7 +7,7 @@ import {
   Tooltip,
   Typography,
 } from 'shyftlabs-dsl';
-import { ClipboardPenLine, Headphones, TriangleAlert, Video } from 'lucide-react';
+import { ClipboardPenLine, Headphones, TriangleAlert, Video, XIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactEventHandler, type ReactNode } from 'react';
 import NoDataPlaceholder from '@/components/no-data-placeholder/no-data-placeholder.component';
 import PreviewOverflowLabelList from '@/components/preview-overflow-label-list/preview-overflow-label-list.component';
@@ -35,6 +35,8 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
     placementActionIcon,
     placementLinkedIcon,
     getPlacementActionEnabled,
+    unsupportedChannelCodes,
+    unsupportedLabel,
     onChannelToggle,
     onPlacementCheck,
     onNotesClick,
@@ -68,6 +70,7 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
           const channelChecked =
             channelPlacements.length > 0 &&
             channelPlacements.every(p => isUnifiedPlacementRowChecked(rowMap.get(String(p.placementId))));
+          const isChannelUnsupported = unsupportedChannelCodes?.has(item.channelCode) ?? false;
 
           return (
             <CarterAccordion
@@ -83,7 +86,7 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
                 <ChannelAccordionTitle
                   item={item}
                   channelChecked={channelChecked}
-                  channelSwitchDisabled={templatePlacementLock}
+                  channelSwitchDisabled={templatePlacementLock || isChannelUnsupported}
                   onChannelToggle={onChannelToggle}
                 />
               }
@@ -96,10 +99,12 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
                   const imageUrl = typeof asset?.assetUrl === 'string' ? asset.assetUrl.trim() : '';
                   const showAssetWarning = placementChecked && !imageUrl && !hideEmptyPlacementThumbnail;
                   const placementCheckboxDisabled =
-                    templatePlacementLock || (explicitSingleSelectionLock && asset?.isPlacementChecked !== true);
-                  const isEditable = getPlacementActionEnabled
-                    ? getPlacementActionEnabled(asset)
-                    : notesActionEnabled;
+                    templatePlacementLock ||
+                    isChannelUnsupported ||
+                    (explicitSingleSelectionLock && asset?.isPlacementChecked !== true);
+                  const isEditable =
+                    !isChannelUnsupported &&
+                    (getPlacementActionEnabled ? getPlacementActionEnabled(asset) : notesActionEnabled);
 
                   return (
                     <ChannelPlacementList
@@ -117,6 +122,7 @@ const UnifiedCreativePlacementSelection: React.FC<UnifiedCreativePlacementSelect
                       asset={asset}
                       placementChecked={placementChecked}
                       showAssetWarning={showAssetWarning}
+                      unsupportedLabel={isChannelUnsupported ? unsupportedLabel : undefined}
                     />
                   );
                 })}
@@ -174,6 +180,7 @@ const ChannelPlacementList: React.FC<UnifiedCreativePlacementRowProps> = ({
   hideEmptyPlacementThumbnail = false,
   placementActionIcon,
   placementLinkedIcon,
+  unsupportedLabel,
   onPlacementCheck,
   onNotesClick,
   onPlacementAssetImageClick,
@@ -275,7 +282,7 @@ const ChannelPlacementList: React.FC<UnifiedCreativePlacementRowProps> = ({
   }
 
   return (
-    <div className={styles.placement_item}>
+    <div className={`${styles.placement_item}${unsupportedLabel ? ` ${styles.placement_item_unsupported}` : ''}`}>
       <CarterCheckbox
         checked={placementChecked}
         disabled={placementCheckboxDisabled}
@@ -304,15 +311,26 @@ const ChannelPlacementList: React.FC<UnifiedCreativePlacementRowProps> = ({
         </div>
       </div>
       <div className={styles.placement_actions}>
-        {showAssetWarning ? (
-          <Tooltip title={assetWarningTitle} placement="top" variant="warning">
-            <TriangleAlert color={carterColors['yellow-500']} size={16} />
-          </Tooltip>
-        ) : null}
-        {isEditable && (
-          <button type="button" className={styles.note_btn} onClick={() => onNotesClick?.(item)}>
-            {placementActionIcon ?? <ClipboardPenLine color={carterColors['grey-900']} size={16} />}
-          </button>
+        {unsupportedLabel ? (
+          <div className={styles.placement_no_tag}>
+            <XIcon size={10} />
+            <Typography variant="caption-regular" color={carterColors['red-500']}>
+              {unsupportedLabel}
+            </Typography>
+          </div>
+        ) : (
+          <>
+            {showAssetWarning ? (
+              <Tooltip title={assetWarningTitle} placement="top" variant="warning">
+                <TriangleAlert color={carterColors['yellow-500']} size={16} />
+              </Tooltip>
+            ) : null}
+            {isEditable && (
+              <button type="button" className={styles.note_btn} onClick={() => onNotesClick?.(item)}>
+                {placementActionIcon ?? <ClipboardPenLine color={carterColors['grey-900']} size={16} />}
+              </button>
+            )}
+          </>
         )}
       </div>
     </div>

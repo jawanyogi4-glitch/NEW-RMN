@@ -1,0 +1,34 @@
+.section_fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $carter-spatial-06;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.parent_field {
+  position: relative;
+
+  .add_parent_btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+  }
+}
+
+.domains_field {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-03;
+}
+
+.domains_chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $carter-spatial-02;
+  max-height: 110px;
+  overflow-y: auto;
+}

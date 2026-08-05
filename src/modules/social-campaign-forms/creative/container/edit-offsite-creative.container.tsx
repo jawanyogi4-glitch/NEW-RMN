@@ -153,7 +153,7 @@ const EditOffsiteCreativeContent: NextPageWithLayout = () => {
       {({ dirty, submitForm, isSubmitting }) => (
         <Form className={styles.container}>
           <PageHeader
-            title="Edit Offsite Creative"
+            title="Edit Unified Creative"
             showBackButton
             variant="v2"
             ActionComponent={() => (
@@ -185,6 +185,6 @@ const EditOffsiteCreativeContent: NextPageWithLayout = () => {
   );
 };
 
-EditOffsiteCreativeContent.getLayout = page => <DataLayout title="Edit Offsite Creative">{page}</DataLayout>;
+EditOffsiteCreativeContent.getLayout = page => <DataLayout title="Edit Unified Creative">{page}</DataLayout>;
 
 export default EditOffsiteCreativeContent;

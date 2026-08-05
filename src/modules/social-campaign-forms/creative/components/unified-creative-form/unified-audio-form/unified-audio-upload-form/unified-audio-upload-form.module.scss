@@ -1,33 +1,137 @@
 .container {
-  padding: 24px;
   display: flex;
+  padding: 24px;
   flex-direction: column;
-  gap: 24px;
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
+  border-bottom: 1px solid $carter-grey-200;
+  background: $carter-grey-100;
 
-  .row_wrapper {
+  .input_container {
+    background-color: $white-100;
     display: flex;
     align-items: stretch;
     gap: 24px;
-    flex: 1;
+    min-width: 0;
+    width: 100%;
+    .input_picker_wrapper {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      align-self: stretch;
+    }
+  }
+
+  .field_container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-self: stretch;
+  }
+  .third_party_section {
+    display: flex;
+    gap: 16px;
+    flex-direction: column;
+    width: 100%;
+    .third_party_container {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      align-self: stretch;
+      .third_party_content_container {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        flex: 1 0 0;
+        > div {
+          width: 100%;
+        }
+
+        .third_party_tag_area {
+          width: 100%;
+          resize: vertical;
+          padding: 10px 12px;
+          border-radius: 8px;
+          border: 1px solid $carter-grey-300;
+          background: $white-100;
+          font-family: Inter, sans-serif;
+          font-size: 13px;
+          font-weight: 400;
+          line-height: 20px;
+          color: $carter-grey-900;
+          outline: none;
+          transition: border-color 0.15s;
+
+          &::placeholder {
+            color: $carter-grey-400;
+          }
+
+          &:focus {
+            border-color: $carter-brand-500;
+          }
+        }
+
+        .detected_sizes_container {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+
+          .detected_sizes_chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+          }
+        }
+      }
+    }
   }
 }
-
-.uploadField {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Field order: header, control, optional error — target control so error stays below without stealing flex */
-.uploadField > *:nth-child(2) {
-  flex: 1;
-  display: flex;
-  min-height: 0;
-}
-
 .uploadTarget {
+  flex: 1;
   width: 100%;
-  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+}
+
+.helper_caption {
+  margin-top: 4px;
+  word-break: break-all;
+  overflow-wrap: break-word;
+}
+
+.metadata_loading_row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vast_tag_area {
+  width: 100%;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-300;
+  background: $white-100;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: $carter-grey-900;
+  outline: none;
+  transition: border-color 0.15s;
   box-sizing: border-box;
+
+  &::placeholder {
+    color: $carter-grey-400;
+  }
+
+  &:focus {
+    border-color: $carter-brand-500;
+  }
 }

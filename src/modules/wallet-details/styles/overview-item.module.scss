@@ -1,8 +1,5 @@
 .container {
   min-width: 140px;
-  .headerWrapper {
-    display: flex;
-  }
   .label {
     @include typography('xxs');
     display: flex;

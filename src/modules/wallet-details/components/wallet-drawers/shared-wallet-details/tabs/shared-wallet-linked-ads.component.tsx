@@ -1,6 +1,6 @@
 import { AdItemMappingForSharedWallet } from 'types';
 import { DataTable } from 'shyftlabs-dsl';
-import { getSharedWalletLinkedAdColumns } from '@/modules/wallet-details/helper/shared-wallet.helper';
+import { getSharedWalletLinkedAdColumns } from '@/modules/wallet-details/components/wallet-drawers/shared-wallet-details/helper/shared-wallet-details.helper';
 
 interface ISharedWalletLinkedAds {
   data?: Array<AdItemMappingForSharedWallet>;

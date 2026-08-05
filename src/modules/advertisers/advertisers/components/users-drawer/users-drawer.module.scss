@@ -1,0 +1,19 @@
+.container {
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-09;
+    overflow: hidden;
+    border: $carter-border-width-thin solid $carter-border-subtle;
+    border-radius: $carter-border-radius-medium;
+    background: linear-gradient(180deg, $carter-neutral-0 0%, $carter-neutral-50 100%);
+    box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.08);
+
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: $carter-spatial-02;
+      padding: $carter-spatial-07 $carter-spatial-07 0;
+    }
+  }
+}

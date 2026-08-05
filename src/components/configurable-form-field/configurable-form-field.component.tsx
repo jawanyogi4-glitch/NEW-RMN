@@ -7,6 +7,8 @@ import Field from '@/components/field/field.component';
 import useAccount from '@/contexts/account/account-data.hook';
 import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
 import {
+  areEditableFieldSelectableValuesEqual,
+  formatEditableFieldDisplayValue,
   formatFieldLabel,
   mapPossibleValuesToOptions,
 } from '@/modules/social-campaign-forms/helpers/dsp-translation-field.helper';
@@ -17,7 +19,7 @@ import styles from './configurable-form-field.module.scss';
 const MULTI_SELECT_TRIM_LENGTH = 50;
 
 const formatMultiSelectItemLabel = (item: unknown): string => {
-  const text = String(item ?? '').trim();
+  const text = formatEditableFieldDisplayValue(item).trim();
   if (!text) return text;
   if (/^https?:\/\//i.test(text)) {
     return truncateString(text, MULTI_SELECT_TRIM_LENGTH) ?? text;
@@ -60,17 +62,7 @@ const getDatePickerDisplayValue = (
   return DateTimeParser.tz(dateValue, timeZone);
 };
 
-const getFormattedValue = (value: unknown, field: EditableTypedTranslation): string => {
-  if (field.valueType === 'Array') {
-    return Array.isArray(value) ? value.join(', ') : '';
-  }
-  if (value != null && typeof value === 'object') {
-    return Object.entries(value as Record<string, unknown>)
-      .map(([key, val]) => `${key}: ${val}`)
-      .join(', ');
-  }
-  return value != null ? String(value) : '';
-};
+const getFormattedValue = (value: unknown): string => formatEditableFieldDisplayValue(value);
 
 const KEYWORD_FIELD_KEYS = new Set(['searchKeywords', 'negativeKeywords']);
 
@@ -154,7 +146,7 @@ const ConfigurableFormField: React.FC<ConfigurableFormFieldProps> = ({
       );
     }
 
-    if (field.valueType === 'Array' || Array.isArray(value) || field.possibleValues?.length) {
+    if (valueType === 'ARRAY' || Array.isArray(value) || field.possibleValues?.length) {
       const possibleValues = field.possibleValues;
       const options = mapPossibleValuesToOptions(possibleValues ?? []);
 
@@ -166,7 +158,7 @@ const ConfigurableFormField: React.FC<ConfigurableFormFieldProps> = ({
               options={options.map(o => o.value)}
               value={selectedValues}
               disabled={disabled}
-              isOptionEqualToValue={(opt, val) => opt === val}
+              isOptionEqualToValue={areEditableFieldSelectableValuesEqual}
               onChange={(_e, selected) => onChange(selected)}
               renderItem={renderMultiSelectItemLabel}
               chipProps={{
@@ -186,7 +178,7 @@ const ConfigurableFormField: React.FC<ConfigurableFormFieldProps> = ({
           options={options}
           readOnly
           value={value as string}
-          fallbackLabel={getFormattedValue(value, field)}
+          fallbackLabel={getFormattedValue(value)}
           onChange={e => onChange(e.target.value)}
           placeholder={`Select ${label}`}
           disabled={disabled}
@@ -211,7 +203,7 @@ const ConfigurableFormField: React.FC<ConfigurableFormFieldProps> = ({
 
     return (
       <CarterInput
-        value={getFormattedValue(value, field)}
+        value={getFormattedValue(value)}
         disabled={disabled}
         onChange={e => onChange(e.target.value)}
         placeholder={`Enter ${label}`}

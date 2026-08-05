@@ -81,7 +81,7 @@ const Campaign: NextPageWithLayout = () => {
   const handleNewCampaignClick = () => {
     if (!activeSeats.length) {
       showAlert({
-        title: 'No Active Social Integrations Found. Please Activate a Channel to Create a Campaign',
+        title: 'No Active Unified Integrations Found. Please Activate a Channel to Create a Campaign',
         variant: 'warning',
         autoCloseDuration: 5000,
       });
@@ -93,7 +93,7 @@ const Campaign: NextPageWithLayout = () => {
   return (
     <div className={styles.container}>
       <PageHeader
-        title="Off-Site Campaigns Overview"
+        title="Unified Campaigns Overview"
         ActionComponent={() =>
           hasFullAccess ? (
             <Button

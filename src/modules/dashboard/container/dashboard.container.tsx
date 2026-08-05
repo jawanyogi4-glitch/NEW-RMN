@@ -1,9 +1,8 @@
-import { Button, ButtonGroup, carterColors, CarterDateRangePicker, Chip, Typography } from 'shyftlabs-dsl';
+import { Button, ButtonGroup, CarterDateRangePicker } from 'shyftlabs-dsl';
 import { useRouter } from 'next/router';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import { NextPageWithLayout } from '@/types/common';
 import PageHeader from '@/components/page-header/page-header.component';
-import useAccount from '@/contexts/account/account-data.hook';
 import useUser from '@/contexts/user-data/user-data.hook';
 import SocialDashboardComponent from '@/modules/social-dashboard/component/social-dashboard.component';
 import SocialDashboardProvider from '@/modules/social-dashboard/context/social-dashboard.provider';
@@ -20,7 +19,6 @@ import { DATE_RANGE_ENUM, useDashboardHelper } from '../helper/dashboard-contain
 const Dashboard: NextPageWithLayout = () => {
   const router = useRouter();
   const { isPublisher } = useUser();
-  const { timeZone } = useAccount();
   const { platformScope } = useAccountFeatures();
 
   const {
@@ -30,14 +28,14 @@ const Dashboard: NextPageWithLayout = () => {
     isMobile,
     isSocialDashboardEnabled,
     isRMNDashboard,
-    isOffsiteDashboard,
+    isUnifiedDashboard,
   } = useDashboardHelper();
 
   const renderDashboardType = () => {
     if (isRMNDashboard) {
       return isPublisher ? <PublisherDashboard /> : <AdvertiserDashboard />;
     }
-    if (isOffsiteDashboard) {
+    if (isUnifiedDashboard) {
       return (
         <SocialDashboardProvider>
           <SocialDashboardComponent />
@@ -61,14 +59,6 @@ const Dashboard: NextPageWithLayout = () => {
               />
             ) : (
               'Dashboard'
-            )}
-            {!isMobile && (
-              <div className={styles.timezone_wrapper}>
-                <Typography variant="body-regular" color={carterColors['text-400']}>
-                  Timezone:
-                </Typography>
-                <Chip disabled label={timeZone} className={styles.chip_style} />
-              </div>
             )}
           </div>
         }
@@ -102,7 +92,7 @@ const Dashboard: NextPageWithLayout = () => {
                 initialActive={dateHandler.activeFilterType}
                 onClick={dateHandler.handleDateChange}
               />
-              {isOffsiteDashboard && (
+              {isUnifiedDashboard && (
                 <Button
                   onClick={() => router.push({ pathname: ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_CREATE, query: { step: 0 } })}
                   size="small"

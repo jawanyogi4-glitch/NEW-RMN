@@ -74,11 +74,13 @@ const USERS_ROUTES = {
 
 const WALLET_ROUTES = {
   BASE: '/wallet',
-  TEAM: '/wallet?tab=teams',
+  TEAM: '/wallet?tab=Teams',
   ADD_WALLET: '/wallet/add-wallet',
   ADD_TEAM: '/wallet/add-team',
   PAYMENT: '/wallet/credit-card',
+  INVOICES: '/wallet/invoices',
   PAYMENT_COMPLETE: '/wallet/credit-card/payment-details',
+  OFFSITE_SETUP: '/wallet/offsite-stripe-setup',
 };
 
 const AUDIENCE_ROUTES = {
@@ -94,9 +96,10 @@ const AUDIENCE_ROUTES = {
 
 const ACCOUNT_ROUTES = {
   BASE: '/account',
-  GLOBAL_SETTING: '/account?tab=global_settings',
-  BRANDING: '/account?tab=branding',
-  PAGE: '/account?tab=page_category',
+  GLOBAL_SETTINGS: '/account/global-settings',
+  BRANDING: '/account/branding',
+  PAGE_TYPE_ACL: '/account/page-type-acl',
+  OFFSITE_FEES: '/account/offsite-fees',
 };
 
 const YIELD = {
@@ -164,6 +167,7 @@ const ROUTES = {
   WALLET: WALLET_ROUTES,
   SOCIAL_CAMPAIGNS: SOCIAL_CAMPAIGNS_ROUTES,
   YIELD,
+  UMM: '/umm',
 };
 
 export default ROUTES;

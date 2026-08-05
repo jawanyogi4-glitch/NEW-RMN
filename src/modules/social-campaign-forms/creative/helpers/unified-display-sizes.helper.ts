@@ -89,6 +89,38 @@ export function computeOrphanedSizeRemoval(
   };
 }
 
+/**
+ * Returns updated placement assets with `isPlacementChecked: false` for placements
+ * whose sizes are no longer covered by `remainingSizes`.
+ * Returns null when nothing needs to change.
+ */
+export function computeOrphanedPlacementRemoval(
+  remainingSizes: string[],
+  channelGroups: UnifiedDisplayChannelGroup[],
+  currentAssets: UnifiedPlacementAssetFormRow[],
+): UnifiedPlacementAssetFormRow[] | null {
+  if (!currentAssets.length) return null;
+
+  const remainingSet = new Set(remainingSizes);
+  const placementSizeMap = new Map<string, string[]>();
+  channelGroups.forEach(group =>
+    group.placements.forEach(p => placementSizeMap.set(String(p.placementId), resolvePlacementAdSizes(p))),
+  );
+
+  let changed = false;
+  const next = currentAssets.map(asset => {
+    if (!asset.isPlacementChecked) return asset;
+    const sizes = placementSizeMap.get(String(asset.placementId)) ?? [];
+    if (sizes.length > 0 && !sizes.some(s => remainingSet.has(s))) {
+      changed = true;
+      return { ...asset, isPlacementChecked: false };
+    }
+    return asset;
+  });
+
+  return changed ? next : null;
+}
+
 export type PlacementSizeAdditions = {
   extraToAdd: string[];
   toSelect: string[];

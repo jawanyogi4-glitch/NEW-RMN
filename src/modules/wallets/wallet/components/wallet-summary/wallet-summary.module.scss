@@ -1,0 +1,74 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  background-color: $carter-surface-raised;
+  border: $carter-border-width-thin solid $carter-border-subtle;
+  border-radius: $carter-border-radius-medium;
+  gap: $carter-spatial-05;
+  padding: $carter-spatial-07 $carter-spatial-09;
+  overflow: hidden;
+
+  .header_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carter-spatial-04;
+
+    .header_content {
+      display: flex;
+      flex-direction: column;
+      gap: $carter-spatial-02;
+      min-width: 0;
+    }
+  }
+
+  .metrics_row {
+    display: flex;
+    align-items: stretch;
+    gap: $carter-spatial-03;
+    width: 100%;
+
+    .metric_card {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  .overview_header {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-02;
+  }
+
+  .graph_container {
+    width: 100%;
+    min-height: 273px;
+  }
+
+  .graph_legend {
+    display: flex;
+    align-items: center;
+    gap: $carter-spatial-06;
+
+    .legend_item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding-left: 40px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        width: 30px;
+        height: 3px;
+        border-radius: 2px;
+        background-color: #4895ef;
+      }
+
+      &[data-series='available']::before {
+        background-color: #f77f00;
+      }
+    }
+  }
+}

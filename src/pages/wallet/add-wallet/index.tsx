@@ -1,3 +1,3 @@
-import WalletForm from '@/modules/wallet-form/container/wallet-form.container';
+import WalletForm from '@/modules/wallets/forms/wallet-form/container/wallet-form.container';
 
 export default WalletForm;

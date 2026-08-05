@@ -1,4 +1,5 @@
 import https from 'https';
+import { appendFileSync } from 'fs';
 import { NextApiRequest, NextApiResponse } from 'next';
 import axios from 'axios';
 import { OptionsType, setCookie } from 'cookies-next/server';
@@ -86,6 +87,38 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             }),
       }),
     });
+
+    const operationName = req.body?.operationName as string | undefined;
+    const query = req.body?.query as string | undefined;
+    const isOffsiteSetup =
+      operationName === 'CreateOffsitePaymentSetup' || query?.includes('createOffsitePaymentSetup');
+    if (isOffsiteSetup) {
+      const setup = response.data?.data?.createOffsitePaymentSetup;
+      // #region agent log
+      try {
+        appendFileSync(
+          '/Users/vikramagarwal/Desktop/RMN-FNT-Ad-Platform-Dashboard/.cursor/debug-01b439.log',
+          `${JSON.stringify({
+            sessionId: '01b439',
+            location: 'api/graphql/index.ts:CreateOffsitePaymentSetup',
+            message: 'GraphQL proxy response for offsite payment setup',
+            data: {
+              status: response.status,
+              hasSetup: !!setup,
+              hasClientSecret: !!setup?.clientSecret,
+              hasIntentId: !!setup?.intentId,
+              errorMessage: response.data?.errors?.[0]?.message ?? null,
+            },
+            timestamp: Date.now(),
+            runId: 'post-fix',
+            hypothesisId: 'H2,H3,H4',
+          })}\n`,
+        );
+      } catch {
+        // ignore logging failures
+      }
+      // #endregion
+    }
 
     // Check if this is a login mutation response
     const isLoginMutation = req.body?.operationName?.toLowerCase() === 'login';

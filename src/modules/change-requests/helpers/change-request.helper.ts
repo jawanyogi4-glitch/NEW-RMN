@@ -189,6 +189,7 @@ export const CREATIVE_CHANGE_KEYS = {
     'name',
     'startDate',
     'endDate',
+    'matchDates',
     'alternateText',
     'templateId',
     'variable',

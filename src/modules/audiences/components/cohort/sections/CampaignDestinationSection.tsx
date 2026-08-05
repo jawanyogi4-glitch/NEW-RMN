@@ -72,7 +72,7 @@ export const CampaignDestinationSection: React.FC<CampaignDestinationSectionProp
                     mainClass: value === PlatformScope.OnSite ? styles.main_class_active : styles.main_class_inactive,
                   },
                   {
-                    label: 'Off Site Campaigns',
+                    label: 'Unified Campaigns',
                     value: PlatformScope.OffSite,
                     mainClass: value === PlatformScope.OffSite ? styles.main_class_active : styles.main_class_inactive,
                   },

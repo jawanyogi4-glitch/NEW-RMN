@@ -40,7 +40,7 @@ export const FileUploadSection: React.FC<FileUploadSectionProps> = ({
       <FormHeaderSnippet
         icon={<FilesIcon size={20} />}
         title="Source"
-        subTitle="Please upload a CSV file to create your offsite audience."
+        subTitle="Please upload a CSV file to create your unified audience."
         borderBottom
         noPadding={false}
       />

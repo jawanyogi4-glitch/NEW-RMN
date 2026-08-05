@@ -8,6 +8,8 @@ import { EditableAssetTranslation, toAssetFormKey } from './offsite-creative-for
 const MEDIA_ASSET_KEYS = new Set([
   'url',
   'assetUrl',
+  'imageUrl',
+  'mediaUrl',
   'thumbnailUrl',
   'closedCaptionsUrl',
   'captionsUrl',

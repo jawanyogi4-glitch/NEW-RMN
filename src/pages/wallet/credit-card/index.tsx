@@ -1,6 +1,6 @@
 import { GetServerSideProps } from 'next';
 import { parse } from 'cookie';
-import CreditCardPayment from '@/modules/wallet/components/credit-card-payment.component';
+import CreditCardPayment from '@/modules/wallets/forms/payment-form/payment-form.component';
 import ROUTES from '@/common/routes';
 import { STRIPE_SESSION_COOKIE } from '@/pages/api/stripe/create-payment-intent';
 

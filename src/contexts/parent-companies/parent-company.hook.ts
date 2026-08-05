@@ -11,7 +11,7 @@ export const useParentCompanyForDropdown = (options?: ParentCompaniesQueryVariab
   const parentCompanyService = useMemo(() => new ParentCompanyService(), []);
   const [parentCoList, setParentCoList] = useState<ParentCompanyDropdownItem[]>([]);
 
-  const { data, isLoading, isValidating } = useSWR(
+  const { data, isLoading, isValidating, mutate } = useSWR(
     {
       key: 'parentCompanyList',
       page: activePage,
@@ -71,6 +71,7 @@ export const useParentCompanyForDropdown = (options?: ParentCompaniesQueryVariab
     parentCoList,
     isLoading: isLoading || isValidating,
     totalCount: Number(data?.data?.parentCompanies.totalCount),
+    refetchParentCompanyList: mutate,
     handleSearch,
     handleScroll,
   };

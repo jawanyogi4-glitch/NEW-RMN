@@ -19,7 +19,7 @@ const UnifiedCreativeOtherFilePreview: FC<UnifiedCreativeOtherFilePreviewProps> 
         </div>
         <div className={styles.other_file_preview_main}>
           <div className={styles.other_file_preview_title_row}>
-            <Typography trimLength={40} variant="caption-semibold" color={carterColors['text-900']} lineHeight="16px">
+            <Typography variant="caption-semibold" color={carterColors['text-900']} lineHeight="16px">
               {label}
             </Typography>
           </div>

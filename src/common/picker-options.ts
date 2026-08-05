@@ -36,8 +36,9 @@ import {
   TargetingPerfGroupByType,
   LedgerDirection,
   LedgerEventType,
+  UserGroupTeamSizeType,
 } from 'types';
-import { WalletPaymentOption } from '@/modules/wallet/common/wallet.common';
+import { WalletPaymentOption } from '@/modules/wallets/common/wallet.common';
 import { AudienceType } from '@/models';
 import { AD_ITEM_TYPE, ADD_ITEM_PRIORITY, BOOLEAN_ENUM } from './constants';
 import { toTitleCase } from './helpers';
@@ -821,4 +822,12 @@ export const LEDGER_EVENT_TYPE_OPTIONS = [
   { label: 'Refund', value: LedgerEventType.Refund },
   { label: 'Shared Reallocate', value: LedgerEventType.SharedReallocate },
   { label: 'Transfer', value: LedgerEventType.Transfer },
+];
+
+export const TEAM_SIZE_OPTIONS = [
+  { label: '0 - 5 members', value: UserGroupTeamSizeType.Range_0_5 },
+  { label: '6 - 10 members', value: UserGroupTeamSizeType.Range_6_10 },
+  { label: '11 - 15 members', value: UserGroupTeamSizeType.Range_11_15 },
+  { label: '16 - 20 members', value: UserGroupTeamSizeType.Range_16_20 },
+  { label: '20+ members', value: UserGroupTeamSizeType.RangePlus_20 },
 ];

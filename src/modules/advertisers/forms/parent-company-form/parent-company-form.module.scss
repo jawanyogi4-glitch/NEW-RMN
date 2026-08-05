@@ -1,0 +1,28 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+
+  .actions_container {
+    display: flex;
+    gap: $carter-spatial-04;
+    align-items: center;
+  }
+
+  .details_row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $carter-spatial-05;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .toggle_row {
+    display: flex;
+    align-items: center;
+    gap: $carter-spatial-03;
+    margin-top: $carter-spatial-03;
+  }
+}

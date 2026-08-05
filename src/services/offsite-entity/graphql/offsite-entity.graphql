@@ -6,6 +6,7 @@ query GetMediaPlanEntityForEdit($documentId: String!, $entityType: MediaPlanEnti
     canEditAll
     data
     translations {
+      overrideCanEditAll
       key
       value
       type

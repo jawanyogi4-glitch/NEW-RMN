@@ -92,7 +92,7 @@ const Audiences = () => {
     }
     if (platformScope.offsite && hasSocialCampaignAccess) {
       baseTabs.push({
-        title: 'Off-site Cohorts',
+        title: 'Unified Cohorts',
         component: OffsiteCohortListingComponent,
       });
     }

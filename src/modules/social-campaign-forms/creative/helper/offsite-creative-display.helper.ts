@@ -1,12 +1,17 @@
 import {
   EditableAssetTranslation,
   groupOffsiteCreativeAssets,
+  isAssetMediaUrlField,
+  isImageCompanionAssetKey,
   toAssetFormKey,
 } from './offsite-creative-form.helper';
 
 const SLOT_LABEL_KEYS = ['placementName', 'placement_name', 'name', 'label', 'channelName', 'channel'];
 const ASPECT_RATIO_KEYS = ['aspectRatio', 'aspect_ratio'];
 const DIMENSION_KEYS = ['dimensions', 'minSize', 'creativeSize', 'size'];
+
+/** Preferred primary image keys for display placement slots (Yahoo uses `imageUrl`). */
+const DISPLAY_SLOT_MEDIA_URL_KEYS = ['url', 'assetUrl', 'imageUrl', 'mediaUrl'] as const;
 
 const SLOT_DISPLAY_ONLY_KEYS = new Set([
   ...SLOT_LABEL_KEYS,
@@ -17,6 +22,14 @@ const SLOT_DISPLAY_ONLY_KEYS = new Set([
   'width',
   'height',
 ]);
+
+export const isOffsiteDisplaySlotMediaUrlAsset = (asset: EditableAssetTranslation): boolean => {
+  if (DISPLAY_SLOT_MEDIA_URL_KEYS.includes(asset.key as (typeof DISPLAY_SLOT_MEDIA_URL_KEYS)[number])) {
+    return true;
+  }
+  // Fall back for DSP-specific media URL keys while excluding companion/landing URLs.
+  return isAssetMediaUrlField(asset) && !isImageCompanionAssetKey(asset.key);
+};
 
 export type OffsiteDisplaySlot = {
   index: number;
@@ -74,9 +87,10 @@ export const buildOffsiteDisplaySlots = (assets: EditableAssetTranslation[]): Of
     .sort(([left], [right]) => left - right)
     .map(([index, slotAssets]) => ({
       index,
-      urlAsset: slotAssets.find(
-        asset => asset.key === 'url' || asset.key === 'assetUrl' || asset.key === 'imageUrl',
-      ),
+      urlAsset:
+        slotAssets.find(asset =>
+          DISPLAY_SLOT_MEDIA_URL_KEYS.includes(asset.key as (typeof DISPLAY_SLOT_MEDIA_URL_KEYS)[number]),
+        ) ?? slotAssets.find(isOffsiteDisplaySlotMediaUrlAsset),
       label: readAssetString(slotAssets, SLOT_LABEL_KEYS) ?? `Placement ${index + 1}`,
       aspectRatios: readAspectRatios(slotAssets),
       dimensionsLabel: readDimensionsLabel(slotAssets),
@@ -112,12 +126,7 @@ export const partitionOffsiteDisplayFormAssets = (assets: EditableAssetTranslati
   const metadataAssets: EditableAssetTranslation[] = [];
 
   assets.forEach(asset => {
-    if (
-      asset.key === 'url' ||
-      asset.key === 'assetUrl' ||
-      asset.key === 'imageUrl' ||
-      isOffsiteSlotDisplayMetadataKey(asset.key)
-    ) {
+    if (isOffsiteDisplaySlotMediaUrlAsset(asset) || isOffsiteSlotDisplayMetadataKey(asset.key)) {
       slotAssets.push(asset);
       return;
     }

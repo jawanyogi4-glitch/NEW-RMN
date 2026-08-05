@@ -8,7 +8,7 @@ import {
   MARKER_CONFIG,
   NORTH_AMERICA_BBOX,
 } from '../constants';
-import { formatAddress } from '../utils';
+import { buildLocationPopupContent, formatAddress } from '../utils';
 
 export const useSearch = (mapRefs: MapRefs) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -84,6 +84,10 @@ export const useSearch = (mapRefs: MapRefs) => {
     });
 
     marker.addTo(mapRefs.mapRef.current);
+    marker.bindTooltip(buildLocationPopupContent(feature.properties), {
+      direction: 'top',
+      offset: [0, -30],
+    });
     mapRefs.currentMarkerRef.current = marker;
 
     // Center on the location without changing zoom - zoom will be set by applyCurrentShape

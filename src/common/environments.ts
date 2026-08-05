@@ -68,7 +68,8 @@ const AUTH0_AUDIENCE = process.env.AUTH0_AUDIENCE || '';
 const AUTHENTIK_DOMAIN = process.env.AUTHENTIK_DOMAIN || '';
 const AUTHENTIK_CLIENT_ID = process.env.AUTHENTIK_CLIENT_ID || '';
 const AUTHENTIK_CLIENT_SECRET = process.env.AUTHENTIK_CLIENT_SECRET || '';
-const STRIPE_PUBLIC_KEY = process.env.STRIPE_PUBLIC_KEY || '';
+const STRIPE_PUBLIC_KEY =
+  process.env.STRIPE_PUBLIC_KEY || process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY || '';
 const DATA_WEAVER_BASE_URL = process.env.DATA_WEAVER_BASE_URL || '';
 const DATA_WEAVER_API_KEY = process.env.DATA_WEAVER_API_KEY || '';
 const NAVIOS_USER_API_KEY = process.env.NAVIOS_USER_API_KEY || '';

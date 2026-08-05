@@ -1,6 +1,6 @@
 import * as yup from 'yup';
 import isEqual from 'lodash/isEqual';
-import { EditableTypedTranslation, Geography, UnifiedAdItem, UnifiedGeography } from 'types';
+import { ChannelCode, EditableTypedTranslation, Geography, UnifiedAdItem, UnifiedGeography } from 'types';
 import {
   createOffsiteCampaignValidationSchema,
   isEditableFieldValueEmpty,
@@ -67,6 +67,10 @@ export const OFFSITE_AD_ITEM_GEOLOCATION_KEY = 'geolocations';
 export const OFFSITE_AD_ITEM_PLACEMENT_KEY = 'placements';
 export const OFFSITE_AD_ITEM_KEYWORDS_KEY = 'searchKeywords';
 export const OFFSITE_AD_ITEM_NEGATIVE_KEYWORDS_KEY = 'negativeKeywords';
+
+/** TikTok placements use a different model than other DSPs — hide on channel-status ad item edit. */
+export const shouldShowOffsiteAdItemPlacement = (dspCode?: string | null): boolean =>
+  dspCode !== ChannelCode.Tiktok;
 
 export const OFFSITE_AD_ITEM_GEOLOCATION_KEYS = [
   'locationIds',
@@ -155,9 +159,17 @@ export const isOffsiteAdItemGeolocationChanged = (
   initialValues: Record<string, unknown>,
 ): boolean => !isEqual(values[OFFSITE_AD_ITEM_GEOLOCATION_KEY], initialValues[OFFSITE_AD_ITEM_GEOLOCATION_KEY]);
 
-export const createOffsiteAdItemValidationSchema = (translations: Array<EditableTypedTranslation>) => {
-  const nonGeolocationTranslations = translations.filter(field => !isOffsiteAdItemGeolocationKey(field.key));
-  const geolocationField = translations.find(field => isOffsiteAdItemGeolocationKey(field.key) && field.isEditable);
+export const createOffsiteAdItemValidationSchema = (
+  translations: Array<EditableTypedTranslation>,
+  dspCode?: string | null,
+) => {
+  const applicableTranslations = shouldShowOffsiteAdItemPlacement(dspCode)
+    ? translations
+    : translations.filter(field => field.key !== OFFSITE_AD_ITEM_PLACEMENT_KEY);
+  const nonGeolocationTranslations = applicableTranslations.filter(field => !isOffsiteAdItemGeolocationKey(field.key));
+  const geolocationField = applicableTranslations.find(
+    field => isOffsiteAdItemGeolocationKey(field.key) && field.isEditable,
+  );
   const baseSchema = createOffsiteCampaignValidationSchema(nonGeolocationTranslations);
 
   if (!geolocationField) return baseSchema;
@@ -170,8 +182,12 @@ export const createOffsiteAdItemValidationSchema = (translations: Array<Editable
   });
 };
 
-export const groupOffsiteAdItemFields = (translations: EditableTypedTranslation[]) => {
+export const groupOffsiteAdItemFields = (
+  translations: EditableTypedTranslation[],
+  dspCode?: string | null,
+) => {
   const basicFieldsKeys = new Set(['name', 'startDate', 'endDate', 'adAccountId', 'campaignId']);
+  const showPlacement = shouldShowOffsiteAdItemPlacement(dspCode);
 
   const groupedFields = translations.reduce(
     (acc, field) => {
@@ -180,8 +196,9 @@ export const groupOffsiteAdItemFields = (translations: EditableTypedTranslation[
       else if (field.type === 'TARGETING') {
         if (isOffsiteAdItemGeolocationKey(field.key)) {
           acc.geolocationField ??= field;
-        } else if (field.key === OFFSITE_AD_ITEM_PLACEMENT_KEY) acc.placementField = field;
-        else if (field.key === OFFSITE_AD_ITEM_KEYWORDS_KEY) acc.keywordsField = field;
+        } else if (field.key === OFFSITE_AD_ITEM_PLACEMENT_KEY && showPlacement) {
+          acc.placementField = field;
+        } else if (field.key === OFFSITE_AD_ITEM_KEYWORDS_KEY) acc.keywordsField = field;
         else if (field.key === OFFSITE_AD_ITEM_NEGATIVE_KEYWORDS_KEY) acc.negativeKeywordsField = field;
         else if (!offsiteAdItemSpecialTargetingKeys.has(field.key)) acc.targetingFields.push(field);
       } else acc.otherFields.push(field);

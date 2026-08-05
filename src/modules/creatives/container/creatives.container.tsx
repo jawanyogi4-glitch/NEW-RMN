@@ -77,7 +77,7 @@ const Creatives: NextPageWithLayout = () => {
     }
     if (platformScope.offsite && hasSocialCampaignAccess && (hasTemplateEditAccess || hasTemplateViewAccess)) {
       baseTabs.push({
-        title: 'Offsite Templates',
+        title: 'Unified Templates',
         component: CarterBidderTemplatesList,
         'data-testid': 'carter-bidder-templates-button',
       });
@@ -100,8 +100,8 @@ const Creatives: NextPageWithLayout = () => {
   ]);
 
   const isTemplateCTAVisible = useMemo(() => {
-    const isTemplateTabActive = ['templates', 'offsite templates'].includes(currentTab);
-    const isDefaultTemplatePage = currentTab === null && tabs[0]?.title === 'Offsite Templates';
+    const isTemplateTabActive = ['templates', 'unified templates'].includes(currentTab);
+    const isDefaultTemplatePage = currentTab === null && tabs[0]?.title === 'Unified Templates';
     return hasTemplateEditAccess && (isTemplateTabActive || isDefaultTemplatePage);
   }, [hasTemplateEditAccess, currentTab, tabs]);
 

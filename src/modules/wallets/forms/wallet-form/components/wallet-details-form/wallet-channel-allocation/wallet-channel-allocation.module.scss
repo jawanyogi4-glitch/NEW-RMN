@@ -1,0 +1,55 @@
+.channel_allocation_section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid $carter-grey-300;
+}
+
+.channel_section_header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .optional_label {
+    font-weight: 400;
+    color: $carter-text-500;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    color: $carter-text-500;
+  }
+}
+
+.channels_grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.channel_skeleton {
+  border-radius: 8px;
+}
+
+.allocated_total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-400;
+  background-color: $carter-grey-200;
+  margin-top: 16px;
+
+  .allocated_total_amount {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.channel_error {
+  color: $carter-red-700;
+  font-size: 12px;
+}

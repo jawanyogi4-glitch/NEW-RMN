@@ -1,33 +1,14 @@
-.debit,
-.credit,
-.credit_failed {
+.container {
   display: flex;
   align-items: center;
-
-  .clock_svg {
-    margin-left: 6px;
-    margin-top: 6px;
-    &:hover {
-      cursor: pointer;
-    }
-  }
+  gap: $carter-spatial-02;
 }
 
-.debit,
-.credit {
-  &[data-denied='true'] {
-    color: $carter-red-200;
-  }
-  &[data-pending='true'] {
-    color: $text-color-secondary;
-  }
-}
+.status_icon {
+  display: inline-flex;
+  align-items: center;
 
-.debit,
-.credit_failed {
-  color: $carter-red-500;
-}
-
-.credit {
-  color: $carter-green-500;
+  &:hover {
+    cursor: pointer;
+  }
 }

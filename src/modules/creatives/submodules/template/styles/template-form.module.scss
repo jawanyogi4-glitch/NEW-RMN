@@ -40,8 +40,7 @@ $tf-channel-card-height: 36px;
 
   .form_body {
     @include tf-flex-column($tf-space-lg);
-    padding: $tf-space-lg;
-    padding-left: 0px;
+    padding: $carter-spatial-07 0;
 
     .template_details,
     .template_configurations {

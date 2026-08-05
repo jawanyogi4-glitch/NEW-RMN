@@ -41,7 +41,16 @@ export const addWalletSchema = yup.object().shape({
       is: WalletType.AdvertiserSpecific,
       then: schema => schema.min(1, 'Advertiser is required'),
     }),
-  amount: yup.number().when('isAddFundToWallet', {
+  amount: yup
+    .number()
+    .transform((value, originalValue) => {
+      if (typeof originalValue === 'string') {
+        const sanitized = originalValue.replace(/,/g, '');
+        return sanitized === '' ? undefined : Number(sanitized);
+      }
+      return value;
+    })
+    .when('isAddFundToWallet', {
     is: true,
     then: schema =>
       schema
@@ -63,6 +72,11 @@ export const addWalletSchema = yup.object().shape({
         .when('paymentMethod', {
           is: WalletPaymentMethod.CreditCard,
           then: schema => schema.min(5, 'Minimum $5 is required').required('Total fund is required'),
+          otherwise: schema =>
+            schema.when('paymentMethod', {
+              is: WalletPaymentMethod.Contract,
+              then: schema => schema.required('Total fund is required'),
+            }),
         }),
   }),
   paymentMethod: yup.string().when('isAddFundToWallet', {
@@ -83,8 +97,8 @@ export const addWalletSchema = yup.object().shape({
           .required('Please enter contract number')
           .matches(CONTRACT_NO_REGEX, 'Please enter a valid contract number'),
     }),
-  userGroupIdList: yup.array().when('allowAllUserGroups', {
-    is: false,
+  userGroupIdList: yup.array().when(['allowAllUserGroups', 'kind'], {
+    is: (allowAllUserGroups: boolean, kind: string) => !allowAllUserGroups && kind !== WalletKind.Offsite,
     then: schema => schema.required().min(1, 'Team/user is required').required(),
   }),
   startDate: yup.string().when('isScheduled', {

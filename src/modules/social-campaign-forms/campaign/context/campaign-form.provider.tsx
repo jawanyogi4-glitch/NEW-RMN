@@ -5,7 +5,8 @@ import useSWR from 'swr';
 import { CampaignObjective, Wallet } from 'types';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
 import useUser from '@/contexts/user-data/user-data.hook';
-import { unifiedCampaignEditSchema, unifiedCampaignSchema } from '@/common/schemas/unified-campaign-schema.yup';
+import { getUnifiedCampaignEditSchema, getUnifiedCampaignSchema } from '@/common/schemas/unified-campaign-schema.yup';
+import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import DateTimeParser from '@/lib/date-time-parser';
 import useAccount from '@/contexts/account/account-data.hook';
 import { USER_TYPE } from '@/common/constants';
@@ -20,10 +21,18 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
   const router = useRouter();
   const { user } = useUser();
   const { timeZone } = useAccount();
+  const { enableOffsiteWallet } = useFeatureFlag();
   const campaignService = useMemo(() => new UnifiedCampaignService(), []);
   const userService = useMemo(() => new UsersService(), []);
   const walletService = useMemo(() => new WalletService(), []);
   const isEditMode = Boolean(router.query.campaignId);
+
+  const validationSchema = useMemo(() => {
+    return isEditMode
+      ? getUnifiedCampaignEditSchema(enableOffsiteWallet)
+      : getUnifiedCampaignSchema(enableOffsiteWallet);
+  }, [isEditMode, enableOffsiteWallet]);
+
   const getDefaultDates = () => {
     const startDate = DateTimeParser.tz(timeZone)
       .add(1, 'hour')
@@ -128,7 +137,7 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
 
   return (
     <Formik
-      validationSchema={isEditMode ? unifiedCampaignEditSchema : unifiedCampaignSchema}
+      validationSchema={validationSchema}
       initialValues={initialValues}
       enableReinitialize
       validateOnChange

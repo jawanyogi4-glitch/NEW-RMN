@@ -14,8 +14,10 @@ import useSWR from 'swr';
 import { HierarchicalMediaPlanCreative, OffsiteCreative } from 'types';
 import {
   resolveCreativePreviewMediaUrls,
+  resolveCreativePreviewAssetUrl,
   resolveOffsiteCreativePreviewFormat,
 } from '@/modules/social-campaign-publish/helpers/media-plan-creative-detail.helper';
+import { isDisplayHtmlAssetType } from '@/common/helpers/display-asset-preview.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
@@ -84,11 +86,20 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
     selectedCreativeId ? ['offsite-creative-detail', selectedCreativeId] : null,
     () => creativeService.getOffsiteCreativeById({ id: parseInt(selectedCreativeId, 10) }),
   );
+  const hasDisplayHtmlPlacements = useMemo(
+    () => selectedCreative?.placementAssets?.some(a => isDisplayHtmlAssetType(a?.assetType)) ?? false,
+    [selectedCreative],
+  );
+
+  const displayHtmlPreviewUrl = useMemo(() => {
+    if (!hasDisplayHtmlPlacements || !selectedCreative) return null;
+    return resolveCreativePreviewAssetUrl(selectedCreative as unknown as HierarchicalMediaPlanCreative) ?? null;
+  }, [hasDisplayHtmlPlacements, selectedCreative]);
 
   const carouselImages = useMemo(() => {
-    if (!selectedCreative) return [];
+    if (!selectedCreative || hasDisplayHtmlPlacements) return [];
     return resolveCreativePreviewMediaUrls(selectedCreative as unknown as HierarchicalMediaPlanCreative);
-  }, [selectedCreative]);
+  }, [selectedCreative, hasDisplayHtmlPlacements]);
 
   const previewFormat = useMemo(() => {
     if (!selectedCreative) return 'IMAGE' as const;
@@ -310,7 +321,22 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
                       </div>
                     ))}
                   </div>
-                  {carouselImages.length > 0 ? (
+                  {hasDisplayHtmlPlacements ? (
+                    displayHtmlPreviewUrl ? (
+                      <SocialCreativeCarousel
+                        images={[displayHtmlPreviewUrl]}
+                        selectedPlacements={selectedPlacements}
+                        showIndicators={false}
+                        showCounter={false}
+                        format="IMAGE"
+                        adType={selectedCreative.adType || undefined}
+                      />
+                    ) : (
+                      <Typography variant="body-regular" color={carterColors['text-600']}>
+                        No preview media available for this creative.
+                      </Typography>
+                    )
+                  ) : carouselImages.length > 0 ? (
                     <SocialCreativeCarousel
                       images={carouselImages}
                       selectedPlacements={selectedPlacements}

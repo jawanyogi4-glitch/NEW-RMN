@@ -22,7 +22,7 @@ import { showAlert } from '@/redux/actions';
 import FormHeaderSnippet from '@/modules/campaign-forms/ad-item/component/sections/common/form-header-snippet.component';
 import { createSharedWalletSchema, updateSharedWalletSchema } from '@/common/schemas/shared-wallet-schema.yup';
 import styles from '../../styles/create-shared-wallet.module.scss';
-import { useAdItemListForSharedWallet } from '../../helper/create-shared-wallet.helper';
+import { useAdItemListForSharedWallet } from '../tabs/shared-wallet-tab/helpers/create-shared-wallet.helper';
 
 interface ICreateSharedWallet {
   onClose: () => void;

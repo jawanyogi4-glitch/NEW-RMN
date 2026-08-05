@@ -59,7 +59,10 @@ const EditOffsiteAdItemContent: NextPageWithLayout = () => {
     [translations, timeZone, unifiedAdItem],
   );
 
-  const validationSchema = useMemo(() => createOffsiteAdItemValidationSchema(translations), [translations]);
+  const validationSchema = useMemo(
+    () => createOffsiteAdItemValidationSchema(translations, data?.dspCode),
+    [translations, data?.dspCode],
+  );
   const canSubmitChanges = useMemo(() => hasEditableTranslations(translations), [translations]);
 
   const handleFormSubmit = async (values: Record<string, unknown>) => {
@@ -117,18 +120,24 @@ const EditOffsiteAdItemContent: NextPageWithLayout = () => {
       {({ dirty }) => (
         <Form className={styles.container}>
           <PageHeader
-            title="Edit Offsite Ad Item"
+            title="Edit Channel-Level Ad Item"
             showBackButton
             variant="v2"
             ActionComponent={() => (
               <div className={styles.actions_container}>
                 <Button size="small" variant="text-only" label="Close" onClick={handleCancel} />
-                <Button size="small" variant="tertiary" type="submit" label="Submit Changes" disabled={!dirty || !canSubmitChanges} />
+                <Button
+                  size="small"
+                  variant="tertiary"
+                  type="submit"
+                  label="Submit Changes"
+                  disabled={!dirty || !canSubmitChanges}
+                />
               </div>
             )}
           />
           <div className={styles.body_container}>
-            <OffsiteAdItemEditForm translations={translations} />
+            <OffsiteAdItemEditForm translations={translations} dspCode={data?.dspCode} />
           </div>
         </Form>
       )}
@@ -136,6 +145,6 @@ const EditOffsiteAdItemContent: NextPageWithLayout = () => {
   );
 };
 
-EditOffsiteAdItemContent.getLayout = page => <DataLayout title="Edit Offsite Ad Item">{page}</DataLayout>;
+EditOffsiteAdItemContent.getLayout = page => <DataLayout title="Edit Channel-Level Ad Item">{page}</DataLayout>;
 
 export default EditOffsiteAdItemContent;

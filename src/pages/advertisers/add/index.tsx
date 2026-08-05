@@ -1,3 +1,3 @@
-import AddAdvertiser from '@/modules/advertisers/container/advertiser-create.container';
+import AdvertiserForm from '@/modules/advertisers/forms/advertiser-form/container/advertiser-form.container';
 
-export default AddAdvertiser;
+export default AdvertiserForm;

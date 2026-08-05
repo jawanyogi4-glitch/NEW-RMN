@@ -1,0 +1,11 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-05;
+}
+
+.toggle_row {
+  display: flex;
+  align-items: center;
+  gap: $carter-spatial-03;
+}

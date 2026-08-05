@@ -5,7 +5,7 @@ import CreativePreview from '@/components/creative-preview/creative-preview.comp
 import { useVariablesForCreativeForm } from '@/modules/campaign-forms/creative/helper/creative-form-list.helper';
 import FieldItem from '@/components/field-item/field-item.component';
 import { convertToTitleCase } from '@/common/helpers';
-import { AD_ITEM_SIZE, DATE_FORMAT } from '@/common/constants';
+import { AD_ITEM_SIZE, BOOLEAN_ENUM, DATE_FORMAT } from '@/common/constants';
 import useChangeRequestDetailsHelper from '@/modules/change-requests/provider/change-request-details.hook';
 import { DateUtils } from '@/components/date-picker/helper/date-utils';
 import useAccount from '@/contexts/account/account-data.hook';
@@ -162,6 +162,16 @@ const ApprovalCreativeConfiguration: React.FC<IApprovalCreativeDetails> = props 
       ...(updatedEndDate && {
         updatedValue: updatedEndDate,
       }),
+    });
+    fields.push({
+      label: 'Match Dates with Ad Item',
+      value: creative?.matchDates ? BOOLEAN_ENUM.YES : BOOLEAN_ENUM.NO,
+      updatedValue:
+        updatedFields?.matchDates !== undefined
+          ? updatedFields.matchDates
+            ? BOOLEAN_ENUM.YES
+            : BOOLEAN_ENUM.NO
+          : undefined,
     });
 
     fields.push({

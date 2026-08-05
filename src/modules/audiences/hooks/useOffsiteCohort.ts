@@ -120,7 +120,7 @@ export const useOffsiteCohort = ({ cohortId, setLoadAdvertisersData }: UseOffsit
 
   const onClickCreateOffsiteCohortHandler = async () => {
     try {
-      const accountId = getCookie(ACCOUNT_ID_COOKIE);
+      const accountId = getCookie(ACCOUNT_ID_COOKIE) || user?.accountId;
 
       const offsiteCohortInput: OffsiteCohortInput = {
         accountId: accountId as string,
@@ -148,8 +148,8 @@ export const useOffsiteCohort = ({ cohortId, setLoadAdvertisersData }: UseOffsit
       if (response?.id) {
         showAlert({
           title: cohortId
-            ? `Offsite audience ${offsiteCohortForm.values.name} updated successfully.`
-            : `New offsite audience ${offsiteCohortForm.values.name} created successfully.`,
+            ? `Unified audience ${offsiteCohortForm.values.name} updated successfully.`
+            : `New unified audience ${offsiteCohortForm.values.name} created successfully.`,
           variant: 'success',
         });
         router.replace({ pathname: ROUTES.AUDIENCE.BASE, query: { tab: 'off-site cohorts' } });

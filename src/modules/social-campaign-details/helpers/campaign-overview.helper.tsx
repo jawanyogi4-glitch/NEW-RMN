@@ -106,11 +106,27 @@ export const getCampaignAdItemsColumns = (
       },
     }),
 
-    columnHelper.accessor('spend', {
-      header: 'Spent',
+    columnHelper.accessor('totalSpend', {
+      header: 'Total Spend',
       size: 138,
-      cell: info => <NumericHelper value={budgetDivideByHundred(info.getValue())} config={{ trimTo: 2 }} showTooltip />,
+      cell: info => (
+        <NumericHelper
+          value={budgetDivideByHundred(Number(info.row.original.totalSpend ?? info.row.original.spend ?? 0))}
+          config={{ trimTo: 2 }}
+          showTooltip
+        />
+      ),
     }),
+
+    ...(['mediaCost', 'platformCost', 'totalCost'] as const).map(key =>
+      columnHelper.accessor(key, {
+        header: key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+        size: 138,
+        cell: info => (
+          <NumericHelper value={budgetDivideByHundred(Number(info.getValue() ?? 0))} config={{ trimTo: 2 }} showTooltip />
+        ),
+      }),
+    ),
 
     columnHelper.accessor('clicks', {
       header: 'Clicks',

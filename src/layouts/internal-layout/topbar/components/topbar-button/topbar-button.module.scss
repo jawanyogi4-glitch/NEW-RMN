@@ -7,7 +7,7 @@
   border: none;
   border-radius: $border-radius-section;
   color: $carter-neutral-0;
-  height: $carter-spatial-08;
+  height: $carter-spatial-10;
   flex-shrink: 0;
 
   .icon {
@@ -17,8 +17,8 @@
     flex-shrink: 0;
 
     svg {
-      width: $carter-spatial-06;
-      height: $carter-spatial-06;
+      width: $carter-spatial-08;
+      height: $carter-spatial-08;
     }
   }
 
@@ -31,13 +31,13 @@
 }
 
 .icon_only {
-  width: $carter-spatial-08;
-  padding: calc(#{$carter-spatial-02} + #{$carter-spatial-01});
+  width: $carter-spatial-10;
+  padding: $carter-spatial-03;
 }
 
 .with_label {
-  padding: $carter-spatial-03;
-  gap: calc(#{$carter-spatial-02} + #{$carter-spatial-01});
+  padding: $carter-spatial-04;
+  gap: $carter-spatial-03;
 }
 
 .interactive {

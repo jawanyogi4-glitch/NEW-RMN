@@ -124,7 +124,7 @@ const TopBar: React.FC = () => {
 
               {notificationButton}
 
-              <TopBarButton icon={<Clock size={20} />} label={timeZone} testId="timezone-display" interactive={false} />
+              <TopBarButton icon={<Clock size={20} />} label={timeZone?.replace(/_/g, ' ')} testId="timezone-display" interactive={false} />
             </>
           )}
         </div>

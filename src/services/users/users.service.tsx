@@ -417,7 +417,7 @@ export default class UsersService {
       return response.data;
     } catch (error) {
       logger.error(error);
-      return undefined;
+      throw error;
     }
   }
 

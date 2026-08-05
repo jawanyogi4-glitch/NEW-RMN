@@ -9,6 +9,7 @@ import {
   nodeColors,
   useAdItemAttributionFunnelHelper,
 } from '@/modules/ad-item-details/helper/ad-item-attribution-funnel.helper';
+import NoDataPlaceholder from '@/components/no-data-placeholder/no-data-placeholder.component';
 import styles from './ad-item-attribution-funnel.module.scss';
 
 const AdItemAttributionFunnel = () => {
@@ -48,8 +49,8 @@ const AdItemAttributionFunnel = () => {
 
   const { chartData, getNodeTooltip, getLinkTooltip, getNodeText } = useAdItemAttributionFunnelHelper({ insights });
   const isAllZero = Object.entries(insights)
-  .filter(([key]) => key !== '__typename') // ignore meta keys
-  .every(([, value]) => value === 0);
+    .filter(([key]) => key !== '__typename') // ignore meta keys
+    .every(([, value]) => value === 0);
 
   return (
     <div className={styles.container}>
@@ -76,9 +77,7 @@ const AdItemAttributionFunnel = () => {
             nodeText={getNodeText}
           />
         ) : (
-          <div className={styles.no_data}>
-            <Typography>No Data Found</Typography>
-          </div>
+          <NoDataPlaceholder className={styles.no_data} title="No Data Found" description="" />
         )}
       </div>
     </div>

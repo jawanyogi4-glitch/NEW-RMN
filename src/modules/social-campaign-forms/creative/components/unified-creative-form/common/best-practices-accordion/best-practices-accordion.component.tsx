@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CarterAccordion, carterColors, Typography } from 'shyftlabs-dsl';
+import { Callout } from 'carter-dsl';
 import { ChevronDownIcon, ChevronUpIcon, InfoIcon } from '@/lib/icons';
 import styles from './best-practices-accordion.module.scss';
 
@@ -36,9 +37,7 @@ const BestPracticesAccordion = ({ items }: BestPracticesAccordionProps) => {
       >
         <div className={styles.accordion_body}>
           {items.map(item => (
-            <div key={item} className={styles.accordion_body_item}>
-              <Typography variant="caption-semibold">{item}</Typography>
-            </div>
+            <Callout title={item} description={undefined} />
           ))}
         </div>
       </CarterAccordion>

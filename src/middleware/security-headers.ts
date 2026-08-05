@@ -12,7 +12,7 @@ export function addSecurityHeaders(request: NextRequest, response: NextResponse)
     "img-src 'self' data: https: blob:",
     "media-src 'self' https: blob: data:",
     "connect-src 'self' https: https://api.stripe.com https://www.google-analytics.com https://api.shyftos.shyftops.io https://app.shyftos.shyftops.io https://api.shyftos.shyftops.io/api/graphql https://app.explo.co https://*.s3.amazonaws.com https://eu-test.oppwa.com https://eu.oppwa.com https://test.oppwa.com https://oppwa.com https://zqdhxqoj01.execute-api.us-east-1.amazonaws.com https://*.amazonaws.com",
-    "frame-src 'self' https:",
+    "frame-src 'self' https: http://localhost:8060 http://127.0.0.1:8060",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://p11.techlab-cdn.com https://api.stripe.com https://*.oppwa.com https://eu-test.oppwa.com https://eu-prod.oppwa.com https://eu.oppwa.com https://test.oppwa.com https://oppwa.com",

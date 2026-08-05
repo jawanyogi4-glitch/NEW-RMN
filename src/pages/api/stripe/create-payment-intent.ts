@@ -1,12 +1,12 @@
+import { randomUUID } from 'crypto';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import axios from 'axios';
 import { serialize } from 'cookie';
 import logger from '@/common/logger';
 import { ACCESS_TOKEN_COOKIE, ACCOUNT_ID_COOKIE } from '@/common/constants';
 import ROUTES from '@/common/routes';
+import { ServerSideHttpClient } from '@/services/network/server-side-http-client';
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
-const GRAPHQL_ENDPOINT = `${process.env.NEXT_PUBLIC_API_BASE_URL}/graphql`;
 
 const CREATE_PAYMENT_INTENT_MUTATION = `
   mutation CreatePaymentIntent($paymentIntentInput: PaymentIntentInput!) {
@@ -18,23 +18,27 @@ const CREATE_PAYMENT_INTENT_MUTATION = `
 `;
 
 export const STRIPE_SESSION_COOKIE = 'stripe_session';
+export const STRIPE_IDEMPOTENCY_COOKIE = 'stripe_idempotency_key';
+
 export type StripeSessionPayload = {
   intentId?: string;
   clientSecret?: string;
-  walletId: string;
+  walletId?: string;
   amount: string;
+  mode?: 'payment' | 'offsite_setup';
 };
+
+const cookieBase = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict' as const,
+  path: '/',
+});
 
 export const setStripeCookie = (res: NextApiResponse, value: StripeSessionPayload) => {
   res.setHeader(
     'Set-Cookie',
-    serialize(STRIPE_SESSION_COOKIE, JSON.stringify(value), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 30 * 60,
-      path: '/',
-    }),
+    serialize(STRIPE_SESSION_COOKIE, JSON.stringify(value), { ...cookieBase(), maxAge: 30 * 60 }),
   );
 };
 
@@ -70,50 +74,80 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     setStripeCookie(res, { walletId: rawWalletId, amount: rawAmount });
     return res.redirect(302, `${BASE_PATH}${ROUTES.WALLET.PAYMENT}`);
   }
-  try {
-    logger.info(`Creating payment intent for wallet ${rawWalletId} with amount ${rawAmount}`);
+  const idempotencyKey = randomUUID();
+  const accountId = req.cookies[ACCOUNT_ID_COOKIE];
 
-    const accountId = req.cookies[ACCOUNT_ID_COOKIE];
+  logger.info(
+    `Creating payment intent for wallet ${rawWalletId} with amount ${rawAmount} and idempotencyKey=${idempotencyKey}`,
+  );
 
-    const response = await axios.post(
-      GRAPHQL_ENDPOINT,
+  const httpClient = new ServerSideHttpClient({
+    accessToken: authToken,
+    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
+  }).httpClient;
+
+  const callGraphQL = async () => {
+    const response = await httpClient.post(
+      '/graphql',
       {
         query: CREATE_PAYMENT_INTENT_MUTATION,
         variables: {
           paymentIntentInput: {
             walletId: rawWalletId,
             amount: Number(rawAmount),
+            idempotencyKey,
           },
         },
       },
       {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
-          'X-Account-Id': accountId,
-        },
+        headers: { 'X-Account-Id': accountId },
       },
     );
-
     const paymentIntent = response.data?.data?.createPaymentIntent;
-
     if (!paymentIntent) {
-      logger.error(response.data?.errors?.[0]?.message || 'Error creating payment intent');
-      return res.redirect(302, `${BASE_PATH}${ROUTES.WALLET.BASE}`);
+      throw new Error(response.data?.errors?.[0]?.message || 'Failed to create payment intent. Please try again.');
+    }
+    return paymentIntent;
+  };
+
+  try {
+    let paymentIntent;
+    try {
+      paymentIntent = await callGraphQL();
+    } catch (firstError: any) {
+      logger.warn(
+        `First attempt failed for wallet ${rawWalletId} & idempotencyKey=${idempotencyKey}, retrying in 1s... error: ${firstError?.message}`,
+      );
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      paymentIntent = await callGraphQL();
     }
 
     logger.info(`Payment intent created: ${paymentIntent.intentId}`);
 
-    setStripeCookie(res, {
-      intentId: paymentIntent.intentId,
-      clientSecret: paymentIntent.clientSecret,
-      walletId: rawWalletId,
-      amount: rawAmount,
-    });
+    res.setHeader('Set-Cookie', [
+      serialize(
+        STRIPE_SESSION_COOKIE,
+        JSON.stringify({
+          intentId: paymentIntent.intentId,
+          clientSecret: paymentIntent.clientSecret,
+          walletId: rawWalletId,
+          amount: rawAmount,
+        }),
+        { ...cookieBase(), maxAge: 30 * 60 },
+      ),
+      serialize(STRIPE_IDEMPOTENCY_COOKIE, '', { ...cookieBase(), maxAge: 0 }),
+    ]);
 
     return res.redirect(302, `${BASE_PATH}${ROUTES.WALLET.PAYMENT}`);
   } catch (error: any) {
-    logger.error(`Stripe error: ${error.message}`, error);
-    return res.redirect(302, `${BASE_PATH}${ROUTES.WALLET.BASE}`);
+    const errMsg =
+      error?.message ||
+      error?.data?.errors?.[0]?.message ||
+      'Failed to initiate payment. Please try again.';
+    logger.error(`Stripe error: ${errMsg} for idempotencyKey=${idempotencyKey}`, error);
+    return res.redirect(
+      302,
+      `${BASE_PATH}${ROUTES.WALLET.BASE}/${rawWalletId}?paymentError=${encodeURIComponent(errMsg)}`,
+    );
   }
 }

@@ -7,19 +7,6 @@
   align-self: stretch;
   border-bottom: 1px solid $carter-grey-200;
   background: $carter-grey-100;
-  .option_container {
-    width: 40%;
-    border-radius: 8px;
-    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.08);
-    button {
-      background: $carter-grey-100;
-    }
-    button[data-active='true'] {
-      border-radius: 4px;
-      background: $carter-brand-500;
-      color: $carter-grey-100;
-    }
-  }
 
   .input_container {
     border-bottom: 1px solid $carter-grey-300;
@@ -28,6 +15,7 @@
     align-items: stretch;
     gap: 24px;
     min-width: 0;
+    width: 100%;
     .input_picker_wrapper,
     .helper_notes {
       flex: 1;
@@ -39,7 +27,7 @@
       flex-direction: column;
       gap: 12px;
       min-height: 0;
-      align-self: stretch;
+      align-self: flex-start;
     }
 
     .dropzone_grow {
@@ -52,8 +40,8 @@
     .dropzone_fill_height {
       flex: 1;
       width: 100%;
-      min-height: 0;
-      align-self: stretch;
+      min-height: 120px;
+      align-self: flex-start;
     }
 
     .file_list_row {
@@ -71,97 +59,6 @@
       align-items: flex-start;
       gap: 24px;
       align-self: stretch;
-      .html5_upload_panel {
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 12px;
-        flex: 1 0 0;
-        align-self: stretch;
-
-        .html5_dropzone_area {
-          display: flex;
-          justify-content: center;
-          align-items: stretch;
-          flex: 1 0 0;
-          align-self: stretch;
-          border-radius: 8px;
-          overflow: hidden;
-          --file-picker-dropzone-block-height: 100%;
-
-          .html5_dropzone_fill {
-            flex: 1 1 auto;
-            width: 100%;
-          }
-        }
-
-        .html5_paste_area {
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-start;
-          flex: 1 0 0;
-          align-self: stretch;
-          overflow: hidden;
-          width: 100%;
-          resize: none;
-          padding: 16px;
-          border-radius: 8px;
-          border: 1px dashed $carter-grey-400;
-          background: $carter-grey-200;
-          font-family: Inter, sans-serif;
-          font-size: 14px;
-          font-style: normal;
-          font-weight: 400;
-          line-height: 20px;
-          outline: none;
-
-          &::placeholder {
-            color: $carter-grey-600;
-            white-space: pre;
-          }
-        }
-        .zip_status_container {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-          align-items: center;
-          justify-content: center;
-          align-self: center;
-          padding: 20px 16px;
-          .zip_status_row {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-
-            .zip_status_info {
-              display: flex;
-              flex-direction: column;
-              justify-content: center;
-              align-items: flex-start;
-              gap: 4px;
-            }
-          }
-          .replace_zip_btn {
-            border-radius: 8px;
-            border: 1px solid $carter-grey-200;
-            background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0.5) 100%);
-            box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.08);
-          }
-        }
-
-        .html5_upload_actions {
-          display: flex;
-          padding: 4px 8px;
-          justify-content: center;
-          align-items: center;
-          gap: 16px;
-          border-radius: 8px;
-          border: 1px solid $carter-grey-100;
-          background: linear-gradient(180deg, #fff 0%, #f4f5f8 100%);
-          box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.08);
-        }
-      }
     }
 
     .size_url_field_container {
@@ -364,5 +261,70 @@
     gap: 8px;
     padding: 12px 24px;
     border-top: 1px solid $carter-grey-200;
+  }
+}
+
+.html5_upload_panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  flex: 1 0 0;
+  align-self: flex-start;
+
+  .html5_dropzone_area {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    min-height: 220px;
+    align-self: stretch;
+    border-radius: 8px;
+    overflow: hidden;
+    --file-picker-dropzone-block-height: 220px;
+    width: 100%;
+
+    .html5_dropzone_fill {
+      flex: 1 1 auto;
+      width: 100%;
+    }
+  }
+
+  .html5_paste_area {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 200px;
+    align-self: stretch;
+    overflow: auto;
+    width: 100%;
+    resize: none;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px dashed $carter-grey-400;
+    background: $carter-grey-200;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+    outline: none;
+
+    &::placeholder {
+      color: $carter-grey-600;
+      white-space: pre;
+    }
+  }
+
+  .html5_upload_actions {
+    display: flex;
+    padding: 4px 8px;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    border-radius: 8px;
+    border: 1px solid $carter-grey-100;
+    background: linear-gradient(180deg, #fff 0%, #f4f5f8 100%);
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.08);
   }
 }

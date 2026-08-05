@@ -1,0 +1,69 @@
+.container {
+  @include card-like-container();
+
+  .title {
+    color: $carter-brand-800;
+  }
+
+  .hosting_fees_table {
+    border-radius: $carter-border-radius-large;
+    overflow: hidden;
+
+    .hosting_fees_table_header,
+    .hosting_fees_table_row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: $carter-spatial-05;
+      padding: $carter-spatial-05 $carter-spatial-07;
+      border-bottom: $carter-border-width-thin solid $carter-border-default;
+    }
+
+    .hosting_fees_table_header {
+      height: $carter-spatial-12;
+      background-color: $carter-neutral-100;
+
+      .header_cell,
+      .header_cell_fee {
+        color: $carter-neutral-500;
+      }
+
+      .header_cell_fee {
+        text-align: center;
+        width: 140px;
+      }
+    }
+
+    .hosting_fees_table_row {
+      min-height: $carter-spatial-13;
+
+      .type_cell {
+        color: $carter-neutral-700;
+      }
+
+      .fee_cell {
+        width: 140px;
+        display: flex;
+        justify-content: flex-end;
+
+        > * {
+          width: 100%;
+        }
+      }
+
+      .fee_trailing {
+        display: inline-flex;
+        align-items: center;
+        gap: $carter-spatial-03;
+      }
+
+      .fee_divider {
+        color: $carter-neutral-300;
+      }
+
+      &:hover {
+        background-color: $carter-brand-50;
+      }
+    }
+  }
+}

@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { carterColors, Typography } from 'shyftlabs-dsl';
-import { UnifiedPlacementAsset } from 'types';
-import { Headphones as HeadphonesIcon, MusicIcon, PauseIcon, PlayIcon, Video as VideoIcon } from '@/lib/icons';
+import { EnumDisplayAssetType, UnifiedPlacementAsset } from 'types';
+import { Headphones as HeadphonesIcon, EyeOffIcon, MusicIcon, PauseIcon, PlayIcon, Video as VideoIcon } from '@/lib/icons';
 import { AssetType } from '@/index';
+import { resolveDisplayAssetPreviewImage, isDisplayHtmlAssetType } from '@/common/helpers/display-asset-preview.helper';
 import styles from './unified-creative-preview-card.module.scss';
 
 interface UnifiedCreativePreviewCardProps {
@@ -20,10 +21,25 @@ const UnifiedCreativePreviewCard: React.FC<UnifiedCreativePreviewCardProps> = ({
   const placementLabel = asset.placementName?.trim() || asset.placementId?.trim() || 'Placement';
   const aspectLabel = formatAspectRatioLabel(asset);
 
+  const displayAssetType = asset.assetType as EnumDisplayAssetType | undefined;
+  const isDisplayHtml = isDisplayHtmlAssetType(displayAssetType);
+  const resolvedImageUrl = useMemo(
+    () => resolveDisplayAssetPreviewImage(url, displayAssetType, asset.backupImageUrl),
+    [url, displayAssetType, asset.backupImageUrl],
+  );
+
   return (
     <div className={styles.container}>
       <div className={styles.preview_shell}>
-        {assetType === 'image' && <ImageCard url={url} placementLabel={placementLabel} />}
+        {assetType === 'image' && (
+          isDisplayHtml ? (
+            resolvedImageUrl
+              ? <ImageCard url={resolvedImageUrl} placementLabel={placementLabel} />
+              : <PreviewNotAvailable />
+          ) : (
+            <ImageCard url={url} placementLabel={placementLabel} />
+          )
+        )}
         {assetType === 'video' && <VideoCard url={url} />}
         {assetType === 'audio' && <AudioCard url={url} />}
       </div>
@@ -143,6 +159,15 @@ const MediaControls: React.FC<MediaControlsProps> = ({
     </div>
   );
 };
+
+const PreviewNotAvailable: React.FC = () => (
+  <div className={styles.preview_not_available}>
+    <EyeOffIcon size={20} color={carterColors['text-400']} />
+    <Typography variant="caption-regular" color={carterColors['text-400']}>
+      Preview not available
+    </Typography>
+  </div>
+);
 
 const ImageCard: React.FC<{ url: string; placementLabel: string }> = ({ url, placementLabel }) => {
   return <img src={url} alt={placementLabel} className={styles.image_card} />;

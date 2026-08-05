@@ -397,6 +397,8 @@ query UnifiedCreative($id: ID!) {
     placementAssets {
       placementId
       assetUrl
+      assetType
+      backupImageUrl
       aspectRatio
       dimensions
       templateId
@@ -416,6 +418,7 @@ query UnifiedCreative($id: ID!) {
       duration
     }
     destinationUrl
+    impressionTrackingUrls
     callToAction
     favoriteName
     sourceId
@@ -485,6 +488,8 @@ query UnifiedCreatives($page: Int!, $pageSize: Int!, $filters: UnifiedCreativeFi
       placementAssets {
         placementId
         assetUrl
+        assetType
+        backupImageUrl
         aspectRatio
         dimensions
         templateId
@@ -520,6 +525,7 @@ query GetFavoriteCreatives($page: Int!, $pageSize: Int!, $filters: UnifiedCreati
       destinationUrl
       trackingUrl
       conversionEventType
+      dspChannels
       carouselCards {
         headline
         description
@@ -558,6 +564,8 @@ query GetFavoriteCreatives($page: Int!, $pageSize: Int!, $filters: UnifiedCreati
       placementAssets {
         placementId
         assetUrl
+        assetType
+        backupImageUrl
         aspectRatio
         dimensions
         templateId
@@ -711,6 +719,8 @@ query GetOffsiteCreativeById($id: Long!) {
     placementAssets {
       placementId
       assetUrl
+      assetType
+      backupImageUrl
     }
     impressions
     clicks

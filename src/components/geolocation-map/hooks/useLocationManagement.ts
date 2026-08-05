@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { LocationData, MapRefs } from '../types';
 import { MARKER_CONFIG, MARKER_ICONS, SHAPE_STYLES, DEFAULT_LOCATION_ZOOM } from '../constants';
-import { buildLocationPopupContent, createBounds } from '../utils';
+import { buildLocationPopupContent, createBounds, validateGeometry } from '../utils';
 import { fetchTerritoryPolygon, shouldShowTerritory } from '../utils/territoryUtils';
 
 export const useLocationManagement = (
@@ -36,13 +36,13 @@ export const useLocationManagement = (
         layers.push(marker);
 
         // Add shapes in priority order: geometryData > territoryGeometry > rangeInKms > territory fetch
-        if (location.geometryData) {
+        if (location.geometryData && validateGeometry(location.geometryData)) {
           const layer = L.geoJSON(location.geometryData, {
             style: SHAPE_STYLES.SAVED,
           });
           layer.addTo(mapRefs.mapRef.current);
           layers.push(layer);
-        } else if (location.territoryGeometry) {
+        } else if (location.territoryGeometry && validateGeometry(location.territoryGeometry)) {
           const layer = L.geoJSON(location.territoryGeometry, {
             style: SHAPE_STYLES.SAVED,
           });
@@ -69,7 +69,7 @@ export const useLocationManagement = (
                 location.country,
               );
 
-              if (territoryGeometry) {
+              if (territoryGeometry && validateGeometry(territoryGeometry)) {
                 const layer = L.geoJSON(territoryGeometry, {
                   style: { ...SHAPE_STYLES.SAVED, color: '#ff6b35', fillColor: '#ff6b35' },
                 });
@@ -84,7 +84,9 @@ export const useLocationManagement = (
                 };
                 onLocationUpdate?.(finalLocation);
               } else {
-                // Failed to fetch territory, mark as complete
+                // No usable polygon boundary (missing, or Nominatim returned a non-polygon geometry
+                // like a Point) — fall back to just the marker rather than letting L.geoJSON render
+                // a stray default-icon marker for the point.
                 onLocationUpdate?.({ ...location, isLoadingTerritory: false });
               }
             } catch (error) {

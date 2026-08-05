@@ -183,7 +183,7 @@ export const NativeCardsCarouselSection: FC<NativeCardsCarouselSectionProps> = (
                   <Typography variant="caption-semibold" color={carterColors['text-900']}>
                     {card.label}
                   </Typography>
-                  {showNewBadge && i === 0 ? (
+                  {showNewBadge ? (
                     <span className={styles.new_badge}>
                       <Badge variant="info" label="New" />
                     </span>

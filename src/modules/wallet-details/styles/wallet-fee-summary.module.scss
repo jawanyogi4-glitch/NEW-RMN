@@ -1,0 +1,95 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  padding: $carter-spatial-03 $carter-spatial-07;
+  border-radius: $carter-spatial-03;
+  border: $carter-border-width-thin solid $carter-brand-200;
+  background-color: $carter-brand-100;
+  overflow: hidden;
+
+  @include tablet-and-mobile() {
+    flex-direction: column;
+    align-items: stretch;
+    gap: $carter-spatial-05;
+  }
+}
+
+.title_section {
+  display: flex;
+  align-items: center;
+  gap: $carter-spatial-02;
+  flex-shrink: 0;
+
+  .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    color: $carter-brand-700;
+    flex-shrink: 0;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .title {
+    color: $carter-brand-700;
+    white-space: nowrap;
+  }
+}
+
+.divider {
+  width: 1px;
+  height: 40px;
+  background-color: $carter-neutral-300;
+  flex-shrink: 0;
+
+  @include tablet-and-mobile() {
+    width: 100%;
+    height: 1px;
+  }
+}
+
+.stats_row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 64px;
+  min-width: 0;
+
+  @include tablet-and-mobile() {
+    flex-direction: column;
+    align-items: stretch;
+    gap: $carter-spatial-05;
+  }
+}
+
+.fee_item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: $carter-spatial-01;
+  min-width: 0;
+
+  .label {
+    color: $carter-brand-700;
+  }
+
+  .value {
+    &.platform {
+      color: $carter-orange-700;
+    }
+
+    &.media {
+      color: $carter-yellow-700;
+    }
+
+    &.reserve {
+      color: $carter-green-700;
+    }
+  }
+}

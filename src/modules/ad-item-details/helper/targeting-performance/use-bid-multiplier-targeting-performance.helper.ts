@@ -48,7 +48,7 @@ const useBidMultiplierTargetingPerformance = ({
 
   const isBidMultiplierFeatureVisible = isBidMultiplierEligible && !listFilters?.targetingPerfGroupByType;
 
-  const showGroupByUnavailableNotice = isBidMultiplierEligible && !!listFilters?.targetingPerfGroupByType;
+  const showGroupByUnavailableNotice = !!listFilters?.targetingPerfGroupByType;
 
   const pageRowKeys = useMemo(
     () => new Set(listData.map(row => getTargetingRowKey(row, scope))),

@@ -18,6 +18,7 @@ import {
   removePlacementExchanges,
   removePlacementSelection,
 } from '@/modules/social-campaign-forms/ad-item/helper/unified-ad-slot-tree.helper';
+import { useCampaignDetails } from '@/modules/social-campaign-forms/contexts/campaign-details.provider';
 
 interface IUnifiedAdItemPlacementForm {
   isEditMode?: boolean;
@@ -28,11 +29,13 @@ const normalizeAdType = (adType: string) => adType.toUpperCase();
 
 const UnifiedAdItemPlacementForm: React.FC<IUnifiedAdItemPlacementForm> = ({ isEditMode, handleRemoveTargeting }) => {
   const { values, setValues, setFieldTouched } = useFormikContext<UnifiedAdItemFormInput>();
+  const { campaign } = useCampaignDetails();
   const previousDevicesRef = useRef<string>();
   const previousAdTypesRef = useRef<string[]>();
   const initialPlacementsLoadedRef = useRef<boolean>(false);
 
   const adItemService = useMemo(() => new UnifiedAdItemService(), []);
+  const campaignObjective = campaign?.objective;
 
   const { data: socialPlacements } = useSWR(
     values?.adAccounts?.length &&
@@ -44,6 +47,7 @@ const UnifiedAdItemPlacementForm: React.FC<IUnifiedAdItemPlacementForm> = ({ isE
           channels: values?.adAccounts.map(adAccount => adAccount.dspCode) || [],
           adTypes: values.adTypes,
           devices: values?.devices,
+          campaignObjective,
         }
       : null,
 
@@ -55,6 +59,7 @@ const UnifiedAdItemPlacementForm: React.FC<IUnifiedAdItemPlacementForm> = ({ isE
             adTypes: params.adTypes,
             deviceTypes: Array.isArray(params.devices) ? params.devices : params.devices ? [params.devices] : [],
             dealType: values?.dealType,
+            ...(params.campaignObjective ? { campaignObjectives: [params.campaignObjective] } : {}),
           },
         },
         { silent: true },

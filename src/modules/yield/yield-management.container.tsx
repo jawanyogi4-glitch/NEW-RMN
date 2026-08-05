@@ -17,7 +17,7 @@ import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
 import DateService from '@/services/date-service/date.service';
 import YieldService from '@/services/yield/yield.service';
 import { datePickerView, DATE_FORMAT } from '@/common/constants';
-import { WalletDatePickerCustomStyle } from '../wallet/common/wallet.common';
+import { DATE_PICKER_CUSTOM_STYLE } from '@/components/date-range-filter/DateRangeFilter.component';
 import InventoryYieldLevel from './components/inventory-level/inventory-level.component';
 import TopYieldPartners from './components/top-perfroming-partners/top-performing-partners.compoennt';
 import TopYieldAdvertisers from './components/top-performing-advertisers/top-performing-advertisers.component';
@@ -71,7 +71,7 @@ const YieldContainer = () => {
                 views: datePickerView.default as DateOrTimeView[],
                 format: DATE_FORMAT.MM_DD_YYYY,
                 className: styles.date_picker,
-                sx: WalletDatePickerCustomStyle,
+                sx: DATE_PICKER_CUSTOM_STYLE,
                 label: 'Start Date',
                 maxDateTime: selectedDate.endDate,
                 minDateTime: minimumStartDate,
@@ -80,7 +80,7 @@ const YieldContainer = () => {
                 views: datePickerView.default as DateOrTimeView[],
                 format: DATE_FORMAT.MM_DD_YYYY,
                 className: styles.date_picker,
-                sx: WalletDatePickerCustomStyle,
+                sx: DATE_PICKER_CUSTOM_STYLE,
                 label: 'End Date',
                 disablePast: false,
                 minDateTime: selectedDate.startDate,

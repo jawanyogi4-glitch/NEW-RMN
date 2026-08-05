@@ -1,79 +1,41 @@
 .container {
-  width: 600px;
-  flex: 1;
-
-  background-color: $carter-layout-background;
-  .header_container {
-    display: flex;
-    background-color: $white-100;
-    justify-content: space-between;
-    p {
-      color: $black-600;
-      font-size: 24px;
-      font-style: normal;
-      font-weight: 500;
-      line-height: normal;
-    }
-  }
-  .contentWrapper {
-    margin: 24px;
-    border-radius: 6px;
-    background-color: $white-100;
-    padding: 24px;
-    .balance {
-      margin-bottom: 50px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      .availableBalance,
-      .totalFunds {
-        color: $text-color-primary;
-        @include typography('lg', 'medium');
-      }
-    }
-    .actions {
-      .first_section,
-      .payment_section {
-        border-bottom: 1px solid $grey-700;
-        padding-bottom: 30px;
-        margin-bottom: 30px;
-        display: flex;
-        flex-direction: column;
-        gap: 30px;
-      }
-
-      .payment_section {
-        .contract_container {
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-        }
-      }
-    }
-
-    .payment_btn {
-      width: 94%;
-      background-color: $yellow-500;
-      color: black;
-      @include typography('md', 'medium');
-    }
-  }
-}
-
-.headActionForm {
   display: flex;
-  padding: 0px 24px;
-  flex-direction: row-reverse;
-  width: 100%;
-  gap: 22px;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: $carter-spatial-09;
+  min-width: 0;
 }
 
-.manage_fund_items {
-  border: 1px solid $grey-300;
-  border-radius: 6px;
-  flex: 1;
-  padding: 24px;
-  color: $text-color-description;
+.metrics_row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $carter-spatial-07;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric_label {
+  display: inline-flex;
+  align-items: center;
+  gap: $carter-spatial-02;
+}
+
+.metric_card {
+  width: 100%;
+  text-align: left;
+  cursor: default;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-04;
+}
+
+.currency_adornment {
+  color: $carter-text-secondary;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
 }

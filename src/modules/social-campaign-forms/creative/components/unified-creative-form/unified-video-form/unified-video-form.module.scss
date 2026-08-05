@@ -1,81 +1,13 @@
-/* Video details card — used outside `.container`; must be top-level for CSS Modules. */
-.technical_section {
-  padding: 24px;
-  border-bottom: 1px solid $carter-grey-300;
-  background-color: $white-100;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.technical_grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  align-items: start;
-  min-width: 0;
-
-  @media (max-width: 960px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.dropzone_block {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 140px;
-}
-
-/* Same fixed block height as `FilePickerDropzone` `control_shell` (empty or `assetPreview`). */
-.small_dropzone {
-  min-height: var(--file-picker-dropzone-block-height, 120px);
-}
-
-.playback_row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  padding: 12px 24px 16px;
-  border-bottom: 1px solid $carter-grey-300;
-  background-color: $white-100;
-}
-
-.assets_grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-  padding: 24px;
-  border-bottom: 1px solid $carter-grey-300;
-  background-color: $white-100;
-
-  @media (max-width: 960px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.helper_caption {
-  margin-top: 4px;
-  word-break: break-all;
-  overflow-wrap: break-word;
-}
-
-.metadata_loading_row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-/* Placement upload block (inside second FormCardLayout) */
 .container {
   display: flex;
+  padding: 24px;
   flex-direction: column;
-  min-width: 0;
-
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
+  border-bottom: 1px solid $carter-grey-200;
+  background: $carter-grey-100;
   .input_container {
-    padding: 24px;
-    border-bottom: 1px solid $carter-grey-300;
     background-color: $white-100;
     display: flex;
     align-items: stretch;
@@ -107,69 +39,47 @@
       width: 100%;
       min-height: 0;
       align-self: stretch;
-      // max-height: fit-content;
     }
 
     .file_list_row {
       flex-shrink: 0;
     }
-
     .meta_row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      gap: 12px;
       align-items: start;
 
       @media (max-width: 960px) {
         grid-template-columns: 1fr;
       }
     }
-
-    .helper_notes {
-      background-color: $carter-grey-200;
-      border-radius: 8px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: fit-content;
-      align-self: stretch;
-
-      ul {
-        margin: 0;
-        padding-left: 20px;
-        list-style-type: disc;
-
-        li {
-          margin-bottom: 4px;
-
-          &:last-child {
-            margin-bottom: 0;
-          }
-        }
-      }
-    }
   }
 
-  .placement_container {
-    display: flex;
-    min-height: 320px;
-
-    .placement_section {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid $carter-grey-300;
-    }
-
-    .preview_wrapper {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
+  .field_container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-self: stretch;
   }
+}
+
+/* Same fixed block height as `FilePickerDropzone` `control_shell` (empty or `assetPreview`). */
+.small_dropzone {
+  min-height: var(--file-picker-dropzone-block-height, 120px);
+}
+
+.helper_caption {
+  margin-top: 4px;
+  word-break: break-all;
+  overflow-wrap: break-word;
+}
+
+.metadata_loading_row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 /* Standalone “Manage placements” card (no upload zone). */
@@ -203,5 +113,77 @@
     align-items: center;
     padding: 16px 24px;
     gap: 8px;
+  }
+}
+
+.vast_placement_dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  .vast_placement_dialog_header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid $carter-grey-200;
+  }
+
+  .vast_placement_dialog_close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    color: $carter-grey-700;
+    flex-shrink: 0;
+
+    &:hover {
+      background: $carter-grey-100;
+    }
+  }
+
+  .vast_placement_dialog_body {
+    padding: 24px;
+    min-height: 160px;
+    display: flex;
+    gap: 16px;
+    flex-direction: column;
+  }
+
+  .vast_placement_dialog_footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 24px;
+    border-top: 1px solid $carter-grey-200;
+  }
+
+  .vast_tag_textarea {
+    width: 100%;
+    resize: vertical;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid $carter-grey-300;
+    background: $white-100;
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    color: $carter-grey-900;
+    outline: none;
+    transition: border-color 0.15s;
+
+    &::placeholder {
+      color: $carter-grey-400;
+    }
+
+    &:focus {
+      border-color: $carter-brand-500;
+    }
   }
 }

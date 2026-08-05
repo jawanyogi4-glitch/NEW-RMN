@@ -1,3 +1,3 @@
-import ParentCompanyEditContainer from '@/modules/advertisers/container/parent-company-edit.container';
+import ParentCompanyForm from '@/modules/advertisers/forms/parent-company-form/parent-company-form.component';
 
-export default ParentCompanyEditContainer;
+export default ParentCompanyForm;

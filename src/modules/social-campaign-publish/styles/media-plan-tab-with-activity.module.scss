@@ -1,12 +1,8 @@
-.tabPanelWithActivity {
+.tabPanelWrapper {
   display: flex;
-  flex-direction: row;
   align-items: flex-start;
   gap: 24px;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  margin-top: 24px;
+  align-self: stretch;
   @media (max-width: 1024px) {
     flex-direction: column;
   }

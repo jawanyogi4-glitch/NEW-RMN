@@ -3,6 +3,7 @@ import DateTimeParser from '@/lib/date-time-parser';
 
 export const MESSAGE = {
   OBJECTIVE: 'Objective is required',
+  WALLET: 'Wallet is required',
   BUDGET: {
     VALID: 'Budget must be a valid number',
     POSITIVE: 'Budget must be greater than 0',
@@ -20,24 +21,29 @@ export const MESSAGE = {
   },
 };
 
-export const unifiedCampaignSchema = yup.object().shape({
-  name: yup
-    .string()
-    .max(300, 'Campaign name can not exceed more than 300 characters')
-    .required('Campaign name is required'),
-  brandId: yup.string().required('Advertiser is required'),
-  objective: yup.string().required(MESSAGE.OBJECTIVE),
-  isOptimize: yup.boolean().required('Optimize is required'),
-  managers: yup.array(),
-  wallet: yup
-    .mixed()
-    .nullable()
-    .test('wallet-balance', MESSAGE.BUDGET.INSUFFICIENT_WALLET_BALANCE, function (wallet) {
-      const { totalBudget } = this.parent as { totalBudget?: number };
-      if (!wallet?.id || totalBudget === null || totalBudget === undefined) return true;
-      return Number(totalBudget) <= Number(wallet.currentBalance);
-    }),
-  totalBudget: yup
+export const getUnifiedCampaignSchema = (enableOffsiteWallet: boolean) =>
+  yup.object().shape({
+    name: yup
+      .string()
+      .max(300, 'Campaign name can not exceed more than 300 characters')
+      .required('Campaign name is required'),
+    brandId: yup.string().required('Advertiser is required'),
+    objective: yup.string().required(MESSAGE.OBJECTIVE),
+    isOptimize: yup.boolean().required('Optimize is required'),
+    managers: yup.array(),
+    wallet: yup
+      .mixed()
+      .nullable()
+      .test('wallet-required', MESSAGE.WALLET, function (wallet) {
+        if (!enableOffsiteWallet) return true;
+        return !!wallet?.id;
+      })
+      .test('wallet-balance', MESSAGE.BUDGET.INSUFFICIENT_WALLET_BALANCE, function (wallet) {
+        const { totalBudget } = this.parent as { totalBudget?: number };
+        if (!wallet?.id || totalBudget === null || totalBudget === undefined) return true;
+        return Number(totalBudget) <= Number(wallet.currentBalance);
+      }),
+    totalBudget: yup
     .number()
     .typeError(MESSAGE.BUDGET.VALID)
     .required(MESSAGE.BUDGET.REQUIRED)
@@ -83,24 +89,29 @@ export const unifiedCampaignSchema = yup.object().shape({
     }),
 });
 
-export const unifiedCampaignEditSchema = yup.object().shape({
-  name: yup
-    .string()
-    .max(300, 'Campaign name can not exceed more than 300 characters')
-    .required('Campaign name is required'),
-  brandId: yup.string().required('Advertiser is required'),
-  objective: yup.string().required(MESSAGE.OBJECTIVE),
-  isOptimize: yup.boolean().required('Optimize is required'),
-  managers: yup.array(),
-  wallet: yup
-    .mixed()
-    .nullable()
-    .test('wallet-balance', MESSAGE.BUDGET.INSUFFICIENT_WALLET_BALANCE, function (wallet) {
-      const { totalBudget } = this.parent as { totalBudget?: number };
-      if (!wallet?.id || totalBudget === null || totalBudget === undefined) return true;
-      return Number(totalBudget) <= Number(wallet.currentBalance);
-    }),
-  totalBudget: yup
+export const getUnifiedCampaignEditSchema = (enableOffsiteWallet: boolean) =>
+  yup.object().shape({
+    name: yup
+      .string()
+      .max(300, 'Campaign name can not exceed more than 300 characters')
+      .required('Campaign name is required'),
+    brandId: yup.string().required('Advertiser is required'),
+    objective: yup.string().required(MESSAGE.OBJECTIVE),
+    isOptimize: yup.boolean().required('Optimize is required'),
+    managers: yup.array(),
+    wallet: yup
+      .mixed()
+      .nullable()
+      .test('wallet-required', MESSAGE.WALLET, function (wallet) {
+        if (!enableOffsiteWallet) return true;
+        return !!wallet?.id;
+      })
+      .test('wallet-balance', MESSAGE.BUDGET.INSUFFICIENT_WALLET_BALANCE, function (wallet) {
+        const { totalBudget } = this.parent as { totalBudget?: number };
+        if (!wallet?.id || totalBudget === null || totalBudget === undefined) return true;
+        return Number(totalBudget) <= Number(wallet.currentBalance);
+      }),
+    totalBudget: yup
     .number()
     .typeError(MESSAGE.BUDGET.VALID)
     .required(MESSAGE.BUDGET.REQUIRED)

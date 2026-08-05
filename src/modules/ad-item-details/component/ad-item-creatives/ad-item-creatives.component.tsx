@@ -21,13 +21,17 @@ import useBidMultiplierCreativesList from '../../helper/bid-multiplier/use-bid-m
 import BidMultiplierDialog from '../bid-multiplier-dialog/bid-multiplier-dialog';
 import styles from './ad-item-creatives.module.scss';
 
-const AdItemCreatives = () => {
+interface IAdItemCreativesProps {
+  refetchAdItemDetailsWithScenarios: () => void;
+}
+
+const AdItemCreatives: React.FC<IAdItemCreativesProps> = ({ refetchAdItemDetailsWithScenarios }) => {
   const creativeService = useMemo(() => new CreativeService(), []);
   const { isAdvertiser } = useUser();
   const { enableBidMultiplier } = useFeatureFlag();
   const { getQueriesForAPI, updateRegularQuery, getRegularQuery, getFilterQuery, updateFilterQuery } = useQueryHelper();
   const { hasFullAccess } = useCampaignPermission();
-  const { adItem, refetchAdItemDetails, showCreativeDetails } = useAdItemDetailsView();
+  const { adItem, showCreativeDetails } = useAdItemDetailsView();
   const { handleCreativeEdit, onDuplicateClick, onStatusClick, onSuspendClick, onViewClick } = useCreativeHelper();
   const { columnVisibility, handleColumnVisibilityChange } = useDataTableVisibilityHelper();
   const { enableColumnHiding } = useConfigs();
@@ -78,7 +82,7 @@ const AdItemCreatives = () => {
   });
 
   const handleRefreshAll = () => {
-    refetchAdItemDetails();
+    refetchAdItemDetailsWithScenarios();
     getAllCreatives();
   };
 

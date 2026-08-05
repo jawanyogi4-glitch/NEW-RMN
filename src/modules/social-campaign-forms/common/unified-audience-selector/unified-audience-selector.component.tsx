@@ -268,7 +268,8 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
       interestAudienceActive: false,
       interestChannelMatches: [],
     });
-  }, [disabled, patchAudienceUi]);
+    setFieldValue('autoOptimizeCohort', false);
+  }, [disabled, patchAudienceUi, setFieldValue]);
 
   const resolveChannelLogo = useCallback(
     (channelCode: string, channelLogo?: string | null) => {
@@ -289,16 +290,22 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
     });
     if (!matches) return;
 
+    const wasInactive = !audienceUi.interestAudienceActive;
     patchAudienceUi({
       interestChannelMatches: matches,
       interestAudienceActive: true,
     });
+    if (wasInactive) {
+      setFieldValue('autoOptimizeCohort', true);
+    }
   }, [
     disabled,
     audienceUi.idealCustomerProfile,
+    audienceUi.interestAudienceActive,
     patchAudienceUi,
     fetchAudienceMatch,
     values.adAccounts,
+    setFieldValue,
   ]);
 
   const interestChannelRows = audienceUi.interestChannelMatches ?? [];
@@ -506,6 +513,28 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
                           >
                             <Trash2 size={18} color={carterColors['text-600']} />
                           </button>
+                        </div>
+                      </div>
+                      <div className={styles.optimize_card}>
+                        <div className={styles.optimize_card_text}>
+                          <Typography variant="body-semibold" color={carterColors['text-900']}>
+                            Auto-optimize budget
+                          </Typography>
+                          <Typography variant="caption-regular" color={carterColors['text-600']}>
+                            Split cohorts into ad items below, then let the system shift spend toward the
+                            best-performing ad items automatically.
+                          </Typography>
+                        </div>
+                        <div className={styles.optimize_switch}>
+                          <CarterSwitch
+                            id="auto-optimize-cohort"
+                            label={'' as unknown as string}
+                            name="autoOptimizeCohort"
+                            size="small"
+                            checked={Boolean(values.autoOptimizeCohort)}
+                            disabled={disabled}
+                            onChange={e => setFieldValue('autoOptimizeCohort', e.target.checked)}
+                          />
                         </div>
                       </div>
                       <div className={styles.interest_rows}>

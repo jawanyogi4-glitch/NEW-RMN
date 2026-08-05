@@ -2,6 +2,7 @@ import {
   AdItemType,
   AudioCardInput,
   CallToAction,
+  EnumDisplayAssetType,
   Maybe,
   NativeCardConfigInput,
   NativeCardInput,
@@ -864,6 +865,7 @@ export const UNIFIED_CREATIVE_FORM_INITIAL_VALUES: UnifiedCreativeFormInput = {
   productCard: undefined,
   size: [],
   trackingUrl: '',
+  impressionTrackingUrls: [],
   placementAssets: [],
   displayEnabledPlacementIds: [],
   nativeOffsiteTemplate: undefined,
@@ -899,8 +901,8 @@ export const transformFormDataToApiPayload = (
     impressionTrackingUrls: formData.impressionTrackingUrls?.length
       ? (formData.impressionTrackingUrls as string[])
       : undefined,
-    favoriteName: formData.sourceId ? null : (formData.favoriteName || null),
-    ...((!formData.sourceId && formData.favoriteName) ? { isFavorite: true } : {}),
+    favoriteName: formData.sourceId ? null : formData.favoriteName || null,
+    ...(!formData.sourceId && formData.favoriteName ? { isFavorite: true } : {}),
     sourceId: formData.sourceId ?? null,
   };
 
@@ -1177,6 +1179,12 @@ export const getUnifiedCreativeInitialValues = async (
               templateVariables,
             }) ||
             (nativeUsesNativeCardConfigOnEdit && isNativeOffsiteTemplatesPlacementIdOnlyRow(asset)),
+          ...((asset as { assetType?: string }).assetType
+            ? { assetType: (asset as { assetType?: string }).assetType as EnumDisplayAssetType }
+            : {}),
+          ...((asset as { backupImageUrl?: string }).backupImageUrl
+            ? { backupImageUrl: (asset as { backupImageUrl?: string }).backupImageUrl }
+            : {}),
         };
       }) ?? [];
 
@@ -1308,6 +1316,7 @@ export const getUnifiedCreativeInitialValues = async (
       clickUrl: prevData.clickUrl || '',
       conversionEventType: prevData.conversionEventType || 'Purchase',
       description: prevData.description || '',
+      impressionTrackingUrls: prevData.impressionTrackingUrls || [],
       destinationUrl: prevData.destinationUrl || '',
       favoriteName: prevData.favoriteName || null,
       sourceId: prevData.sourceId || null,
@@ -1326,7 +1335,11 @@ export const getUnifiedCreativeInitialValues = async (
       videoCard:
         prevData.videoCard != null
           ? {
-              videoSourceType: prevData.videoCard.videoSourceType ?? VideoSourceType.Video,
+              videoSourceType:
+                prevData.videoCard.videoSourceType ??
+                ((prevData.placementAssets?.[0] as { assetType?: string })?.assetType === 'THIRD_PARTY_TAG'
+                  ? VideoSourceType.VastTag
+                  : VideoSourceType.Video),
               aspectRatio: prevData.videoCard.aspectRatio ?? '',
               captionsUrl: prevData.videoCard.captionsUrl ?? '',
               companionUrl: prevData.videoCard.companionUrl ?? '',

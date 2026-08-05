@@ -506,13 +506,13 @@ export const getCreativeOptionsSocialCampaign = (row: UnifiedCreative, config: T
   const options: any[] = [];
   if ([StatusType.Inactive, StatusType.Completed].includes(row.status as StatusType)) {
     options.push({
-      label: 'View Offsite Creative',
+      label: 'View Creative',
       onClick: () => onViewDetailsClick?.(row),
       apply: (label: string) => <Typography>{label}</Typography>,
     });
   } else {
     options.push({
-      label: 'Edit Offsite Creative',
+      label: 'Edit Creative',
       apply: (label: string) => <Typography color={carterColors['links-blue']}>{label}</Typography>,
       onClick: () => onEditClick(row),
     });

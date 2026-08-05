@@ -36,8 +36,8 @@ import UnifiedDashboardService from '@/services/unified-dashboard/unified-dashbo
 import TargetingPerformanceTabCommonComponent from '@/layouts/details-page-layout/targeting-performance-tab-common.component';
 import PerformanceTabCommonComponent from '@/layouts/details-page-layout/performance-tab-common.component';
 import DSPChannelsCatalogProvider from '@/contexts/dsp-channels-catalog/dsp-channels-catalog.provider';
+import SuggestedActionsSection from '@/components/suggested-actions-section/suggested-actions-section.component';
 import SocialCampaignDetailsActions from '../components/social-campaign-details-actions.component';
-import SuggestedActionsSection from '../components/suggested-actions-section.component';
 import styles from '../styles/social-campaign-details.module.scss';
 import SocialSubmitForReview from '../components/social-submit-for-review.component';
 import { ActivityLogTab } from '../components/tabs/activity-log-tab.component';
@@ -328,7 +328,7 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
   const handleAddNewAdItem = () => {
     if (!activeChannels.length) {
       showAlert({
-        title: 'No Active Social Integrations Found. Please Activate a Channel to Create an Ad Item',
+        title: 'No Active Unified Integrations Found. Please Activate a Channel to Create an Ad Item',
         variant: 'warning',
         autoCloseDuration: 5000,
       });
@@ -365,8 +365,10 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
       case EnumUnifiedCampaignScenario.CampaignPausedMidFlight:
         return handleResumeCampaign;
       case EnumUnifiedCampaignScenario.ChannelSpendCapHit:
-      case EnumUnifiedCampaignScenario.UnpublishedMediaPlanChanges:
+      case EnumUnifiedCampaignScenario.MediaPlanPublishPending:
         return handleEditExistingMediaPlan;
+      case EnumUnifiedCampaignScenario.UnpublishedMediaPlanChanges:
+        return handleSubmitForMediaPlan;
       case EnumUnifiedCampaignScenario.FailedOnSomeChannels:
         return handleViewChannelStatus;
       case EnumUnifiedCampaignScenario.NoAdItems:
@@ -392,7 +394,7 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
           </div>
         }
         breadcrumbs={[
-          { label: 'Offsite Campaigns', url: ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE },
+          { label: 'Unified Campaigns', url: ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE },
           { label: campaign?.name ?? '' },
         ]}
         ActionComponent={() => {
@@ -415,8 +417,8 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
         channelBudgets={channelBudgets}
         campaignAdItemStartDate={campaign?.derivedStartDate ?? undefined}
         budget={{
-          adSpent: budgetDivideByHundred(Number(campaign?.spend ?? 0)),
-          totalBudget: budgetDivideByHundred(Number(campaign?.campaignAllottedBudget ?? 0)),
+          adSpent: budgetDivideByHundred(Number(campaign?.totalSpend ?? 0)),
+          totalBudget: budgetDivideByHundred(Number(campaign?.totalBudget ?? campaign?.campaignAllottedBudget ?? 0)),
         }}
         warnings={warnings}
         onCloseWarning={(index: number) => {
@@ -426,7 +428,9 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
         }}
       />
       {!!suggestedActionScenarios.length && (
-        <SuggestedActionsSection scenarios={suggestedActionScenarios} getCtaHandler={getCampaignScenarioCtaHandler} />
+        <div className={styles.suggested_actions_container}>
+          <SuggestedActionsSection scenarios={suggestedActionScenarios} getCtaHandler={getCampaignScenarioCtaHandler} />
+        </div>
       )}
       <DetailsPageTabs tabs={tabs} currentTab={currentTab} handleTabChange={handleTabChange} />
 
@@ -443,7 +447,7 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
 
 SocialCampaignDetails.getLayout = page => {
   return (
-    <InternalLayout head={{ title: 'Social Campaign Details' }}>
+    <InternalLayout head={{ title: 'Unified Campaign Details' }}>
       <CampaignWarningProvider>
         <SocialChannelProvider>
           <DSPChannelsCatalogProvider>{page}</DSPChannelsCatalogProvider>

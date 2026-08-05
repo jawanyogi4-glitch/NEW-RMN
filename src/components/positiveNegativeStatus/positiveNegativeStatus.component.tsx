@@ -1,4 +1,5 @@
 import React from 'react';
+import { Typography, carterColors } from 'carter-dsl';
 import { WalletHistoryType } from 'types';
 import { fundType, numericHelper } from '@/common/helpers';
 import { AlertTriangleIcon, ClockIcon } from '@/lib/icons';
@@ -19,18 +20,38 @@ const NegativePositiveHandler: React.FC<IProps> = (props: IProps) => {
     WalletHistoryType.WalletFundsDenied,
   ].includes(activityType);
   const isPaymentFailed = activityType === WalletHistoryType.WalletAddFundsWithCreditCardFailed;
+  const isDebit = variant === fundType.debit || Number(value) < 0;
+  const normalizedVariant = variant.toLowerCase();
+
+  const amountColor = (() => {
+    if (isDenied) return carterColors['red-200'];
+    if (isPending) return carterColors['text-secondary'];
+    if (isDebit || normalizedVariant === 'credit_failed') return carterColors['red-500'];
+    return carterColors['green-500'];
+  })();
+
+  const formattedAmount = numericHelper(Math.abs(Number(value)), {
+    append: '$',
+    trimTo: 5,
+    includeZero: true,
+  });
+
   return (
-    <div className={styles[variant.toLowerCase()]} data-denied={isDenied} data-pending={isPending}>
-      <p className={Number(value) < 0 ? styles.debit : styles[variant]}>
-        {!!value && !isDenied && (variant === fundType.debit || Number(value) < 0 ? '-' : '+')}
-        {numericHelper(Math.abs(Number(value)), { append: '$', trimTo: 5, includeZero: true })}
-      </p>
+    <div className={styles.container}>
+      <Typography variant="body-medium" color={amountColor}>
+        {!!value && !isDenied && (isDebit ? '-' : '+')}
+        {formattedAmount}
+      </Typography>
       {(isPending || isDenied || isPaymentFailed) && (
         <RMNToolTip
           title={isPending ? 'Pending Approval' : isPaymentFailed ? 'Credit Card Payment Failed' : 'Approval Denied'}
         >
-          <span className={styles.clock_svg}>
-            {isPending ? <ClockIcon size={18} /> : <AlertTriangleIcon size={18} />}
+          <span className={styles.status_icon}>
+            {isPending ? (
+              <ClockIcon size={18} color={carterColors['text-secondary']} />
+            ) : (
+              <AlertTriangleIcon size={18} color={carterColors['red-500']} />
+            )}
           </span>
         </RMNToolTip>
       )}

@@ -4,6 +4,7 @@ import { CarterDialogProps } from 'shyftlabs-dsl';
 import { AGENT, defaultConfigs, IAppConfigs } from '@/common/constants';
 import { AlertProps, REDUX_ACTION } from '@/types/common';
 import { CarterPopupProps } from '@/components/carter-popup/carter-popup.types';
+import type { CarterDialogState } from '@/components/carter-dialog/carter-dialog.types';
 import * as types from './types';
 
 export interface ICommonState {
@@ -15,6 +16,7 @@ export interface ICommonState {
   search: boolean;
   message: string;
   dialog?: CarterDialogProps;
+  carterDialog?: CarterDialogState;
   popup?: CarterPopupProps;
   alerts?: Array<AlertProps>;
   configs: IAppConfigs;
@@ -52,6 +54,7 @@ const COMMON_INITIAL_STATE: ICommonState = {
   configs: defaultConfigs,
   user: {} as User,
   dialog: undefined,
+  carterDialog: undefined,
   popup: undefined,
   alerts: [],
 };
@@ -156,6 +159,10 @@ const commonReducer = (state = COMMON_INITIAL_STATE, action: REDUX_ACTION) => {
       return { ...state, dialog: payload };
     case types.REMOVE_DIALOG:
       return { ...state, dialog: undefined };
+    case types.SET_CARTER_DIALOG:
+      return { ...state, carterDialog: payload };
+    case types.REMOVE_CARTER_DIALOG:
+      return { ...state, carterDialog: undefined };
     case types.SET_POPUP:
       return {
         ...state,

@@ -1,0 +1,92 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid $carter-grey-300;
+  background: $white-100;
+
+  &[data-enabled='true'] {
+    border-color: $carter-brand-500;
+    background: $carter-brand-100;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+
+.channel_label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.channel_logo {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.channel_name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.divider {
+  height: 1px;
+  background: $carter-grey-300;
+  margin: 0 -16px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  width: 100%;
+}
+
+.budget_field {
+  width: 100%;
+
+  input:disabled {
+    background-color: $carter-grey-200;
+  }
+}
+
+.currency_adornment {
+  font-size: 14px;
+  color: $carter-text-500;
+}
+
+.allocation_hint {
+  min-height: 16px;
+}
+
+.hint_disabled {
+  font-size: 12px;
+  color: $carter-text-500;
+}
+
+.hint_unlimited {
+  font-size: 12px;
+  color: $carter-brand-600;
+}
+
+.hint_allocated {
+  font-size: 12px;
+  color: $carter-text-800;
+}
+
+.hint_over_allocated {
+  color: $carter-red-500;
+}

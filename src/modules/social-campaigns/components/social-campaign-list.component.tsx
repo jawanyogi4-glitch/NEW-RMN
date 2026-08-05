@@ -167,7 +167,7 @@ const SocialCampaignList: React.FC<ISocialCampaignList> = props => {
             })
             .then(response => {
               if (response?.data?.archiveUnifiedCampaign) {
-                showAlert({ title: 'Offsite Campaign Archived Successfully', variant: 'success' });
+                showAlert({ title: 'Unified Campaign Archived Successfully', variant: 'success' });
                 getAllSocialCampaign();
               }
             })
@@ -224,7 +224,7 @@ const SocialCampaignList: React.FC<ISocialCampaignList> = props => {
       <div className={styles.header_container}>
         <div className={styles.filters_container}>
           <SearchInput
-            placeholder="Search for Offsite Campaigns"
+            placeholder="Search for Unified Campaigns"
             initialValue={filters.search}
             onSearch={search => updateRegularQuery({ search })}
           />

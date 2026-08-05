@@ -23,6 +23,7 @@ interface Props {
   noInset?: boolean;
   noPadding?: boolean;
   noPaper?: boolean;
+  hideSidebar?: boolean;
   head?: {
     title?: string;
     description?: string;
@@ -30,7 +31,7 @@ interface Props {
 }
 
 const InternalLayout: NextPage<PropsWithChildren<Props>> = props => {
-  const { children, head } = props;
+  const { children, head, hideSidebar } = props;
   const router = useRouter();
   const contentRef = useRef<HTMLDivElement>(null);
   const pathnameRef = useRef(router.asPath.split('?')[0]);
@@ -84,7 +85,7 @@ const InternalLayout: NextPage<PropsWithChildren<Props>> = props => {
                         <ThemeProvider theme={theme1}>
                           <TopBar />
                           <div className={styles.container}>
-                            <Sidebar />
+                            {!hideSidebar && <Sidebar />}
                             <div ref={contentRef} className={styles.content}>
                               {children}
                             </div>

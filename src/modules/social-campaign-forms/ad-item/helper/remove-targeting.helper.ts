@@ -109,6 +109,7 @@ export const getDialogPropsForTargeting = (
               ...prev,
               firstPartyCohorts: [],
               audienceUi: { ...DEFAULT_AUDIENCE_UI },
+              autoOptimizeCohort: false,
             }));
           },
         },

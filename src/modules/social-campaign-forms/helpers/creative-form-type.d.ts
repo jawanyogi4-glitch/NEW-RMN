@@ -107,6 +107,8 @@ export type UnifiedCreativeFormInput = Partial<
   nativeOffsiteTemplate?: NativeOffsiteTemplateFormState;
   /** "upload" (legacy image-per-placement) vs "templates" (new cards-based) authoring mode for Native creatives. */
   nativeAuthoringMode?: NativeCreativeAuthoringMode;
+  /** Active tab in the unified display form — client-only, stripped on submit. */
+  displayCreativeMode?: 'upload-asset' | 'html5' | 'third-party';
   /** Form state for the cards-based Native authoring flow. */
   nativeCardsConfig?: NativeCardConfigFormState;
   formFieldsByAdType?: Record<

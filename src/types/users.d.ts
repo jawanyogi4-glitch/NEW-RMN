@@ -96,6 +96,16 @@ export interface UserPermissionType {
     fullAccess: boolean;
     noAccess: boolean;
   };
+  OFFSITE_FEE: {
+    viewAccess: boolean;
+    fullAccess: boolean;
+    noAccess: boolean;
+  };
+  OFFSITE_BILLING: {
+    viewAccess: boolean;
+    fullAccess: boolean;
+    noAccess: boolean;
+  };
 }
 
 export interface CustomPermission {

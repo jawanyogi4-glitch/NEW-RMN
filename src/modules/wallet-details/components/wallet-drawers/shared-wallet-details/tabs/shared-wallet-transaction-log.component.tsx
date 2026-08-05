@@ -3,7 +3,7 @@ import useSWR from 'swr';
 import { SharedWalletHistory, SharedWalletHistoryQueryVariables } from 'types';
 import { DataTable } from 'shyftlabs-dsl';
 import WalletService from '@/services/wallet/wallet.service';
-import { getSharedWalletTransactionLogColumns } from '@/modules/wallet-details/helper/shared-wallet.helper';
+import { getSharedWalletTransactionLogColumns } from '../helper/shared-wallet-details.helper';
 
 interface ISharedWalletHistory {
   sharedWalletId: string;

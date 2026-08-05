@@ -170,6 +170,18 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
     [configData],
   );
 
+  const hasActiveFilters = Boolean(tableState.search || tableState.filters.adType?.value);
+
+  const adItemsFallback = useMemo(
+    () => ({
+      title: hasActiveFilters ? 'No matching ad items' : 'No ad items found',
+      description: hasActiveFilters
+        ? 'Try adjusting your search or filters to see ad items for this campaign.'
+        : 'This campaign does not have any ad items yet.',
+    }),
+    [hasActiveFilters],
+  );
+
   return (
     <>
       <Drawer anchor="right" onClose={onClose} open={open} sx={{ '& .MuiDrawer-paper': drawerStyle }}>
@@ -263,6 +275,7 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
                   columns={columns as any}
                   data={adItemsResponse?.content?.filter(Boolean) ?? []}
                   loading={isLoadingAdItems || isAdItemsValidating}
+                  fallback={adItemsFallback}
                   pagination={{
                     pageNo: tableState.pageNo,
                     pageSize: tableState.pageSize,

@@ -11,7 +11,6 @@ import ROUTES from '@/common/routes';
 import YieldService from '@/services/yield/yield.service';
 import DashboardProvider from '@/modules/dashboard/context/dashboard.provider';
 import useUser from '@/contexts/user-data/user-data.hook';
-import styles from './yield-details.module.scss';
 import YieldDetailsTab from './yield-details-tab/yield-details-tab.component';
 
 const YieldDetailsContainer = () => {
@@ -25,7 +24,7 @@ const YieldDetailsContainer = () => {
   const yieldGroup = data?.yieldGroupById;
 
   return (
-    <div className={styles.container}>
+    <>
       <PageHeader
         showBackButton
         isLoading={isLoading}
@@ -45,12 +44,12 @@ const YieldDetailsContainer = () => {
         }
       />
       {!isLoading && yieldGroup?.id && (
-        <div className={styles.yield_details_container}>
+        <>
           <YieldDetailOverview yieldGroup={yieldGroup as YieldGroupByIdQuery['yieldGroupById']} />
           <YieldDetailsTab id={yieldId as string} />
-        </div>
+        </>
       )}
-    </div>
+    </>
   );
 };
 

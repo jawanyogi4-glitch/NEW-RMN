@@ -1,0 +1,31 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-05;
+  padding: $carter-spatial-05 $carter-spatial-07;
+  .header_container {
+    .header_title_container {
+      display: flex;
+      align-items: center;
+      gap: $carter-spatial-03;
+    }
+  }
+  .filters_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carter-spatial-03;
+
+    .search_input {
+      min-width: 320px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .filters_actions {
+      display: flex;
+      align-items: center;
+      gap: $carter-spatial-03;
+    }
+  }
+}

@@ -141,6 +141,10 @@ query GetUnifiedAdItem($id: ID!) {
     advertiserName
     ownerName
     spend
+    totalSpend
+    mediaCost
+    platformCost
+    totalCost
     remainingBudget
     lifetimeBudget
     budgetPacing
@@ -573,6 +577,10 @@ query GetUnifiedAdItems($page: Int!, $pageSize: Int!, $filters: UnifiedAdItemCri
       remainingBudget
       lifetimeBudget
       spend
+      totalSpend
+      mediaCost
+      platformCost
+      totalCost
       budgetPacing
       bidStrategy
       bidStrategyGoal
@@ -791,6 +799,7 @@ query GetOffsiteAdItems($page: Int, $pageSize: Int, $filters: OffsiteAdItemFilte
       ctr
       ecpm
       roas
+      totalSpend
       mediaCost
       platformCost
       totalCost

@@ -15,12 +15,12 @@ import { useDashboardContext } from '../context/dashboard.context';
 
 enum DashboardType {
   RMN = 'RMN',
-  OFFSITE = 'OFFSITE',
+  UNIFIED = 'UNIFIED',
 }
 
 enum DASHBOARD_TYPE_ENUM {
   ON_SITE_DASHBOARD = 'On-site Dashboard',
-  OFF_SITE_DASHBOARD = 'Off-site Dashboard',
+  UNIFIED_DASHBOARD = 'Unified Dashboard',
 }
 
 export enum DATE_RANGE_ENUM {
@@ -50,10 +50,10 @@ export const useDashboardHelper = () => {
       ? (router.query.type as DashboardType)
       : platformScope.onsite
       ? DashboardType.RMN
-      : DashboardType.OFFSITE;
+      : DashboardType.UNIFIED;
 
   const handleDashboardTypeChange = (selected: string) => {
-    const type = selected === DASHBOARD_TYPE_ENUM.ON_SITE_DASHBOARD ? DashboardType.RMN : DashboardType.OFFSITE;
+    const type = selected === DASHBOARD_TYPE_ENUM.ON_SITE_DASHBOARD ? DashboardType.RMN : DashboardType.UNIFIED;
     router.push({
       pathname: router.pathname,
       query: { ...router.query, type },
@@ -118,13 +118,13 @@ export const useDashboardHelper = () => {
   };
 
   const isRMNDashboard = dashboardType === DashboardType.RMN;
-  const isOffsiteDashboard = dashboardType === DashboardType.OFFSITE;
+  const isUnifiedDashboard = dashboardType === DashboardType.UNIFIED;
 
   return {
     dashboard: {
-      active: isRMNDashboard ? DASHBOARD_TYPE_ENUM.ON_SITE_DASHBOARD : DASHBOARD_TYPE_ENUM.OFF_SITE_DASHBOARD,
+      active: isRMNDashboard ? DASHBOARD_TYPE_ENUM.ON_SITE_DASHBOARD : DASHBOARD_TYPE_ENUM.UNIFIED_DASHBOARD,
       handleToggle: handleDashboardTypeChange,
-      options: [{ label: DASHBOARD_TYPE_ENUM.ON_SITE_DASHBOARD }, { label: DASHBOARD_TYPE_ENUM.OFF_SITE_DASHBOARD }],
+      options: [{ label: DASHBOARD_TYPE_ENUM.ON_SITE_DASHBOARD }, { label: DASHBOARD_TYPE_ENUM.UNIFIED_DASHBOARD }],
     },
     dateHandler: {
       activeFilterType: dateFilter,
@@ -142,6 +142,6 @@ export const useDashboardHelper = () => {
     isMobile,
     isSocialDashboardEnabled,
     isRMNDashboard,
-    isOffsiteDashboard,
+    isUnifiedDashboard,
   };
 };

@@ -1,6 +1,6 @@
 import { CarterCheckbox, carterColors, CarterInput, CarterRadioGroup, Typography } from 'shyftlabs-dsl';
 import { useFormikContext } from 'formik';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import FormHeaderSnippet from '@/modules/campaign-forms/ad-item/component/sections/common/form-header-snippet.component';
 import { BookImage, Bookmark } from '@/lib/icons';
 import Field from '@/components/field/field.component';
@@ -29,6 +29,7 @@ const CreativeSetup: React.FC<ICreativeSetup> = props => {
   const { touched, errors, values, initialValues, setValues, setFieldTouched, setFieldValue, handleChange } =
     useFormikContext<UnifiedCreativeFormInput>();
   const [isScratch, setIsScratch] = useState(values.sourceId == null);
+  const scratchStashRef = useRef<UnifiedCreativeFormInput | null>(null);
 
   useEffect(() => {
     if (values.sourceId != null) {
@@ -49,18 +50,59 @@ const CreativeSetup: React.FC<ICreativeSetup> = props => {
 
   const handleCreateOptionChange = async (option: boolean) => {
     if (option && isEditMode) {
-      setValues({ ...initialValues });
+      setValues({ ...initialValues, isCreativeScratch: true } as any);
       setIsScratch(true);
       return;
     }
+
+    if (option) {
+      // Returning to "create from scratch" — restore stashed scratch values if any
+      if (scratchStashRef.current) {
+        setValues({ ...scratchStashRef.current } as any);
+        setIsScratch(true);
+        return;
+      }
+      // No prior scratch state (form opened in use-existing mode) — fall through to reset
+    }
+
+    // Switching to "use existing": stash current scratch values, then reset.
+    // Also handles first-time switch to scratch with no stash (loads defaults).
     const iValues = await getUnifiedCreativeInitialValues(undefined, { adItem });
-    setValues(prev => {
+    setValues((prev: any) => {
+      if (!option) {
+        scratchStashRef.current = { ...prev };
+      }
       const values = { ...prev };
       Object.entries(iValues).forEach(([key, value]) => {
         (values as any)[key] = value === null ? undefined : value;
       });
       values.sourceId = null;
       values.placementAssets = [];
+      // Clear creative-section stash fields and ad-type-specific cards so upload sections reset visually.
+      // isCreativeScratch change triggers a key-based remount of all ad-type form sections.
+      // By-ad-type stash maps must also be cleared so ad-type switches in "use existing" mode
+      // don't restore old scratch data via handleAdTypeChange.
+      (values as any).displayTabStash = undefined;
+      (values as any).videoTabStash = undefined;
+      (values as any).audioTabStash = undefined;
+      (values as any).displayCreativeMode = undefined;
+      (values as any).audioCreativeMode = undefined;
+      (values as any).videoCard = undefined;
+      (values as any).audioCard = undefined;
+      (values as any).formFieldsByAdType = {};
+      (values as any).assetUrlByAdType = {};
+      (values as any).placementAssetByAdType = {};
+      (values as any).videoCardByAdType = {};
+      (values as any).audioCardByAdType = {};
+      (values as any).nativeCardsByAdType = {};
+      (values as any).nativeTemplateByAdType = {};
+      (values as any).placementAssetsByAdType = {};
+      (values as any).displayEnabledPlacementIdsByAdType = {};
+      (values as any).sizeByAdType = {};
+      (values as any).impressionTrackingUrlsByAdType = {};
+      (values as any).productCardByAdType = {};
+      (values as any).favoriteNameByAdType = {};
+      (values as any).isCreativeScratch = option;
       return values;
     });
     setIsScratch(option);

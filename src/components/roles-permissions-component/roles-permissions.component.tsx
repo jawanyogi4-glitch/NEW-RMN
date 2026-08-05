@@ -5,6 +5,8 @@ import { Table, TableHead, TableRow, TableCell, TableBody, TableContainer } from
 import { PERMISSION_LEVELS, USER_ROLE, USER_TYPE } from '@/common/constants';
 import useUser from '@/contexts/user-data/user-data.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
+import useFeatureFlag from '@/common/hooks/feature-flag.hook';
+import useAccountFeatures from '@/contexts/account-features/account-features.hook';
 import styles from './permissions.module.scss';
 import CustomPermission from './custom-permission.component';
 
@@ -39,6 +41,8 @@ export const publisher_permissions: PERMISSIONS = {
   [PermissionType.YieldManagement]: PERMISSION_LEVELS.NO_ACCESS,
   [PermissionType.OffsiteIntegrations]: PERMISSION_LEVELS.NO_ACCESS,
   [PermissionType.OffsiteCampaigns]: PERMISSION_LEVELS.NO_ACCESS,
+  [PermissionType.OffsiteFee]: PERMISSION_LEVELS.NO_ACCESS,
+  [PermissionType.OffsiteBilling]: PERMISSION_LEVELS.NO_ACCESS,
 };
 
 const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
@@ -50,6 +54,8 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
   disabled,
 }) => {
   const { enableAPIExpose, showYieldManagementPermission, showLookerTab, enableSocialCampaign } = useConfigs();
+  const { enableOffsiteWallet } = useFeatureFlag();
+  const { platformScope } = useAccountFeatures();
 
   const initPermissions = (defaultPermissionsList: PERMISSIONS | undefined) => {
     let overridePermissions: any = {};
@@ -578,7 +584,7 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
         {
           c1: {
             role: 'none',
-            content: 'Offsite Integrations',
+            content: 'Unified Integrations',
           },
           c2: {
             role: USER_ROLE.BASIC_USER,
@@ -604,7 +610,7 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
         {
           c1: {
             role: 'none',
-            content: 'Offsite Campaigns',
+            content: 'Unified Campaigns',
           },
           c2: {
             role: USER_ROLE.BASIC_USER,
@@ -623,6 +629,70 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
                 permissionKey={PermissionType.OffsiteCampaigns}
                 onPermissionSelect={onCustomPermissionSelect}
                 selectedPermission={permissions[PermissionType.OffsiteCampaigns] as PERMISSION_LEVELS}
+              />
+            ),
+          },
+        },
+        {
+          c1: {
+            role: 'none',
+            content: 'Fees and Billing',
+          },
+          c2: {
+            role: USER_ROLE.BASIC_USER,
+            content: PERMISSION_LEVELS.NO_ACCESS,
+          },
+          c3: {
+            role: USER_ROLE.SUPER_USER,
+            content: PERMISSION_LEVELS.VIEW_ONLY,
+          },
+          c4: {
+            role: USER_ROLE.CUSTOM_USER,
+            content: (
+              <CustomPermission
+                disabled={disabled}
+                options={
+                  [
+                    PERMISSION_LEVELS.NO_ACCESS,
+                    PERMISSION_LEVELS.VIEW_ONLY,
+                    PERMISSION_LEVELS.FULL_ACCESS,
+                  ] as Array<string>
+                }
+                permissionKey={PermissionType.OffsiteFee}
+                onPermissionSelect={onCustomPermissionSelect}
+                selectedPermission={permissions[PermissionType.OffsiteFee] as PERMISSION_LEVELS}
+              />
+            ),
+          },
+        },
+        {
+          c1: {
+            role: 'none',
+            content: 'Fees and Billing (Billing)',
+          },
+          c2: {
+            role: USER_ROLE.BASIC_USER,
+            content: PERMISSION_LEVELS.NO_ACCESS,
+          },
+          c3: {
+            role: USER_ROLE.SUPER_USER,
+            content: PERMISSION_LEVELS.VIEW_ONLY,
+          },
+          c4: {
+            role: USER_ROLE.CUSTOM_USER,
+            content: (
+              <CustomPermission
+                disabled={disabled}
+                options={
+                  [
+                    PERMISSION_LEVELS.NO_ACCESS,
+                    PERMISSION_LEVELS.VIEW_ONLY,
+                    PERMISSION_LEVELS.FULL_ACCESS,
+                  ] as Array<string>
+                }
+                permissionKey={PermissionType.OffsiteBilling}
+                onPermissionSelect={onCustomPermissionSelect}
+                selectedPermission={permissions[PermissionType.OffsiteBilling] as PERMISSION_LEVELS}
               />
             ),
           },
@@ -826,7 +896,7 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
         {
           c1: {
             role: 'none',
-            content: 'Offsite Campaigns',
+            content: 'Unified Campaigns',
           },
           c2: {
             role: USER_ROLE.BASIC_USER,
@@ -1005,7 +1075,7 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
         {
           c1: {
             role: 'none',
-            content: 'Offsite Integrations',
+            content: 'Unified Integrations',
           },
           c2: {
             role: USER_ROLE.BASIC_USER,
@@ -1015,11 +1085,31 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
         {
           c1: {
             role: 'none',
-            content: 'Offsite Campaigns',
+            content: 'Unified Campaigns',
           },
           c2: {
             role: USER_ROLE.BASIC_USER,
             content: defaultPermissions?.OFFSITE_CAMPAIGNS,
+          },
+        },
+        {
+          c1: {
+            role: 'none',
+            content: 'Fees and Billing',
+          },
+          c2: {
+            role: USER_ROLE.BASIC_USER,
+            content: defaultPermissions?.OFFSITE_FEE,
+          },
+        },
+        {
+          c1: {
+            role: 'none',
+            content: 'Fees and Billing (Billing)',
+          },
+          c2: {
+            role: USER_ROLE.BASIC_USER,
+            content: defaultPermissions?.OFFSITE_BILLING,
           },
         },
       ],
@@ -1105,7 +1195,7 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
         {
           c1: {
             role: 'none',
-            content: 'Offsite Campaigns',
+            content: 'Unified Campaigns',
           },
           c2: {
             role: USER_ROLE.SUPER_USER,
@@ -1118,6 +1208,27 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
 
   const userTypeKey: USER_TYPE = userType === USER_TYPE.ADVERTISER ? USER_TYPE.ADVERTISER : USER_TYPE.PUBLISHER;
   const dataSource: typeof readableMeta | typeof meta = onlyReadable ? readableMeta : meta;
+
+  const shouldShowSocialPermissions = (featureName: string) => {
+    const isOffsiteFeature =
+      featureName === 'Unified Campaigns' || featureName === 'Unified Integrations';
+    const isFeesAndBillingFeature =
+      featureName === 'Fees and Billing' || featureName === 'Fees and Billing (Billing)';
+
+    if (isOffsiteFeature) {
+      return (
+        platformScope.offsite &&
+        !userPermission?.OFFSITE_CAMPAIGNS.noAccess &&
+        !!(isAdvertiser ? enableSocialCampaign?.showAdvertiser : enableSocialCampaign?.showPublisher)
+      );
+    }
+
+    if (isFeesAndBillingFeature) {
+      return platformScope.offsite && !!enableOffsiteWallet;
+    }
+
+    return true;
+  };
 
   // Filter out YieldManagement
   const filteredRows = dataSource[userTypeKey].rows.filter(row => {
@@ -1135,22 +1246,7 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
       return false;
     }
 
-    // Handle Advertiser Social Campaigns feature
-    const isAdvertiserSocialCampaignsFeature = featureName === 'Offsite Campaigns';
-    if (
-      isAdvertiserSocialCampaignsFeature &&
-      (!enableSocialCampaign?.showAdvertiser || !enableSocialCampaign?.showPublisher)
-    ) {
-      return false;
-    }
-
-    // Handle Publisher Social Campaigns feature
-    const isPublisherSocialCampaignsFeature = featureName === 'Offsite Integrations';
-    if (isPublisherSocialCampaignsFeature && !enableSocialCampaign?.showPublisher) {
-      return false;
-    }
-
-    return true;
+    return shouldShowSocialPermissions(featureName);
   });
 
   dataSource[userTypeKey].rows = filteredRows;
@@ -1164,26 +1260,6 @@ const RolesPermissionsComponent: React.FC<RolesPermissionsProps> = ({
     const dataSource: typeof readableMeta | typeof meta = onlyReadable ? readableMeta : meta;
     dataSource[userTypeKey].rows = dataSource[userTypeKey].rows.filter(item => item.c1.content !== 'Public API Access');
   }
-
-  const filterSocialCampaign = (shouldShow: boolean | undefined, hasNoAccess: boolean | undefined) => {
-    if (!shouldShow || hasNoAccess) {
-      const userTypeKey: USER_TYPE = userType === USER_TYPE.ADVERTISER ? USER_TYPE.ADVERTISER : USER_TYPE.PUBLISHER;
-      const dataSource: typeof readableMeta | typeof meta = onlyReadable ? readableMeta : meta;
-      dataSource[userTypeKey].rows = dataSource[userTypeKey].rows.filter(
-        item => !['Offsite Integrations', 'Offsite Campaigns'].includes(item.c1.content),
-      );
-    }
-  };
-
-  filterSocialCampaign(
-    isAdvertiser ? enableSocialCampaign?.showAdvertiser : enableSocialCampaign?.showPublisher,
-    userPermission?.OFFSITE_CAMPAIGNS.noAccess,
-  );
-
-  filterSocialCampaign(
-    !isAdvertiser ? enableSocialCampaign?.showPublisher : enableSocialCampaign?.showAdvertiser,
-    userPermission?.OFFSITE_CAMPAIGNS.noAccess,
-  );
 
   const onRoleChange = (userRole: USER_ROLE) => {
     setRole(userRole);

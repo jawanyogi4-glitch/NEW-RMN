@@ -1,4 +1,4 @@
-import { AdAccount, UnifiedCreative } from 'types';
+import { AdAccount, DspChannel, UnifiedCreative } from 'types';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, carterColors, PriorityFilters, SearchInput, Typography } from 'shyftlabs-dsl';
 import {
@@ -19,6 +19,7 @@ import { useAdItemDetails } from '@/modules/social-campaign-forms/contexts/ad-it
 import { useCreativeFormContext } from '@/modules/social-campaign-forms/creative/context/creative-form.provider';
 import { getUnifiedCreativeInitialValues } from '@/modules/social-campaign-forms/helpers/unified-creative-form.helper';
 import { UnifiedCreativeFormInput } from '@/modules/social-campaign-forms/helpers/creative-form-type';
+import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
 import { toTitleCase } from '@/common/utils';
 import styles from './creative-setup.module.scss';
 
@@ -48,7 +49,14 @@ interface ExistingCreativeProps {
 const ExistingCreativeComponent = ({ onCreateNew, onCreativeSelected }: ExistingCreativeProps) => {
   const { adItem } = useAdItemDetails();
   const { isEditMode } = useCreativeFormContext();
-  const { resetForm, values } = useFormikContext<UnifiedCreativeFormInput>();
+  const { setValues, setErrors, setTouched, values } = useFormikContext<UnifiedCreativeFormInput>();
+  const dspChannelsService = useMemo(() => new DSPChannelsService(), []);
+  const { data: dspChannelsData } = useSWR(
+    { key: 'creative-dsp-channels' },
+    () => dspChannelsService.getDSPChannels({ page: 1, pageSize: 30, filters: {}, sort: '' }, { silent: true }),
+    { revalidateOnFocus: false },
+  );
+  const dspChannelsCatalog = useMemo(() => (dspChannelsData?.content as DspChannel[]) ?? [], [dspChannelsData]);
   const unifiedCreativeService = useMemo(() => new UnifiedCreativeService(), []);
 
   const creativeAdTypes: string[] = useMemo(
@@ -105,7 +113,9 @@ const ExistingCreativeComponent = ({ onCreateNew, onCreativeSelected }: Existing
 
   const handleFormFill = async (data: UnifiedCreative) => {
     const iValues = await getUnifiedCreativeInitialValues(data, { adItem });
-    resetForm({ values: { ...iValues, sourceId: data.libraryId ?? undefined } });
+    setErrors({});
+    setTouched({});
+    void setValues({ ...iValues, sourceId: data.libraryId ?? undefined });
     setSelectedLibraryId(data.libraryId ?? null);
     const availablePlacementIds = new Set(
       (adItem?.inventory?.placements ?? []).map(placement => String(placement.groupId ?? '').trim()).filter(Boolean),
@@ -144,8 +154,6 @@ const ExistingCreativeComponent = ({ onCreateNew, onCreativeSelected }: Existing
     [isEditMode, creativeAdTypes, adItemChannelCodes],
   );
 
-  const adAccounts = adItem?.adAccounts ?? [];
-  const overflowAccounts = adAccounts.slice(MAX_VISIBLE_ACCOUNTS);
   return (
     <div className={styles.existing_creative_container}>
       <div className={styles.warningMessage}>
@@ -247,9 +255,12 @@ const ExistingCreativeComponent = ({ onCreateNew, onCreativeSelected }: Existing
           <>
             <div className={styles.creative_container}>
               {creativeData?.content?.map(data => {
-                const visibleAccounts = adAccounts.slice(0, MAX_VISIBLE_ACCOUNTS);
-                const overflowCount = adAccounts.length - MAX_VISIBLE_ACCOUNTS;
-
+                const creativeChannels = (data?.dspChannels ?? [])
+                  .filter((code): code is string => Boolean(code))
+                  .map(code => ({ code, catalogEntry: dspChannelsCatalog.find(ch => ch.code === code) }));
+                const visibleChannels = creativeChannels.slice(0, MAX_VISIBLE_ACCOUNTS);
+                const overflowChannels = creativeChannels.slice(MAX_VISIBLE_ACCOUNTS);
+                const overflowCount = overflowChannels.length;
                 return (
                   <div
                     key={data?.id}
@@ -294,33 +305,44 @@ const ExistingCreativeComponent = ({ onCreateNew, onCreativeSelected }: Existing
                     </div>
 
                     <div className={styles.creative_accounts}>
-                      {visibleAccounts.map(
-                        account =>
-                          account?.logoUrl && (
-                            <img
-                              key={account.dspCode}
-                              src={account.logoUrl}
-                              alt={account.adAccount ?? account.dspCode ?? ''}
-                              className={styles.account_icon}
-                              title={account.adAccount ?? account.dspCode ?? ''}
-                            />
-                          ),
+                      {visibleChannels.map(({ code, catalogEntry }) =>
+                        catalogEntry?.logoUrl ? (
+                          <img
+                            key={code}
+                            src={catalogEntry.logoUrl}
+                            alt={catalogEntry.name ?? code}
+                            className={styles.account_icon}
+                            title={catalogEntry.name ?? code}
+                          />
+                        ) : (
+                          <div key={code} className={styles.account_icon_fallback} title={catalogEntry?.name ?? code}>
+                            <Typography variant="caption-regular">
+                              {(catalogEntry?.name ?? code).charAt(0).toUpperCase()}
+                            </Typography>
+                          </div>
+                        ),
                       )}
                       {overflowCount > 0 && (
                         <div className={styles.account_icon_fallback}>
                           <Typography variant="caption-regular">+{overflowCount}</Typography>
                           <div className={styles.overflow_tooltip}>
-                            {overflowAccounts.map(account => (
-                              <div key={account?.dspCode} className={styles.overflow_tooltip_item}>
-                                {account?.logoUrl && (
+                            {overflowChannels.map(({ code, catalogEntry }) => (
+                              <div key={code} className={styles.overflow_tooltip_item}>
+                                {catalogEntry?.logoUrl ? (
                                   <img
-                                    src={account?.logoUrl}
-                                    alt={account.adAccount ?? account.dspCode ?? ''}
+                                    src={catalogEntry.logoUrl}
+                                    alt={catalogEntry.name ?? code}
                                     className={styles.overflow_tooltip_icon}
                                   />
+                                ) : (
+                                  <div className={styles.account_icon_fallback}>
+                                    <Typography variant="caption-regular">
+                                      {(catalogEntry?.name ?? code).charAt(0).toUpperCase()}
+                                    </Typography>
+                                  </div>
                                 )}
                                 <Typography variant="caption-regular" color={carterColors['text-900']}>
-                                  {account?.dspCode ? toTitleCase(account?.dspCode) : ''}
+                                  {toTitleCase(catalogEntry?.name ?? code)}
                                 </Typography>
                               </div>
                             ))}

@@ -1,22 +1,22 @@
 import React from 'react';
-import { carterColors, Typography } from 'shyftlabs-dsl';
+import { Card, carterColors, Typography } from 'carter-dsl';
 import styles from '../styles/wallet-stat-card.module.scss';
 
 interface WalletStatCardProps {
   title: string;
   value: React.ReactNode;
+  variant?: 'brand' | 'active' | 'alert' | 'warning';
   description?: React.ReactNode;
-  className?: string;
 }
 
-const WalletStatCard: React.FC<WalletStatCardProps> = ({ title, value, description, className }) => {
+const WalletStatCard: React.FC<WalletStatCardProps> = ({ title, value, variant, description }) => {
   return (
-    <div className={`${styles.container} ${className ?? ''}`}>
-      <Typography variant="caption-medium" color={carterColors['text-600']}>
+    <Card className={styles.container}>
+      <Typography variant="label-default" color={carterColors['neutral-500']}>
         {title}
       </Typography>
       {typeof value === 'string' ? (
-        <Typography variant="h3-semibold" color={carterColors['text-900']}>
+        <Typography variant="heading-large" className={styles.value} data-variant={variant}>
           {value}
         </Typography>
       ) : (
@@ -24,13 +24,13 @@ const WalletStatCard: React.FC<WalletStatCardProps> = ({ title, value, descripti
       )}
       {description &&
         (typeof description === 'string' ? (
-          <Typography variant="caption-medium" color={carterColors['text-600']}>
+          <Typography variant="label-default" color={carterColors['neutral-500']}>
             {description}
           </Typography>
         ) : (
           description
         ))}
-    </div>
+    </Card>
   );
 };
 

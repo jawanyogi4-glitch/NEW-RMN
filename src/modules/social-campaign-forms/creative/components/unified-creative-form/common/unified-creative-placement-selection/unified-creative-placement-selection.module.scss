@@ -33,6 +33,11 @@
       gap: 16px;
       align-items: center;
 
+      &.placement_item_unsupported {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
       .placement_row {
         display: flex;
         align-items: center;
@@ -100,6 +105,17 @@
         flex-shrink: 0;
         svg {
           cursor: pointer;
+        }
+        .placement_no_tag {
+          font-weight: 500;
+          padding: 2px 7px;
+          border-radius: 4px;
+          background: $carter-red-200;
+          color: $carter-red-500;
+          border: 1px solid $carter-red-500;
+          display: flex;
+          align-items: center;
+          gap: 2px;
         }
       }
 

@@ -73,6 +73,10 @@ query GetUnifiedCampaign($id: ID!) {
     totalBudget
     remainingBudget
     spend
+    totalSpend
+    mediaCost
+    platformCost
+    totalCost
     mediaPlanId
     managers
     status
@@ -172,6 +176,9 @@ query GetUnifiedCampaigns($page: Int, $pageSize: Int, $sort: String, $filters: U
       roas
       revenue
       totalSpend
+      mediaCost
+      platformCost
+      totalCost
       dspCampaignId
       seatIds
       dspChannels {
@@ -624,6 +631,7 @@ query getOffsiteCampaigns(
       adItemCount
       ecpm
       roas
+      totalSpend
       mediaCost
       platformCost
       totalCost

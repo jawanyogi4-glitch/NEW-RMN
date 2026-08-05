@@ -149,6 +149,16 @@ const UserDataProvider = ({ children }: any) => {
                 fullAccess: ROLE_MAP.OFFSITE_CAMPAIGNS === AccessLevel.FullAccess,
                 noAccess: ROLE_MAP.OFFSITE_CAMPAIGNS === AccessLevel.NoAccess,
               },
+              OFFSITE_FEE: {
+                viewAccess: ROLE_MAP.OFFSITE_FEE === AccessLevel.ViewAccess,
+                fullAccess: ROLE_MAP.OFFSITE_FEE === AccessLevel.FullAccess,
+                noAccess: ROLE_MAP.OFFSITE_FEE === AccessLevel.NoAccess,
+              },
+              OFFSITE_BILLING: {
+                viewAccess: ROLE_MAP.OFFSITE_BILLING === AccessLevel.ViewAccess,
+                fullAccess: ROLE_MAP.OFFSITE_BILLING === AccessLevel.FullAccess,
+                noAccess: ROLE_MAP.OFFSITE_BILLING === AccessLevel.NoAccess,
+              },
             },
             isAdvertiser: userData.userType === UserType.Advertiser,
             isPublisher: userData.userType === UserType.Publisher,

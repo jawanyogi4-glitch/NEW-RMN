@@ -121,7 +121,7 @@ const UnifiedAdItemDetailsForm: React.FC<IUnifiedAdItemDetailsForm> = props => {
             label="Start and End Date"
             required
             fullWidth
-            moreInfo={`The dates you select will be in ${timeZone} timezone. Make sure this timezone aligns with your intended schedule`}
+            moreInfo={`The dates you select will be in ${timeZone?.replace(/_/g, ' ')} timezone. Make sure this timezone aligns with your intended schedule`}
             errorMessage={errors.startDate || errors.endDate}
             RightComponent={() => (
               <div className={styles.immediate_wrapper}>

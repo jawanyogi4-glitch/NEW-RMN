@@ -3,9 +3,15 @@ import {
   CreateMediaPlanDocument,
   CreateMediaPlanMutation,
   CreateMediaPlanMutationVariables,
+  GetMediaBudgetDistributionDocument,
+  GetMediaBudgetDistributionQuery,
+  GetMediaBudgetDistributionQueryVariables,
   GetMediaPlanByIdDocument,
   GetMediaPlanByIdQuery,
   GetMediaPlanByIdQueryVariables,
+  GetMediaPlanEstimatedPerformanceDocument,
+  GetMediaPlanEstimatedPerformanceQuery,
+  GetMediaPlanEstimatedPerformanceQueryVariables,
   GetMediaPlanVersionsDocument,
   GetMediaPlanVersionsQuery,
   GetMediaPlanVersionsQueryVariables,
@@ -149,6 +155,38 @@ export default class UnifiedMediaPlanService {
         context,
       });
       return response?.data?.getMediaPlanVersions;
+    } catch (error) {
+      logger.error(error);
+    }
+  }
+
+  async getMediaPlanEstimatedPerformance(
+    variables: GetMediaPlanEstimatedPerformanceQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<GetMediaPlanEstimatedPerformanceQuery['getMediaPlanEstimatedPerformance'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: GetMediaPlanEstimatedPerformanceDocument,
+        variables,
+        context,
+      });
+      return response?.data?.getMediaPlanEstimatedPerformance;
+    } catch (error) {
+      logger.error(error);
+    }
+  }
+
+  async getMediaBudgetDistribution(
+    variables: GetMediaBudgetDistributionQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<GetMediaBudgetDistributionQuery['getMediaPlanById'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: GetMediaBudgetDistributionDocument,
+        variables,
+        context,
+      });
+      return response?.data?.getMediaPlanById;
     } catch (error) {
       logger.error(error);
     }

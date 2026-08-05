@@ -17,8 +17,8 @@
   flex: 1;
   align-items: center;
   min-width: 0;
-  height: $carter-spatial-10;
-  padding: 10px $carter-spatial-05;
+  height: $carter-spatial-13;
+  padding: $carter-spatial-05 $carter-spatial-07;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -31,14 +31,14 @@
   align-items: center;
   justify-content: center;
   min-width: 72px;
-  padding-right: $carter-spatial-05;
+  padding-right: $carter-spatial-07;
 }
 
 .id_badge {
   display: inline-flex;
   align-items: center;
-  height: $carter-spatial-06;
-  padding: 0 $carter-spatial-03;
+  height: $carter-spatial-08;
+  padding: 0 $carter-spatial-04;
   border-radius: $carter-border-radius-medium;
   background-color: rgba(108, 132, 157, 0.09);
   color: $carter-neutral-800;
@@ -55,7 +55,7 @@
 
 .entity_cell {
   flex-shrink: 0;
-  padding: 0 $carter-spatial-05;
+  padding: 0 $carter-spatial-07;
   color: $carter-neutral-700;
   white-space: nowrap;
 }
@@ -65,8 +65,9 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: $carter-spatial-10;
-  height: $carter-spatial-10;
+  width: $carter-spatial-08;
+  height: $carter-spatial-08;
+  margin-right: $carter-spatial-07;
   padding: 0;
   border: none;
   background: transparent;

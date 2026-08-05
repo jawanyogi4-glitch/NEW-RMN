@@ -24,18 +24,21 @@ function extractAssetUrlsFromPlacementAssets(assets: UnifiedCreativeFormInput['p
 }
 
 export function useUnifiedVideoUpload(channelGroups: UnifiedDisplayChannelGroup[]) {
-  const { values, setFieldValue, setValues, initialValues } = useFormikContext<UnifiedCreativeFormInput>();
-  const [uploadedUrls, setUploadedUrls] = useState<string[]>(() => {
-    const fromValues = extractAssetUrlsFromPlacementAssets(values?.placementAssets);
-    return fromValues.length > 0 ? fromValues : extractAssetUrlsFromPlacementAssets(initialValues?.placementAssets);
-  });
+  const { values, setFieldValue, setValues } = useFormikContext<UnifiedCreativeFormInput>();
+  const [uploadedUrls, setUploadedUrls] = useState<string[]>(() =>
+    extractAssetUrlsFromPlacementAssets(values?.placementAssets),
+  );
 
   useEffect(() => {
-    const existingUrls = extractAssetUrlsFromPlacementAssets(initialValues?.placementAssets);
+    if (!values?.placementAssets?.length) {
+      setUploadedUrls(prev => (prev.length > 0 ? [] : prev));
+      return;
+    }
+    const existingUrls = extractAssetUrlsFromPlacementAssets(values.placementAssets);
     if (existingUrls.length > 0) {
       setUploadedUrls(existingUrls);
     }
-  }, [initialValues?.placementAssets]);
+  }, [values?.placementAssets]);
 
   const previewFileList: Array<{ assetUrl: string; type: 'image' | 'video' }> = uploadedUrls.map(assetUrl => ({
     assetUrl,

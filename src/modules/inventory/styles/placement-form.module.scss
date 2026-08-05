@@ -9,9 +9,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 24px;
-  padding-left: 0px;
-  gap: 17px;
+  margin: $carter-spatial-07 0;
+  gap: $carter-spatial-07;
   .detailsContainer {
     display: flex;
     flex-direction: column;

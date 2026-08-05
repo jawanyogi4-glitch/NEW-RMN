@@ -31,7 +31,6 @@ export type ChannelFilter =
   | 'dsp'
   | 'social'
   | 'active'
-  | 'available'
   | 'coming-soon'
   | 'onsite'
   | 'direct-inventory';

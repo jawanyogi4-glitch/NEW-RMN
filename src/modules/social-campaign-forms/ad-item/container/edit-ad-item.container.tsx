@@ -130,7 +130,7 @@ const EditAdItem: NextPageWithLayout = () => {
         if (refetchAdItem) {
           await refetchAdItem();
         }
-        showAlert({ title: 'Social Ad Item Updated Successfully !', variant: 'success' });
+        showAlert({ title: 'Unified Ad Item Updated Successfully !', variant: 'success' });
         router.back();
       }
     } catch (error) {

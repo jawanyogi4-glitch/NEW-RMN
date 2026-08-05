@@ -1,0 +1,203 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-05;
+  padding: $carter-spatial-07;
+
+  .accordion_content {
+    display: flex;
+    gap: $carter-spatial-05;
+
+    .accordion_content_item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: $carter-spatial-04;
+
+      .item_header {
+        display: flex;
+        align-items: center;
+        gap: $carter-spatial-02;
+      }
+    }
+
+    .accordion_content_separator {
+      width: 1px;
+      background-color: $carter-border-default;
+    }
+  }
+
+  .info_container {
+    display: flex;
+    gap: $carter-spatial-05;
+    align-items: flex-start;
+
+    @include tablet-and-mobile() {
+      flex-direction: column;
+    }
+
+    .balance_container {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      flex-direction: column;
+      gap: $carter-spatial-05;
+    }
+
+    .channels_card {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
+
+.card {
+  @include card-like-container();
+  width: 100%;
+}
+
+.funding_card {
+  gap: $carter-spatial-05;
+
+  .funding_rows {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-03;
+    width: 100%;
+  }
+
+  .funding_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-bottom: $carter-spatial-03;
+    border-bottom: $carter-border-width-thin solid $carter-border-default;
+
+    &:last-child {
+      padding-bottom: $carter-spatial-02;
+      border-bottom: none;
+    }
+  }
+}
+
+.balance_card {
+  gap: $carter-spatial-04;
+  padding-left: 0;
+  padding-right: 0;
+
+  .balance_rows {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-04;
+    width: 100%;
+  }
+
+  .balance_row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $carter-spatial-03;
+    width: 100%;
+    padding: $carter-spatial-02 $carter-spatial-07;
+    border-bottom: $carter-border-width-thin solid $carter-border-default;
+
+    .balance_value {
+      white-space: nowrap;
+    }
+
+    &[data-variant='fee'],
+    &[data-variant='available'],
+    &[data-variant='plain'] {
+      border-bottom: none;
+    }
+
+    &[data-variant='available'] {
+      padding: $carter-spatial-04 $carter-spatial-07;
+      background-color: $carter-green-200;
+    }
+  }
+
+  .balance_spacer {
+    height: $carter-spatial-03;
+    width: 100%;
+  }
+
+  .callout_wrapper {
+    padding: 0 $carter-spatial-07;
+  }
+}
+
+.channels_card {
+  .channels_list {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-03;
+    width: 100%;
+  }
+
+  .channel_row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding-bottom: $carter-spatial-03;
+    border-bottom: $carter-border-width-thin solid $carter-border-default;
+
+    .channel_header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: $carter-spatial-03;
+      width: 100%;
+
+      .channel_header_content {
+        display: flex;
+        align-items: center;
+        gap: $carter-spatial-02;
+
+        .channel_logo {
+          width: 20px;
+          height: 20px;
+        }
+      }
+    }
+  }
+}
+
+.skeleton_container {
+  display: flex;
+  gap: $carter-spatial-05;
+  width: 100%;
+
+  @include tablet-and-mobile() {
+    flex-direction: column;
+  }
+
+  .skeleton_column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: $carter-spatial-05;
+    min-width: 0;
+  }
+
+  .skeleton_card {
+    @include card-like-container();
+    width: 100%;
+  }
+
+  .skeleton_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .skeleton_channel {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-02;
+    width: 100%;
+  }
+}

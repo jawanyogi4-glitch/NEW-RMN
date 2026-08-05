@@ -140,7 +140,7 @@ const EditCampaignContent: NextPageWithLayout = () => {
 };
 
 EditCampaignContent.getLayout = page => (
-  <DataLayout title="Edit Offsite Campaign">
+  <DataLayout title="Edit Unified Campaign">
     <SocialCampaignDetailsProvider>{page}</SocialCampaignDetailsProvider>
   </DataLayout>
 );

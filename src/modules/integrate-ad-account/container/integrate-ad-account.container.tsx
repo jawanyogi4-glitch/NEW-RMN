@@ -3,7 +3,7 @@ import useSWR from 'swr';
 import { useRouter } from 'next/router';
 import { Typography, DataTable, CarterDrawer } from 'shyftlabs-dsl';
 import Image from 'next/image';
-import { DspAccount, StatusType } from 'types';
+import { DspAccount, EnumChannelStatus, StatusType } from 'types';
 import { NextPageWithLayout } from '@/types/common';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import PageHeader from '@/components/page-header/page-header.component';
@@ -141,13 +141,14 @@ const IntegrateAdAccount: NextPageWithLayout = () => {
     mutate();
   };
 
+  const channelDetails = data?.content?.[0];
+  const canManageSeats = hasEditAccess && channelDetails?.status === EnumChannelStatus.Active;
+
   const columns = getSeatsColumn({
-    hasEditAccess,
+    hasEditAccess: canManageSeats,
     handleEdit,
     handleDisable,
   });
-
-  const channelDetails = data?.content?.[0];
 
   return (
     <>
@@ -166,9 +167,11 @@ const IntegrateAdAccount: NextPageWithLayout = () => {
           { label: 'Integration Overview', url: ROUTES.OFFSITE_INTEGRATIONS },
           { label: channelDetails?.name ?? '' },
         ]}
-        ActionComponent={() => {
-          return <SocialIntegrationsActions channelCode={channelDetails?.code ?? ''} onAddSeat={handleOpenAddDrawer} />;
-        }}
+        ActionComponent={() =>
+          canManageSeats ? (
+            <SocialIntegrationsActions channelCode={channelDetails?.code ?? ''} onAddSeat={handleOpenAddDrawer} />
+          ) : null
+        }
       />
       <div className={styles.section_content}>
         <div className={styles.upper_heading}>
@@ -176,20 +179,22 @@ const IntegrateAdAccount: NextPageWithLayout = () => {
         </div>
         <DataTable columns={columns} loading={isLoadingSeats} data={seatsData ?? []} />
       </div>
-      <CarterDrawer
-        anchor="right"
-        onClose={handleCloseDrawer}
-        open={isDrawerOpen}
-        headerProps={{ title: `${editSeatData?.seatId ? 'Edit' : 'Add'} ${channelDetails?.name} Seat` }}
-      >
-        <SeatManagementDrawer
-          channelCode={channelDetails?.code ?? ''}
-          channelName={channelDetails?.name ?? ''}
+      {canManageSeats && (
+        <CarterDrawer
+          anchor="right"
           onClose={handleCloseDrawer}
-          onSuccess={handleDrawerSuccess}
-          editData={editSeatData}
-        />
-      </CarterDrawer>
+          open={isDrawerOpen}
+          headerProps={{ title: `${editSeatData?.seatId ? 'Edit' : 'Add'} ${channelDetails?.name} Seat` }}
+        >
+          <SeatManagementDrawer
+            channelCode={channelDetails?.code ?? ''}
+            channelName={channelDetails?.name ?? ''}
+            onClose={handleCloseDrawer}
+            onSuccess={handleDrawerSuccess}
+            editData={editSeatData}
+          />
+        </CarterDrawer>
+      )}
     </>
   );
 };

@@ -4,11 +4,13 @@
   height: calc(100vh - $top-bar-height);
   min-height: calc(100vh - $top-bar-height);
   background: linear-gradient(49deg, rgba(98, 122, 228, 0.15) 13.29%, rgba(255, 194, 133, 0.15) 98.73%), #fbfbfb;
-  padding-top: $carter-spatial-03;
+  padding: $carter-spatial-03 0;
 
   .content {
     flex: 1;
     width: 100%;
+    padding-right: $carter-spatial-07;
+    padding-bottom: $carter-spatial-03;
     overflow-y: auto;
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "rmn-dashboard",
-  "version": "v2.283.0",
+  "version": "v2.296.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -45,7 +45,7 @@
     "auth0": "4.8.0",
     "axios": "1.7.4",
     "bignumber.js": "9.3.1",
-    "carter-dsl": "./carter-dsl-v0.0.21.tgz",
+    "carter-dsl": "./carter-dsl-v0.0.58.tgz",
     "chart.js": "4.5.0",
     "cookies-next": "5.0.2",
     "cross-env": "7.0.3",
@@ -106,7 +106,9 @@
     "@babel/preset-env": "7.28.3",
     "@eslint/js": "9.7.0",
     "@graphql-tools/load": "8.1.2",
+    "@testing-library/dom": "10.4.0",
     "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.1.0",
     "@types/cookie": "0.5.1",
     "@types/d3-dispatch": "2.0.4",
     "@types/file-saver": "^2.0.7",

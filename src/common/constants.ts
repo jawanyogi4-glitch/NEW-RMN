@@ -406,6 +406,7 @@ export const DATE_FORMAT = {
   YYYY_MM_DD: 'YYYY/MM/DD',
   YYYYMMDD: 'YYYY-MM-DD',
   MMM_DD_YYYY_HH_MM: 'MMM DD, YYYY | HH:mm',
+  MMM_DD_YYYY_HH_MM_DOT: 'MMM DD, YYYY · HH:mm',
   TIME_STAMP: 'MMM_DD_YYYY_HH_mm_ss',
   MM_D_YYYY_H_MM_A: 'MM/D/YYYY h:mm A',
   DEFAULT: 'YYYY-MM-DDTHH:mm:ss',
@@ -621,10 +622,17 @@ export const AdItemWarnings = {
   [WarningType.NoActiveAdSlot]: 'No Active Ad Slot',
   [WarningType.NoActiveCreative]:
     'Ad Item currently offline since it does not have at least one active Creative. Having an active Creative will automatically make the Ad Item Online',
-  [WarningType.NoWalletBalance]: 'Wallet linked with this Ad Item has No balance.',
+  [WarningType.NoWalletBalance]: 'Wallet linked with this Ad Item has No balance',
   [WarningType.NoProductAvailable]: 'Creative not delivering as product is not available',
   [WarningType.ProductOutOfStock]: 'Creative not delivering as product is OOS',
-  [WarningType.NoWalletLinked]: 'No Wallet linked with this Ad Item.',
+  [WarningType.NoWalletLinked]: 'No Wallet linked with this Ad Item',
+  [WarningType.PlatformTemplateMismatch]:
+    'One or more Creatives might not be delivering. The platform for this Ad Item was changed, so the previously selected template is no longer valid',
+};
+
+export const CreativeWarnings = {
+  ...AdItemWarnings,
+  [WarningType.PlatformTemplateMismatch]: `This creative is offline. It was attached to a template for a platform that's no longer selected in the Ad Item`,
 };
 
 export const login_carousel_content = [
@@ -948,6 +956,7 @@ export interface IAppConfigs {
   };
   enableOffsiteWallet?: UserRolePermission;
   enableAudiex?: UserRolePermission;
+  enableUmm?: UserRolePermission;
   enableMediaPlansEmbedding?: UserRolePermission;
   loginPageConfig?: {
     primaryTitle: string;
@@ -956,6 +965,9 @@ export interface IAppConfigs {
   };
   // Carter media planning workspace embed URL (falls back to env MEDIA_PLANS_EMBED_URL).
   mediaPlansEmbedUrl?: string;
+  // UMM (Unified Measurement) embed URL + tenant embedded by the UMM tab iframe.
+  ummEmbedUrl?: string;
+  ummTenantId?: string;
 }
 
 const publicBasePath = environments.BUCKET_URL || `${environments.APP_BASE_URL}${environments.BASE_PATH}`;
@@ -1127,11 +1139,17 @@ export const defaultConfigs: IAppConfigs = {
     showAdvertiser: false,
     showPublisher: false,
   },
+  enableUmm: {
+    showAdvertiser: true,
+    showPublisher: true,
+  },
   enableMediaPlansEmbedding: {
     showAdvertiser: true,
     showPublisher: true,
   },
   mediaPlansEmbedUrl: '',
+  ummEmbedUrl: 'https://umm-app.dev.shyftcommerce.com/embed',
+  ummTenantId: 'CRT-3DF2-FAB0',
   loginPageConfig: {
     primaryTitle: 'Your unified era',
     secondaryTitle: 'Starts here.',
@@ -1151,12 +1169,7 @@ export const ACL_ROUTES = {
   WALLET: ROUTES.WALLET.BASE,
 };
 
-export const ONSITE_ONLY_ROUTES = [
-  ROUTES.WALLET.BASE,
-  ROUTES.INVENTORY.BASE,
-  ROUTES.INSIGHTS,
-  ROUTES.APPROVAL_REQUEST.BASE,
-];
+export const ONSITE_ONLY_ROUTES = [ROUTES.INVENTORY.BASE, ROUTES.INSIGHTS, ROUTES.APPROVAL_REQUEST.BASE];
 
 export const datePickerView = {
   default: ['year', 'day'],

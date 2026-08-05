@@ -1,15 +1,17 @@
 import { useMemo, useRef, useState } from 'react';
-import { UnifiedCreative, UnifiedPlacementAsset } from 'types';
+import { EnumDisplayAssetType, UnifiedCreative, UnifiedPlacementAsset } from 'types';
 import { carterColors, Chip, Typography } from 'shyftlabs-dsl';
 import {
   ArrowLeft,
   ArrowRight,
+  EyeOffIcon,
   MoreHorizontalIcon,
   Headphones as HeadphonesIcon,
   MusicIcon,
   PauseIcon,
   PlayIcon,
 } from '@/lib/icons';
+import { resolveDisplayAssetPreviewImage, isDisplayHtmlAssetType } from '@/common/helpers/display-asset-preview.helper';
 import MoreMenu from '@/components/menu/menu.component';
 import {
   getCreativeOptionsSocialCampaign,
@@ -121,10 +123,23 @@ const UnifiedCreativePreviewTile: React.FC<UnifiedCreativePreviewTileProps> = ({
     );
   }
 
+  const displayAssetType = visibleAsset?.assetType as EnumDisplayAssetType | undefined;
+  const isDisplayHtml = isDisplayHtmlAssetType(displayAssetType);
+  const resolvedImageUrl = useMemo(
+    () => resolveDisplayAssetPreviewImage(visibleAsset?.assetUrl, displayAssetType, visibleAsset?.backupImageUrl),
+    [visibleAsset?.assetUrl, displayAssetType, visibleAsset?.backupImageUrl],
+  );
+
   return (
     <div className={styles.container}>
       {assetType === 'image' && (
-        <ImageCard url={visibleAsset?.assetUrl ?? ''} placementLabel={visibleAsset?.placementId ?? ''} />
+        isDisplayHtml ? (
+          resolvedImageUrl
+            ? <ImageCard url={resolvedImageUrl} placementLabel={visibleAsset?.placementId ?? ''} />
+            : <PreviewNotAvailable />
+        ) : (
+          <ImageCard url={visibleAsset?.assetUrl ?? ''} placementLabel={visibleAsset?.placementId ?? ''} />
+        )
       )}
       {assetType === 'video' && <VideoCard url={visibleAsset?.assetUrl ?? ''} />}
       {assetType === 'audio' && <AudioCard url={visibleAsset?.assetUrl ?? ''} />}
@@ -148,6 +163,15 @@ const UnifiedCreativePreviewTile: React.FC<UnifiedCreativePreviewTileProps> = ({
     </div>
   );
 };
+
+const PreviewNotAvailable: React.FC = () => (
+  <div className={styles.preview_not_available}>
+    <EyeOffIcon size={20} color="#999" />
+    <Typography variant="caption-regular" color="#999">
+      Preview not available
+    </Typography>
+  </div>
+);
 
 const ImageCard: React.FC<{ url: string; placementLabel: string }> = ({ url, placementLabel }) => {
   return <img className={styles.image_card} src={url} alt={placementLabel} />;

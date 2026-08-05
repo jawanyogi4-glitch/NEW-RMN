@@ -122,7 +122,7 @@ const SocialDashboard: NextPageWithLayout = () => {
   return (
     <div className={styles.container}>
       <PageHeader
-        title="Offsite Dashboard"
+        title="Unified Dashboard"
         data-testid="dashboard-header"
         ActionComponent={() => {
           if (isMobile) {
@@ -233,7 +233,7 @@ const SocialDashboard: NextPageWithLayout = () => {
 
 SocialDashboard.getLayout = page => {
   return (
-    <InternalLayout head={{ title: 'Social Dashboard' }}>
+    <InternalLayout head={{ title: 'Unified Dashboard' }}>
       <SocialDashboardProvider>{page}</SocialDashboardProvider>
     </InternalLayout>
   );

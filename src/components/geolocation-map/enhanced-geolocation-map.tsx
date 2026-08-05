@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { Button, Typography } from 'shyftlabs-dsl';
 import 'leaflet/dist/leaflet.css';
 import styles from './geolocation-map.module.scss';
@@ -32,16 +32,28 @@ const EnhancedGeolocationMap: React.FC<EnhancedGeolocationMapProps> = ({
   const [showAddLocation, setShowAddLocation] = useState(true);
   const [editLocationData, setEditLocationData] = useState<LocationData | undefined>();
 
-  const mapRefs: MapRefs = {
-    mapRef: useRef<any>(null),
-    mapContainerRef: useRef<HTMLDivElement>(null),
-    searchTimeoutRef: useRef<NodeJS.Timeout | null>(null),
-    currentMarkerRef: useRef<any>(null),
-    currentLayerRef: useRef<any>(null),
-    leafletRef: useRef<any>(null),
-    existingLayersRef: useRef<any[]>([]),
-    isApplyingShapeRef: useRef(false),
-  };
+  const mapRef = useRef<any>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const currentMarkerRef = useRef<any>(null);
+  const currentLayerRef = useRef<any>(null);
+  const leafletRef = useRef<any>(null);
+  const existingLayersRef = useRef<any[]>([]);
+  const isApplyingShapeRef = useRef(false);
+
+  const mapRefs: MapRefs = useMemo(
+    () => ({
+      mapRef,
+      mapContainerRef,
+      searchTimeoutRef,
+      currentMarkerRef,
+      currentLayerRef,
+      leafletRef,
+      existingLayersRef,
+      isApplyingShapeRef,
+    }),
+    [],
+  );
 
   const { isMapLoading, error } = useMapInitialization(mapRefs, isReadOnly, mapKey);
 

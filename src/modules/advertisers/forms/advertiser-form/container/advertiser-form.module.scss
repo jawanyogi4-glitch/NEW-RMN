@@ -1,0 +1,11 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+
+  .actions_container {
+    display: flex;
+    gap: $carter-spatial-04;
+    align-items: center;
+  }
+}

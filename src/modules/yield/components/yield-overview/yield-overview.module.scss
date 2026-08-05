@@ -2,13 +2,12 @@
   border: 1px solid $white-500;
   border-radius: 6px;
   width: 100%;
-  padding: 16px;
-  padding-left: 0px;
+  margin: $carter-spatial-07 0;
   .top_section {
     display: flex;
     width: 100%;
     flex-wrap: nowrap;
-    gap: 16px;
+    gap: $carter-spatial-07;
 
     .first_section {
       width: 70%;

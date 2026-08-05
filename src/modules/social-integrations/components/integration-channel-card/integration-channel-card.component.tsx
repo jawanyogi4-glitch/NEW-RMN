@@ -13,29 +13,32 @@ import useAlert from '@/contexts/alert/alert.hook';
 import { AlertVariant } from '@/contexts/alert/alert.provider';
 import SeatManagementDrawer from '@/modules/integrate-ad-account/container/seat-management-drawer.container';
 import ComingSoonImg from '@/assets/images/coming-soon.svg';
-import ConnectDSPImg from '@/assets/images/connect-dsp.svg';
+import NoAccountLinkedImg from '@/assets/images/no-account-linked.svg';
 import useDialog from '@/contexts/dialog/dialog.hook';
 import styles from './integration-channel-card.module.scss';
 
 interface IIntegrationChannelCard {
   channel: DspChannel;
   onCardClick: (channel: DspChannel) => void;
-  // onToggleStatus: (channelCode: string, status: StatusType) => void;
-  onConnect: (channelCode: string) => void;
   seats: DspAccount[];
   isSeatsLoading?: boolean;
 }
 
 const IntegrationChannelCard: React.FC<IIntegrationChannelCard> = props => {
-  const { channel, onCardClick, onConnect, seats, isSeatsLoading } = props;
+  const { channel, onCardClick, seats, isSeatsLoading } = props;
   const dspService = useMemo(() => new DSPChannelsService(), []);
-  const hasLinkedAccount = channel.status === EnumChannelStatus.Active;
+  const isActive = channel.status === EnumChannelStatus.Active;
+  const isInactive = channel.status === EnumChannelStatus.Inactive;
+  const isPlanned = channel.status === EnumChannelStatus.Planned;
   const activeSeats = channel.totalActiveSeats || 0;
   const totalSeats = channel.totalSeats || 0;
   const { permission } = useUser();
   const { showAlert } = useAlert();
   const { showDialog } = useDialog();
   const hasEditAccess = permission?.OFFSITE_CAMPAIGNS?.fullAccess ?? false;
+  const canManageSeats = isActive && hasEditAccess;
+  const isReadyToConnect = isActive && seats.length === 0;
+  const showSeatCounts = isActive && seats.length > 0;
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editSeatData, setEditSeatData] = useState<DspAccount | null>(null);
@@ -121,7 +124,7 @@ const IntegrationChannelCard: React.FC<IIntegrationChannelCard> = props => {
     fontWeight: 600,
   });
 
-  const columns = getCardSeatsColumn({ hasEditAccess, handleEnableDisable });
+  const columns = getCardSeatsColumn({ hasEditAccess: canManageSeats, handleEnableDisable });
 
   const isHealthy = seats.some(seat => seat.status === StatusType.Active);
 
@@ -134,7 +137,7 @@ const IntegrationChannelCard: React.FC<IIntegrationChannelCard> = props => {
             <Typography variant="body-large-semibold" color={carterColors['text-900']}>
               {channel.name}
             </Typography>
-            {hasLinkedAccount ? (
+            {showSeatCounts ? (
               <div className={styles.seats_container}>
                 <div className={styles.seat_value_group}>
                   <Typography variant="caption-bold" color={carterColors['brand-500']}>
@@ -155,52 +158,58 @@ const IntegrationChannelCard: React.FC<IIntegrationChannelCard> = props => {
                 </div>
               </div>
             ) : (
-              <Typography variant="body-regular" color={carterColors['text-900']}>
-                Not Connected
+              <Typography variant="caption-regular" color={carterColors['text-600']}>
+                {isPlanned ? 'Coming soon' : 'No Account Linked'}
               </Typography>
             )}
           </div>
         </div>
-        {channel.status === EnumChannelStatus.Active ? (
+        {isReadyToConnect ? (
+          hasEditAccess && (
+            <Button
+              label="Connect"
+              size="small"
+              variant="tertiary"
+              icon={<ArrowRight />}
+              iconPosition="right"
+              className={styles.connect_button}
+              onClick={() => handleOpenDrawer()}
+            />
+          )
+        ) : isActive ? (
           <StatusChip label="Active" variant="active" className={styles.status_chip} />
-        ) : channel.status === EnumChannelStatus.Inactive ? (
-          <Button
-            variant="tertiary"
-            size="small"
-            icon={<ArrowRight size={24} />}
-            iconPosition="right"
-            label="Connect"
-            onClick={() => onConnect(channel.code)}
-            className={styles.connect_button}
-          />
+        ) : isInactive ? (
+          <StatusChip label="Inactive" variant="inactive" className={styles.status_chip} />
         ) : (
           <StatusChip label={channel.information ?? 'Coming soon'} variant="unknown" className={styles.status_chip} />
         )}
       </div>
       <div className={styles.card_sub_header_container}>
-        {seats.length > 0 ? (
+        {!isPlanned && seats.length > 0 ? (
           <>
             <Typography variant="caption-regular" color={carterColors['text-600']}>
               Linked AD Accounts
             </Typography>
             <div className={styles.sub_header_line} />
-            <Button
-              label="Link Seat/Account"
-              size="small"
-              variant="text-only"
-              icon={<PlusIcon />}
-              iconPosition="left"
-              onClick={() =>
-                handleOpenDrawer({ ...seats[0], seatId: '', seatDescription: '', isCarterAdAccount: false })
-              }
-            />
+            {canManageSeats && (
+              <Button
+                label="Link Seat/Account"
+                size="small"
+                variant="text-only"
+                icon={<PlusIcon />}
+                iconPosition="left"
+                onClick={() =>
+                  handleOpenDrawer({ ...seats[0], seatId: '', seatDescription: '', isCarterAdAccount: false })
+                }
+              />
+            )}
           </>
         ) : (
           <div className={styles.sub_header_line} />
         )}
       </div>
       <div className={styles.card_body_container}>
-        {seats.length > 0 ? (
+        {!isPlanned && seats.length > 0 ? (
           <div className={styles.card_body_table}>
             <DataTable
               tableLayout="fixed"
@@ -217,23 +226,28 @@ const IntegrationChannelCard: React.FC<IIntegrationChannelCard> = props => {
               enableColumnHiding={false}
             />
           </div>
-        ) : channel.status === EnumChannelStatus.Inactive ? (
-          <div className={styles.card_body_illustration}>
-            <Image src={ConnectDSPImg} alt="Connect DSP" className={styles.illustration_image} />
-          </div>
-        ) : channel.information === 'Coming Soon' ? (
+        ) : isPlanned ? (
           <div className={styles.card_body_illustration}>
             <Image src={ComingSoonImg} alt="Coming Soon" className={styles.illustration_image} />
+          </div>
+        ) : isReadyToConnect ? (
+          <div className={styles.card_body_empty_state}>
+            <div className={styles.card_body_illustration}>
+              <Image src={NoAccountLinkedImg} alt="No Account Linked" className={styles.illustration_image} />
+            </div>
+            <Typography variant="caption-regular" color={carterColors['text-600']}>
+              {`Connect an Account to bring ${channel.name} campaigns into Carter.`}
+            </Typography>
           </div>
         ) : (
           <div className={styles.no_data_container}>
             <Typography variant="body-regular" color={carterColors['text-500']}>
-              No data found
+              No linked accounts
             </Typography>
           </div>
         )}
       </div>
-      {seats.length > 0 && (
+      {isActive && seats.length > 0 && (
         <div className={styles.card_footer_container}>
           <div className={styles.footer_status_container}>
             <Typography variant="body-regular" color={carterColors['text-600']}>
@@ -259,20 +273,22 @@ const IntegrationChannelCard: React.FC<IIntegrationChannelCard> = props => {
           />
         </div>
       )}
-      <CarterDrawer
-        anchor="right"
-        onClose={handleCloseDrawer}
-        open={isDrawerOpen}
-        headerProps={{ title: `${editSeatData?.seatId ? 'Edit' : 'Add'} ${channel.name} Seat` }}
-      >
-        <SeatManagementDrawer
-          channelCode={channel.code}
-          channelName={channel.name}
+      {canManageSeats && (
+        <CarterDrawer
+          anchor="right"
           onClose={handleCloseDrawer}
-          onSuccess={handleDrawerSuccess}
-          editData={editSeatData}
-        />
-      </CarterDrawer>
+          open={isDrawerOpen}
+          headerProps={{ title: `${editSeatData?.seatId ? 'Edit' : 'Add'} ${channel.name} Seat` }}
+        >
+          <SeatManagementDrawer
+            channelCode={channel.code}
+            channelName={channel.name}
+            onClose={handleCloseDrawer}
+            onSuccess={handleDrawerSuccess}
+            editData={editSeatData}
+          />
+        </CarterDrawer>
+      )}
     </div>
   );
 };

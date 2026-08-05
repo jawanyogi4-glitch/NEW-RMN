@@ -1,8 +1,8 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 24px 24px 24px 0;
+  gap: $carter-spatial-07;
+  padding: $carter-spatial-07 0;
   .metrics {
     display: grid;
     grid-template-columns: calc(60% - 0px) calc(40% - 16px);

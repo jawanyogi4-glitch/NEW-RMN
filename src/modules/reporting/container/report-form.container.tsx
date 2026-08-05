@@ -179,7 +179,7 @@ const ReportForm: NextPageWithLayout = () => {
                         value: CampaignType.Standard,
                       },
                       {
-                        label: 'Off-Site Campaigns',
+                        label: 'Unified Campaigns',
                         value: CampaignType.Offsite,
                       },
                     ]}

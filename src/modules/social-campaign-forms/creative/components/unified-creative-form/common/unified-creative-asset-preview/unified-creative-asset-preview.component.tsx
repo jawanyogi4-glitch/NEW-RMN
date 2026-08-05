@@ -166,7 +166,7 @@ const ImageCompositionBanner: FC<{
       />
       <div className={styles.compositionBody}>
         <div className={styles.compositionTitle}>
-          <Typography variant="body-semibold" color={carterColors['text-800']} trimLength={48}>
+          <Typography variant="caption-semibold" color={carterColors['text-800']}>
             {title}
           </Typography>
         </div>

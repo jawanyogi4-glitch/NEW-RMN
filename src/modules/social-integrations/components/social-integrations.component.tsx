@@ -2,7 +2,7 @@ import React, { useMemo, useCallback, useState } from 'react';
 import { Badge, Button, carterColors, CarterTabs, CarterTabType, Typography } from 'shyftlabs-dsl';
 import { RefreshCcwIcon } from 'lucide-react';
 import useSWR, { useSWRConfig } from 'swr';
-import { DspChannel } from 'types';
+import { DspChannel, EnumChannelStatus } from 'types';
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
 import useTabChangeHelper from '@/common/hooks/tab-change.hook';
 import { filterChannels } from '../helpers/channel-filter.helper';
@@ -39,7 +39,9 @@ const SocialIntegrationsComponent = () => {
       dspChannelsService.getDSPChannels({
         page: 1,
         pageSize: 30,
-        filters: {},
+        filters: {
+          statuses: [EnumChannelStatus.Active, EnumChannelStatus.Planned],
+        },
         sort: '+rank',
       }),
     {
@@ -130,12 +132,6 @@ const SocialIntegrationsComponent = () => {
         title: tabLabel('Active', countFor('active'), 'active'),
         component: IntegratedChannels,
         additionalData: getAdditionalTabData('active'),
-      },
-      {
-        tabKey: 'available',
-        title: tabLabel('Available', countFor('available'), 'available'),
-        component: IntegratedChannels,
-        additionalData: getAdditionalTabData('available'),
       },
       {
         tabKey: 'coming-soon',

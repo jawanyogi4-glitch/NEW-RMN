@@ -1,3 +1,3 @@
-import CreateParentCompanyContainer from '@/modules/advertisers/container/parent-company-create.container';
+import ParentCompanyForm from '@/modules/advertisers/forms/parent-company-form/parent-company-form.component';
 
-export default CreateParentCompanyContainer;
+export default ParentCompanyForm;

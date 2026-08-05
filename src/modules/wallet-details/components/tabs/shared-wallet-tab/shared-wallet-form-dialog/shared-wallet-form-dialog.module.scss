@@ -1,0 +1,161 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-09;
+  min-width: 0;
+}
+
+.selection_panel {
+  display: flex;
+  align-items: stretch;
+  min-height: 480px;
+  border: 1px solid $carter-grey-300;
+  border-radius: $carter-spatial-04;
+  overflow: hidden;
+}
+
+.left_section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  background: $carter-neutral-0;
+  border-right: 1px solid $carter-grey-300;
+}
+
+.search_wrapper {
+  padding: $carter-spatial-07 $carter-spatial-09;
+}
+
+.ad_items_list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  max-height: 420px;
+  overflow-y: auto;
+  @include themeScrollbar();
+}
+
+.ad_item_row {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: $carter-spatial-04;
+  width: 100%;
+  min-height: 48px;
+  padding: $carter-spatial-04 $carter-spatial-09;
+  border-bottom: 1px solid $carter-grey-300;
+  background: $carter-neutral-0;
+  cursor: pointer;
+
+  &:hover {
+    background: $carter-brand-50;
+  }
+
+  &[data-selected='true'] {
+    background: $carter-brand-50;
+  }
+
+  .checkbox {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chevron {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 3px;
+    border-radius: 4.5px;
+    background: $carter-neutral-50;
+    color: $carter-neutral-700;
+
+    &[data-active='true'] {
+      background: $carter-neutral-0;
+      color: $carter-brand-600;
+    }
+  }
+}
+
+.load_more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: $carter-spatial-05 0;
+}
+
+.progress_container {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.empty_list {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: $carter-spatial-09;
+}
+
+.right_section {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: $carter-spatial-07;
+  background: $carter-grey-200;
+}
+
+.details_card {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-10;
+  width: 100%;
+  padding: $carter-spatial-09;
+  background: $carter-neutral-0;
+  border-radius: $carter-spatial-04;
+}
+
+.details_grid {
+  display: flex;
+  gap: $carter-spatial-09;
+  width: 100%;
+}
+
+.details_column {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-05;
+  flex: 1;
+  min-width: 0;
+}
+
+.detail_field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $carter-spatial-02;
+  min-width: 0;
+  width: 100%;
+}
+
+.detail_value {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.empty_details {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: $carter-neutral-0;
+  border-radius: $carter-spatial-04;
+}

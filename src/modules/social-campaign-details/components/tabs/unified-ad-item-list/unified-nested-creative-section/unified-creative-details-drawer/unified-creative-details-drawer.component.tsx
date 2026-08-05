@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import useSWR from 'swr';
 import { Maybe, StatusType, UnifiedCreative, UnifiedPlacementAsset } from 'types';
 import { Button, carterColors, Chip, Typography } from 'shyftlabs-dsl';
+import { isDisplayHtmlAssetType } from '@/common/helpers/display-asset-preview.helper';
 import { Skeleton } from '@/lib/material-ui';
 import { convertToTitleCase } from '@/common/helpers';
 import { CALL_TO_ACTIONS_OPTIONS } from '@/common/picker-options';
@@ -107,6 +108,18 @@ const UnifiedCreativeDetailsDrawer: React.FC<UnifiedCreativeDetailsDrawerProps> 
 
   const isNativeCreative = creative?.type === 'NATIVE';
 
+  const hasDisplayHtmlPlacements = useMemo(
+    () => creative?.placementAssets?.some(a => isDisplayHtmlAssetType(a?.assetType)) ?? false,
+    [creative],
+  );
+
+  const displayHtmlPreviewAsset = useMemo(() => {
+    if (!hasDisplayHtmlPlacements) return null;
+    const assets = creative?.placementAssets ?? [];
+    return (assets.find(a => isDisplayHtmlAssetType(a?.assetType) && (a as any)?.backupImageUrl) ??
+      assets.find(a => isDisplayHtmlAssetType(a?.assetType))) as UnifiedPlacementAsset | null;
+  }, [hasDisplayHtmlPlacements, creative]);
+
   const linkedPlacements = useMemo(
     () => (isNativeCreative && creative ? resolveLinkedPlacements(creative as UnifiedCreative) : []),
     [creative, isNativeCreative],
@@ -198,16 +211,26 @@ const UnifiedCreativeDetailsDrawer: React.FC<UnifiedCreativeDetailsDrawerProps> 
       ) : (
         <div className={styles.placement_preview_container}>
           <Typography variant="body-medium" color={carterColors['text-600']}>
-            Placement Preview
+            {hasDisplayHtmlPlacements ? 'Creative Preview' : 'Placement Preview'}
           </Typography>
           <div className={styles.preview_container}>
-            {(creative?.placementAssets ?? []).map(asset => (
-              <UnifiedCreativePreviewCard
-                key={asset?.placementId ?? asset?.assetUrl}
-                asset={asset as UnifiedPlacementAsset}
-                assetType={assetType}
-              />
-            ))}
+            {hasDisplayHtmlPlacements ? (
+              displayHtmlPreviewAsset ? (
+                <UnifiedCreativePreviewCard asset={displayHtmlPreviewAsset} assetType={assetType} hidePlacementBar />
+              ) : (
+                <Typography variant="body-regular" color={carterColors['text-600']}>
+                  No preview media available for this creative.
+                </Typography>
+              )
+            ) : (
+              (creative?.placementAssets ?? []).map(asset => (
+                <UnifiedCreativePreviewCard
+                  key={asset?.placementId ?? asset?.assetUrl}
+                  asset={asset as UnifiedPlacementAsset}
+                  assetType={assetType}
+                />
+              ))
+            )}
           </div>
         </div>
       )}

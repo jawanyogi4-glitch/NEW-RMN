@@ -13,6 +13,6 @@ export const ManageFundTypes = {
   TRANSFER: WalletActionType.Transfer,
 };
 export const ManageFundTitle = {
-  [ManageFundTypes.ADD]: 'Increase Amount',
-  [ManageFundTypes.TRANSFER]: 'Transfer Amount',
+  [ManageFundTypes.ADD]: 'Increase amount',
+  [ManageFundTypes.TRANSFER]: 'Transfer amount',
 };

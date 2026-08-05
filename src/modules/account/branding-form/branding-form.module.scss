@@ -1,0 +1,29 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+  width: 100%;
+  min-width: 0;
+
+  .section_card {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-09;
+    width: 100%;
+  }
+
+  .section_header {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-02;
+
+    .section_title {
+      font-weight: 600;
+    }
+  }
+
+  .upload_section {
+    max-width: 532px;
+    width: 100%;
+  }
+}

@@ -1,11 +1,12 @@
 import { FC } from 'react';
 import { HierarchicalMediaPlanSaveResult } from 'types';
-import { carterColors, Typography } from 'shyftlabs-dsl';
+import { Callout } from 'carter-dsl';
 import { BudgetSummaryCards } from '../overview/budget-summary-cards.component';
 import { PrePublishChecklist } from '../overview/pre-publish-checklist.component';
 import { BudgetSummary, PrePublishCheck } from '../../helpers/media-plan-types';
 import MediaPlanBudgetSection from '../media-plan-budget-section.component';
 import styles from '../../styles/overview-tab.module.scss';
+import MediaPlanEstimatedPerformanceSection from '../media-plan-estimated-performance-section.component';
 
 interface OverviewTabProps {
   budgetSummary: BudgetSummary;
@@ -13,6 +14,7 @@ interface OverviewTabProps {
   mediaPlan?: HierarchicalMediaPlanSaveResult;
   mediaPlanRefetch: () => void;
   onBudgetUpdate?: () => void;
+  unifiedCampaignId?: string;
 }
 
 export const OverviewTab: FC<OverviewTabProps> = ({
@@ -21,29 +23,30 @@ export const OverviewTab: FC<OverviewTabProps> = ({
   mediaPlan,
   mediaPlanRefetch,
   onBudgetUpdate,
+  unifiedCampaignId,
 }) => {
   return (
-    <div className={styles.container}>
-      <section className={styles.section}>
-        <div className={styles.sectionTitle}>
-          <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-            Campaign Budget Summary
-          </Typography>
-        </div>
+    <>
+      <Callout
+        title="Some details in your Media Plan may look slightly different from what you originally entered. This is
+              because our system automatically aligns your inputs with the requirements of each advertising platform to
+              ensure your campaigns run smoothly and perform as intended. You may also notice additional fields that
+              weren’t visible during campaign setup. These represent the exact values and configurations that will be
+              passed to each platform. In other words, the Media Plan shows you the final deployment-ready details so
+              you can review everything before publishing."
+      />
+      <div className={styles.overview_container}>
         <BudgetSummaryCards budgetSummary={budgetSummary} />
-      </section>
 
-      <section className={styles.section}>
         <MediaPlanBudgetSection
           mediaPlan={mediaPlan}
           mediaPlanRefetch={mediaPlanRefetch}
           onBudgetUpdate={onBudgetUpdate}
         />
-      </section>
+        <MediaPlanEstimatedPerformanceSection unifiedCampaignId={unifiedCampaignId} />
 
-      <section className={styles.section}>
         <PrePublishChecklist checks={prePublishChecks} readyScore={budgetSummary.readyScore} />
-      </section>
-    </div>
+      </div>
+    </>
   );
 };

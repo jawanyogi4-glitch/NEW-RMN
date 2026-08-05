@@ -151,15 +151,18 @@ const VersionSelector: React.FC<IVersionSelectorProps> = ({
         {versionLookup[currentMediaPlanId]?.mediaPlan?.status !== 'EXPIRED' ? '(Current)' : ''}
       </span>
 
-      <CarterSelect
-        onChange={handleChange}
-        options={options}
-        placeholder="Select version"
-        width="100px"
-        dropdownWidth="300px"
-        clearable={false}
-        noBorder={true}
-      />
+      <div className={styles.select_wrapper}>
+        {/* will change when use carter-dsl select */}
+        <CarterSelect
+          onChange={handleChange}
+          options={options}
+          placeholder="Select version"
+          width="100px"
+          dropdownWidth="300px"
+          clearable={false}
+          noBorder={true}
+        />
+      </div>
     </div>
   );
 };

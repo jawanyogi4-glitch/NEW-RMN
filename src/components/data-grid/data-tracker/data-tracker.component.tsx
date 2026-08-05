@@ -6,6 +6,7 @@ interface IDataTracker<T> {
   startValue: T;
   endValue: T;
   postText?: string;
+  trackerColor?: string;
   valueFormatter?: (value: T, type: 'start' | 'end') => string;
   tooltipProps?: Partial<{
     title: string;
@@ -15,13 +16,16 @@ interface IDataTracker<T> {
 }
 
 const DataTracker = <Type,>(props: IDataTracker<Type>) => {
-  const { startValue, endValue, valueFormatter = item => item, postText = '', tooltipProps } = props;
+  const { startValue, endValue, valueFormatter = item => item, postText = '', tooltipProps, trackerColor } = props;
   const percentage = (Math.max(Number(startValue), 0) / Number(endValue)) * 100;
   const isTooltipVisible = tooltipProps?.isVisible?.({ startValue, endValue, percentage }) || false;
   return (
     <div className={styles.container}>
       <div className={styles.progress_info}>
-        <Typography>{`${valueFormatter(startValue, 'start')} / ${valueFormatter(endValue, 'end')} ${postText}`}</Typography>
+        <Typography>{`${valueFormatter(startValue, 'start')} / ${valueFormatter(
+          endValue,
+          'end',
+        )} ${postText}`}</Typography>
         {isTooltipVisible && tooltipProps?.title && (
           <Tooltip title={tooltipProps.title} variant={'warning'}>
             <AlertTriangleIcon className={styles.alert_icon} />
@@ -29,7 +33,10 @@ const DataTracker = <Type,>(props: IDataTracker<Type>) => {
         )}
       </div>
       <div className={styles.progress_bar}>
-        <div className={styles.progress} style={{ width: Number(endValue) === 0 ? '0%' : `${percentage}%` }} />
+        <div
+          className={styles.progress}
+          style={{ width: Number(endValue) === 0 ? '0%' : `${percentage}%`, backgroundColor: trackerColor }}
+        />
       </div>
     </div>
   );

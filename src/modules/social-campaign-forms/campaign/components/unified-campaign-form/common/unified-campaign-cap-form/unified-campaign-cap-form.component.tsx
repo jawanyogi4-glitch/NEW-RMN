@@ -57,9 +57,12 @@ const UnifiedCampaignCapForm = () => {
   const handleImmediatelyCheckChange = (checked: boolean) => {
     if (checked) {
       const currentTime = DateTimeParser.tz(timeZone).utc().add(1, 'minute');
+      const defaultEndDate = currentTime.clone().add(1, 'hour');
       setFieldValue?.('startDate', currentTime);
+      setFieldValue?.('endDate', defaultEndDate);
       startDateTimer.current = setInterval(() => {
-        setFieldValue?.('startDate', DateTimeParser.tz(timeZone).utc().add(1, 'minute'));
+        const nextStart = DateTimeParser.tz(timeZone).utc().add(1, 'minute');
+        setFieldValue?.('startDate', nextStart);
       }, FIFTEEN_SECONDS);
     } else {
       clearInterval(startDateTimer.current);
@@ -75,6 +78,7 @@ const UnifiedCampaignCapForm = () => {
   };
 
   const getDatePickerDisabledState = () => {
+    if (isImmediatelyChecked) return 'start';
     if (campaign?.status === StatusType?.Draft) return false;
     if (isCurrentTimePassed && isEndTimePassed) return true;
     else if (campaign?.startDate === undefined) return false;
@@ -134,7 +138,9 @@ const UnifiedCampaignCapForm = () => {
               unified={!isEditCampaign || !values.startDate || !values.endDate}
               calendarProps={{
                 startDatePicker: {
-                  minDateTime: DateTimeParser.tz(timeZone).add(1, 'hour'),
+                  minDateTime: isImmediatelyChecked
+                    ? DateTimeParser.tz(timeZone)
+                    : DateTimeParser.tz(timeZone).add(1, 'hour'),
                   maxDateTime: isImmediatelyChecked ? DateTimeParser.tz(timeZone).add(5, 'minutes') : undefined,
                 },
                 endDatePicker: {
@@ -142,20 +148,20 @@ const UnifiedCampaignCapForm = () => {
                 },
               }}
               onChange={({ startDate, endDate }: any) => {
-                if (isImmediatelyChecked && startDate) {
-                  const now = DateTimeParser.tz(timeZone);
-                  const selectedStartDate = DateTimeParser.tz(startDate, timeZone);
+                setValues(prev => {
+                  const nextValues = { ...prev, startDate, endDate };
 
-                  if (selectedStartDate.isAfter(now.clone().add(5, 'minutes'))) {
-                    return;
+                  if (isImmediatelyChecked && startDate && startDate !== prev.startDate) {
+                    const now = DateTimeParser.tz(timeZone);
+                    const selectedStartDate = DateTimeParser.tz(startDate, timeZone);
+
+                    if (selectedStartDate.isAfter(now.clone().add(5, 'minutes'))) {
+                      nextValues.startDate = prev.startDate;
+                    }
                   }
-                }
 
-                setValues(prev => ({
-                  ...prev,
-                  startDate,
-                  endDate,
-                }));
+                  return nextValues;
+                });
               }}
               showClearButton
               unifiedImmediatelyChecked={isImmediatelyChecked}
@@ -176,8 +182,9 @@ const UnifiedCampaignCapForm = () => {
           {enableOffsiteWallet && (
             <Field
               label="Wallet"
-              errorMessage={errors.wallet}
+              errorMessage={touched.wallet && errors.wallet}
               fullWidth
+              required
               footerNote={
                 values.wallet?.id
                   ? `Current Balance: ${numericHelper(values.wallet?.currentBalance, {

@@ -1,0 +1,158 @@
+.container {
+  @include card-like-container();
+
+  .header_container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: $carter-spatial-07;
+
+    .title_container {
+      display: flex;
+      flex-direction: column;
+      gap: $carter-spatial-02;
+      max-width: 336px;
+
+      .title {
+        color: $carter-brand-800;
+      }
+
+      .description {
+        color: $carter-neutral-500;
+      }
+    }
+  }
+
+  .tiers_section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: $carter-spatial-07;
+    width: 100%;
+  }
+
+  .tiers_table {
+    width: 100%;
+    border-radius: $carter-border-radius-large;
+    overflow: hidden;
+    background-color: $carter-neutral-0;
+
+    .table_header,
+    .table_row {
+      display: grid;
+      grid-template-columns: 72px 1fr 140px 48px;
+      align-items: center;
+      gap: $carter-spatial-03;
+      padding: $carter-spatial-05 $carter-spatial-07;
+      border-bottom: $carter-border-width-thin solid $carter-border-default;
+    }
+
+    &.readonly {
+      .table_header,
+      .table_row {
+        grid-template-columns: 72px 1fr 140px;
+      }
+    }
+
+    .table_header {
+      height: $carter-spatial-12;
+      background-color: $carter-neutral-100;
+
+      .header_cell {
+        color: $carter-neutral-500;
+      }
+    }
+
+    .table_row {
+      min-height: $carter-spatial-13;
+
+      &.current_row {
+        background-color: $carter-brand-50;
+      }
+    }
+
+    .tier_cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: $carter-spatial-02;
+
+      .tier_label {
+        color: $carter-neutral-700;
+      }
+    }
+
+    .spend_cell {
+      display: flex;
+      align-items: center;
+      gap: $carter-spatial-03;
+      width: 100%;
+
+      > *:first-child,
+      > *:last-child {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .spend_separator {
+        color: $carter-neutral-700;
+        flex-shrink: 0;
+      }
+    }
+
+    .fee_cell {
+      width: 100%;
+
+      > * {
+        width: 100%;
+      }
+    }
+
+    .action_cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .delete_button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .tier_actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carter-spatial-05;
+    width: 100%;
+  }
+
+  .add_tier_container {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+  }
+
+  .callout_container {
+    display: flex;
+    gap: $carter-spatial-07;
+    min-width: 0;
+
+    > * {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}

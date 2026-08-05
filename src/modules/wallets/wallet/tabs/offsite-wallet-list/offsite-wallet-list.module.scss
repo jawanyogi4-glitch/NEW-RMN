@@ -1,0 +1,86 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+
+  .filters_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carter-spatial-04;
+    padding: $carter-spatial-07;
+    padding-bottom: 0;
+
+    .search_input {
+      min-width: 320px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: $carter-spatial-04;
+    }
+  }
+}
+
+.channel_logo_container {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 150px;
+
+  img {
+    object-fit: contain;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.channel_logo_more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid $carter-grey-400;
+  background: $white-100;
+  color: $carter-text-600;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $carter-grey-600;
+    background: $carter-grey-100;
+  }
+}
+
+.channel_logo_tooltip {
+  background-color: transparent !important;
+  max-width: none;
+  padding: 0;
+}
+
+.channel_logo_tooltip_panel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-radius: 5px;
+  border: 1px solid $grey-700;
+  background: $white-100;
+  box-shadow: 2px 4px 5px 0px rgba(0, 0, 0, 0.08);
+  padding: 10px 12px;
+
+  img {
+    flex-shrink: 0;
+    object-fit: contain;
+    width: 20px;
+    height: 20px;
+    max-width: 20px;
+    max-height: 20px;
+  }
+}

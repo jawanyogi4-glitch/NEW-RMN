@@ -13,7 +13,7 @@ const SocialIntegrations: NextPageWithLayout = () => {
 };
 
 SocialIntegrations.getLayout = page => {
-  return <InternalLayout head={{ title: 'Social Integrations' }}>{page}</InternalLayout>;
+  return <InternalLayout head={{ title: 'Unified Integrations' }}>{page}</InternalLayout>;
 };
 
 export default SocialIntegrations;

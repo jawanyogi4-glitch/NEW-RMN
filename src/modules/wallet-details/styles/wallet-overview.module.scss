@@ -1,42 +1,89 @@
+@mixin field-with-divider {
+  border-right: $carter-border-width-thin solid $carter-border-default;
+  padding-right: $carter-spatial-05;
+}
+
+@mixin field-without-divider {
+  border-right: none;
+  padding-right: 0;
+}
+
 .container {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-
-  .content_wrapper {
-    display: flex;
-    padding: 16px 24px;
-    gap: 40px;
-    background-color: $white-100;
-    border-radius: 6px;
-    @include containerBoxShadow();
-    @media (max-width: 768px) {
-      flex-direction: column;
-    }
-  }
+  gap: $carter-spatial-05;
 
   .main_section {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 16px;
+    gap: $carter-spatial-05;
 
-    @include mobile {
+    .field {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 2px;
+      @include field-with-divider();
+
+      // 5 columns — hide on every 5th item and the last item
+      &:nth-child(5n),
+      &:last-child {
+        @include field-without-divider();
+      }
     }
+
+    @include tablet() {
+      grid-template-columns: repeat(3, 1fr);
+
+      .field {
+        &:nth-child(5n):not(:last-child) {
+          @include field-with-divider();
+        }
+
+        &:nth-child(3n),
+        &:last-child {
+          @include field-without-divider();
+        }
+      }
+    }
+
+    @include mobile() {
+      grid-template-columns: repeat(2, 1fr);
+
+      .field {
+        &:nth-child(3n):not(:last-child),
+        &:nth-child(5n):not(:last-child) {
+          @include field-with-divider();
+        }
+
+        &:nth-child(2n),
+        &:last-child {
+          @include field-without-divider();
+        }
+      }
+    }
+  }
+
+  .field_value {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
   }
 
   .stat_section {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
-}
+    grid-template-columns: repeat(3, 1fr);
+    gap: $carter-spatial-03;
 
-.fund_width {
-  div {
-    span {
-      white-space: unset !important;
+    &.offsite {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    @include tablet-and-mobile() {
+      grid-template-columns: repeat(2, 1fr);
+
+      &.offsite {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
   }
 }

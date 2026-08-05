@@ -13,8 +13,6 @@ export const filterChannels = (channels: DspChannel[], filter: ChannelFilter): D
       return channels.filter(c => c.type === DspChannelType.DirectInventory);
     case 'active':
       return channels.filter(c => c.status === EnumChannelStatus.Active);
-    case 'available':
-      return channels.filter(c => c.status === EnumChannelStatus.Inactive);
     case 'coming-soon':
       return channels.filter(c => c.status === EnumChannelStatus.Planned);
     default:

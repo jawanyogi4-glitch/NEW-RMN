@@ -60,6 +60,10 @@ export type UnifiedCreativePlacementSelectionProps = {
    * `notesActionEnabled` for each row. Return true to show the button for that placement.
    */
   getPlacementActionEnabled?: (asset: UnifiedPlacementAssetFormRow | undefined) => boolean;
+  /** Channel codes that do not support this creative type. Placements in these channels are disabled. */
+  unsupportedChannelCodes?: ReadonlySet<string>;
+  /** Label shown in the placement row for unsupported channels (e.g. "No HTML5", "No 3pUrl"). */
+  unsupportedLabel?: string;
   onNotesClick?: (placement: UnifiedDisplayPlacementEntry) => void;
   onChannelToggle?: (dspChannelCode: string, isChecked?: boolean) => void;
   onPlacementCheck?: (placement: UnifiedDisplayPlacementEntry, isChecked?: boolean) => void;
@@ -80,6 +84,7 @@ export type UnifiedCreativePlacementRowProps = {
   showAssetWarning?: boolean;
   placementCheckboxDisabled?: boolean;
   isEditable?: boolean;
+  unsupportedLabel?: string;
   placementAssetThumbnailMode?: UnifiedCreativePlacementAssetThumbnailMode;
   hideEmptyPlacementThumbnail?: boolean;
   placementActionIcon?: ReactNode;

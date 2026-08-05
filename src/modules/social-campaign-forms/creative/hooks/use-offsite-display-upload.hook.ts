@@ -11,6 +11,11 @@ import {
   collectOffsiteDisplayImageUrls,
   OffsiteDisplaySlot,
 } from '../helper/offsite-creative-display.helper';
+import {
+  placementAspectToNumber,
+  ratiosMatch,
+} from '../utils/placement-aspect-match.util';
+import { parseDimensions } from '../../helpers/unified-placement-form-v2.helper';
 
 const mediaService = new MediaService();
 
@@ -38,6 +43,27 @@ const syncCreativeSizeForSlot = async (
   } catch {
     // Non-blocking: URL is still assigned even if dimensions cannot be read.
   }
+};
+
+const slotMatchesImageRatio = (
+  slot: OffsiteDisplaySlot,
+  imageWidth: number,
+  imageHeight: number,
+): boolean => {
+  if (!imageWidth || !imageHeight) return false;
+  const imageRatio = imageWidth / imageHeight;
+
+  for (const label of slot.aspectRatios) {
+    const target = placementAspectToNumber(label);
+    if (target != null && ratiosMatch(imageRatio, target)) return true;
+  }
+
+  for (const { width, height } of parseDimensions(slot.dimensionsLabel || '')) {
+    if (!width || !height) continue;
+    if (ratiosMatch(imageRatio, width / height)) return true;
+  }
+
+  return false;
 };
 
 export function useOffsiteDisplayUpload(
@@ -75,6 +101,56 @@ export function useOffsiteDisplayUpload(
 
   const previewFileList = uploadedUrls.map(assetUrl => ({ assetUrl, type: 'image' as const }));
 
+  const assignUrlToSlot = async (slot: OffsiteDisplaySlot, url: string) => {
+    const trimmed = url.trim();
+    if (!trimmed || !slot.urlAsset) return;
+
+    const formKey = toAssetFormKey(slot.urlAsset.index, slot.urlAsset.key);
+    setFieldValue(formKey, trimmed, true);
+    await syncCreativeSizeForSlot(assets, slot, trimmed, setFieldValue);
+
+    setUploadedUrls(prev => (prev.includes(trimmed) ? prev : [...prev, trimmed]));
+    setPreviewSelectionUrl(trimmed);
+  };
+
+  const autoAssignUrlToMatchingSlots = async (url: string) => {
+    const trimmed = url.trim();
+    if (!trimmed) return;
+
+    let dims: { width: number; height: number } | null = null;
+    try {
+      dims = await mediaService.getImageDimensionFromURL(trimmed);
+    } catch {
+      dims = null;
+    }
+
+    const assignableSlots = slots.filter(slot => Boolean(slot.urlAsset));
+    if (assignableSlots.length === 0) return;
+
+    // Prefer aspect/dimension matches; if none match (or dims unknown), fill empty slots only.
+    const matchingSlots =
+      dims?.width && dims?.height
+        ? assignableSlots.filter(slot => slotMatchesImageRatio(slot, dims.width, dims.height))
+        : [];
+
+    const targets =
+      matchingSlots.length > 0
+        ? matchingSlots
+        : assignableSlots.filter(slot => {
+            const formKey = toAssetFormKey(slot.urlAsset!.index, slot.urlAsset!.key);
+            const current = formValues[formKey];
+            return !(typeof current === 'string' && current.trim());
+          });
+
+    // Single-slot creatives: always replace so "replace media" works without a manual attach step.
+    const slotsToUpdate =
+      targets.length > 0 ? targets : assignableSlots.length === 1 ? assignableSlots : [];
+
+    for (const slot of slotsToUpdate) {
+      await assignUrlToSlot(slot, trimmed);
+    }
+  };
+
   const addUrlsToPool = (urls: string[]) => {
     const newUrls = urls.map(url => url.trim()).filter(Boolean).filter(url => !uploadedUrls.includes(url));
     if (!newUrls.length) return;
@@ -86,27 +162,17 @@ export function useOffsiteDisplayUpload(
   };
 
   const handleFileSelect = (urls: string[]) => {
-    addUrlsToPool(urls);
+    const incoming = urls.map(url => url.trim()).filter(Boolean);
+    if (!incoming.length) return;
+    addUrlsToPool(incoming);
+    void Promise.all(incoming.map(url => autoAssignUrlToMatchingSlots(url)));
   };
 
   const handleAddUrl = (url: string) => {
     const trimmed = url.trim();
     if (!trimmed) return;
     addUrlsToPool([trimmed]);
-  };
-
-  const assignUrlToSlot = async (slot: OffsiteDisplaySlot, url: string) => {
-    const trimmed = url.trim();
-    if (!trimmed || !slot.urlAsset) return;
-
-    const formKey = toAssetFormKey(slot.urlAsset.index, slot.urlAsset.key);
-    setFieldValue(formKey, trimmed, true);
-    await syncCreativeSizeForSlot(assets, slot, trimmed, setFieldValue);
-
-    if (!uploadedUrls.includes(trimmed)) {
-      setUploadedUrls(prev => [...prev, trimmed]);
-    }
-    setPreviewSelectionUrl(trimmed);
+    void autoAssignUrlToMatchingSlots(trimmed);
   };
 
   const removeUploadedAssetByUrl = (assetUrl: string) => {

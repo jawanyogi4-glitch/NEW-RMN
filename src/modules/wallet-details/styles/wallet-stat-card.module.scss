@@ -1,10 +1,17 @@
 .container {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 16px 16px 24px;
-  border-radius: 8px;
-  background-color: $carter-grey-100;
-  word-break: break-word;
-  @include cardLikeShadow();
+  .value {
+    margin-top: $carter-spatial-02;
+    &[data-variant='brand'] {
+      color: $carter-brand-800;
+    }
+    &[data-variant='active'] {
+      color: $carter-green-700;
+    }
+    &[data-variant='alert'] {
+      color: $carter-orange-600;
+    }
+    &[data-variant='warning'] {
+      color: $carter-yellow-700;
+    }
+  }
 }

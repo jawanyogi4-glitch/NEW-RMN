@@ -1,11 +1,11 @@
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/router';
 
-const useTabChangeHelper = () => {
+const useTabChangeHelper = ({ defaultTab }: { defaultTab?: string } = {}) => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const currentTab = searchParams.get('tab') as string;
+  const currentTab = (searchParams.get('tab') as string) || (defaultTab as string);
 
   const handleTabChange = (tab: string) => {
     const pathname = router.asPath.split('?')[0];

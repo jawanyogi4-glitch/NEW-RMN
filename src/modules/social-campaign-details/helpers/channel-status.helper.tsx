@@ -206,7 +206,7 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
       cell: ({ row }) => {
         const data = row.original as any;
         const total = budgetDivideByHundred(isCampaign(row) ? data.totalBudget : data.lifetimeBudget);
-        const spent = budgetDivideByHundred(data.spend);
+        const spent = budgetDivideByHundred(data.totalSpend ?? data.spend ?? 0);
         const progress = total > 0 ? (spent / total) * 100 : 0;
         const isHighUsage = progress > 85;
 
@@ -228,12 +228,22 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
       },
     }),
 
-    ...['mediaCost', 'platformCost', 'totalCost'].map(key =>
+    ...['totalSpend', 'mediaCost', 'platformCost', 'totalCost'].map(key =>
       columnHelper.accessor(key as any, {
         header: key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
         size: 140,
         cell: info => (
-          <NumericHelper value={budgetDivideByHundred(info.getValue())} config={{ trimTo: 2 }} showTooltip />
+          <NumericHelper
+            value={budgetDivideByHundred(
+              Number(
+                key === 'totalSpend'
+                  ? (info.row.original as any).totalSpend ?? (info.row.original as any).spend ?? 0
+                  : info.getValue() ?? 0,
+              ),
+            )}
+            config={{ trimTo: 2 }}
+            showTooltip
+          />
         ),
       }),
     ),

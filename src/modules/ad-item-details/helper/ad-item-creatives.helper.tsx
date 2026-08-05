@@ -1,6 +1,12 @@
 import { carterColors, Chip, ColumnDef, createColumnHelper, StatusChip, Typography } from 'shyftlabs-dsl';
 import { Creative, CreativeSizeType, StatusType, WarningType } from 'types';
-import { AD_ITEM_SIZE, AD_ITEM_TYPE, AdItemWarnings, DATE_FORMAT, DYNAMIC_APPROVAL_TOOLTIP } from '@/common/constants';
+import {
+  AD_ITEM_SIZE,
+  AD_ITEM_TYPE,
+  CreativeWarnings,
+  DATE_FORMAT,
+  DYNAMIC_APPROVAL_TOOLTIP,
+} from '@/common/constants';
 import { DatabaseZapIcon } from '@/lib/icons';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import MoreMenu from '@/components/menu/menu.component';
@@ -58,12 +64,12 @@ export const getCreativeColumnsForAdItemDetails = (options: TGetLinkedCreativeCo
         const tooltip =
           Number(row.warnings?.length) > 0
             ? row.warnings?.map(item => (
-              <>
-                {AdItemWarnings[item as WarningType]}
-                .
-                <br />
-              </>
-            ))
+                <>
+                  {CreativeWarnings[item as WarningType]}
+                  .
+                  <br />
+                </>
+              ))
             : undefined;
         return (
           <StatusChip

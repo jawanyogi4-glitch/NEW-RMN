@@ -506,6 +506,8 @@ query GetMediaPlanById($mediaPlanId: String!) {
           description
           placementAssets {
             assetUrl
+            assetType
+            backupImageUrl
             aspectRatio
             dimensions
             placementId
@@ -637,4 +639,69 @@ query GetMediaPlanVersions($campaignId: Long!, $page: Int, $pageSize: Int) {
 
 query UnifiedActivityMarkAllAsSeen {
   unifiedActivityMarkAllAsSeen
+}
+
+query GetMediaBudgetDistribution($mediaPlanId: String!) {
+  getMediaPlanById(mediaPlanId: $mediaPlanId) {
+    overview {
+      totalBudget
+      channels {
+        dspCode
+        channelName
+        logoUrl
+        adItemCount
+        bidStrategy
+        target
+        goalBid
+        actualBid
+        budget
+        adItems {
+          id
+          adItemId
+          name
+          dspCode
+          bidStrategy
+          target
+          goalBid
+          actualBid
+          budget
+          estimatedTotalImpressions
+          estimatedCtr
+          estimatedClicks
+          estimatedRoas
+        }
+      }
+    }
+  }
+}
+
+query GetMediaPlanEstimatedPerformance($unifiedCampaignId: ID!) {
+  getMediaPlanEstimatedPerformance(unifiedCampaignId: $unifiedCampaignId) {
+    unifiedCampaignId
+    mediaPlanId
+    summary {
+      estimatedImpressions
+      channelCount
+      estimatedClicks
+      blendedCtr
+      overallRoas
+      estimatedRevenueCents
+    }
+    channels {
+      dspCode
+      channelName
+      budgetCents
+      estimatedImpressions
+      estimatedClicks
+      estimatedCtr
+      estimatedRoas
+    }
+    overall {
+      budgetCents
+      estimatedImpressions
+      estimatedClicks
+      estimatedCtr
+      estimatedRoas
+    }
+  }
 }

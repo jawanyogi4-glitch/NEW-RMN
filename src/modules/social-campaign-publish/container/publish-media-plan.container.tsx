@@ -1,16 +1,15 @@
 import { useRouter } from 'next/router';
-import { Badge, Button, carterColors, CarterTabs, CarterTabType, Typography } from 'shyftlabs-dsl';
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import useSWR from 'swr';
 import { HierarchicalMediaPlanSaveResult, StatusType } from 'types';
+import { Badge, Button, ButtonGroup, TabItem } from 'carter-dsl';
 import { NextPageWithLayout } from '@/types/common';
-import DataLayout from '@/layouts/data-layout/data-layout.component';
 import UnifiedMediaPlanService from '@/services/unified-media-plan/unified-media-plan.service';
 import { showAlert } from '@/redux/actions';
-import { CloseIcon, InfoIcon } from '@/lib/icons';
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
 import ROUTES from '@/common/routes';
 import { isMediaPlanPublishable } from '@/modules/social-campaign-details/helpers/channel-edit.helper';
+import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import styles from '../styles/publish-media-plan.module.scss';
 import MediaPlanHeader from '../components/header.component';
 import MediaPlanDetails from '../components/media-plan-details.component';
@@ -278,89 +277,59 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
     return generateOverviewTabData(mediaPlanData as HierarchicalMediaPlanSaveResult, dspChannels);
   }, [mediaPlanData, dspData]);
 
-  const dspChannelTabs: CarterTabType[] = useMemo(() => {
+  const dspChannelTabs: TabItem[] = useMemo(() => {
     if (!mediaPlanData?.campaigns?.length || !dspData?.content?.length) return [];
     const dspCodes = mediaPlanData.campaigns.map(campaign => campaign?.dspCode).filter(Boolean);
 
     return dspData.content
       .filter(channel => channel?.isEnabled && channel?.code && dspCodes.includes(channel.code))
-      .map(channel => {
+      .map((channel, index) => {
         const adItemCount = allAdItems.filter(adItem => adItem?.dspCode === channel?.code).length || 0;
         const formattedCount = adItemCount.toString().padStart(2, '0');
         const platformName = channel?.name?.replace(/dsp/, '').trim();
 
         return {
-          title: (
+          label: (
             <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               {platformName}
-              {adItemCount > 0 && (
-                <Badge variant="secondary" customStyle={{ name: '', styles: 'padding: 8px' }} label={formattedCount} />
-              )}
+              {adItemCount > 0 && <Badge>{formattedCount}</Badge>}
             </span>
           ),
-          component: MediaPlanDetails,
-          additionalData: { mediaPlan: mediaPlanData, type: channel?.code },
-          iconProps: {
-            icon: <img src={channel?.logoUrl} className="channel-logo channel-logo-small" alt={channel?.name} />,
-            horizontalAlign: 'left',
-          },
+          value: platformName || channel?.code || index.toString(),
+          content: MediaPlanDetails as any,
+          contentProps: { mediaPlan: mediaPlanData, type: channel?.code },
+          icon: <img src={channel?.logoUrl} className="channel-logo channel-logo-small" alt={channel?.name} />,
+          iconPosition: 'start',
         };
       });
   }, [mediaPlanData, dspData, allAdItems]);
 
   const activityTitle = currentVersionString ? `Version ${currentVersionString}.0 Activity` : 'Recent Activity';
 
-  const mainTabs: CarterTabType[] = useMemo(() => {
-    if (!overviewData) return [];
-    const dspCount = dspChannelTabs.length;
-    const activityShellProps = {
-      versionLookup,
-      mediaPlanId: mediaPlanData?.mediaPlan?.id || '',
-      activityTitle,
-      activityLogsRefetchRef,
-    };
-    return [
-      {
-        title: 'Overview',
-        component: () => (
-          <OverviewTab
-            budgetSummary={overviewData.budgetSummary}
-            prePublishChecks={overviewData.prePublishChecks}
-            mediaPlan={mediaPlanData as HierarchicalMediaPlanSaveResult}
-            mediaPlanRefetch={mediaPlanMutate}
-            onBudgetUpdate={handleBudgetUpdate}
-          />
-        ),
-      },
-      {
-        title: (
-          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            Campaigns
-            {dspCount > 0 && (
-              <Badge variant="secondary" customStyle={{ name: '', styles: 'padding: 8px' }} label={String(dspCount)} />
-            )}
-          </span>
-        ),
-        component: () => (
-          <MediaPlanTabWithActivity {...activityShellProps}>
-            <CampaignsTab tabs={dspChannelTabs} />
-          </MediaPlanTabWithActivity>
-        ),
-        additionalData: dspCount ? { count: dspCount } : undefined,
-      },
-    ];
-  }, [
-    overviewData,
-    dspChannelTabs,
-    mediaPlanData,
-    mediaPlanMutate,
-    handleBudgetUpdate,
+  const [activeTab, setActiveTab] = useState<'overview' | 'campaigns'>('overview');
+
+  const handleTabChange = useCallback((value: string) => {
+    setActiveTab(value as 'overview' | 'campaigns');
+  }, []);
+  const activityShellProps = {
     versionLookup,
+    mediaPlanId: mediaPlanData?.mediaPlan?.id || '',
     activityTitle,
     activityLogsRefetchRef,
-  ]);
+  };
+  const tabButtons = useMemo(() => {
+    if (!overviewData) return [];
+    const dspCount = dspChannelTabs.length;
 
-  const [showMessage, setShowMessage] = useState(true);
+    return [
+      { label: 'Overview', value: 'overview' },
+      {
+        label: 'Campaigns',
+        value: 'campaigns',
+        endIcon: dspCount > 0 ? <Badge>{String(dspCount)}</Badge> : undefined,
+      },
+    ];
+  }, [overviewData, dspChannelTabs.length]);
 
   // const fieldsData = [
   //   {
@@ -439,7 +408,7 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
   // ];
 
   return (
-    <>
+    <div className={styles.media_container}>
       <MediaPlanHeader
         onBackClick={() =>
           router.query.unifiedCampaignId
@@ -451,23 +420,25 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
           <>
             <Button
               size="small"
-              variant="text-only"
-              label="Discard"
+              variant="secondary"
               onClick={() =>
                 router.query.unifiedCampaignId
                   ? router.push(`${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${router.query.unifiedCampaignId}`)
                   : router.back()
               }
-            />
+            >
+              Close
+            </Button>
             {![StatusType.Completed, 'accepted'].includes(mediaPlanData?.mediaPlan?.status as string) && (
               <Button
                 size="small"
-                label="Publish"
                 type="submit"
                 variant="primary"
                 onClick={publishMediaPlan}
                 disabled={!isMediaPlanPublishable(mediaPlanData?.mediaPlan?.status)}
-              />
+              >
+                Publish
+              </Button>
             )}
           </>
         )}
@@ -480,37 +451,43 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
             isLoading={isVersionsLoading}
           />
         )}
+        isLoading={_isMediaPlanLoading || isVersionsLoading}
         status={mediaPlanData?.mediaPlan?.status || ''}
       />
-      <div className={styles.media_container}>
-        <div className={styles.content_container}>
-          {showMessage && (
-            <div className={styles.description_container}>
-              <span title="Info">
-                <InfoIcon type="info" className={styles.info_icon} />
-              </span>
-              <Typography variant="body-regular" color={carterColors['text-800']}>
-                Some details in your Media Plan may look slightly different from what you originally entered. This is
-                because our system automatically aligns your inputs with the requirements of each advertising platform
-                to ensure your campaigns run smoothly and perform as intended. You may also notice additional fields
-                that weren’t visible during campaign setup. These represent the exact values and configurations that
-                will be passed to each platform. In other words, the Media Plan shows you the final deployment-ready
-                details so you can review everything before publishing.
-              </Typography>
-              <span>
-                <CloseIcon size={24} className={styles.close_icon} onClick={() => setShowMessage(false)} />
-              </span>
-            </div>
+      <div className={styles.content_container}>
+        <div className={styles.budget_section_container}>
+          {tabButtons.length > 0 && (
+            <>
+              <ButtonGroup buttons={tabButtons} value={activeTab} onChange={handleTabChange} />
+              {activeTab === 'overview' && overviewData && (
+                <OverviewTab
+                  budgetSummary={overviewData.budgetSummary}
+                  prePublishChecks={overviewData.prePublishChecks}
+                  mediaPlan={mediaPlanData as HierarchicalMediaPlanSaveResult}
+                  mediaPlanRefetch={mediaPlanMutate}
+                  onBudgetUpdate={handleBudgetUpdate}
+                  unifiedCampaignId={router.query.unifiedCampaignId as string | undefined}
+                />
+              )}
+              {activeTab === 'campaigns' && (
+                <MediaPlanTabWithActivity {...activityShellProps}>
+                  <CampaignsTab tabs={dspChannelTabs} />
+                </MediaPlanTabWithActivity>
+              )}
+            </>
           )}
-          <div className={styles.budget_section_container}>
-            {mainTabs.length > 0 && <CarterTabs noPadding tabs={mainTabs} variant="pill" />}
-          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
-PublishMediaPlanContainer.getLayout = page => <DataLayout title="Publish Media Plan">{page}</DataLayout>;
+PublishMediaPlanContainer.getLayout = page => {
+  return (
+    <InternalLayout head={{ title: 'Media Plan' }} hideSidebar>
+      {page}
+    </InternalLayout>
+  );
+};
 
 export default PublishMediaPlanContainer;

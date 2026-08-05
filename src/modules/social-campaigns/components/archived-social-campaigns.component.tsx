@@ -162,7 +162,7 @@ const ArchiveCampaignList = ({ seats = [] }: { seats?: SeatResponse[] }) => {
       <div className={styles.header_container}>
         <div className={styles.filters_container}>
           <SearchInput
-            placeholder="Search for Archived Offsite Campaigns"
+            placeholder="Search for Archived Unified Campaigns"
             initialValue={filters.search}
             onSearch={search => updateRegularQuery({ search })}
           />

@@ -551,7 +551,6 @@ export const getBudgetConsumptionWarning = (item: any = {}): string | undefined 
 export const cookiesOptions: OptionsType = environments.ALLOW_INSECURE
   ? {}
   : {
-      httpOnly: true,
       sameSite: 'strict',
       secure: true,
     };
@@ -704,6 +703,21 @@ export const triggerDownloadByURL = async (
   }
 
   saveAs(url, fileName);
+};
+
+/** Opens a URL in a new tab via a temporary anchor element (avoids `window.open`). */
+export const openUrlInNewTab = (url: string): void => {
+  if (!url) {
+    return;
+  }
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 };
 
 export const clearLocalStorage = () => {

@@ -69,6 +69,10 @@ export const useAdTypeManager = ({
         const nativeTemplateByAdType = { ...(prev.nativeTemplateByAdType ?? {}) };
         const placementAssetsByAdType = { ...(prev.placementAssetsByAdType ?? {}) };
         const displayEnabledPlacementIdsByAdType = { ...(prev.displayEnabledPlacementIdsByAdType ?? {}) };
+        const sizeByAdType = { ...(prev.sizeByAdType ?? {}) };
+        const impressionTrackingUrlsByAdType = { ...(prev.impressionTrackingUrlsByAdType ?? {}) };
+        const productCardByAdType = { ...(prev.productCardByAdType ?? {}) };
+        const favoriteNameByAdType = { ...(prev.favoriteNameByAdType ?? {}) };
 
         // Save current state
         if (previousAdType) {
@@ -87,6 +91,11 @@ export const useAdTypeManager = ({
           if (Array.isArray(prev.placementAssets)) placementAssetsByAdType[previousAdType] = prev.placementAssets;
           if (Array.isArray(prev.displayEnabledPlacementIds))
             displayEnabledPlacementIdsByAdType[previousAdType] = prev.displayEnabledPlacementIds;
+          if (Array.isArray(prev.size)) sizeByAdType[previousAdType] = [...prev.size];
+          if (Array.isArray(prev.impressionTrackingUrls))
+            impressionTrackingUrlsByAdType[previousAdType] = [...prev.impressionTrackingUrls];
+          if (prev.productCard !== undefined) productCardByAdType[previousAdType] = prev.productCard;
+          favoriteNameByAdType[previousAdType] = prev.favoriteName ?? null;
         }
 
         // Restore per–ad-type snapshot if we have one; otherwise start empty with defaults.
@@ -113,7 +122,6 @@ export const useAdTypeManager = ({
         const nextValues = {
           ...prev,
           adType: nextAdType,
-          size: [],
           formFieldsByAdType,
           assetUrlByAdType,
           placementAssetByAdType,
@@ -123,7 +131,13 @@ export const useAdTypeManager = ({
           nativeTemplateByAdType,
           placementAssetsByAdType,
           displayEnabledPlacementIdsByAdType,
+          sizeByAdType,
+          impressionTrackingUrlsByAdType,
+          productCardByAdType,
+          favoriteNameByAdType,
           ...restoredFields,
+          size: sizeByAdType[nextAdType] ?? [],
+          impressionTrackingUrls: impressionTrackingUrlsByAdType[nextAdType] ?? defaults.impressionTrackingUrls ?? [],
           videoCard: isUnifiedVideoLikeAdType(nextAdType)
             ? (videoCardByAdType[nextAdType] ?? defaults.videoCard)
             : undefined,
@@ -134,7 +148,8 @@ export const useAdTypeManager = ({
           nativeOffsiteTemplate: nativeTemplateByAdType[nextAdType] ?? defaults.nativeOffsiteTemplate,
           placementAssets: placementAssetsByAdType[nextAdType] ?? defaults.placementAssets ?? [],
           displayEnabledPlacementIds: displayEnabledPlacementIdsByAdType[nextAdType] ?? [],
-          productCard: defaults.productCard,
+          productCard: productCardByAdType[nextAdType] ?? defaults.productCard,
+          favoriteName: nextAdType in favoriteNameByAdType ? favoriteNameByAdType[nextAdType] : (defaults.favoriteName ?? null),
           assetUrl: Array.isArray(nextAssetUrl) ? [...nextAssetUrl] : nextAssetUrl ?? defaults.assetUrl ?? '',
           placementAsset: Array.isArray(nextPlacementAsset) ? nextPlacementAsset.map((asset: any) => ({ ...asset })) : [],
           ...(enteringNative

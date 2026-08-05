@@ -15,6 +15,22 @@
     object-fit: contain;
   }
 
+  .preview_not_available {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: $carter-grey-100;
+    border-radius: 6px;
+    color: $carter-text-400;
+    text-align: center;
+    padding: 12px;
+    min-height: 80px;
+  }
+
   .video_card {
     width: 100%;
     height: 100%;

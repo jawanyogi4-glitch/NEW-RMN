@@ -131,7 +131,7 @@ const LinkedSocialCreatives: React.FC<LinkedOffsiteCreativeInterface> = props =>
   return (
     <div className={styles.container}>
       <DynamicTableLayout
-        searchPlaceholder="Offsite Creatives"
+        searchPlaceholder="Unified Creatives"
         filtersOptions={filtersOptions}
         filters={filters}
         columns={columns}

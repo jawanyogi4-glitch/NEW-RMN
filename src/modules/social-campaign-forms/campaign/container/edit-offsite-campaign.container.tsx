@@ -73,7 +73,7 @@ const EditOffsiteCampaignContent: NextPageWithLayout = () => {
       const hasSuccessfulEdit = editedCampaignResponse?.success;
 
       if (hasSuccessfulEdit) {
-        showAlert({ title: 'OffsiteCampaign Updated Successfully!', variant: 'success' });
+        showAlert({ title: 'Channel-Level Campaign Updated Successfully!', variant: 'success' });
         router.push({
           pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${unifiedCampaignId}`,
           query: { tab: 'channel status' },
@@ -106,13 +106,19 @@ const EditOffsiteCampaignContent: NextPageWithLayout = () => {
       {({ dirty }) => (
         <Form className={styles.container}>
           <PageHeader
-            title={`Edit Offsite Campaign`}
+            title={`Edit Channel-Level Campaign`}
             showBackButton
             variant="v2"
             ActionComponent={() => (
               <div className={styles.actions_container}>
                 <Button size="small" variant="text-only" label="Close" onClick={handleCancel} />
-                <Button size="small" variant="tertiary" type="submit" label="Submit Changes" disabled={!dirty || !canSubmitChanges} />
+                <Button
+                  size="small"
+                  variant="tertiary"
+                  type="submit"
+                  label="Submit Changes"
+                  disabled={!dirty || !canSubmitChanges}
+                />
               </div>
             )}
           />
@@ -123,6 +129,6 @@ const EditOffsiteCampaignContent: NextPageWithLayout = () => {
   );
 };
 
-EditOffsiteCampaignContent.getLayout = page => <DataLayout title="Edit Offsite Campaign">{page}</DataLayout>;
+EditOffsiteCampaignContent.getLayout = page => <DataLayout title="Edit Channel-Level Campaign">{page}</DataLayout>;
 
 export default EditOffsiteCampaignContent;

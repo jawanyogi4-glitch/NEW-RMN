@@ -15,6 +15,7 @@ import CreativeAssetSelectionDialog from '../../unified-creative-form/common/cre
 import UnifiedCreativePreview from '../../unified-creative-form/common/unified-creative-preview/unified-creative-preview.component';
 import {
   EditableAssetTranslation,
+  getEffectiveFieldEditability,
   OFFSITE_CREATIVE_FORM_NOTES,
   toAssetFormKey,
 } from '../../../helper/offsite-creative-form.helper';
@@ -61,10 +62,21 @@ const OffsiteDisplayCreativeUpload: React.FC<OffsiteDisplayCreativeUploadProps> 
     return typeof raw === 'string' ? raw.trim() : '';
   };
 
-  const canUpload = useMemo(() => {
-    if (isCreativeAccepted || !canEditAll) return false;
-    return slots.some(slot => Boolean(slot.urlAsset));
-  }, [isCreativeAccepted, canEditAll, slots]);
+  const isSlotEditable = (slot: OffsiteDisplaySlot): boolean => {
+    if (isCreativeAccepted || !slot.urlAsset) return false;
+    return getEffectiveFieldEditability(slot.urlAsset, canEditAll, isCreativeAccepted);
+  };
+
+  const canUpload = useMemo(
+    () =>
+      !isCreativeAccepted &&
+      slots.some(
+        slot =>
+          Boolean(slot.urlAsset) &&
+          getEffectiveFieldEditability(slot.urlAsset!, canEditAll, isCreativeAccepted),
+      ),
+    [isCreativeAccepted, canEditAll, slots],
+  );
 
   const {
     previewFileList,
@@ -100,11 +112,6 @@ const OffsiteDisplayCreativeUpload: React.FC<OffsiteDisplayCreativeUploadProps> 
     setActiveSlot(null);
   };
 
-  const isSlotEditable = (slot: OffsiteDisplaySlot): boolean => {
-    if (isCreativeAccepted || !canEditAll) return false;
-    return Boolean(slot.urlAsset);
-  };
-
   const hasMissingImages = submitCount > 0 && slots.some(slot => slot.urlAsset && !getSlotUrl(slot));
   const slotErrorMessage = typeof errors._offsiteDisplaySlots === 'string' ? errors._offsiteDisplaySlots : undefined;
 
@@ -134,67 +141,64 @@ const OffsiteDisplayCreativeUpload: React.FC<OffsiteDisplayCreativeUploadProps> 
                 />
               </div>
 
-              {uploadMode === 'file' ? (
-                <>
-                  <div className={styles.dropzone_grow}>
-                    <FilePickerDropzone
-                      ref={filePickerRef}
-                      className={styles.dropzone_fill_height}
-                      uploadOnSelect
-                      handleFileSelect={handleFileSelect}
-                      secondaryTitle="Supports .JPEG or .PNG formats"
-                      acceptTypes="image/*"
-                      multiple
-                    />
-                  </div>
-                  <div className={styles.file_list_row}>
-                    <FileListPreview
-                      fileList={previewFileList}
-                      onCancelClick={item => removeUploadedAssetByUrl(item.assetUrl)}
-                      onItemClick={item => setPreviewSelectionUrl(item.assetUrl)}
-                    />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <CarterInput
-                    value={urlInput}
-                    onChange={event => setUrlInput(event.target.value)}
-                    placeholder="Enter Image URL"
-                    width="100%"
-                    onKeyDown={event => {
-                      if (event.key === 'Enter' && urlInput.trim()) {
-                        event.preventDefault();
-                        handleAddUrl(urlInput);
-                        setUrlInput('');
-                      }
-                    }}
-                    iconProps={{
-                      end: [
-                        {
-                          icon: (
-                            <Button
-                              variant="tertiary"
-                              size="small"
-                              label="Add"
-                              disabled={!urlInput.trim()}
-                              onClick={() => handleAddUrl(urlInput)}
-                            />
-                          ),
-                          onAction: urlInput.trim() ? () => handleAddUrl(urlInput) : undefined,
-                        },
-                      ],
-                    }}
-                  />
-                  <div className={styles.file_list_row}>
-                    <FileListPreview
-                      fileList={previewFileList}
-                      onCancelClick={item => removeUploadedAssetByUrl(item.assetUrl)}
-                      onItemClick={item => setPreviewSelectionUrl(item.assetUrl)}
-                    />
-                  </div>
-                </>
+              {/* Keep the dropzone mounted so dialog "Upload image" works in URL mode too. */}
+              <div className={styles.dropzone_grow} hidden={uploadMode !== 'file'}>
+                <FilePickerDropzone
+                  ref={filePickerRef}
+                  className={styles.dropzone_fill_height}
+                  uploadOnSelect
+                  handleFileSelect={handleFileSelect}
+                  secondaryTitle="Supports .JPEG or .PNG formats"
+                  acceptTypes="image/*"
+                  multiple
+                />
+              </div>
+              {uploadMode === 'url' && (
+                <CarterInput
+                  value={urlInput}
+                  onChange={event => setUrlInput(event.target.value)}
+                  placeholder="Enter Image URL"
+                  width="100%"
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' && urlInput.trim()) {
+                      event.preventDefault();
+                      handleAddUrl(urlInput);
+                      setUrlInput('');
+                    }
+                  }}
+                  iconProps={{
+                    end: [
+                      {
+                        icon: (
+                          <Button
+                            variant="tertiary"
+                            size="small"
+                            label="Add"
+                            disabled={!urlInput.trim()}
+                            onClick={() => {
+                              handleAddUrl(urlInput);
+                              setUrlInput('');
+                            }}
+                          />
+                        ),
+                        onAction: urlInput.trim()
+                          ? () => {
+                              handleAddUrl(urlInput);
+                              setUrlInput('');
+                            }
+                          : undefined,
+                      },
+                    ],
+                  }}
+                />
               )}
+              <div className={styles.file_list_row}>
+                <FileListPreview
+                  fileList={previewFileList}
+                  onCancelClick={item => removeUploadedAssetByUrl(item.assetUrl)}
+                  onItemClick={item => setPreviewSelectionUrl(item.assetUrl)}
+                />
+              </div>
             </div>
 
             <div className={styles.helper_notes}>
@@ -261,7 +265,7 @@ const OffsiteDisplayCreativeUpload: React.FC<OffsiteDisplayCreativeUploadProps> 
                     </div>
                   </div>
                   <div className={styles.slot_actions}>
-                    {editable && allAvailableAssets.length > 0 && (
+                    {editable && (
                       <button
                         type="button"
                         className={styles.edit_btn}

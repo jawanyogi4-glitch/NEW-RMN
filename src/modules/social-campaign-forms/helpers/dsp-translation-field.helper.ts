@@ -100,15 +100,83 @@ export const formValuesToDspTranslations = (
   });
 };
 
+const EDITABLE_FIELD_DISPLAY_KEYS = ['label', 'name', 'displayName', 'title', 'type', 'value', 'id', 'key'] as const;
+
+/** Stable primitive for matching select/multi-select options to stored object values. */
+export const normalizeEditableFieldComparableValue = (item: unknown): unknown => {
+  if (item == null || typeof item !== 'object' || Array.isArray(item)) {
+    return item;
+  }
+
+  const record = item as Record<string, unknown>;
+  for (const key of EDITABLE_FIELD_DISPLAY_KEYS) {
+    const candidate = record[key];
+    if (candidate != null && candidate !== '') {
+      return candidate;
+    }
+  }
+
+  return JSON.stringify(record);
+};
+
+/** Human-readable label for translation values that may be objects (e.g. DV360 exit events). */
+export const formatEditableFieldDisplayValue = (value: unknown): string => {
+  if (value == null || value === '') return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+
+  if (Array.isArray(value)) {
+    return value
+      .map(item => formatEditableFieldDisplayValue(item))
+      .filter(Boolean)
+      .join(', ');
+  }
+
+  if (typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    for (const key of EDITABLE_FIELD_DISPLAY_KEYS) {
+      const candidate = record[key];
+      if (candidate != null && candidate !== '') {
+        return formatEditableFieldDisplayValue(candidate);
+      }
+    }
+
+    return Object.entries(record)
+      .map(([key, val]) => `${key}: ${formatEditableFieldDisplayValue(val)}`)
+      .join(', ');
+  }
+
+  return String(value);
+};
+
+export const areEditableFieldSelectableValuesEqual = (left: unknown, right: unknown): boolean =>
+  normalizeEditableFieldComparableValue(left) === normalizeEditableFieldComparableValue(right);
+
 /**
  * Maps enum options to select/radio options format
  */
-export const mapPossibleValuesToOptions = (possibleValues: string[] | null) => {
+export const mapPossibleValuesToOptions = (
+  possibleValues: string[] | null | unknown[],
+): Array<{ label: string; value: string | number }> => {
   if (!possibleValues) return [];
-  return possibleValues.map(value => ({
-    label: toTitleCase(`${value}`),
-    value: value,
-  }));
+  return possibleValues.map(value => {
+    if (value != null && typeof value === 'object') {
+      const record = value as Record<string, unknown>;
+      const optionValue = normalizeEditableFieldComparableValue(value);
+      const labelSource = record.label ?? record.name ?? record.displayName ?? optionValue;
+      const normalizedValue =
+        typeof optionValue === 'number' ? optionValue : String(optionValue ?? '');
+      return {
+        label: toTitleCase(String(labelSource)),
+        value: normalizedValue,
+      };
+    }
+
+    return {
+      label: toTitleCase(`${value}`),
+      value: typeof value === 'number' ? value : String(value),
+    };
+  });
 };
 
 const normalizeEditableDateFieldForForm = (

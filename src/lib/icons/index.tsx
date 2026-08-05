@@ -51,6 +51,7 @@ export {
   CircleDot as CircleDotIcon,
   PenLine as PenLineIcon,
   Pencil as PencilIcon,
+  Archive as ArchiveIcon,
   SquarePen as SquarePenIcon,
   Upload as UploadIcon,
   HardDriveUpload as HardDriveUploadIcon,
@@ -156,4 +157,6 @@ export {
   Store as StoreIcon,
   User as UserIcon,
   Unplug as UnplugIcon,
+  RotateCcw,
+  WalletMinimal,
 } from 'lucide-react';

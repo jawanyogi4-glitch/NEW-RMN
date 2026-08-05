@@ -29,7 +29,7 @@ import UnifiedDashboardService from '@/services/unified-dashboard/unified-dashbo
 import PerformanceTabCommonComponent from '@/layouts/details-page-layout/performance-tab-common.component';
 import TargetingPerformanceTabCommonComponent from '@/layouts/details-page-layout/targeting-performance-tab-common.component';
 import DSPChannelsCatalogProvider from '@/contexts/dsp-channels-catalog/dsp-channels-catalog.provider';
-import SuggestedActionsSection from '@/modules/social-campaign-details/components/suggested-actions-section.component';
+import SuggestedActionsSection from '@/components/suggested-actions-section/suggested-actions-section.component';
 import styles from '../styles/social-ad-item-details.module.scss';
 import LinkedSocialCreatives from '../components/tabs/linked-social-creatives.component';
 import AdItemConfigTabComponent from '../components/tabs/ad-item-config-tab.component';
@@ -332,7 +332,9 @@ const SocialAdDetails: NextPageWithLayout = () => {
         }}
       />
       {!!adItem?.scenarios?.length && (
-        <SuggestedActionsSection scenarios={adItem.scenarios} getCtaHandler={getAdItemScenarioCtaHandler} />
+        <div className={styles.suggested_actions_container}>
+          <SuggestedActionsSection scenarios={adItem.scenarios} getCtaHandler={getAdItemScenarioCtaHandler} />
+        </div>
       )}
       <DetailsPageTabs tabs={tabs} currentTab={currentTab} handleTabChange={handleTabChange} />
     </div>
@@ -341,7 +343,7 @@ const SocialAdDetails: NextPageWithLayout = () => {
 
 SocialAdDetails.getLayout = page => {
   return (
-    <InternalLayout head={{ title: 'Social Ad Item Details' }}>
+    <InternalLayout head={{ title: 'Unified Ad Item Details' }}>
       <CampaignWarningProvider>
         <DSPChannelsCatalogProvider>{page}</DSPChannelsCatalogProvider>
       </CampaignWarningProvider>

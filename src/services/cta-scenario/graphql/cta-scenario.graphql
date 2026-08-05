@@ -1,0 +1,7 @@
+query GetCtaScenarios($entityType: EnumEntityType!, $entityId: Long!) {
+  getCtaScenarios(entityType: $entityType, entityId: $entityId) {
+    scenario
+    message
+    cta
+  }
+}

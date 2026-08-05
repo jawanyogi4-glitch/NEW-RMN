@@ -1,4 +1,6 @@
-import { carterColors, Tooltip, Typography } from 'shyftlabs-dsl';
+import { Tooltip } from 'shyftlabs-dsl';
+import { carterColors, Typography } from 'carter-dsl';
+import { FileSpreadsheet } from 'lucide-react';
 import { numericHelper } from '@/common/helpers';
 import styles from './budget-distribution-bar.module.scss';
 
@@ -25,9 +27,13 @@ export const BudgetDistributionBar: React.FC<BudgetDistributionProps> = ({
   const calculatedTotal = total || data.reduce((sum, item) => sum + item.value, 0);
   if (!calculatedTotal) {
     return (
-      <Typography variant="caption-regular" textAlign="center" verticalPadding="24px">
-        There was some error calculating total budget
-      </Typography>
+      <div className={styles.no_budget_container}>
+        <FileSpreadsheet />
+        <Typography variant="heading-medium">No budget to show yet</Typography>
+        <Typography variant="body-default">
+          Your budget breakdown will appear once your channels and ad items are set up.
+        </Typography>
+      </div>
     );
   }
   return (
@@ -71,7 +77,7 @@ export const BudgetDistributionBar: React.FC<BudgetDistributionProps> = ({
             {data.map((item, index) => (
               <div key={`${item.label}-${index}`} className={styles.legendItem}>
                 <div className={styles.legendColor} style={{ backgroundColor: item.color }} />
-                <Typography variant="body-semibold" color={carterColors['text-600']}>
+                <Typography variant="label-default" color={carterColors['text-secondary']}>
                   {item.label}
                 </Typography>
               </div>

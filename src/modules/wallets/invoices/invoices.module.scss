@@ -1,0 +1,53 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-05;
+
+  .overview_collapse {
+    @include collapsible-section($carter-spatial-05);
+  }
+
+  .overview_expanded {
+    @include collapsible-section-expanded;
+  }
+
+  .overview_collapse_inner {
+    @include collapsible-section-inner;
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-05;
+  }
+
+  .overview_cards {
+    display: flex;
+    gap: $carter-spatial-03;
+    .overview_card_value {
+      margin-top: $carter-spatial-02;
+    }
+  }
+
+  .accordion_container {
+    display: flex;
+    gap: $carter-spatial-05;
+
+    .accordion_content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: $carter-spatial-04;
+      .accordion_header {
+        display: flex;
+        align-items: center;
+        gap: $carter-spatial-02;
+      }
+    }
+
+    .accordion_divider {
+      width: 1px;
+      background-color: $carter-border-subtle;
+      @include mobile {
+        display: none;
+      }
+    }
+  }
+}

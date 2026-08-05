@@ -73,7 +73,7 @@ export const useSocialCreativeData = ({ adItem, adType }: UseSocialCreativeDataP
           campaignData.data.getUnifiedCampaign.objective,
         ]
       : null,
-    ([, channels, adTypeParam, devices]) => {
+    ([, channels, adTypeParam, devices, campaignObjective]) => {
       const validPlacementIds =
         adItem?.inventory?.placements
           ?.map((placement: any) => String(placement.placementId ?? placement.groupId ?? ''))
@@ -87,6 +87,7 @@ export const useSocialCreativeData = ({ adItem, adType }: UseSocialCreativeDataP
             deviceTypes: devices ? [...devices] : [],
             ...(validPlacementIds.length > 0 ? { placementIds: validPlacementIds } : {}),
             dealType: adItem?.dealType,
+            ...(campaignObjective ? { campaignObjectives: [campaignObjective] } : {}),
           },
         },
         { silent: true },

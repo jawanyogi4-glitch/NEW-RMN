@@ -1,0 +1,78 @@
+.page_container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.sections_container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section_fields {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid $carter-grey-300;
+}
+
+.funding_row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.funding_row_single {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.currency_adornment {
+  font-size: 14px;
+  color: $carter-text-500;
+}
+
+.uploaded_contract {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contract_row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.field_error {
+  color: $carter-red-700;
+  font-size: 12px;
+}
+
+.access_form_wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.access_section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.radio_group {
+  width: 100%;
+}

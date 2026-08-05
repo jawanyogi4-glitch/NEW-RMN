@@ -14,8 +14,12 @@ import AdItemDeviceDistribution from './ad-item-device-distribution/ad-item-devi
 import AdItemAttributionFunnel from './ad-item-attribution-funnel/ad-item-attribution-funnel.component';
 import AdItemGeolocation from './ad-item-geolocation/ad-item-geolocation.component';
 
-const AdItemInsights = () => {
-  const { adItem, refetchAdItemDetails } = useAdItemDetailsView();
+interface IAdItemInsightsProps {
+  refetchAdItemDetailsWithScenarios: () => void;
+}
+
+const AdItemInsights: React.FC<IAdItemInsightsProps> = ({ refetchAdItemDetailsWithScenarios }) => {
+  const { adItem } = useAdItemDetailsView();
   const adItemService = useMemo(() => new AdItemService(), []);
 
   const {
@@ -35,7 +39,7 @@ const AdItemInsights = () => {
         variant: 'success',
       });
       getInsightsData();
-      refetchAdItemDetails();
+      refetchAdItemDetailsWithScenarios();
     }
   };
 

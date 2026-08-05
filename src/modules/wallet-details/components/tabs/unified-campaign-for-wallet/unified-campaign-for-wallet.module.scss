@@ -1,0 +1,39 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+
+  .filters_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carter-spatial-04;
+    padding: $carter-spatial-07;
+    padding-bottom: 0;
+
+    .search_input {
+      min-width: 320px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: $carter-spatial-04;
+    }
+  }
+}
+
+.channel_logos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+}

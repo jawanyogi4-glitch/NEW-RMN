@@ -51,10 +51,30 @@ const UnifiedCreativeForm = () => {
         isCampaignConfigLoading={isCampaignConfigLoading}
       />
       <CreativeDescription />
-      {values.adType === 'AUDIO' && <UnifiedAudioForm socialPlacements={socialPlacements} />}
-      {values.adType === 'DISPLAY' && <UnifiedDisplayCreativeSection socialPlacements={socialPlacements} />}
-      {values.adType === 'NATIVE' && <UnifiedNativeCreativeSection socialPlacements={socialPlacements} />}
-      {isUnifiedVideoLikeAdType(values.adType) && <UnifiedVideoCreativeSection socialPlacements={socialPlacements} />}
+      {values.adType === 'AUDIO' && (
+        <UnifiedAudioForm
+          key={`audio-${String((values as any).isCreativeScratch)}`}
+          socialPlacements={socialPlacements}
+        />
+      )}
+      {values.adType === 'DISPLAY' && (
+        <UnifiedDisplayCreativeSection
+          key={`display-${String((values as any).isCreativeScratch)}`}
+          socialPlacements={socialPlacements}
+        />
+      )}
+      {values.adType === 'NATIVE' && (
+        <UnifiedNativeCreativeSection
+          key={`native-${String((values as any).isCreativeScratch)}`}
+          socialPlacements={socialPlacements}
+        />
+      )}
+      {isUnifiedVideoLikeAdType(values.adType) && (
+        <UnifiedVideoCreativeSection
+          key={`video-${String((values as any).isCreativeScratch)}`}
+          socialPlacements={socialPlacements}
+        />
+      )}
     </div>
   );
 };

@@ -1,3 +1,3 @@
-import AdvertiserEditContainer from '@/modules/advertisers/container/advertiser-edit.container';
+import AdvertiserForm from '@/modules/advertisers/forms/advertiser-form/container/advertiser-form.container';
 
-export default AdvertiserEditContainer;
+export default AdvertiserForm;

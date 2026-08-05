@@ -418,7 +418,7 @@ const OnsiteCohortForm = forwardRef<any, OnsiteCohortFormProps>(({ cohortId }, r
                     </Field>
                     <p className={styles.schedule_note}>{`Note: Interval starts at 00:00 ${DateTimeParser.tz(
                       cohortForm.values.timezone as string,
-                    ).format('z')} (${cohortForm.values.timezone})`}</p>
+                    ).format('z')} (${cohortForm.values.timezone?.replace(/_/g, ' ')})`}</p>
                   </Grid>
                 </Grid>
               </>

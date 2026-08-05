@@ -12,6 +12,7 @@ import {
 } from '@/modules/social-campaign-forms/creative/utils/placement-aspect-match.util';
 import PreviewOverflowLabelList from '@/components/preview-overflow-label-list/preview-overflow-label-list.component';
 import UnifiedCreativeService from '@/services/unified-creatives/unified-creatives.service';
+import { toTitleCase } from '@/common/utils';
 import { parseUnifiedCreativePlacementDimensionSizes } from '../unified-creative-placement-selection/unified-creative-placement-selection.helper';
 import styles from './creative-asset-selection-dialog.module.scss';
 
@@ -31,8 +32,9 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
   const unifiedCreativeService = useMemo(() => new UnifiedCreativeService(), []);
   const { placementWithChannel, onClose, onApply, onImportNewAsset, previewMediaType, adType } = props;
   const sizes = placementWithChannel?.placement?.dimensions?.split(',') ?? [];
-  const { data: availableAssets, isLoading: assetsLoading } = useSWR(
-    sizes.length > 0 ? { key: 'unified-fav-assets', sizes, searchMedia, adType } : null,
+  const channelCode = placementWithChannel?.channelGroup?.channelCode ?? undefined;
+  const { data: libraryAssets, isLoading: assetsLoading } = useSWR(
+    sizes.length > 0 ? { key: 'unified-fav-assets', sizes, searchMedia, adType, channelCode } : null,
     payload =>
       unifiedCreativeService.getLibraryCreativeAssets(
         {
@@ -40,6 +42,7 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
             sizes: payload.sizes,
             search: searchMedia,
             adTypes: payload.adType ? [payload.adType] : [],
+            channelCodes: payload.channelCode ? [payload.channelCode] : [],
           },
         },
         { silent: true },
@@ -49,25 +52,34 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
   const placement = placementWithChannel?.placement ?? null;
   const linkedAssetUrl = placementWithChannel?.linkedAssetUrl;
 
+  const localAssets = props.availableAssets ?? [];
+
+  // Merge locally-uploaded assets with library assets, deduplicating by URL.
+  // The SWR result previously shadowed props.availableAssets, hiding uploaded images.
+  const availableAssets = useMemo(() => {
+    const seen = new Set(localAssets);
+    return [...localAssets, ...(libraryAssets ?? []).filter((u): u is string => u != null && !seen.has(u))];
+  }, [localAssets, libraryAssets]);
+
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
   const [applyError, setApplyError] = useState<string | null>(null);
   const [applyBusy, setApplyBusy] = useState(false);
 
   const mediaService = useMemo(() => new MediaService(), []);
 
-  const assetsKey = availableAssets?.join('\u0000');
+  const assetsKey = availableAssets.join('\u0000');
   const linked = typeof linkedAssetUrl === 'string' ? linkedAssetUrl.trim() : '';
 
   useEffect(() => {
-    if (availableAssets?.length === 0) {
+    if (availableAssets.length === 0) {
       setSelectedUrl(null);
       return;
     }
-    if (linked && availableAssets?.includes(linked)) {
+    if (linked && availableAssets.includes(linked)) {
       setSelectedUrl(linked);
       return;
     }
-    setSelectedUrl(prev => (prev != null && availableAssets?.includes(prev) ? prev : availableAssets?.[0] ?? ''));
+    setSelectedUrl(prev => (prev != null && availableAssets.includes(prev) ? prev : availableAssets[0] ?? ''));
   }, [placement?.placementId, channelGroup?.channelCode, assetsKey, linked]);
 
   const ratioLabelsKey = useMemo(
@@ -128,7 +140,7 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
     if (!url || applyError || applyBusy) return;
     onApply?.(url);
   };
-
+  const mediaType = previewMediaType ? toTitleCase(previewMediaType) : 'image';
   return (
     <div className={styles.container}>
       <div className={styles.header_container}>
@@ -144,13 +156,15 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
               <div className={styles.search_grow}>
                 <SearchInput
                   key="search-media"
-                  placeholder="Search Image"
+                  placeholder={`Search ${mediaType ?? 'image'}`}
                   onSearch={search => setSearchMedia(search)}
                 />
               </div>
-              {availableAssets?.length !== 0 && <Button label="Upload image" onClick={() => onImportNewAsset?.()} />}
+              {availableAssets.length !== 0 && (
+                <Button label={`Upload ${mediaType ?? 'image'}`} onClick={() => onImportNewAsset?.()} />
+              )}
             </div>
-            {assetsLoading ? (
+            {availableAssets.length === 0 && assetsLoading ? (
               <div className={styles.asset_container}>
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className={styles.asset_tile_skeleton}>
@@ -160,7 +174,7 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
                   </div>
                 ))}
               </div>
-            ) : availableAssets?.length === 0 ? (
+            ) : availableAssets.length === 0 ? (
               <div className={styles.selection_empty_container}>
                 <ImagePlus size={40} color={carterColors['brand-500']} />
                 <div className={styles.selection_empty_content}>
@@ -174,13 +188,13 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
                 <Button
                   icon={<Upload />}
                   iconPosition="left"
-                  label="Upload image"
+                  label={`Upload ${mediaType ?? 'image'}`}
                   onClick={() => onImportNewAsset?.()}
                 />
               </div>
             ) : (
               <div className={styles.asset_container}>
-                {availableAssets?.map(url => {
+                {availableAssets.map(url => {
                   const isSelected = url === selectedUrl;
                   return (
                     <AssetTile
@@ -194,6 +208,15 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
                     />
                   );
                 })}
+                {assetsLoading
+                  ? Array.from({ length: 2 }).map((_, i) => (
+                      <div key={`library-skeleton-${i}`} className={styles.asset_tile_skeleton}>
+                        <Skeleton variant="rounded" className={styles.skeleton_thumb} />
+                        <Skeleton variant="rounded" className={styles.skeleton_label_primary} />
+                        <Skeleton variant="rounded" className={styles.skeleton_label_secondary} />
+                      </div>
+                    ))
+                  : null}
               </div>
             )}
           </div>

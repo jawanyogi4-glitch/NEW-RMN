@@ -12,6 +12,7 @@ export type AudienceUiState = {
 export type UnifiedAdItemFormInput = Partial<{
   adAccounts: Array<AdAccountInput>;
   adTypes: Array<string>;
+  autoOptimizeCohort: boolean;
   bidStrategy: string;
   bidStrategyGoalValue: string;
   blockedApps: Array<string>;

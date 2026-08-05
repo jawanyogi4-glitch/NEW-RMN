@@ -114,3 +114,37 @@
   background-position: left bottom;
   background-repeat: repeat-x;
 }
+
+@mixin card-like-container {
+  border-radius: $carter-border-radius-large;
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+  padding: $carter-spatial-07 $carter-spatial-09;
+  background: linear-gradient(180deg, $carter-neutral-0 0%, #f4f5f8 100%);
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.08);
+  border: $carter-border-width-thin solid $carter-neutral-0;
+}
+
+/// Height collapse/expand via grid 0fr → 1fr.
+/// Pass the parent flex `$gap` so a collapsed section cancels that gap.
+@mixin collapsible-section($gap: 0) {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: calc(-1 * #{$gap});
+  pointer-events: none;
+  transition: grid-template-rows 450ms ease, opacity 350ms ease, margin-bottom 450ms ease;
+}
+
+@mixin collapsible-section-expanded {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-bottom: 0;
+  pointer-events: auto;
+}
+
+@mixin collapsible-section-inner {
+  overflow: hidden;
+  min-height: 0;
+}

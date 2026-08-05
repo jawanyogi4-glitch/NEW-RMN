@@ -127,7 +127,7 @@ const ReportsTab: React.FC<ReportsTabProps> = props => {
 
   const handleDeleteReport = (reportId: string) => {
     showDialog({
-      title: `Delete ${isOffsite ? 'Offsite' : 'Onsite'} Report?`,
+      title: `Delete ${isOffsite ? 'Unified' : 'Onsite'} Report?`,
       titleProps: {
         icon: <AlertCircleIcon color={colors.red400} />,
       },
@@ -193,7 +193,7 @@ const ReportsTab: React.FC<ReportsTabProps> = props => {
         <div className={styles.filter_container}>
           <SearchInput
             key="reports-search"
-            placeholder={`Search ${isOffsite ? 'Offsite' : 'Onsite'} Reports`}
+            placeholder={`Search ${isOffsite ? 'Unified' : 'Onsite'} Reports`}
             initialValue={getRegularQuery('search')}
             onSearch={search => updateRegularQuery({ search })}
             data-testid={`search-${prefix}-reports`}

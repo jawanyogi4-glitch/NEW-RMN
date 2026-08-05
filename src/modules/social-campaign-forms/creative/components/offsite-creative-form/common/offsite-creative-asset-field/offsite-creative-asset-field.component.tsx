@@ -47,7 +47,7 @@ const OffsiteCreativeAssetField: React.FC<OffsiteCreativeAssetFieldProps> = ({
   onChange,
   setFieldValue,
   errorMessage,
-  canEditAll,
+  canEditAll: _canEditAll,
   adType,
 }) => {
   const mediaService = useMemo(() => new MediaService(), []);
@@ -69,7 +69,10 @@ const OffsiteCreativeAssetField: React.FC<OffsiteCreativeAssetFieldProps> = ({
   const currentUrlLabel = getOffsiteCurrentMediaUrlLabel(adType, asset.key);
   const isImageMedia = !isVideoMedia && !isAudioMedia;
   const usesMediaDropzone = isAudioMedia || isVideoMedia;
-  const showMediaUpload = canEditAll && isAssetMediaUrlField(asset) && asset.isEditable !== false;
+  // `asset.isEditable` is already effective (canEditAll / accepted applied by the parent form).
+  // Do not re-gate on canEditAll — Display/Yahoo media replacement must work when only the
+  // media asset is editable.
+  const showMediaUpload = isAssetMediaUrlField(asset) && asset.isEditable !== false;
 
   const syncCreativeSizeFromImageUrl = async (imageUrl: string) => {
     if (!isImageMedia) return;

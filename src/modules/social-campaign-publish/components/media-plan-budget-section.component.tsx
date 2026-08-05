@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Typography, Button, carterColors, Tooltip, MediaPlanChartSlider } from 'shyftlabs-dsl';
+import { Tooltip } from 'shyftlabs-dsl';
 import {
   DspChannelResponse,
   HierarchicalMediaPlanSaveResult,
@@ -7,14 +7,18 @@ import {
   StatusType,
 } from 'types';
 import useSWR from 'swr';
+import { Badge, Button, Card, carterColors, Table, Typography } from 'carter-dsl';
+import { BotMessageSquare, ChevronUp, ChevronDown, Pencil } from 'lucide-react';
 import UnifiedMediaPlanService from '@/services/unified-media-plan/unified-media-plan.service';
 import { showAlert } from '@/redux/actions';
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
 import { getOffsiteChannelBrandColor } from '@/common/offsite.helper';
 import { budgetDivideByHundred } from '@/common/social.helper';
-import styles from '../styles/publish-media-plan.module.scss';
+import styles from '../styles/media-plan-budget-section.module.scss';
 import { getMinimumBudgetMessage } from '../helpers/media-plan-helper';
+import { getBudgetDistributionColumns, mapBudgetDistributionRows } from '../helpers/media-plan-overview.helper';
 import { BudgetDistributionBar } from './budget-distribution-bar/budget-distribution-bar.component';
+import MediaPlanChartSlider from './media-plan-range-slider/range-slider';
 
 type MediaPlanBudgetSegment = {
   label: string;
@@ -35,6 +39,7 @@ interface IMediaPlanBudgetSection {
 
 const MediaPlanBudgetSection: React.FC<IMediaPlanBudgetSection> = ({ mediaPlan, mediaPlanRefetch, onBudgetUpdate }) => {
   const [showBudgetDistribution, setShowBudgetDistribution] = React.useState(false);
+  const [showTable, setShowTable] = React.useState(true);
 
   const dspChannelsService = useMemo(() => new DSPChannelsService(), []);
   const { data: dspData } = useSWR(
@@ -74,6 +79,27 @@ const MediaPlanBudgetSection: React.FC<IMediaPlanBudgetSection> = ({ mediaPlan, 
   };
 
   const mediaPlanService = useMemo(() => new UnifiedMediaPlanService(), []);
+
+  const mediaPlanId = mediaPlan?.mediaPlan?.id;
+  const { data: budgetDistribution } = useSWR(
+    mediaPlanId ? { key: 'media-budget-distribution', mediaPlanId } : null,
+    ({ mediaPlanId: id }) => mediaPlanService.getMediaBudgetDistribution({ mediaPlanId: id }, { silent: true }),
+  );
+
+  const budgetTableData = useMemo(() => {
+    const overview = budgetDistribution?.overview;
+    const colorMap = Object.fromEntries(
+      Object.entries(dspConfig as Record<string, { color: string }>).map(([k, v]) => [k, v.color]),
+    );
+    const totalBudget = overview?.totalBudget != null ? Number(overview.totalBudget) : null;
+    return mapBudgetDistributionRows(
+      (overview?.channels ?? []).filter((ch): ch is NonNullable<typeof ch> => ch != null),
+      colorMap,
+      totalBudget,
+    );
+  }, [budgetDistribution, dspConfig]);
+
+  const budgetColumns = useMemo(() => getBudgetDistributionColumns(), []);
 
   /**
    * One slider/bar segment per DSP code (sums budgets for duplicate dspCode campaigns).
@@ -175,44 +201,47 @@ const MediaPlanBudgetSection: React.FC<IMediaPlanBudgetSection> = ({ mediaPlan, 
   const minBudgetMsg = useMemo(() => getMinimumBudgetMessage(config), [config]);
 
   return (
-    <div className={styles.budget_container}>
+    <Card className={styles.budget_container}>
       <div className={styles.budget_header}>
-        <div className={styles.budget_header_text}>
-          <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-            Budget Distribution
-          </Typography>
-          <Typography variant="caption-medium" color={carterColors['text-600']}>
-            Your Ad Budget is optimized automatically as per the channels you selected. You can still choose to edit the
-            distribution as per your objective.
+        <div className={styles.budget_header_text_wrapper}>
+          <div className={styles.budget_header_text}>
+            <Typography variant="body-strong">Budget Breakdown</Typography>
+            <Badge status="brand" icon={<BotMessageSquare />}>
+              AI-optimized
+            </Badge>
+          </div>
+          <Typography variant="label-default" color={carterColors['neutral-700']}>
+            Budget is split across each channel and its campaigns. Segments in the bar are grouped by channel; Goal CPM
+            and Bid Strategy are generated per campaign.
           </Typography>
         </div>
-        {!showBudgetDistribution && mediaPlan?.mediaPlan?.status?.toUpperCase()?.trim() !== 'INACTIVE' && (
-          <Tooltip
-            title={
-              disableBudgetUpdate ? 'Budget distribution not available' : 'Edit budget distribution across platforms'
-            }
-          >
-            <div>
-              <Button
-                size="small"
-                variant="tertiary"
-                label="Modify Budget"
-                onClick={manageBudgetDistribution}
-                aria-label="Edit budget distribution"
-                disabled={disableBudgetUpdate}
-              />
-            </div>
-          </Tooltip>
-        )}
+        <div className={styles.budget_button_wrapper}>
+          {!showBudgetDistribution && mediaPlan?.mediaPlan?.status?.toUpperCase()?.trim() !== 'INACTIVE' && (
+            <Tooltip
+              title={
+                disableBudgetUpdate ? 'Budget distribution not available' : 'Edit budget distribution across platforms'
+              }
+            >
+              <div>
+                <Button
+                  variant="secondary"
+                  onClick={manageBudgetDistribution}
+                  aria-label="Edit budget distribution"
+                  startIcon={<Pencil />}
+                  disabled={disableBudgetUpdate}
+                >
+                  Modify Budget
+                </Button>
+              </div>
+            </Tooltip>
+          )}
+          <Button
+            variant="secondary"
+            onClick={() => setShowTable(prev => !prev)}
+            startIcon={showTable ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          />
+        </div>
       </div>
-      {/* <div className={styles.budget_constraint_note}>
-        <Info size={14} color={carterColors['brand-600']} style={{ flexShrink: 0, marginTop: 2 }} />
-        <div>
-          <Typography variant="caption-medium" color={carterColors['text-700']}>
-            {minBudgetMsg}
-          </Typography>
-        </div>
-      </div> */}
       <BudgetDistributionBar data={config} />
       {showBudgetDistribution && (
         <MediaPlanChartSlider
@@ -222,7 +251,22 @@ const MediaPlanBudgetSection: React.FC<IMediaPlanBudgetSection> = ({ mediaPlan, 
           onCancel={manageBudgetDistribution}
         />
       )}
-    </div>
+      {showTable && (
+        <Table
+          data={budgetTableData}
+          columns={budgetColumns}
+          hidePagination
+          rowExpansion={{
+            variant: 'subRows',
+            accentColor: row => row.original.color,
+          }}
+          fallback={{
+            title: 'No budget data available',
+            description: 'Budget distribution details will appear here once available.',
+          }}
+        />
+      )}
+    </Card>
   );
 };
 

@@ -5,6 +5,7 @@ import { useCreativeFormContext } from '@/modules/social-campaign-forms/creative
 import { UnifiedCreativeFormInput } from '@/modules/social-campaign-forms/helpers/creative-form-type';
 import { useUnifiedAudioPlacementState } from '@/modules/social-campaign-forms/creative/hooks/use-unified-audio-placement-state.hook';
 import CreativeMissingAssets from '../common/creative-missing-assets/creative-missing-assets.component';
+import CreativeTrackingSectionComponent from '../common/creative-tracking-section/creative-tracking-section.component';
 import UnifiedAudioManagePlacementForm from './unified-audio-manage-placement-form/unified-audio-manage-placement-form.component';
 import UnifiedAudioUploadForm from './unified-audio-upload-form/unified-audio-upload-form.component';
 
@@ -28,6 +29,7 @@ const UnifiedAudioForm = ({ socialPlacements }: UnifiedAudioFormProps) => {
     <>
       <UnifiedAudioUploadForm channelGroups={channelGroups} />
       <UnifiedAudioManagePlacementForm channelGroups={channelGroups} />
+      <CreativeTrackingSectionComponent />
       <CreativeMissingAssets missingPlacements={missingPlacements} assetKind="audio" />
     </>
   );

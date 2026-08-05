@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import useSWR from 'swr';
 import { Row } from '@tanstack/react-table';
-import { DataTable, StatusChip, Typography } from 'shyftlabs-dsl';
+import { ColumnToggle, DataTable, StatusChip, Typography } from 'shyftlabs-dsl';
 import { OffsiteCampaign, OffsiteAdItem, OffsiteStatusType, UnifiedCampaign, ChannelCode } from 'types';
 import { useQueryHelper } from '@/common/query-helper.hook';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
@@ -9,6 +9,8 @@ import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.s
 import DynamicTableLayout from '@/layouts/details-page-layout/dynamic-table-layout';
 import { getUnifiedFieldsAndValues } from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form.helper';
 import { RequiresAttentionComponent } from '@/modules/social-dashboard/component/requires-attention/requires-attention.component';
+import useConfigs from '@/contexts/app-configs/app-configs.hooks';
+import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import { getChannelStatusColumns, OffsiteCampaignWithAdItems } from '../../helpers/channel-status.helper';
 import { getOffsiteErrorsColumns } from '../../helpers/channels.helper';
 import CampaignOverviewDrawer from '../campaign-overview-drawer.component';
@@ -42,6 +44,8 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({
   const [selectedAdItemId, setSelectedAdItemId] = useState<string>('');
   const [selectedAdItemCampaignId, setSelectedAdItemCampaignId] = useState<string>('');
   const [selectedAdItemCampaignName, setSelectedAdItemCampaignName] = useState<string>('');
+  const { enableColumnHiding } = useConfigs();
+  const { columnVisibility, handleColumnVisibilityChange } = useDataTableVisibilityHelper();
 
   const filters = getQueriesForAPI([
     { key: 'pageNo', defaultValue: 1 },
@@ -394,11 +398,24 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({
         {totalErrors > 0 ? (
           <div className={styles.errors_section}>
             <div className={styles.errors_header}>
-              <Typography variant="body-large-semibold">Errors</Typography>
-              <StatusChip label={`${totalErrors} Errors`} variant="deleted" />
+              <div className={styles.errors_header_heading}>
+                <Typography variant="body-large-semibold">Errors</Typography>
+                <StatusChip label={`${totalErrors} Errors`} variant="deleted" />
+              </div>
+              <ColumnToggle
+                columns={errorColumns}
+                enableColumnHiding={enableColumnHiding}
+                columnVisibility={columnVisibility}
+                onColumnVisibilityChange={handleColumnVisibilityChange}
+                fixedColumns={{ left: 1, right: 0 }}
+              />
             </div>
+
             <DataTable
               columns={errorColumns as any}
+              columnVisibility={columnVisibility}
+              enableColumnHiding={enableColumnHiding}
+              onColumnVisibilityChange={handleColumnVisibilityChange}
               hideFoundInfo
               fixedColumns={{ left: 1, right: 0 }}
               data={(errorsList?.content ?? []).filter((item): item is NonNullable<typeof item> => item !== null)}

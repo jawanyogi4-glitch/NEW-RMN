@@ -1,5 +1,7 @@
 import { FetchResult } from '@apollo/client';
 import {
+  CreateOffsitePaymentSetupDocument,
+  CreateOffsitePaymentSetupMutation,
   CreateWalletDocument,
   QueryWalletHistoryArgs,
   UpdateWalletDocument,
@@ -67,6 +69,9 @@ import {
   UnresolvedWalletRequestsDocument,
   UnresolvedWalletRequestsQuery,
   UnresolvedWalletRequestsQueryVariables,
+  WalletBalanceAndLimitDocument,
+  WalletBalanceAndLimitQueryVariables,
+  WalletBalanceAndLimitQuery,
 } from 'types';
 import { AdvanceApolloContext, TMediaType } from '@/index';
 import logger from '@/common/logger';
@@ -94,6 +99,19 @@ export default class WalletService {
       return response;
     } catch (error) {
       logger.error('Error while fetching Wallets');
+      logger.error(error);
+      throw error;
+    }
+  }
+
+  async createOffsitePaymentSetup(): Promise<CreateOffsitePaymentSetupMutation | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.mutate({
+        mutation: CreateOffsitePaymentSetupDocument,
+      });
+      return response.data ?? undefined;
+    } catch (error) {
+      logger.error('Error while creating offsite payment setup');
       logger.error(error);
       throw error;
     }
@@ -594,6 +612,23 @@ export default class WalletService {
       const response = await GRAPHQL_CLIENT.mutate({
         mutation: BulkCreateSharedWalletsDocument,
         variables,
+      });
+      return response.data;
+    } catch (error) {
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async getBalanceAndLimit(
+    variables: WalletBalanceAndLimitQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<WalletBalanceAndLimitQuery | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: WalletBalanceAndLimitDocument,
+        variables,
+        context,
       });
       return response.data;
     } catch (error) {

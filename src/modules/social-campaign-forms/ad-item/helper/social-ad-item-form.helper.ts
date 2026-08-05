@@ -168,6 +168,7 @@ export const getSocialAdItemPayload = (
     maxAge: values.maxAge,
     maxBid: budgetMultiplyByHundred(values.maxBid),
     minAge: values.minAge,
+    autoOptimizeCohort: Boolean(values.autoOptimizeCohort),
     ...(audience ? { audience } : {}),
   };
   return payload;
@@ -267,6 +268,7 @@ export const getSocialAdItemInitialValues = async (
     bidStrategyGoalValue: '',
     firstPartyCohorts: [],
     audienceUi: DEFAULT_AUDIENCE_UI,
+    autoOptimizeCohort: false,
   };
 
   const transformedAdAccounts = prevData?.adAccounts?.map((account: any) => {
@@ -368,6 +370,13 @@ export const getSocialAdItemInitialValues = async (
         interestChannelMatches,
       };
     })(),
+    autoOptimizeCohort: (() => {
+      const saved = (prevData as { autoOptimizeCohort?: boolean | null } | undefined)?.autoOptimizeCohort;
+      if (typeof saved === 'boolean') {
+        return saved;
+      }
+      return Boolean(prevData?.audience?.brief?.trim());
+    })(),
   };
 
   if (prevData?.context?.categories?.length) {
@@ -415,6 +424,7 @@ export const getSocialAdItemInitialValues = async (
                   )
                   ?.filter(Boolean) as string[]) || [],
               dealType: prevData?.dealType as string,
+              ...(campaign?.objective ? { campaignObjectives: [campaign.objective] } : {}),
             },
           },
           { silent: true },

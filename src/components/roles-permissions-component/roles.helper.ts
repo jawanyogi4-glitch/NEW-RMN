@@ -20,6 +20,8 @@ export const DefaultPermForAdminBasic = {
       { accessLevel: AccessLevel.NoAccess, permissionType: PermissionType.YieldManagement },
       { accessLevel: AccessLevel.NoAccess, permissionType: PermissionType.OffsiteIntegrations },
       { accessLevel: AccessLevel.NoAccess, permissionType: PermissionType.OffsiteCampaigns },
+      { accessLevel: AccessLevel.NoAccess, permissionType: PermissionType.OffsiteFee },
+      { accessLevel: AccessLevel.NoAccess, permissionType: PermissionType.OffsiteBilling },
     ],
     admin: [
       { accessLevel: AccessLevel.FullAccess, permissionType: PermissionType.AdInventoryPlacements },
@@ -38,6 +40,8 @@ export const DefaultPermForAdminBasic = {
       { accessLevel: AccessLevel.FullAccess, permissionType: PermissionType.YieldManagement },
       { accessLevel: AccessLevel.NoAccess, permissionType: PermissionType.OffsiteIntegrations },
       { accessLevel: AccessLevel.NoAccess, permissionType: PermissionType.OffsiteCampaigns },
+      { accessLevel: AccessLevel.ViewAccess, permissionType: PermissionType.OffsiteFee },
+      { accessLevel: AccessLevel.ViewAccess, permissionType: PermissionType.OffsiteBilling },
     ],
   },
   advertiser: {

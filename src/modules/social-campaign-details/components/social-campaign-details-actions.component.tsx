@@ -72,7 +72,7 @@ const SocialCampaignDetailsActions: React.FC<ISocialCampaignDetailsActions> = pr
     <div className={styles.container}>
       {canModifyCampaign && isModificationAllowed && (
         <Button
-          label="Edit Offsite Campaign"
+          label="Edit Campaign"
           disabled={campaign?.status === StatusType.Pending}
           variant="text-only"
           size="small"

@@ -1,0 +1,63 @@
+.card_details_panel {
+  @include card-like-container;
+  width: 100%;
+  gap: $carter-spatial-05;
+  padding: $carter-spatial-07;
+}
+
+.card_disclaimer {
+  font-weight: 400 !important;
+  line-height: 18px !important;
+}
+
+.stripe_form {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-09;
+  width: 100%;
+}
+
+.stripe_element {
+  width: 100%;
+  min-height: 40px;
+}
+
+.stripe_error {
+  color: $carter-red-500;
+  font-size: 14px;
+}
+
+.stripe_error_container {
+  padding: $carter-spatial-09;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+  align-items: center;
+}
+
+.stripe_error_message {
+  color: $carter-red-700;
+  font-size: 16px;
+  font-weight: 500;
+  padding: $carter-spatial-07;
+  border: 1px solid $carter-red-500;
+  border-radius: $carter-border-radius-large;
+  background-color: rgba(239, 83, 80, 0.05);
+  width: 100%;
+}
+
+.stripe_submit {
+  width: 100%;
+}
+
+.script_loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $carter-spatial-07;
+  padding: $carter-spatial-09;
+  text-align: center;
+  width: 100%;
+}

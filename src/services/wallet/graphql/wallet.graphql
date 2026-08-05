@@ -28,6 +28,7 @@ query Wallets($pageSize: Int!, $page: Int!, $filters: WalletFilters, $sort: Stri
       channelConfig
       dspLogoUrls
       billedToDate
+      fundingSource
     }
     totalCount
   }
@@ -43,6 +44,13 @@ query UserGroups($page: Int, $pageSize: Int, $filters: UserGroupFilters, $sort: 
       ownerName
       size
     }
+  }
+}
+
+mutation CreateOffsitePaymentSetup {
+  createOffsitePaymentSetup {
+    intentId
+    clientSecret
   }
 }
 
@@ -70,6 +78,9 @@ mutation CreateWallet($input: WalletInput!) {
     createdAt
     updatedAt
     channel
+    #kind
+    #paymentMethod
+    #channelConfig
   }
 }
 
@@ -112,6 +123,10 @@ query WalletById($id: ID!) {
     channelConfig
     mediaFees
     billedToDate
+    platformFees
+    reservedBalance
+    spend
+    fundingSource
   }
 }
 
@@ -490,5 +505,12 @@ query GetContractMetadata($fileId: String!) {
     rowCount
     downloadUrl
     signedUrl
+  }
+}
+
+query PollPaymentStatus($paymentIntentId: String!) {
+  pollPaymentStatus(paymentIntentId: $paymentIntentId) {
+    status
+    walletId
   }
 }

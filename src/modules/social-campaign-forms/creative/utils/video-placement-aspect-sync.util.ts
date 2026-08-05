@@ -87,6 +87,7 @@ export function mergePlacementAssetsForVideoDimensions(
 
     const idx = next.findIndex(a => String(a.placementId) === placementId);
     if (idx >= 0 && next[idx].isPlacementChecked === false) continue;
+    if (idx >= 0 && next[idx].assetUrl?.trim()) continue;
 
     const row: UnifiedPlacementAssetFormRow = {
       ...(idx >= 0 ? next[idx] : {}),

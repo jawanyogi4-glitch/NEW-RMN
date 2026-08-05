@@ -1,9 +1,8 @@
 .container {
-  padding-right: 24px;
   .input_wrapper {
     padding: 24px;
     background-color: $white-100;
-    margin: 24px 0px;
+    margin: $carter-spatial-07 0;
     border-radius: 6px;
     .title {
       @include typography(sm, medium);
@@ -15,8 +14,8 @@
   .section {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    margin-top: 24px;
+    gap: $carter-spatial-07;
+    margin-top: $carter-spatial-07;
 
     .input_section {
       display: flex;

@@ -1,11 +1,11 @@
 .body_container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  margin: 24px 24px 8px 0px;
+  gap: $carter-spatial-07;
+  margin: $carter-spatial-07 0;
 }
 .tab_section {
-  margin: 8px 24px 24px 0px;
+  margin: $carter-spatial-07 0;
 }
 
 .info_section,

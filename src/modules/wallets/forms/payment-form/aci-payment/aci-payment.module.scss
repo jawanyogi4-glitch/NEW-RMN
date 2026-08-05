@@ -1,0 +1,21 @@
+.card_details_panel {
+  @include card-like-container;
+  width: 100%;
+  gap: $carter-spatial-05;
+  padding: $carter-spatial-07;
+}
+
+.script_loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $carter-spatial-07;
+  padding: $carter-spatial-09;
+  text-align: center;
+  width: 100%;
+}
+
+.card_network_notice {
+  margin-top: $carter-spatial-05;
+}

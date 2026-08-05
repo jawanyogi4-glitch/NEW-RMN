@@ -1,13 +1,13 @@
 .container {
   display: flex;
   align-items: center;
-  padding: $carter-spatial-04 $carter-spatial-07;
+  padding: $carter-spatial-06 $carter-spatial-09;
   background-color: $carter-brand-900;
 
   .actions_section {
     display: flex;
     align-items: center;
-    gap: $carter-spatial-03;
+    gap: $carter-spatial-04;
   }
 
   .search_section {
@@ -16,13 +16,13 @@
     margin-right: auto;
     display: flex;
     align-items: center;
-    gap: $carter-spatial-03;
+    gap: $carter-spatial-04;
   }
 
   .brand_section {
     display: flex;
     align-items: center;
-    gap: $carter-spatial-03;
+    gap: $carter-spatial-04;
 
     .collapse_icon {
       color: $white-100;

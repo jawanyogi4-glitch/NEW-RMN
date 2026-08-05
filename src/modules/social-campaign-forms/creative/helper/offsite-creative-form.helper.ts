@@ -64,6 +64,7 @@ export const parseAssetsFromEntityData = (data: unknown): EditableAssetTranslati
       isEditable: Boolean(asset.isEditable),
       possibleValues: asset.possibleValues ?? null,
       isMultiValued: Boolean(asset.isMultiValued),
+      overrideCanEditAll: Boolean(asset.overrideCanEditAll),
     }));
 };
 
@@ -156,6 +157,7 @@ const MEDIA_URL_ASSET_KEYS = new Set([
   'url',
   'assetUrl',
   'imageUrl',
+  'mediaUrl',
   'videoUrl',
   'audioUrl',
   'thumbnailUrl',
@@ -392,11 +394,11 @@ export const buildCreativeUpdateInput = (
   // Send full editable field state so backend validation sees current values, not just deltas.
   const translationUpdates = effectiveTranslations.length
     ? editableFormValuesToTranslations(
-        formValues,
-        translations,
-        timeZone,
-        effectiveTranslations.map(field => field.key),
-      )
+      formValues,
+      translations,
+      timeZone,
+      effectiveTranslations.map(field => field.key),
+    )
     : [];
 
   const effectiveAssets = assets

@@ -177,7 +177,7 @@ const UnifiedAdItemList: React.FC<UnifiedAdItemListInterface> = props => {
       <div className={dynamicTableStyles.header_container}>
         <div className={dynamicTableStyles.filters_container}>
           <SearchInput
-            placeholder="Search for Offsite Ad items"
+            placeholder="Search for Unified Ad items"
             initialValue={filters.search}
             onSearch={search => updateRegularQuery({ search })}
           />

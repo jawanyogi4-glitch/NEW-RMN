@@ -1,5 +1,5 @@
 import { Button, CarterTabs, CarterTabType, Chip, Typography } from 'shyftlabs-dsl';
-import { AdItem, StatusType } from 'types';
+import { AdItem, EnumCtaScenario, EnumEntityType, StatusType } from 'types';
 import { useRouter } from 'next/router';
 import { useMemo } from 'react';
 import PageHeader from '@/components/page-header/page-header.component';
@@ -9,6 +9,9 @@ import { PlusIcon } from '@/lib/icons';
 import { useAdItemHelper } from '@/modules/campaign/helpers/campaign-navigation.helper';
 import { AdItemWarnings } from '@/common/constants';
 import WarningBar from '@/components/warning-bar/warning-bar.component';
+import SuggestedActionsSection from '@/components/suggested-actions-section/suggested-actions-section.component';
+import useCtaScenarios from '@/common/hooks/cta-scenarios.hook';
+import { getAdItemCtaHandler as getAdItemCtaHandlerFromMap } from '@/modules/ad-item-details/helper/ad-item-cta.helper';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useTabChangeHelper from '@/common/hooks/tab-change.hook';
@@ -28,19 +31,50 @@ import AdItemTargetingPerformanceV2 from './ad-item-targeting-performance-v2/ad-
 const AdItemDetails = () => {
   const router = useRouter();
   const { currentTab, handleTabChange } = useTabChangeHelper();
-  const { adItem, isLoading, warnings, canEditAdItem, canAddCreative, clearWarning } = useAdItemDetailsView();
-  const { handleAdItemEdit } = useAdItemHelper();
+  const { adItem, isLoading, warnings, canEditAdItem, canAddCreative, clearWarning, refetchAdItemDetails } =
+    useAdItemDetailsView();
+  const { handleAdItemEdit, onStatusClick } = useAdItemHelper();
   const { showTargetingPerformance } = useConfigs();
   const { showAdItemsInsights: enableAdItemInsights, showTargetingPerformance: enableTargetingPerformance } =
     useFeatureFlag();
   const { isAdvertiser } = useUser();
   const campaignId = adItem?.campaignId ?? '';
 
+  const { scenarios: ctaScenarios, refetchScenarios } = useCtaScenarios(EnumEntityType.AdItem, adItem?.id);
+
+  const refetchAdItemDetailsWithScenarios = () => {
+    refetchAdItemDetails();
+    refetchScenarios();
+  };
+
+  const getAdItemCtaHandler = (scenario?: EnumCtaScenario | null) => {
+    if (!adItem) {
+      return undefined;
+    }
+    return getAdItemCtaHandlerFromMap(scenario, {
+      onAddCreative: () =>
+        router.push({ pathname: ROUTES.CREATIVE.ADD_CREATIVE, query: { campaignId, adItemId: adItem.id } }),
+      onResumeAdItem: () => onStatusClick(adItem, refetchAdItemDetailsWithScenarios),
+      onEditAdItem: () => handleAdItemEdit(adItem),
+      onIncreaseBudget: () => handleAdItemEdit(adItem, { validate: true, section: 'budget' }),
+      onSubmitForApproval: () =>
+        router.push({
+          pathname: `${ROUTES.CAMPAIGN.BASE}/${campaignId}`,
+          query: { submitForApproval: 'true' },
+        }),
+      onViewRequest: () => router.push({ pathname: ROUTES.APPROVAL_REQUEST.BASE }),
+      onReviewCreatives: () => handleTabChange('linked creatives'),
+    });
+  };
+
   const tabs = useMemo(() => {
     const baseTabs: Array<CarterTabType> = [];
     baseTabs.push({
       title: 'Linked Creatives',
       component: AdItemCreatives,
+      additionalData: {
+        refetchAdItemDetailsWithScenarios,
+      },
     });
 
     baseTabs.push({
@@ -52,6 +86,9 @@ const AdItemDetails = () => {
       baseTabs.push({
         title: 'Insights',
         component: AdItemInsights,
+        additionalData: {
+          refetchAdItemDetailsWithScenarios,
+        },
       });
     }
 
@@ -151,6 +188,9 @@ const AdItemDetails = () => {
               />
             ))}
           </div>
+        )}
+        {!isLoading && !!ctaScenarios.length && (
+          <SuggestedActionsSection scenarios={ctaScenarios} getCtaHandler={getAdItemCtaHandler} />
         )}
         {!isLoading && (
           <CarterTabs activeTab={currentTab} onChange={handleTabChange} tabs={tabs} variant="pill" noPadding />

@@ -1,0 +1,36 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: $carter-spatial-02;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.label {
+  color: inherit;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.info_button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    border-radius: $carter-border-radius-small;
+    outline: 2px solid $carter-brand-500;
+    outline-offset: 1px;
+  }
+}
+
+.info_icon {
+  flex-shrink: 0;
+}

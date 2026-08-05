@@ -18,9 +18,10 @@ import OffsiteAdItemPlacement from './common/offsite-ad-item-placement/offsite-a
 
 interface OffsiteAdItemEditFormProps {
   translations: EditableTypedTranslation[];
+  dspCode?: string | null;
 }
 
-const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translations }) => {
+const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translations, dspCode }) => {
   const { values, setFieldValue, errors } = useFormikContext<Record<string, unknown>>();
 
   const {
@@ -32,7 +33,7 @@ const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translati
     keywordsField,
     negativeKeywordsField,
     otherFields,
-  } = useMemo(() => groupOffsiteAdItemFields(translations), [translations]);
+  } = useMemo(() => groupOffsiteAdItemFields(translations, dspCode), [translations, dspCode]);
 
   const [keywordsLocalList, setKeywordsLocalList] = useState<string[]>([]);
   const [negativeKeywordsLocalList, setNegativeKeywordsLocalList] = useState<string[]>([]);
