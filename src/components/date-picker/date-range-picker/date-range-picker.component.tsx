@@ -11,6 +11,9 @@ import TimePicker from '../time-picker/time-picker.component';
 import { DateUtils } from '../helper/date-utils';
 import styles from './date-range-picker.module.scss';
 
+/** Above CarterDialog (1450); matches alert/toast-adjacent pickers elsewhere. */
+const PICKER_POPPER_Z_INDEX = 1500;
+
 export type DateRangeType = { startDate?: Maybe<string> | DateTimeType; endDate?: Maybe<string> | DateTimeType };
 
 export interface IDateRangePicker<T> {
@@ -18,6 +21,7 @@ export interface IDateRangePicker<T> {
   onChange: (value: T) => void;
   withTimezone?: boolean;
   className?: string;
+  format?: string;
   disabled?: boolean | 'start' | 'end';
   unified?: boolean;
   showClearButton?: boolean;
@@ -36,6 +40,7 @@ const DateRangePicker: React.FC<IDateRangePicker<DateRangeType>> = props => {
     disabled,
     calendarProps,
     className,
+    format,
     unified,
     unifiedImmediatelyChecked,
     showClearButton = false,
@@ -130,6 +135,21 @@ const DateRangePicker: React.FC<IDateRangePicker<DateRangeType>> = props => {
       },
     },
     slotProps: {
+      popper: {
+        sx: { zIndex: PICKER_POPPER_Z_INDEX },
+        // Prevent accept/OK clicks from falling through to dialog confirm or form submit underneath.
+        onMouseDown: (event: React.MouseEvent) => {
+          event.stopPropagation();
+        },
+        onClick: (event: React.MouseEvent) => {
+          event.stopPropagation();
+        },
+      },
+      desktopPaper: {
+        onMouseDown: (event: React.MouseEvent) => {
+          event.stopPropagation();
+        },
+      },
       field: {
         readOnly: true,
       },
@@ -142,14 +162,18 @@ const DateRangePicker: React.FC<IDateRangePicker<DateRangeType>> = props => {
         //   endAdornment: <CalendarIcon color={carterColors['text-800']} />,
         // },
       },
-      ...(showClearButton && {
-        actionBar: {
-          actions: ['clear', 'accept'],
+      actionBar: {
+        actions: showClearButton ? ['clear', 'accept', 'cancel'] : ['accept', 'cancel'],
+        onMouseDown: (event: React.MouseEvent) => {
+          event.stopPropagation();
         },
-      }),
+        onClick: (event: React.MouseEvent) => {
+          event.stopPropagation();
+        },
+      },
     },
     views: ['year', 'day', 'hours'],
-    format: DATE_FORMAT.MMM_DD_YYYY_HH_MM,
+    format: format ?? DATE_FORMAT.MMM_DD_YYYY_HH_MM,
     ampmInClock: true,
   };
 

@@ -39,10 +39,19 @@ export const useCarouselNavigation = ({
   }, [images]);
 
   useEffect(() => {
-    if (images && images.length > 0 && currentImageIndex >= images.length) {
+    if (!images || images.length === 0) {
+      setCurrentImageIndex(0);
+      return;
+    }
+    if (currentImageIndex >= images.length) {
       setCurrentImageIndex(0);
     }
   }, [images, currentImageIndex]);
+
+  const imagesKey = images.join('\u0000');
+  useEffect(() => {
+    setCurrentImageIndex(0);
+  }, [imagesKey]);
 
   return {
     currentImageIndex,

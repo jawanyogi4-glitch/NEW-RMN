@@ -45,6 +45,9 @@ import {
   UpdateUnifiedAdItemStatusDocument,
   UpdateUnifiedAdItemStatusMutation,
   UpdateUnifiedAdItemStatusMutationVariables,
+  BulkUpdateUnifiedAdItemBudgetAndDatesDocument,
+  BulkUpdateUnifiedAdItemBudgetAndDatesMutation,
+  BulkUpdateUnifiedAdItemBudgetAndDatesMutationVariables,
 } from 'types';
 import logger from '@/common/logger';
 import { AdvanceApolloContext } from '@/index';
@@ -339,6 +342,24 @@ export default class UnifiedAdItemService {
       return response?.data?.getUnifiedAdSlotsAdvanced;
     } catch (error) {
       logger.error('Error while fetching unified ad slots advanced');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async bulkUpdateUnifiedAdItemBudgetAndDates(
+    variables: BulkUpdateUnifiedAdItemBudgetAndDatesMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<BulkUpdateUnifiedAdItemBudgetAndDatesMutation['bulkUpdateUnifiedAdItemBudgetAndDates'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.mutate({
+        mutation: BulkUpdateUnifiedAdItemBudgetAndDatesDocument,
+        variables,
+        context,
+      });
+      return response?.data?.bulkUpdateUnifiedAdItemBudgetAndDates;
+    } catch (error) {
+      logger.error('Error while bulk updating unified ad item budget and dates');
       logger.error(error);
       return undefined;
     }

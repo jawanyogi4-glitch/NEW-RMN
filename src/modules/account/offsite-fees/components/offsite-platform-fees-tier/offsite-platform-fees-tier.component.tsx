@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useFormikContext } from 'formik';
 import { Badge, Button, ButtonGroup, Callout, Checkbox, TextField, Typography, colors } from 'carter-dsl';
-import { OffsiteFeesInput } from 'types';
+import { Maybe, OffsiteFeesInput, OffsitePlatformFeeTierDto } from 'types';
 import { getTouchedFieldError } from '@/common/form-helper';
 import { PlusCircleIcon, Trash2Icon } from '@/lib/icons';
 import {
   addPlatformFeeTier,
-  formatPlatformFeeTierIndex,
   isLastTierMaxOpen,
   OffsiteSeatType,
   removePlatformFeeTier,
@@ -16,22 +15,19 @@ import styles from './offsite-platform-fees-tier.module.scss';
 
 interface OffsitePlatformFeesTierProps {
   disabled?: boolean;
-  currentTierBySeat?: {
-    byos?: string | null;
-    carter?: string | null;
-  };
+  currentActiveTier?: Maybe<OffsitePlatformFeeTierDto>;
 }
 
-const OffsitePlatformFeesTier: React.FC<OffsitePlatformFeesTierProps> = ({ disabled = false, currentTierBySeat }) => {
+const OffsitePlatformFeesTier: React.FC<OffsitePlatformFeesTierProps> = ({ disabled = false, currentActiveTier }) => {
   const { values, errors, touched, getFieldProps, setFieldValue } = useFormikContext<OffsiteFeesInput>();
   const [selectedSeatType, setSelectedSeatType] = useState<OffsiteSeatType>(OffsiteSeatType.BYOS);
 
   const isByos = selectedSeatType === OffsiteSeatType.BYOS;
   const feeFieldKey = isByos ? 'ownFeePct' : 'carterFeePct';
   const feeColumnLabel = isByos ? 'BYOS fee' : 'Carter seat fee';
-  const currentTierIndex = isByos ? currentTierBySeat?.byos : currentTierBySeat?.carter;
   const tiers = values.platformFeeTiers ?? [];
   const keepLastTierMaxOpen = isLastTierMaxOpen(tiers);
+  const currentActiveTierIndex = currentActiveTier?.tierIndex;
 
   return (
     <div className={styles.container}>
@@ -41,7 +37,7 @@ const OffsitePlatformFeesTier: React.FC<OffsitePlatformFeesTierProps> = ({ disab
             Platform Fee Tiers
           </Typography>
           <Typography variant="label-default" className={styles.description}>
-            Each seat type has its own tiers — separate spend ranges and rates. Tier resolves from prior-month spend,
+            Each seat type has its own tiers - separate spend ranges and rates. Tier resolves from prior-month spend,
             then locks for the month.
           </Typography>
         </div>
@@ -74,9 +70,7 @@ const OffsitePlatformFeesTier: React.FC<OffsitePlatformFeesTierProps> = ({ disab
           {tiers.map((tier, index) => {
             const isLastTier = index === tiers.length - 1;
             const isMaxOpenEnded = isLastTier && keepLastTierMaxOpen;
-            const isCurrent =
-              currentTierIndex != null &&
-              formatPlatformFeeTierIndex(tier.tierIndex) === formatPlatformFeeTierIndex(currentTierIndex);
+            const isCurrent = currentActiveTierIndex !== null && tier.tierIndex === currentActiveTierIndex;
             const minPath = `platformFeeTiers.${index}.minMonthSpendDollar`;
             const maxPath = `platformFeeTiers.${index}.maxMonthSpendDollar`;
             const feePath = `platformFeeTiers.${index}.${feeFieldKey}`;
@@ -118,7 +112,7 @@ const OffsitePlatformFeesTier: React.FC<OffsitePlatformFeesTierProps> = ({ disab
                     min={0}
                     disabled={disabled || isMaxOpenEnded}
                     leadingIcon="$"
-                    value={isMaxOpenEnded ? '∞' : (tier.maxMonthSpendDollar ?? '')}
+                    value={isMaxOpenEnded ? '∞' : tier.maxMonthSpendDollar ?? ''}
                     name={maxPath}
                     onChange={event => {
                       if (isMaxOpenEnded) return;
@@ -190,8 +184,8 @@ const OffsitePlatformFeesTier: React.FC<OffsitePlatformFeesTierProps> = ({ disab
       </div>
 
       <div className={styles.callout_container}>
-        <Callout title="BYOS —" description="platform fee on gross budget (incl. channel's platform fees)." />
-        <Callout title="Carter seat —" description="platform fee on net budget (excl. channel's platform fees)." />
+        <Callout title="BYOS" description="platform fee on gross budget (incl. channel's platform fees)." />
+        <Callout title="Carter seat" description="platform fee on net budget (excl. channel's platform fees)." />
       </div>
     </div>
   );

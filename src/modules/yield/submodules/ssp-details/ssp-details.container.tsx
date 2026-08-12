@@ -47,7 +47,7 @@ const SSPDetails: NextPageWithLayout = () => {
       },
       {
         label: 'Created On',
-        value: <DateTime date={sspDetails?.createdAt} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+        value: <DateTime date={sspDetails?.createdAt} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
       },
       {
         label: 'SSP APIs',

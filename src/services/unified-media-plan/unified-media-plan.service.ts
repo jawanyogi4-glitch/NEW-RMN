@@ -23,6 +23,9 @@ import {
   UnifiedActivityLogQuery,
   UnifiedActivityLogQueryVariables,
   UnifiedActivityMarkAllAsSeenDocument,
+  UnifiedPendingChangesDocument,
+  UnifiedPendingChangesQuery,
+  UnifiedPendingChangesQueryVariables,
   UnifiedUserActivityLogsDocument,
   UnifiedUserActivityLogsQuery,
   UnifiedUserActivityLogsQueryVariables,
@@ -79,6 +82,22 @@ export default class UnifiedMediaPlanService {
         context,
       });
       return response?.data?.getMediaPlanById;
+    } catch (error) {
+      logger.error(error);
+    }
+  }
+
+  async getUnifiedPendingChanges(
+    variables: UnifiedPendingChangesQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<UnifiedPendingChangesQuery['unifiedPendingChanges'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: UnifiedPendingChangesDocument,
+        variables,
+        context,
+      });
+      return response?.data?.unifiedPendingChanges;
     } catch (error) {
       logger.error(error);
     }

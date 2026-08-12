@@ -15,7 +15,7 @@ import axios from 'axios';
 import environments from '@/common/environments';
 import logger from '@/common/logger';
 import { ACCESS_TOKEN_COOKIE, ID_TOKEN_COOKIE } from '@/common/constants';
-import { getAppBaseUrl } from '@/common/helpers';
+import { getAppBaseUrl, sessionCookieOptions } from '@/common/helpers';
 import { FLOW_COOKIE_NAME, openFlowState } from '@/modules/auth/helpers/authentik-flow-cookie';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -95,10 +95,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     await setCookie(ACCESS_TOKEN_COOKIE, accessToken, {
       req,
       res,
-      httpOnly: true,
-      secure: !environments.ALLOW_INSECURE,
-      sameSite: 'lax',
-      path: '/',
+      ...sessionCookieOptions,
     });
 
     // Store id_token so logout can perform a silent RP-initiated logout
@@ -107,10 +104,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       await setCookie(ID_TOKEN_COOKIE, idToken, {
         req,
         res,
-        httpOnly: true,
-        secure: !environments.ALLOW_INSECURE,
-        sameSite: 'lax',
-        path: '/',
+        ...sessionCookieOptions,
       });
     }
 

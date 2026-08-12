@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
 import { FormikProvider, useFormik } from 'formik';
-import { Button, PageHeader } from 'carter-dsl';
+import { Button, PageHeader, showSnackbar } from 'carter-dsl';
 import { Advertiser, AdvertiserInput } from 'types';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import { NextPageWithLayout } from '@/types/common';
@@ -10,7 +10,6 @@ import { ADVERTISER_TYPES } from '@/common/picker-options';
 import AdvertiserService from '@/services/advertisers/advertisers.service';
 import { addAdvertiserSchema } from '@/common/schemas/advertiser-schema.yup';
 import ROUTES from '@/common/routes';
-import { showAlert } from '@/redux/actions';
 import { handleNavigateBack } from '@/common/routing-helper';
 import AdvertiserDetails from '../components/advertiser-details/advertiser-details.component';
 import { AdvertiserFormType, INITIAL_ADVERTISER_FORM_VALUES } from '../helper/advertiser-form.helper';
@@ -73,9 +72,9 @@ const AdvertiserForm: NextPageWithLayout = () => {
         advertiser: requestPayload,
       });
       if (response?.data?.updateAdvertiser) {
-        showAlert({
-          title: 'Advertiser Updated Successfully',
-          variant: 'success',
+        showSnackbar({
+          message: 'Advertiser Updated Successfully',
+          type: 'success',
           testId: 'advertiser-update-success-message',
         });
         isCompleted = true;
@@ -85,14 +84,14 @@ const AdvertiserForm: NextPageWithLayout = () => {
         advertiser: requestPayload,
       });
       if (response?.data?.createAdvertiser) {
-        showAlert({ title: 'Advertiser Created Successfully', variant: 'success' });
+        showSnackbar({ message: 'Advertiser Created Successfully', type: 'success' });
         isCompleted = true;
       }
     }
     if (isCompleted) {
       handleNavigateBack(router, ROUTES.ADVERTISERS.BASE);
     } else {
-      showAlert({ title: 'Something Went Wrong!', variant: 'danger' });
+      showSnackbar({ message: 'Something Went Wrong!', type: 'error' });
     }
   };
 

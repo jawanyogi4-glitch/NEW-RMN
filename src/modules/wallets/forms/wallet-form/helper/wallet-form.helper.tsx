@@ -18,12 +18,11 @@ import {
   WalletPaymentMethod,
   WalletType,
 } from 'types';
-import { Button, ColumnDef, createColumnHelper, Typography } from 'carter-dsl';
+import { Button, ColumnDef, createColumnHelper, Typography, showSnackbar } from 'carter-dsl';
 import UsersService from '@/services/users/users.service';
 import ParentCompanyService from '@/services/parent-company/parent-company.service';
 import AdvertiserService from '@/services/advertisers/advertisers.service';
 import { getFileExtension } from '@/common/helpers';
-import { showAlert } from '@/redux/actions';
 import WalletService from '@/services/wallet/wallet.service';
 
 type IUseGroupListForDropDown = { invokeAPI?: boolean; handleSeeAllClick: (group: UserGroup) => void };
@@ -425,11 +424,11 @@ export const useFileHandlerForWallet = () => {
         const MAX_FILE_SIZE = 30000; // 30MB
         const fileSizeKiloBytes = selectedFile.size / 1024;
         if (!['docx', 'pdf'].includes(getFileExtension(selectedFile.name) as string)) {
-          showAlert({ title: 'Please Upload File with either .docx or .pdf extension', variant: 'danger' });
+          showSnackbar({ message: 'Please Upload File with either .docx or .pdf extension', type: 'error' });
           return;
         }
         if (fileSizeKiloBytes > MAX_FILE_SIZE) {
-          showAlert({ title: 'File size should be less than 30 MB', variant: 'danger' });
+          showSnackbar({ message: 'File size should be less than 30 MB', type: 'error' });
           return;
         }
         const response = await walletService.uploadLegalContract(selectedFile);
@@ -440,7 +439,7 @@ export const useFileHandlerForWallet = () => {
           };
         }
       } catch (error) {
-        showAlert({ title: (error as any)?.message, variant: 'danger' });
+        showSnackbar({ message: (error as any)?.message, type: 'error' });
       }
     }
   };
@@ -453,7 +452,7 @@ export const useFileHandlerForWallet = () => {
       }
       return false;
     } catch (error) {
-      showAlert({ title: (error as any)?.message, variant: 'danger' });
+      showSnackbar({ message: (error as any)?.message, type: 'error' });
       return false;
     }
   };

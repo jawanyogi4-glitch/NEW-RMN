@@ -204,8 +204,19 @@
 
 .filters_container {
   display: flex;
-  gap: 16px;
-  padding: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  flex-wrap: wrap;
+  .filters_inputs {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    min-width: 0;
+  }
 }
 
 .ad_items_section {

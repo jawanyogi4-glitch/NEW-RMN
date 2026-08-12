@@ -6,7 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import styles from './geolocation-map.module.scss';
 
 import { EnhancedGeolocationMapProps, PlaceFeature, AreaType, MapRefs, LocationData } from './types';
-import { generateLocationId } from './utils';
+import { generateLocationId, buildGeolocationSearchQuery } from './utils';
 import { useMapInitialization } from './hooks/useMapInitialization';
 import { useLocationManagement } from './hooks/useLocationManagement';
 import { useSearch } from './hooks/useSearch';
@@ -170,8 +170,10 @@ const EnhancedGeolocationMap: React.FC<EnhancedGeolocationMapProps> = ({
       setShowAddLocation(true);
       setEditLocationData(location);
 
+      const searchQuery = buildGeolocationSearchQuery(location);
+
       const response = await fetch(
-        `${PHOTON_API_URL}?q=${encodeURIComponent(location.city)}&limit=${SEARCH_LIMIT}&bbox=${NORTH_AMERICA_BBOX}`,
+        `${PHOTON_API_URL}?q=${encodeURIComponent(searchQuery)}&limit=${SEARCH_LIMIT}&bbox=${NORTH_AMERICA_BBOX}`,
       );
       const data = await response.json();
 
@@ -187,8 +189,8 @@ const EnhancedGeolocationMap: React.FC<EnhancedGeolocationMapProps> = ({
       // Set all state values
       setAreaType(newAreaType);
       setSelectedRadius(newRadius);
-      setSearchQuery(location.city);
-      setSelectedLocationText(feature.properties.name || feature.properties.city || location.city);
+      setSearchQuery(searchQuery);
+      setSelectedLocationText(feature.properties.name || feature.properties.city || searchQuery);
       setCurrentPlace(feature);
       setTerritoryError(null);
 

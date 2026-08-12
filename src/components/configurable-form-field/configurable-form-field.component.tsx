@@ -34,6 +34,7 @@ const renderMultiSelectItemLabel = (item: unknown) => (
 export type ConfigurableFormFieldDatePickerProps = {
   withTimezone?: boolean;
   pickerType?: DatePickerType;
+  dateOnly?: boolean;
   calendarProps?: Omit<DateTimePickerProps<DateTimeType>, 'onChange' | 'value' | 'viewRenderers'>;
 };
 
@@ -132,13 +133,14 @@ const ConfigurableFormField: React.FC<ConfigurableFormFieldProps> = ({
     }
 
     if (valueType === 'DATE' || additionalProps) {
-      const { withTimezone = true, pickerType = 'startDate', calendarProps } = additionalProps ?? {};
+      const { withTimezone = true, pickerType = 'startDate', dateOnly = false, calendarProps } = additionalProps ?? {};
 
       return (
         <DatePicker
           value={getDatePickerDisplayValue(value, pickerType, timeZone)}
           withTimezone={withTimezone}
           pickerType={pickerType}
+          dateOnly={dateOnly}
           onChange={date => onChange(date)}
           disabled={disabled}
           calendarProps={calendarProps}

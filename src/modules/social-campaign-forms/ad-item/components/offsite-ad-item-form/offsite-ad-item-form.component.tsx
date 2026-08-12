@@ -5,7 +5,10 @@ import { EditableTypedTranslation } from 'types';
 import FormCardLayout from '@/components/form-card-layout/form-card-layout.component';
 import { Banknote, BookCheck } from '@/lib/icons';
 import ConfigurableFormField from '@/components/configurable-form-field/configurable-form-field.component';
+import type { ConfigurableFormFieldDatePickerProps } from '@/components/configurable-form-field/configurable-form-field.component';
 import { useKeywordsForAdItem } from '@/modules/campaign-forms/ad-item/helper/ad-item-form-list.helper';
+import { isDv360DspChannel } from '@/modules/social-campaign-forms/creative/utils/dv360-native-creative.util';
+import { isOffsiteCampaignDateField } from '@/modules/social-campaign-forms/helpers/offsite-campaign-form.helper';
 import {
   groupOffsiteAdItemFields,
   OFFSITE_AD_ITEM_FORM_NOTES,
@@ -58,6 +61,16 @@ const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translati
     targetingFields.length > 0 || !!geolocationField || !!placementField || !!keywordsField || !!negativeKeywordsField;
   const hasOtherFields = otherFields.length > 0;
 
+  const getDateFieldAdditionalProps = (field: EditableTypedTranslation): ConfigurableFormFieldDatePickerProps | undefined => {
+    if (!isOffsiteCampaignDateField(field)) return undefined;
+    const dateOnly = isDv360DspChannel(dspCode);
+    return {
+      withTimezone: true,
+      dateOnly,
+      pickerType: field.key === 'endDate' ? 'endDate' : 'startDate',
+    };
+  };
+
   return (
     <div className={styles.form_container}>
       {hasBasicFields && (
@@ -80,6 +93,7 @@ const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translati
                   value={values[field.key]}
                   onChange={newValue => setFieldValue(field.key, newValue)}
                   errorMessage={errors[field.key] as string}
+                  additionalProps={getDateFieldAdditionalProps(field)}
                 />
               ))}
             </div>

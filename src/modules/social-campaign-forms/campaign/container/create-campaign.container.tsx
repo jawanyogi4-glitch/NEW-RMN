@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from 'react';
-import { Button } from 'shyftlabs-dsl';
+import { Button } from 'carter-dsl';
 import { UnifiedCampaignInput } from 'types';
 import { NextPageWithLayout } from '@/types/common';
 import DataLayout from '@/layouts/data-layout/data-layout.component';
@@ -10,8 +10,6 @@ import { OffsiteFormLayout } from '@/layouts/offsite-form-layout/offsite-form-la
 import { showAlert } from '@/redux/actions';
 import { budgetMultiplyByHundred } from '@/common/social.helper';
 import { DateUtils } from '@/components/date-picker/helper/date-utils';
-import DateTimeParser from '@/lib/date-time-parser';
-import { DATE_FORMAT } from '@/common/constants';
 import useAccount from '@/contexts/account/account-data.hook';
 import CampaignDetailsProvider from '../../contexts/campaign-details.provider';
 import AdItemDetailsProvider from '../../contexts/ad-item-details.provider';
@@ -38,7 +36,7 @@ const CreateSocialCampaign: NextPageWithLayout = () => {
       ...socialCampaign,
       totalBudget: budgetMultiplyByHundred(socialCampaign.totalBudget),
       startDate: DateUtils.getStartDateInUTC(socialCampaign.startDate, timeZone),
-      endDate: DateTimeParser.utc(socialCampaign.endDate).format(`${DATE_FORMAT.DEFAULT}.SSS[Z]`),
+      endDate: DateUtils.getEndDateInUTC(socialCampaign.endDate, timeZone),
     };
 
     let nextCampaignId;
@@ -86,26 +84,30 @@ const CreateSocialCampaign: NextPageWithLayout = () => {
           offsiteStepsConfig={OffsiteStepsConfigInitialValue()}
           ActionComponent={() => (
             <>
-              <Button size="small" variant="text-only" label="Discard" onClick={handleCampaignReset} />
+              <Button size="small" variant="tertiary" onClick={handleCampaignReset}>
+                Discard
+              </Button>
               <Button
                 size="small"
                 variant="tertiary"
-                label={campaignBtnLabels.saveButton}
                 disabled={Object.keys(errors).length > 0 || !dirty}
                 type="submit"
                 onClick={() => {
                   isSaveAndExit.current = true;
                 }}
-              />
+              >
+                {campaignBtnLabels.saveButton}
+              </Button>
               <Button
                 size="small"
-                label={campaignBtnLabels.nextButton}
                 disabled={Object.keys(errors).length > 0 || !dirty}
                 type="submit"
                 onClick={() => {
                   isSaveAndExit.current = false;
                 }}
-              />
+              >
+                {campaignBtnLabels.nextButton}
+              </Button>
             </>
           )}
         >

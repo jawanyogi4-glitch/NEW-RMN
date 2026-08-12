@@ -277,9 +277,8 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
           <DateTime
             date={adItemData?.startDate || undefined}
             dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-            hideTime
             dateStyle={{
-              variant: 'body-semibold',
+              variant: 'body-strong',
               color: carterColors['text-900'],
             }}
           />
@@ -292,9 +291,8 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
           <DateTime
             date={adItemData?.endDate || undefined}
             dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-            hideTime
             dateStyle={{
-              variant: 'body-semibold',
+              variant: 'body-strong',
               color: carterColors['text-900'],
             }}
           />
@@ -469,7 +467,7 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
       <div className={styles.drawer_container}>
         <div className={styles.header}>
           <div className={styles.header_left}>
-            <SocialChannel logoUrl={adItemData?.dspLogoUrl as string} redirectUrl={undefined} />
+            <SocialChannel logoUrl={adItemData?.dspLogoUrl as string} />
             <Typography variant="body-semibold" color={carterColors['text-900']}>
               Ad Item Overview
             </Typography>
@@ -488,14 +486,6 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
                 labelClassName={styles.ad_item_name}
               />
               <div className={styles.action_buttons}>
-                {adItemData?._links?.self?.href && (
-                  <Button
-                    label="Open in Channel"
-                    variant="secondary"
-                    size="small"
-                    onClick={() => window.open(adItemData?._links?.self?.href || '', '_blank')}
-                  />
-                )}
                 {shouldShowOffsiteEditButton(adItemData, isActionable) && (
                   <Button
                     label="Edit Ad Item"

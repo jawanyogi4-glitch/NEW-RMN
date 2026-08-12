@@ -98,7 +98,7 @@ const LinkedSocialCreatives: React.FC<LinkedOffsiteCreativeInterface> = props =>
   };
 
   const columns = getLinkedSocialCreativeColumns({
-    onEditClick: handleCreativeEdit,
+    onEditClick: creative => handleCreativeEdit(creative, { campaignId }),
     onSuspendClick: creative => onSuspendClick(creative, handleRefreshAll),
     onStatusClick: creative => onStatusClick(creative, handleRefreshAll),
     onViewDetailsClick,

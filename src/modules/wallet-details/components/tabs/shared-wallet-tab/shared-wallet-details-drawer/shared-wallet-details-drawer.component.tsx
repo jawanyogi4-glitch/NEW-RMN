@@ -8,7 +8,7 @@ import useDateParser from '@/common/hooks/data-parser.hook';
 import ROUTES from '@/common/routes';
 import { Skeleton } from '@/lib/material-ui';
 import WalletService from '@/services/wallet/wallet.service';
-import { getStatusChipIntent } from './helpers/shared-wallet-details-drawer.helper';
+import { getStatusChipIntent } from '@/common/status-chip.helper';
 import SharedWalletLinkedAdItemsTab from './tabs/shared-wallet-linked-ad-items-tab.component';
 import SharedWalletTransactionLogsTab from './tabs/shared-wallet-transaction-logs-tab.component';
 import styles from './shared-wallet-details-drawer.module.scss';

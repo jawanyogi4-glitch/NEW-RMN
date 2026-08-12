@@ -1,3 +1,3 @@
-import Inventory from '@/modules/inventory/container/inventory.container';
+import Inventory from '@/modules/inventories/inventory/inventory.container';
 
 export default Inventory;

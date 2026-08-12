@@ -16,6 +16,7 @@ import { setCookie } from 'cookies-next';
 import axios from 'axios';
 import environments from '@/common/environments';
 import logger from '@/common/logger';
+import { sessionCookieOptions } from '@/common/helpers';
 import {
   FLOW_COOKIE_NAME,
   sealFlowState,
@@ -65,11 +66,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     await setCookie(FLOW_COOKIE_NAME, sealed, {
       req,
       res,
-      httpOnly: true,
-      secure: !environments.ALLOW_INSECURE,
+      ...sessionCookieOptions,
       sameSite: 'lax',
       maxAge: FLOW_TTL_SECONDS,
-      path: '/',
     });
 
     return res.status(200).json(upstream.data);

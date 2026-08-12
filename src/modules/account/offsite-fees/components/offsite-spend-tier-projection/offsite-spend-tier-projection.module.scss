@@ -70,6 +70,11 @@
           .channel_wise_spend_projection_header_left_name {
             color: $carter-neutral-700;
           }
+          .channel_wise_spend_projection_header_left_icon {
+            width: 20px;
+            height: 20px;
+            object-fit: cover;
+          }
         }
         .channel_wise_spend_projection_header_right_value {
           color: $carter-neutral-700;

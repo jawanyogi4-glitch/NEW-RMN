@@ -19,7 +19,10 @@ const PARENT_ERROR_MESSAGE = {
     LENGTH: 'Name cannot be more than 20 characters.',
     REQUIRED: 'Parent Company name is required',
   },
-  CUSTOM_ID: 'Custom ID cannot be more than 10 characters.',
+  CUSTOM_ID: {
+    LENGTH: 'Custom ID cannot be more than 10 characters.',
+    REQUIRED: 'Custom ID is required',
+  },
 };
 
 export const addAdvertiserSchema = yup.object().shape({
@@ -55,6 +58,12 @@ export const addAdvertiserSchema = yup.object().shape({
 
 export const addParentCompanySchema = yup.object().shape({
   name: yup.string().max(20, PARENT_ERROR_MESSAGE.NAME.LENGTH).required(PARENT_ERROR_MESSAGE.NAME.REQUIRED),
-  customId: yup.string().max(10, PARENT_ERROR_MESSAGE.CUSTOM_ID),
+  customId: yup
+    .string()
+    .max(10, PARENT_ERROR_MESSAGE.CUSTOM_ID.LENGTH)
+    .when('customize', {
+      is: true,
+      then: schema => schema.required(PARENT_ERROR_MESSAGE.CUSTOM_ID.REQUIRED),
+    }),
   customise: yup.boolean(),
 });

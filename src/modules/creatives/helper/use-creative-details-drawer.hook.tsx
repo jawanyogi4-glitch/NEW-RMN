@@ -94,9 +94,8 @@ export const useCreativeDetailsDrawerHelper = (creative: Creative) => {
         value: (
           <DateTime
             date={creative?.startDate}
-            hideTime
             dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-            dateStyle={{ fontWeight: 'Semibold', color: carterColors['text-900'] }}
+            dateStyle={{ variant: 'body-strong', color: carterColors['text-900'] }}
           />
         ),
       },
@@ -106,9 +105,8 @@ export const useCreativeDetailsDrawerHelper = (creative: Creative) => {
           <DateTime
             date={creative?.endDate}
             roundOff
-            hideTime
             dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-            dateStyle={{ fontWeight: 'Semibold', color: carterColors['text-900'] }}
+            dateStyle={{ variant: 'body-strong', color: carterColors['text-900'] }}
           />
         ),
       },

@@ -1,6 +1,5 @@
 import {
   Chip,
-  type ChipIntent,
   ColumnDef,
   HyperLink,
   NumericDisplay,
@@ -12,6 +11,7 @@ import {
 import { AdItem, StatusType } from 'types';
 import { DATE_FORMAT } from '@/common/constants';
 import { toTitleCase } from '@/common/helpers';
+import { getStatusChipIntent } from '@/common/status-chip.helper';
 import { AD_PRIORITY, STATUS_OPTIONS_WITH_LIVE_AND_UNDER_REVIEW } from '@/common/picker-options';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import RoundingHeader from '@/modules/wallets/wallet/components/rounding-header/rounding-header.component';
@@ -23,27 +23,6 @@ import styles from '../wallet-ad-item.module.scss';
 export const STATUS_FILTER_ID = 'status';
 
 type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
-
-const getStatusChipIntent = (status?: string | null, isLive?: boolean): ChipIntent => {
-  if (isLive) return 'positive';
-
-  switch (status) {
-    case StatusType.Active:
-      return 'positive';
-    case StatusType.Inactive:
-      return 'inactive';
-    case StatusType.Completed:
-      return 'neutral';
-    case StatusType.Paused:
-    case StatusType.Draft:
-    case StatusType.Pending:
-      return 'warning';
-    case StatusType.Denied:
-      return 'negative';
-    default:
-      return 'neutral';
-  }
-};
 
 const LiveStatusIndicator = ({ isLive }: { isLive: boolean }) => (
   <RMNToolTip title={isLive ? 'Online' : 'Offline'}>
@@ -92,7 +71,7 @@ export const getWalletAdItemColumns = () => {
       header: 'Start Date',
       cell: info =>
         info.getValue() ? (
-          <DateTime hideTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
+          <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
         ) : (
           <Typography variant="body-medium">--</Typography>
         ),
@@ -102,7 +81,7 @@ export const getWalletAdItemColumns = () => {
       header: 'End Date',
       cell: info =>
         info.getValue() ? (
-          <DateTime hideTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
+          <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
         ) : (
           <Typography variant="body-medium">--</Typography>
         ),

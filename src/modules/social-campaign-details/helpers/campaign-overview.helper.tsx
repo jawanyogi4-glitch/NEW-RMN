@@ -44,12 +44,12 @@ export const getCampaignAdItemsColumns = (
     columnHelper.accessor('startDate', {
       header: 'Start Date',
       size: 160,
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: info => <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('endDate', {
       header: 'End Date',
       size: 160,
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: info => <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
 
     columnHelper.display({

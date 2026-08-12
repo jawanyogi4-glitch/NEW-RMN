@@ -1,4 +1,4 @@
-import React, { ChangeEventHandler, useEffect, useMemo, useRef, useState } from 'react';
+import React, { ChangeEventHandler, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
 import {
   Button,
@@ -32,19 +32,6 @@ import {
 } from '../../helper/advertiser-list.helper';
 import UsersDrawer from '../../components/users-drawer/users-drawer.component';
 import styles from './advertiser-list.module.scss';
-
-const SelectionSync = ({
-  selected,
-  onChange,
-}: {
-  selected: Advertiser[];
-  onChange: (selected: Advertiser[]) => void;
-}) => {
-  useEffect(() => {
-    onChange(selected);
-  }, [selected, onChange]);
-  return null;
-};
 
 const AdvertiserList = () => {
   const tableRef = useRef<TableRef<Advertiser>>(null);
@@ -246,11 +233,9 @@ const AdvertiserList = () => {
         ref={tableRef}
         columns={columns}
         enableRowSelection={hasBulkAccess}
-        tableTitle={({ totalCount, selected }) => (
-          <>
-            <SelectionSync selected={selected} onChange={handleSelectionChange} />
-            <Typography>{`Advertisers Found: ${totalCount || '--'}`}</Typography>
-          </>
+        onSelectionChange={handleSelectionChange}
+        tableTitle={({ totalCount }) => (
+          <Typography>{`Advertisers Found: ${totalCount || '--'}`}</Typography>
         )}
         fixedColumns={{ left: 1, right: 1 }}
         pagination={{

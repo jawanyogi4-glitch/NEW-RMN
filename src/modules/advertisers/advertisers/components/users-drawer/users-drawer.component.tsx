@@ -72,6 +72,12 @@ const UsersDrawer: React.FC<IUsersDrawerProps> = ({ advertiser }) => {
         <Table
           columns={columns}
           loading={isLoading || isValidating}
+          tableTitle={({ totalCount }) => (
+            <Typography
+              variant="body-medium"
+              color={carterColors['text-tertiary']}
+            >{`Users found: ${totalCount}`}</Typography>
+          )}
           data={(users?.content as Array<UserAdvanced>) ?? []}
           pagination={{
             pageNo: Number(pageFilter.pageNo),

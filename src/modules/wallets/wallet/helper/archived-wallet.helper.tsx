@@ -322,7 +322,7 @@ export const getArchivedWalletColumns = (config: IArchiveWallet = {}) => {
       header: 'Start Date',
       cell: ({ row }) =>
         row.original.startDate ? (
-          <DateTime date={row.original.startDate} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />
+          <DateTime date={row.original.startDate} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
         ) : (
           '--'
         ),
@@ -332,7 +332,7 @@ export const getArchivedWalletColumns = (config: IArchiveWallet = {}) => {
       header: 'End Date',
       cell: ({ row }) =>
         row.original.endDate ? (
-          <DateTime date={row.original.endDate} roundOff dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />
+          <DateTime date={row.original.endDate} roundOff dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
         ) : (
           '--'
         ),

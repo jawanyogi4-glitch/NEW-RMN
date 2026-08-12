@@ -1,3 +1,3 @@
-import UserForm from '@/modules/users/container/user-form.container';
+import UserForm from '@/modules/users/forms/container/user-form.container';
 
 export default UserForm;

@@ -25,6 +25,7 @@ query GetUnifiedCampaignHierarchy($id: ID!, $excludeIncomplete: Boolean) {
   getUnifiedCampaignHierarchy(id: $id, excludeIncomplete: $excludeIncomplete) {
     id
     name
+    hasUnifiedChanges
     status
     adItems
   }

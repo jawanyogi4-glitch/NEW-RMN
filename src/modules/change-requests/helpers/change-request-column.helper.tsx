@@ -55,13 +55,13 @@ export const getActiveRequestListColumns = () => {
     }),
     columnHelper.accessor('createdAt', {
       header: 'Received On',
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: info => <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
       size: 120,
       enableSorting: true,
     }),
     columnHelper.accessor('campaignStartDate', {
       header: 'Start Date',
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: info => <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
       size: 120,
       enableSorting: true,
     }),
@@ -111,13 +111,13 @@ export const getArchiveRequestListColumns = () => {
     }),
     columnHelper.accessor('createdAt', {
       header: 'Received On',
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: info => <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
       size: 120,
       enableSorting: true,
     }),
     columnHelper.accessor('updatedAt', {
       header: 'Archived On',
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: info => <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
       size: 120,
       enableSorting: true,
     }),

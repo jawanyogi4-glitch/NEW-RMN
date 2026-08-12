@@ -1,6 +1,4 @@
 import axios, { AxiosError, AxiosInstance } from 'axios';
-import { getCookie } from 'cookies-next';
-import { ACCESS_TOKEN_COOKIE } from '@/common/constants';
 import ROUTES from '@/common/routes';
 import { windowRedirection } from '@/common/helpers';
 import environments from '../../common/environments';
@@ -26,13 +24,6 @@ export class ClientSideHttpClient {
       config => {
         if (!config.silent) {
           showLoader(true);
-        }
-        const token = getCookie(ACCESS_TOKEN_COOKIE);
-        if (token) {
-          config.headers = {
-            ...config.headers,
-            Authorization: `Bearer ${token}`,
-          } as any;
         }
         return config;
       },

@@ -12,13 +12,12 @@ import {
   WalletPaymentMethod,
   WalletType,
 } from 'types';
-import { Button, PageHeader } from 'carter-dsl';
+import { Button, PageHeader, showSnackbar } from 'carter-dsl';
 import { useRouter } from 'next/router';
 import ROUTES from '@/common/routes';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import { NextPageWithLayout } from '@/types/common';
 import { addWalletSchema } from '@/common/schemas/wallet-schema.yup';
-import { showAlert } from '@/redux/actions';
 import WalletService from '@/services/wallet/wallet.service';
 import ParentCompanyService from '@/services/parent-company/parent-company.service';
 import UsersService from '@/services/users/users.service';
@@ -30,7 +29,6 @@ import {
   getWalletBreadcrumbHref,
   getWalletListRoute,
   OFFSITE_STRIPE_SETUP_KEY,
-  PENDING_OFFSITE_WALLET_CREATE_KEY,
   clearOffsiteWalletSession,
   WalletEnums,
   WalletTabs,
@@ -113,10 +111,6 @@ const WalletForm: NextPageWithLayout = () => {
       channelConfig,
     } = formValues;
 
-    const isUnifiedCreate = kind === WalletKind.Offsite && !isEditForm;
-    const isUnifiedCreditCardCreate =
-      isUnifiedCreate && isAddFundToWallet && paymentMethod === WalletPaymentMethod.CreditCard;
-
     setIsSubmitting(true);
     try {
       const walletInputPayload: WalletInput = {
@@ -154,87 +148,85 @@ const WalletForm: NextPageWithLayout = () => {
       };
       if (isEditForm) {
         await walletService.updateWallet(walletId, walletInputPayload);
-        showAlert({ title: WalletEnums.WALLET_UPDATE, variant: 'success' });
+        showSnackbar({ message: WalletEnums.WALLET_UPDATE, type: 'success' });
         router.replace(getWalletListRoute(kind as WalletKind, platformScope));
-      } else if (isUnifiedCreditCardCreate) {
-        const setupResponse = await walletService.createOffsitePaymentSetup();
-        const setup = setupResponse?.createOffsitePaymentSetup;
-
-        if (!setup?.clientSecret || !setup?.intentId) {
-          showAlert({
-            title: 'Failed to initialize card setup. Please try again.',
-            variant: 'danger',
-          });
-          return;
-        }
-
-        try {
-          clearOffsiteWalletSession();
-          sessionStorage.setItem(
-            PENDING_OFFSITE_WALLET_CREATE_KEY,
-            JSON.stringify({
-              wallet: {
-                ...walletInputPayload,
-                paymentMethod: WalletPaymentMethod.CreditCard,
-                initialFundingAmount: Number(amount),
-              },
-            }),
-          );
-          sessionStorage.setItem(
-            OFFSITE_STRIPE_SETUP_KEY,
-            JSON.stringify({
-              clientSecret: setup.clientSecret,
-              intentId: setup.intentId,
-              amount: String(Number(amount)),
-            }),
-          );
-        } catch {
-          showAlert({
-            title: 'Unable to start card setup. Please try again.',
-            variant: 'danger',
-          });
-          return;
-        }
-
-        router.push(ROUTES.WALLET.OFFSITE_SETUP);
       } else {
         const response = await walletService.createWallet(walletInputPayload);
         const createdWalletId = response?.data?.createWallet?.id;
-        showAlert({ title: WalletEnums.WALLET_CREATE, variant: 'success' });
+        showSnackbar({ message: WalletEnums.WALLET_CREATE, type: 'success' });
         if (!isAddFundToWallet) {
           router.replace(getWalletListRoute(kind as WalletKind, platformScope));
-        } else if (paymentMethod === WalletPaymentMethod.Contract) {
-          if (response) {
-            const walletBalanceInput = {
-              paymentMethod,
-              actionType: WalletActionType.FundsAddedWithLegalContract,
-              amount: Number(amount),
-              fileUrl,
-              ioContractNumber,
-            };
-            await walletService.updateWalletBalance({
-              id: createdWalletId,
-              walletBalanceInput,
-            });
-            showAlert({ title: 'Successfully updated', variant: 'success' });
-            router.replace(getWalletListRoute(kind as WalletKind, platformScope));
-          }
-        } else if (paymentMethod === WalletPaymentMethod.CreditCard) {
-          const form = document.createElement('form');
-          form.method = 'POST';
-          form.action = `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/api/stripe/create-payment-intent`;
-          const addHidden = (name: string, value: string) => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = name;
-            input.value = value;
-            form.appendChild(input);
+          return;
+        }
+        if (paymentMethod === WalletPaymentMethod.Contract) {
+          const walletBalanceInput = {
+            paymentMethod,
+            actionType: WalletActionType.FundsAddedWithLegalContract,
+            amount: Number(amount),
+            fileUrl,
+            ioContractNumber,
           };
-          addHidden('walletId', createdWalletId);
-          addHidden('amount', String(Number(amount)));
-          addHidden('gatewayType', paymentGatewayType);
-          document.body.appendChild(form);
-          form.submit();
+          await walletService.updateWalletBalance({
+            id: createdWalletId,
+            walletBalanceInput,
+          });
+          showSnackbar({ message: 'Successfully added funds to wallet', type: 'success' });
+          router.replace(getWalletListRoute(kind as WalletKind, platformScope));
+          return;
+        }
+        if (paymentMethod === WalletPaymentMethod.CreditCard) {
+          if (kind === WalletKind.Offsite) {
+            const setupResponse = await walletService.createOffsitePaymentSetup();
+            const setup = setupResponse?.createOffsitePaymentSetup;
+
+            if (!setup?.clientSecret || !setup?.intentId) {
+              showSnackbar({
+                message: 'Failed to initialize card setup. Please try again.',
+                type: 'error',
+              });
+              return;
+            }
+
+            try {
+              clearOffsiteWalletSession();
+              sessionStorage.setItem(
+                OFFSITE_STRIPE_SETUP_KEY,
+                JSON.stringify({
+                  clientSecret: setup.clientSecret,
+                  intentId: setup.intentId,
+                  amount: String(Number(amount)),
+                  walletId: createdWalletId,
+                }),
+              );
+            } catch {
+              showSnackbar({
+                message: 'Unable to start card setup. Please try again.',
+                type: 'error',
+              });
+              return;
+            }
+
+            router.push({
+              pathname: ROUTES.WALLET.OFFSITE_SETUP,
+              query: { walletId: createdWalletId },
+            });
+          } else {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/api/stripe/create-payment-intent`;
+            const addHidden = (name: string, value: string) => {
+              const input = document.createElement('input');
+              input.type = 'hidden';
+              input.name = name;
+              input.value = value;
+              form.appendChild(input);
+            };
+            addHidden('walletId', createdWalletId);
+            addHidden('amount', String(Number(amount)));
+            addHidden('gatewayType', paymentGatewayType);
+            document.body.appendChild(form);
+            form.submit();
+          }
         }
       }
     } catch (error) {
@@ -358,11 +350,7 @@ const WalletForm: NextPageWithLayout = () => {
 
   const title = isEditForm ? editTitle : walletTypeLabel;
 
-  const description = isEditForm
-    ? undefined
-    : isUnifiedWallet
-    ? UNIFIED_WALLET_DESCRIPTION
-    : ONSITE_WALLET_DESCRIPTION;
+  const description = isEditForm ? undefined : isUnifiedWallet ? UNIFIED_WALLET_DESCRIPTION : ONSITE_WALLET_DESCRIPTION;
 
   const handleDiscard = () => {
     if (isEditForm) {
@@ -386,9 +374,9 @@ const WalletForm: NextPageWithLayout = () => {
                 {} as Record<string, boolean>,
               ),
             );
-            showAlert({
-              title: 'Please fix the highlighted fields before saving.',
-              variant: 'danger',
+            showSnackbar({
+              message: 'Please fix the highlighted fields before saving.',
+              type: 'error',
             });
             return;
           }
@@ -398,12 +386,10 @@ const WalletForm: NextPageWithLayout = () => {
         <PageHeader
           loading={isLoadingWalletDetails}
           title={title}
+          sticky
           description={description}
           onBack={handleDiscard}
-          breadcrumbs={[
-            { label: 'Wallet', href: walletHref },
-            { label: isEditForm ? editTitle : 'Create New Wallet' },
-          ]}
+          breadcrumbs={[{ label: 'Wallet', href: walletHref }, { label: isEditForm ? editTitle : 'Create New Wallet' }]}
           actions={
             <>
               <Button type="button" variant="secondary" size="medium" onClick={handleDiscard}>

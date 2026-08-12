@@ -287,6 +287,15 @@
   background: $carter-layout-background;
 }
 
+.optimize_card_locked {
+  background: $carter-grey-100;
+  cursor: not-allowed;
+
+  .optimize_switch {
+    opacity: 0.6;
+  }
+}
+
 .optimize_card_text {
   flex: 1;
   min-width: 0;

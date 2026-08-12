@@ -8,14 +8,14 @@ import {
   FileUploadDropzone,
   Typography,
   carterColors,
+  showSnackbar,
   type FileUploadItem,
 } from 'carter-dsl';
 import { RotateCcw, TrashIcon } from '@/lib/icons';
 import MediaService from '@/services/media/media.service';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
 import AccountService from '@/services/account/account.service';
 import useAccount from '@/contexts/account/account-data.hook';
-import { showAlert, showCarterDialog } from '@/redux/actions';
+import { showCarterDialog } from '@/redux/actions';
 import { brandingSettingValidationSchema } from '@/common/schemas/account-settings.yup';
 import { parseFileName } from '@/common/helpers';
 import logger from '@/common/logger';
@@ -71,11 +71,11 @@ const BrandingForm: NextPageWithLayout = () => {
         const response = await accountService.updateAccountById(payload as any);
         if (response?.updateAccount?.id) {
           refetchUser();
-          showAlert({ title: 'Brand Logo Updated Successfully', variant: AlertVariant.SUCCESS });
+          showSnackbar({ message: 'Brand Logo Updated Successfully', type: 'success' });
         }
       } catch (error) {
         logger.error(error);
-        showAlert({ title: 'Failed to update brand logo', variant: 'danger' });
+        showSnackbar({ message: 'Failed to update brand logo', type: 'error' });
       }
     },
   });
@@ -103,7 +103,7 @@ const BrandingForm: NextPageWithLayout = () => {
       setLogoFileMeta({ name: file.name, size: file.size });
       setFieldValue('logoUrl', sanitizedUrl);
     } catch (error) {
-      showAlert({ title: (error as Error).message, variant: 'danger' });
+      showSnackbar({ message: (error as Error).message, type: 'error' });
     }
   };
 

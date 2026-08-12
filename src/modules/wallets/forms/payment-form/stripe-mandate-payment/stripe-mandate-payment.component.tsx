@@ -1,19 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { CircularProgress } from '@mui/material';
-import { WalletActionType, WalletInput, WalletKind, WalletPaymentMethod } from 'types';
-import { Button, Typography, carterColors } from 'carter-dsl';
+import { WalletActionType, WalletPaymentMethod } from 'types';
+import { Button, Typography, carterColors, showSnackbar } from 'carter-dsl';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
-import useAccountFeatures from '@/contexts/account-features/account-features.hook';
 import ROUTES from '@/common/routes';
-import { showAlert } from '@/redux/actions';
 import WalletService from '@/services/wallet/wallet.service';
 import logger from '@/common/logger';
 import {
-  getWalletListRoute,
   OFFSITE_STRIPE_SETUP_KEY,
-  PENDING_OFFSITE_WALLET_CREATE_KEY,
-  PENDING_OFFSITE_WALLET_FUND_KEY,
+  OffsiteStripeSetupSession,
   clearOffsiteWalletSession,
   WalletEnums,
 } from '@/modules/wallets/common/wallet.common';
@@ -26,21 +22,6 @@ declare global {
     Stripe?: any;
   }
 }
-
-type OffsiteStripeSetupSession = {
-  clientSecret: string;
-  intentId: string;
-  amount: string;
-};
-
-type PendingOffsiteWalletCreate = {
-  wallet: WalletInput;
-};
-
-type PendingOffsiteWalletFund = {
-  walletId: string;
-  amount: number;
-};
 
 const STRIPE_APPEARANCE = {
   theme: 'stripe' as const,
@@ -74,13 +55,12 @@ const STRIPE_APPEARANCE = {
 
 const StripeMandatePayment: NextPageWithLayout = () => {
   const { paymentGateway } = useConfigs();
-  const { platformScope } = useAccountFeatures();
   const { setAmount, setIsProcessing } = usePaymentLayout();
   const walletService = useMemo(() => new WalletService(), []);
   const router = useRouter();
-  const addWalletUrl = `${ROUTES.WALLET.ADD_WALLET}?kind=OFFSITE`;
   const walletDetailsUrl =
     typeof router.query.walletId === 'string' ? `${ROUTES.WALLET.BASE}/${router.query.walletId}` : null;
+  const fallbackUrl = walletDetailsUrl || ROUTES.WALLET.BASE;
 
   const [setupSession, setSetupSession] = useState<OffsiteStripeSetupSession | null>(null);
   const [isStripeLoaded, setIsStripeLoaded] = useState(false);
@@ -93,22 +73,22 @@ const StripeMandatePayment: NextPageWithLayout = () => {
   useEffect(() => {
     const raw = sessionStorage.getItem(OFFSITE_STRIPE_SETUP_KEY);
     if (!raw) {
-      router.replace(walletDetailsUrl || addWalletUrl);
+      router.replace(fallbackUrl);
       return;
     }
 
     try {
       const parsed = JSON.parse(raw) as OffsiteStripeSetupSession;
-      if (!parsed.clientSecret || !parsed.intentId) {
+      if (!parsed.clientSecret || !parsed.intentId || !parsed.walletId) {
         throw new Error('Invalid stripe setup session');
       }
       setSetupSession(parsed);
       setAmount(parsed.amount);
     } catch {
       clearOffsiteWalletSession();
-      router.replace(walletDetailsUrl || addWalletUrl);
+      router.replace(fallbackUrl);
     }
-  }, [addWalletUrl, router, setAmount, walletDetailsUrl]);
+  }, [fallbackUrl, router, setAmount]);
 
   useEffect(() => {
     if (!document.querySelector('#stripe-js')) {
@@ -169,7 +149,7 @@ const StripeMandatePayment: NextPageWithLayout = () => {
     return () => paymentElement.unmount();
   }, [stripe, setupSession?.clientSecret]);
 
-  const handleClose = () => router.replace(walletDetailsUrl || addWalletUrl);
+  const handleClose = () => router.replace(fallbackUrl);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -180,8 +160,6 @@ const StripeMandatePayment: NextPageWithLayout = () => {
     setIsProcessing(true);
     setError(null);
 
-    let createAttempted = false;
-
     try {
       const { error: confirmError, setupIntent } = await stripe.confirmSetup({
         elements: stripeElements,
@@ -191,48 +169,23 @@ const StripeMandatePayment: NextPageWithLayout = () => {
       if (confirmError) throw new Error(confirmError.message || 'Card confirmation failed');
 
       const setupIntentId = setupIntent?.id || setupSession.intentId;
-      const rawPendingCreate = sessionStorage.getItem(PENDING_OFFSITE_WALLET_CREATE_KEY);
-      const rawPendingFund = sessionStorage.getItem(PENDING_OFFSITE_WALLET_FUND_KEY);
 
-      if (rawPendingCreate) {
-        createAttempted = true;
-        const pending = JSON.parse(rawPendingCreate) as PendingOffsiteWalletCreate;
-        await walletService.createWallet({
-          ...pending.wallet,
+      await walletService.updateWalletBalance({
+        id: setupSession.walletId,
+        walletBalanceInput: {
+          actionType: WalletActionType.FundsAddedWithCreditCard,
+          amount: Number(setupSession.amount),
+          paymentMethod: WalletPaymentMethod.CreditCard,
           paymentServiceToken: setupIntentId,
-        } as WalletInput);
+        },
+      });
 
-        clearOffsiteWalletSession();
-        showAlert({ title: WalletEnums.WALLET_CREATE, variant: 'success' });
-        router.replace(getWalletListRoute(WalletKind.Offsite, platformScope));
-        return;
-      }
-
-      if (rawPendingFund) {
-        const pending = JSON.parse(rawPendingFund) as PendingOffsiteWalletFund;
-        await walletService.updateWalletBalance({
-          id: pending.walletId,
-          walletBalanceInput: {
-            actionType: WalletActionType.Add,
-            amount: pending.amount,
-            paymentMethod: WalletPaymentMethod.CreditCard,
-            paymentServiceToken: setupIntentId,
-          },
-        });
-
-        clearOffsiteWalletSession();
-        showAlert({ title: WalletEnums.WALLET_FUND_UPDATE, variant: 'success' });
-        router.replace(`${ROUTES.WALLET.BASE}/${pending.walletId}`);
-        return;
-      }
-
-      throw new Error('Wallet details were not found. Please go back and try again.');
+      clearOffsiteWalletSession();
+      showSnackbar({ message: WalletEnums.WALLET_FUND_UPDATE, type: 'success' });
+      router.replace(`${ROUTES.WALLET.BASE}/${setupSession.walletId}`);
     } catch (err: any) {
-      if (createAttempted) {
-        clearOffsiteWalletSession();
-      }
       logger.error(err);
-      setError(err?.message || 'An error occurred while saving your wallet');
+      setError(err?.message || 'An error occurred while adding funds');
       setStatusLoader(false);
       setIsProcessing(false);
     }
@@ -285,7 +238,7 @@ const StripeMandatePayment: NextPageWithLayout = () => {
         loading={statusLoader}
         className={styles.stripe_submit}
       >
-        Save Wallet
+        Add Funds
       </Button>
     </form>
   );

@@ -27,6 +27,10 @@ import { useAdItemDetails } from '../../contexts/ad-item-details.provider';
 
 interface ICreativeFormProvider {
   onSubmit?: (values: UnifiedCreativeInput, formikHelpers: FormikHelpers<UnifiedCreativeInput>) => void;
+  beforeSubmit?: (
+    values: UnifiedCreativeFormInput,
+    initialValues: UnifiedCreativeFormInput,
+  ) => Promise<boolean>;
   onReset?: (values: UnifiedCreativeFormInput, formikHelpers: FormikHelpers<UnifiedCreativeFormInput>) => void;
   children: (props: FormikProps<UnifiedCreativeFormInput>) => React.ReactNode;
 }
@@ -44,7 +48,7 @@ export { CreativeFormContext };
 export const useCreativeFormContext = () => useContext(CreativeFormContext);
 
 export const CreativeFormProvider: React.FC<ICreativeFormProvider> = props => {
-  const { children, onSubmit = () => {}, onReset } = props;
+  const { children, onSubmit = () => {}, beforeSubmit, onReset } = props;
   const router = useRouter();
   const { adItem } = useAdItemDetails();
   const { setChatContext } = useChatAgent();
@@ -203,6 +207,17 @@ export const CreativeFormProvider: React.FC<ICreativeFormProvider> = props => {
         if (enrichedConfig && enrichedConfig !== values.nativeCardsConfig) {
           submitValues = { ...values, nativeCardsConfig: enrichedConfig };
           formikHelpers.setFieldValue('nativeCardsConfig', enrichedConfig, false);
+        }
+      }
+
+      if (beforeSubmit) {
+        const confirmed = await beforeSubmit(
+          submitValues,
+          formRef.current?.initialValues ?? initialValues,
+        );
+        if (!confirmed) {
+          formikHelpers.setSubmitting(false);
+          return;
         }
       }
 

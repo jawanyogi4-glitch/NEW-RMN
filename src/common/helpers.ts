@@ -13,7 +13,7 @@ import {
   BackgroundJobStatusType,
 } from 'types';
 import { Moment } from 'moment';
-import { deleteCookie, getCookie, OptionsType } from 'cookies-next';
+import { deleteCookie, getCookie } from 'cookies-next';
 import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
 import StorageService, { STORAGE_KEYS } from '@/services/storage/storage.service';
 import { getStore } from '@/redux/store';
@@ -47,28 +47,6 @@ export const stringToColor = (string: string) => {
   }
 
   return color;
-};
-
-export const getLastActiveInfo = (timestamp: string, format: string = 'YYYY-MM-DDTHH:mm:ss') => {
-  if (!timestamp) {
-    return '-';
-  }
-  const currentTimestamp = DateTimeParser();
-  const inputTimestamp = DateTimeParser(timestamp, format);
-  const diffMins = Math.abs(currentTimestamp.diff(inputTimestamp, 'minutes'));
-  const diffHrs = Math.abs(currentTimestamp.diff(inputTimestamp, 'hours'));
-  const diffDays = Math.abs(currentTimestamp.diff(inputTimestamp, 'days'));
-  const diffMonths = Math.abs(currentTimestamp.diff(inputTimestamp, 'months'));
-  if (diffHrs < 1) {
-    return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
-  }
-  if (diffDays < 1) {
-    return `${diffHrs} hour${diffHrs > 1 ? 's' : ''} ago`;
-  }
-  if (diffMonths < 1) {
-    return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
-  }
-  return `${diffMonths} month${diffMonths > 1 ? 's' : ''} ago`;
 };
 
 type TNumericConfig = {
@@ -548,12 +526,22 @@ export const getBudgetConsumptionWarning = (item: any = {}): string | undefined 
   return undefined;
 };
 
-export const cookiesOptions: OptionsType = environments.ALLOW_INSECURE
+// Client-readable cookies (account_id, user_acl) — never httpOnly
+export const cookiesOptions = environments.ALLOW_INSECURE
   ? {}
   : {
-      sameSite: 'strict',
+      sameSite: 'strict' as const,
       secure: true,
+      path: '/',
     };
+
+// Auth/session cookies (rmn_token, rmn_id_token, flow cookies)
+export const sessionCookieOptions = {
+  httpOnly: true,
+  secure: !environments.ALLOW_INSECURE,
+  sameSite: (!environments.ALLOW_INSECURE ? 'strict' : 'lax') as 'strict' | 'lax',
+  path: '/',
+};
 
 export const getAccountId = (): string | undefined => {
   const accountIdFromCookie = getCookie(ACCOUNT_ID_COOKIE);

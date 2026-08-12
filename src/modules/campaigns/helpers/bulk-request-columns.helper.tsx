@@ -17,7 +17,7 @@ type TGetBulkRequestColumns = {
 };
 
 const dateTimeComponent = (date: string | Date | undefined) => (
-  <DateTime date={date} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />
+  <DateTime date={date} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
 );
 
 const typographyComponent = (value: string) => <Typography>{value ?? '--'}</Typography>;

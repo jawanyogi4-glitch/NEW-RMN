@@ -1,3 +1,9 @@
+.header_row {
+  display: flex;
+  align-items: center;
+  gap: $carter-spatial-04;
+}
+
 .checkbox_grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

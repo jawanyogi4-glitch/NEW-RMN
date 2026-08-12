@@ -2,12 +2,11 @@ import { FormikProvider, useFormik } from 'formik';
 import useSWR from 'swr';
 import { useMemo, useState } from 'react';
 import { OffsiteFeesInput, OffsiteSpendTierProjectionDto } from 'types';
-import { PageHeader, Button, Accordion, Callout, Checkbox } from 'carter-dsl';
+import { PageHeader, Button, Accordion, Callout, Checkbox, showSnackbar } from 'carter-dsl';
 import { InfoIcon, PencilIcon, CircleCheck, RotateCcw, LockIcon, AlertCircleIcon } from '@/lib/icons';
 import OffsiteFeesService from '@/services/offsite-fees-service/offsite-fees-service';
 import { offsiteFeesValidationSchema } from '@/common/schemas/offsite-fees-schema.yup';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
-import { showAlert, showCarterDialog } from '@/redux/actions';
+import { showCarterDialog } from '@/redux/actions';
 import { useDialogActions } from '@/components/carter-dialog';
 import { NextPageWithLayout } from '@/types/common';
 import useUser from '@/contexts/user-data/user-data.hook';
@@ -70,6 +69,10 @@ const OffsiteFeesForm: NextPageWithLayout = () => {
     [offsiteFeesData?.getOffsiteFees],
   );
 
+  const currentActiveTier = useMemo(() => {
+    return offsiteFeesData?.getOffsiteFees?.platformFeeTiers?.find(tier => tier?.isCurrent);
+  }, [offsiteFeesData?.getOffsiteFees?.platformFeeTiers]);
+
   const formik = useFormik<OffsiteFeesInput>({
     initialValues,
     enableReinitialize: true,
@@ -93,7 +96,7 @@ const OffsiteFeesForm: NextPageWithLayout = () => {
               const response = await offsiteFeesService.upsertOffsiteFees({ input: values });
 
               if (response?.upsertOffsiteFees?.mediaHostingFee || response?.upsertOffsiteFees?.platformFeeTiers) {
-                showAlert({ title: 'Off-site fees updated successfully', variant: AlertVariant.SUCCESS });
+                showSnackbar({ message: 'Off-site fees updated successfully', type: 'success' });
                 setIsEditMode(false);
                 mutateUpdatedValues();
               }
@@ -121,10 +124,10 @@ const OffsiteFeesForm: NextPageWithLayout = () => {
           badge={
             currentTierBadgeLabel
               ? {
-                children: currentTierBadgeLabel,
-                size: 'medium',
-                icon: <LockIcon size={10} />,
-              }
+                  children: currentTierBadgeLabel,
+                  size: 'medium',
+                  icon: <LockIcon size={10} />,
+                }
               : undefined
           }
           actions={
@@ -171,13 +174,7 @@ const OffsiteFeesForm: NextPageWithLayout = () => {
               loading={isLoadingSpendTierProjection || isValidatingSpendTierProjection}
               projectedData={spendTierProjectionData?.getOffsiteSpendTierProjection as OffsiteSpendTierProjectionDto}
             />
-            <OffsitePlatformFeesTier
-              disabled={isFeeFieldsDisabled}
-              currentTierBySeat={{
-                byos: spendTierProjectionData?.getOffsiteSpendTierProjection?.currentTier?.ownSeat?.tierIndex,
-                carter: spendTierProjectionData?.getOffsiteSpendTierProjection?.currentTier?.carterSeat?.tierIndex,
-              }}
-            />
+            <OffsitePlatformFeesTier disabled={isFeeFieldsDisabled} currentActiveTier={currentActiveTier} />
             <OffsiteMediaFeesTerms
               feeFieldsDisabled={isFeeFieldsDisabled}
               billingFieldsDisabled={isBillingFieldsDisabled}

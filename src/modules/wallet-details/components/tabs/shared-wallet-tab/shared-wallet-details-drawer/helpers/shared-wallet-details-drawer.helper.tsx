@@ -1,34 +1,17 @@
 import {
   Chip,
-  type ChipIntent,
   ColumnDef,
   createColumnHelper,
   HyperLink,
   NumericDisplay,
   Typography,
 } from 'carter-dsl';
-import { AdItemMappingForSharedWallet, SharedWalletHistory, StatusType } from 'types';
+import { AdItemMappingForSharedWallet, SharedWalletHistory } from 'types';
 import { DATE_FORMAT } from '@/common/constants';
 import { toTitleCase } from '@/common/helpers';
+import { getStatusChipIntent } from '@/common/status-chip.helper';
 import ROUTES from '@/common/routes';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
-
-export const getStatusChipIntent = (status?: string | null): ChipIntent => {
-  switch (status) {
-    case StatusType.Active:
-      return 'positive';
-    case StatusType.Inactive:
-      return 'inactive';
-    case StatusType.Completed:
-      return 'neutral';
-    case StatusType.Paused:
-      return 'warning';
-    case StatusType.Draft:
-      return 'warning';
-    default:
-      return 'neutral';
-  }
-};
 
 export const getLinkedAdItemColumns = () => {
   const columnHelper = createColumnHelper<AdItemMappingForSharedWallet>();
@@ -92,7 +75,7 @@ export const getTransactionLogColumns = () => {
       header: 'Date & Time Stamp',
       enableSorting: false,
       cell: ({ getValue }) =>
-        getValue() ? <DateTime hideTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} /> : '--',
+        getValue() ? <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} /> : '--',
     }),
     columnHelper.accessor('sourceAdItemId', {
       header: 'Source Ad Item ID',

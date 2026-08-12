@@ -11,6 +11,7 @@ import {
   CarterCheckbox,
   Tooltip,
 } from 'shyftlabs-dsl';
+import { showSnackbar } from 'carter-dsl';
 import { CircularProgress } from '@/lib/material-ui';
 import NoDataPlaceholder from '@/components/no-data-placeholder/no-data-placeholder.component';
 import { ChevronRightIcon, PlusIcon, WalletIcon } from '@/lib/icons';
@@ -18,7 +19,6 @@ import { LabelToolTip } from '@/components/tooltip';
 import WalletService from '@/services/wallet/wallet.service';
 import logger from '@/common/logger';
 import WarningBar from '@/components/warning-bar/warning-bar.component';
-import { showAlert } from '@/redux/actions';
 import FormHeaderSnippet from '@/modules/campaign-forms/ad-item/component/sections/common/form-header-snippet.component';
 import { createSharedWalletSchema, updateSharedWalletSchema } from '@/common/schemas/shared-wallet-schema.yup';
 import styles from '../../styles/create-shared-wallet.module.scss';
@@ -57,11 +57,11 @@ const CreateSharedWallet: React.FC<ICreateSharedWallet> = props => {
               sectionType,
             });
           }
-          showAlert({
-            title: isToEnableSharedWallet
+          showSnackbar({
+            message: isToEnableSharedWallet
               ? 'Shared Wallet Enabled Successfully!'
               : 'Shared Wallet Updated Successfully!',
-            variant: 'success',
+            type: 'success',
           });
         }
       } else {
@@ -70,9 +70,9 @@ const CreateSharedWallet: React.FC<ICreateSharedWallet> = props => {
           sectionType,
         });
         if (response?.createSharedWallet?.id) {
-          showAlert({
-            title: 'Shared Wallet Created Successfully!',
-            variant: 'success',
+          showSnackbar({
+            message: 'Shared Wallet Created Successfully!',
+            type: 'success',
           });
         }
       }

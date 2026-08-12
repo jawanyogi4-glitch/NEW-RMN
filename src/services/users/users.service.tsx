@@ -2,6 +2,7 @@ import { ApolloQueryResult, FetchResult } from '@apollo/client';
 import {
   AcceptTermsAndConditionsUserAdvancedDocument,
   CreateUserAdvancedDocument,
+  CreateUserAdvancedMutation,
   CreateUserAdvancedMutationVariables,
   CreateUserGroupDocument,
   CreateUserGroupMutation,
@@ -20,6 +21,7 @@ import {
   ToggleUserActiveByIdMutation,
   ToggleUserActiveByIdMutationVariables,
   UpdateUserAdvancedDocument,
+  UpdateUserAdvancedMutation,
   UpdateUserAdvancedMutationVariables,
   UpdateUserGroupDocument,
   UpdateUserGroupMutation,
@@ -45,6 +47,7 @@ import {
   UserGroupByIdQueryVariables,
   UserGroupByIdQuery,
   UpdateSelfDocument,
+  UpdateSelfMutation,
   UpdateSelfMutationVariables,
   UserProfileLookUpQueryVariables,
   UserProfileLookUpQuery,
@@ -145,29 +148,13 @@ export default class UsersService {
     }
   }
 
-  async createUser(args: Record<string, any>): Promise<Record<string, any>> {
+  async createUser(
+    variables: CreateUserAdvancedMutationVariables,
+  ): Promise<FetchResult<CreateUserAdvancedMutation>> {
     try {
-      const userInput: CreateUserAdvancedMutationVariables = {
-        name: `${args.firstName} ${args.lastName}`,
-        accountId: args.accountId,
-        firstName: args.firstName,
-        lastName: args.lastName,
-        email: args.email,
-        userType: args.userType.toUpperCase(),
-        phone: '000-000-0000',
-        roleType: args.roleType.toUpperCase(),
-        timeZoneName: args?.timeZoneName,
-        active: true,
-        enableTwoFactorAuthentication: false,
-        isFirstTimeLogin: true,
-        useCustomBranding: false,
-        permissions: args.permissions,
-        advertiserAccess: args.advertiserAccess || null,
-        allowAllAdvertisers: args.allowAllAdvertisers || false,
-      };
       const userResponse = await GRAPHQL_CLIENT.mutate({
         mutation: CreateUserAdvancedDocument,
-        variables: userInput,
+        variables,
       });
       return userResponse;
     } catch (err) {
@@ -177,33 +164,13 @@ export default class UsersService {
     }
   }
 
-  async updateUser(id: string, args: Record<string, any>): Promise<Record<string, any>> {
+  async updateUser(
+    variables: UpdateUserAdvancedMutationVariables,
+  ): Promise<FetchResult<UpdateUserAdvancedMutation>> {
     try {
-      const userInput: UpdateUserAdvancedMutationVariables = {
-        id,
-        name: `${args.firstName} ${args.lastName}`,
-        accountId: args.accountId,
-        firstName: args.firstName,
-        lastName: args.lastName,
-        email: args.email,
-        userType: args.userType.toUpperCase(),
-        phone: '000-000-0000',
-        roleType: args.roleType.toUpperCase(),
-        timeZoneName: args?.timeZoneName,
-        active: true,
-        enableTwoFactorAuthentication: false,
-        isFirstTimeLogin: true,
-        useCustomBranding: false,
-        permissions: args.permissions,
-        acceptedTermsAndConditions: args.acceptedTermsAndConditions,
-        allowAllAdvertisers: args.allowAllAdvertisers || false,
-        ...(!(args.allowAllAdvertisers || false) && {
-          advertiserAccess: args.advertiserAccess,
-        }),
-      };
       const userResponse = await GRAPHQL_CLIENT.mutate({
         mutation: UpdateUserAdvancedDocument,
-        variables: userInput,
+        variables,
       });
       return userResponse;
     } catch (err) {
@@ -212,17 +179,9 @@ export default class UsersService {
       throw err;
     }
   }
-  async updateSelfUser(userId: string, args: Record<string, any>): Promise<Record<string, any>> {
+
+  async updateSelfUser(variables: UpdateSelfMutationVariables): Promise<FetchResult<UpdateSelfMutation>> {
     try {
-      const variables: UpdateSelfMutationVariables = {
-        id: userId,
-        selfUpdateInput: {
-          name: `${args.firstName} ${args.lastName}`,
-          firstName: args.firstName,
-          lastName: args.lastName,
-          timeZoneName: args?.timeZoneName,
-        },
-      };
       const userResponse = await GRAPHQL_CLIENT.mutate({
         mutation: UpdateSelfDocument,
         variables,
@@ -408,26 +367,30 @@ export default class UsersService {
 
   async generateApiKey(
     variables?: GenerateApiKeyMutationVariables,
+    context?: AdvanceApolloContext,
   ): Promise<GenerateApiKeyMutation | null | undefined> {
     try {
       const response = await GRAPHQL_CLIENT.mutate({
         mutation: GenerateApiKeyDocument,
         variables,
+        context,
       });
       return response.data;
     } catch (error) {
       logger.error(error);
-      throw error;
+      return undefined;
     }
   }
 
   async invalidateApiKey(
     variables?: InValidateApiKeyMutationVariables,
+    context?: AdvanceApolloContext,
   ): Promise<InValidateApiKeyMutation | null | undefined> {
     try {
       const response = await GRAPHQL_CLIENT.mutate({
         mutation: InValidateApiKeyDocument,
         variables,
+        context,
       });
       return response.data;
     } catch (error) {

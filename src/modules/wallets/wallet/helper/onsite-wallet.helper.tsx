@@ -219,7 +219,11 @@ export const getOnsiteWalletColumns = (config: TGetOnsiteWalletColumns = {}) => 
       cell: info => {
         const walletType = info.row.original.type;
         if (walletType === WalletType.AdvertiserSpecific) {
-          return <Typography variant="body-medium">{info.row.original.advertiserName ?? ''}</Typography>;
+          return (
+            <Typography variant="body-medium" length={30}>
+              {info.row.original.advertiserName ?? ''}
+            </Typography>
+          );
         }
         if (walletType === WalletType.ParentLevel) {
           return (
@@ -227,6 +231,7 @@ export const getOnsiteWalletColumns = (config: TGetOnsiteWalletColumns = {}) => 
               items={info.row?.original.parentLevelAdvertisersMapping || []}
               getLabel={item => item.name ?? ''}
               variant="body-medium"
+              length={30}
               noWrap
             />
           );
@@ -245,6 +250,7 @@ export const getOnsiteWalletColumns = (config: TGetOnsiteWalletColumns = {}) => 
             items={info.row.original?.userGroupMapping ?? []}
             getLabel={item => item.name ?? ''}
             variant="body-medium"
+            length={30}
             noWrap
           />
         );
@@ -290,7 +296,7 @@ export const getOnsiteWalletColumns = (config: TGetOnsiteWalletColumns = {}) => 
       header: 'Start Date',
       cell: ({ row }) =>
         row.original.startDate ? (
-          <DateTime date={row.original.startDate} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />
+          <DateTime date={row.original.startDate} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
         ) : (
           '--'
         ),
@@ -300,7 +306,7 @@ export const getOnsiteWalletColumns = (config: TGetOnsiteWalletColumns = {}) => 
       header: 'End Date',
       cell: ({ row }) =>
         row.original.endDate ? (
-          <DateTime date={row.original.endDate} roundOff dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />
+          <DateTime date={row.original.endDate} roundOff dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
         ) : (
           '--'
         ),

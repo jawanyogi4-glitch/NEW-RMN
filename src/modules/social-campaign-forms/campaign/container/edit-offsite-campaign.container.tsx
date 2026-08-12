@@ -122,7 +122,7 @@ const EditOffsiteCampaignContent: NextPageWithLayout = () => {
               </div>
             )}
           />
-          <OffsiteCampaignForm editableFields={editableFields} />
+          <OffsiteCampaignForm editableFields={editableFields} dspCode={data?.dspCode} />
         </Form>
       )}
     </Formik>

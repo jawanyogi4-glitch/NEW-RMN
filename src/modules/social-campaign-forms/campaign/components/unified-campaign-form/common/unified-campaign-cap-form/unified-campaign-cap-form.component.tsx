@@ -15,6 +15,7 @@ import useUnifiedCampaignWalletList from '@/modules/social-campaign-forms/campai
 import { numericHelper, truncateString } from '@/common/helpers';
 import SingularAutoComplete from '@/components/singular-auto-complete/singular-auto-complete.component';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
+import { getWalletBudgetImpact } from '@/common/schemas/unified-campaign-schema.yup';
 import { UnifiedCampaignFormInput } from '../../../../helper/campaign-form.type';
 import { useSocialCampaignFormStatus } from '../../../../context/campaign-status.provider';
 import styles from './unified-campaign-cap-form.module.scss';
@@ -36,7 +37,10 @@ const UnifiedCampaignCapForm = () => {
     handleSearch: handleWalletSearch,
     handleScroll: handleWalletScroll,
     isLoading: isLoadingWallet,
-  } = useUnifiedCampaignWalletList({ invokeQuery: enableOffsiteWallet });
+  } = useUnifiedCampaignWalletList({
+    invokeQuery: enableOffsiteWallet && !!values.brandId,
+    brandId: values.brandId,
+  });
 
   const [isImmediatelyChecked, setIsImmediatelyChecked] = useState<boolean>(false);
   const startDateTimer = useRef<NodeJS.Timeout>();
@@ -60,6 +64,8 @@ const UnifiedCampaignCapForm = () => {
       const defaultEndDate = currentTime.clone().add(1, 'hour');
       setFieldValue?.('startDate', currentTime);
       setFieldValue?.('endDate', defaultEndDate);
+      setFieldTouched?.('startDate', false, false);
+      setFieldTouched?.('endDate', false, false);
       startDateTimer.current = setInterval(() => {
         const nextStart = DateTimeParser.tz(timeZone).utc().add(1, 'minute');
         setFieldValue?.('startDate', nextStart);
@@ -99,6 +105,41 @@ const UnifiedCampaignCapForm = () => {
     return parsedStartDate.clone().add(1, 'hour');
   }, [isEditMode, values.startDate, timeZone]);
 
+  const walletAmountDifference = useMemo(
+    () =>
+      getWalletBudgetImpact({
+        totalBudget: values.totalBudget,
+        campaignTotalBudget: values.campaignTotalBudget,
+        walletId: values.wallet?.id,
+        campaignWalletId: values.campaignWalletId,
+      }),
+    [values.totalBudget, values.campaignTotalBudget, values.wallet?.id, values.campaignWalletId],
+  );
+
+  const isSameWallet = useMemo(
+    () =>
+      !!values.wallet?.id && !!values.campaignWalletId && Number(values.wallet.id) === Number(values.campaignWalletId),
+    [values.wallet?.id, values.campaignWalletId],
+  );
+
+  const totalBudgetFooterNote = useMemo(() => {
+    const baseNote = 'Maximum spend across all channels combined.';
+    if (!enableOffsiteWallet || !values.wallet?.id || !isSameWallet || walletAmountDifference === 0 || errors.wallet) {
+      return baseNote;
+    }
+    const formattedAmount = numericHelper(Math.abs(walletAmountDifference), {
+      append: '$',
+      appendPosition: 'start',
+      defaultValue: '0',
+      trimTo: 5,
+      includeZero: true,
+    });
+    if (walletAmountDifference < 0) {
+      return `${baseNote} ${formattedAmount} will be refunded to wallet.`;
+    }
+    return `${baseNote} ${formattedAmount} will be deducted from wallet.`;
+  }, [enableOffsiteWallet, values.wallet?.id, isSameWallet, walletAmountDifference, errors.wallet]);
+
   return (
     <FormCardLayout
       headerProps={{
@@ -115,7 +156,9 @@ const UnifiedCampaignCapForm = () => {
             fullWidth
             required
             moreInfo={`The dates you select will be in ${timeZone} timezone. Make sure this timezone aligns with your intended schedule`}
-            errorMessage={errors.startDate || errors.endDate}
+            errorMessage={
+              isImmediatelyChecked ? undefined : (errors.startDate as string) || (errors.endDate as string)
+            }
             footerNote="Applies to all channels unless overridden per ad item"
             RightComponent={() =>
               showImmediatelyOption() ? (
@@ -200,7 +243,7 @@ const UnifiedCampaignCapForm = () => {
               <SingularAutoComplete
                 options={walletList}
                 value={values.wallet}
-                disabled={isViewMode}
+                disabled={isViewMode || !values.brandId || (!!campaign?.status && campaign.status !== StatusType.Draft)}
                 handleScroll={handleWalletScroll}
                 handleSearch={handleWalletSearch}
                 maxLength="256"
@@ -241,7 +284,7 @@ const UnifiedCampaignCapForm = () => {
             errorMessage={touched.totalBudget && errors.totalBudget}
             fullWidth
             required
-            footerNote="Maximum spend across all channels combined."
+            footerNote={totalBudgetFooterNote}
             moreInfo={"The maximum spend for this campaign across all ad items. We won't exceed this cap."}
           >
             <CarterInput

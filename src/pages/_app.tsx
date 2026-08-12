@@ -17,8 +17,8 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { SWRConfig } from 'swr';
 import { AppProps } from 'next/app';
 import NextNProgress from 'nextjs-progressbar';
+import { CarterProvider } from 'carter-dsl';
 import { CacheProvider, EmotionCache } from '@emotion/react';
-import { LinkProvider } from 'carter-dsl';
 import createEmotionCache from '@/common/emotion-cache';
 import { useStore } from '@/redux/store';
 import ToastMessage from '@/components/toast-store-message/toast-store-message.component';
@@ -72,7 +72,7 @@ const App = (props: Props) => {
         <Provider store={store}>
           <StyledEngineProvider injectFirst>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <LinkProvider component={Link}>
+              <CarterProvider link={{ component: Link }}>
                 <AlertProvider>
                   <DialogProvider>
                     <SWRConfig
@@ -98,7 +98,7 @@ const App = (props: Props) => {
                     </SWRConfig>
                   </DialogProvider>
                 </AlertProvider>
-              </LinkProvider>
+              </CarterProvider>
             </LocalizationProvider>
           </StyledEngineProvider>
         </Provider>

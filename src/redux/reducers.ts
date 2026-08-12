@@ -10,7 +10,6 @@ import * as types from './types';
 export interface ICommonState {
   loader: boolean;
   sidebar: boolean;
-  headerbarCollapsIcon: boolean;
   notificationDrawer: boolean;
   agent: AGENT;
   search: boolean;
@@ -46,7 +45,6 @@ export interface IRootState {
 const COMMON_INITIAL_STATE: ICommonState = {
   loader: true,
   sidebar: false,
-  headerbarCollapsIcon: false,
   notificationDrawer: false,
   agent: AGENT.WEB,
   search: false,
@@ -143,8 +141,6 @@ const commonReducer = (state = COMMON_INITIAL_STATE, action: REDUX_ACTION) => {
       return { ...state, loader: payload };
     case types.TOGGLE_SIDEBAR:
       return { ...state, sidebar: payload };
-    case types.TOGGLE_HEADERBAR_COLLAPS_ICON:
-      return { ...state, headerbarCollapsIcon: payload };
     case types.TOGGLE_NOTIFICATION_DRAWER:
       return { ...state, notificationDrawer: payload };
     case types.SET_AGENT:

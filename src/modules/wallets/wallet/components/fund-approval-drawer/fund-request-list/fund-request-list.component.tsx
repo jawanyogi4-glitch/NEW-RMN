@@ -5,13 +5,14 @@ import {
   Table,
   TableColumnVisibility,
   Typography,
+  showSnackbar,
   type TablePaginationState,
   type TableRef,
 } from 'carter-dsl';
 import { StatusType, WalletKind, WalletRequest, WalletRequestsQueryVariables } from 'types';
 import WalletService from '@/services/wallet/wallet.service';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
-import { showAlert, showCarterDialog } from '@/redux/actions';
+import { showCarterDialog } from '@/redux/actions';
 import { CheckIcon, CloseCircleIcon } from '@/lib/icons';
 import { getFundRequestColumns } from '../../../helper/fund-request.helper';
 import { APPROVE_ACTION_ID, ApproveFundRequestContent } from '../dialogs/approve-fund-request.dialog';
@@ -67,7 +68,7 @@ const FundRequestList: React.FC<IFundRequest> = props => {
         status: StatusType.Active,
       });
       if (response?.approveWalletRequest?.id) {
-        showAlert({ title: 'Request Approved successfully!', variant: 'success' });
+        showSnackbar({ message: 'Request Approved successfully!', type: 'success' });
       }
       refreshRequests();
     },
@@ -82,7 +83,7 @@ const FundRequestList: React.FC<IFundRequest> = props => {
         comment: rejectReason,
       });
       if (response?.approveWalletRequest?.id) {
-        showAlert({ title: 'Request Denied successfully!', variant: 'success' });
+        showSnackbar({ message: 'Request Denied successfully!', type: 'success' });
       }
       refreshRequests();
     },
@@ -104,6 +105,7 @@ const FundRequestList: React.FC<IFundRequest> = props => {
             { id: 'cancel', children: 'Cancel', variant: 'secondary' },
             {
               id: APPROVE_ACTION_ID,
+              testId: 'approve-fund-button',
               children: 'Yes, Approve',
               variant: 'primary',
               disabled: true,

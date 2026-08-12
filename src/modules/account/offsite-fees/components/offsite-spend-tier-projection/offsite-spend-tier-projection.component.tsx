@@ -78,12 +78,12 @@ const OffsiteSpendTierProjection: React.FC<OffsiteSpendTierProjectionProps> = ({
     projectedData.channelWiseSpend.forEach(item => {
       content.push(
         {
-          channel: { name: item.channelName, type: OffsiteSeatType.BYOS },
+          channel: { name: item.channelName, type: OffsiteSeatType.BYOS, icon: item.dspLogoUrl as string },
           spend: item.ownSeat?.spend || 0,
           total: item.ownSeat?.totalBudget || 0,
         },
         {
-          channel: { name: item.channelName, type: OffsiteSeatType.CarterSeat },
+          channel: { name: item.channelName, type: OffsiteSeatType.CarterSeat, icon: item.dspLogoUrl as string },
           spend: item.carterSeat?.spend || 0,
           total: item.carterSeat?.totalBudget || 0,
         },
@@ -197,6 +197,13 @@ const ChannelWiseSpendProjection: React.FC<ChannelWiseSpendProjectionProps> = ({
           <Typography variant="body-strong" className={styles.channel_wise_spend_projection_header_left_name}>
             {channel.name}
           </Typography>
+          {channel.icon && (
+            <img
+              src={channel.icon}
+              alt={channel.name}
+              className={styles.channel_wise_spend_projection_header_left_icon}
+            />
+          )}
           <Chip label={channel.type} />
         </div>
         <div className={styles.channel_wise_spend_projection_header_right}>

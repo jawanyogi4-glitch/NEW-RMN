@@ -51,34 +51,34 @@ export const addWalletSchema = yup.object().shape({
       return value;
     })
     .when('isAddFundToWallet', {
-    is: true,
-    then: schema =>
-      schema
-        .lessThan(10000000, 'You cannot exceed $9,999,999')
-        .test('max-decimals', 'Amount can have at most 2 decimal places', function (value) {
-          if (value == null) return true;
-          return /^\d+(\.\d{1,2})?$/.test(String((this as any).originalValue ?? value));
-        })
-        .test('channel-allocation-check', function (value) {
-          const walletAmount = Number(value ?? this.parent.amount) || Number(this.parent.totalAmount) || 0;
-          const errorMessage = validateChannelAllocation(this.parent.channelConfig, walletAmount);
+      is: true,
+      then: schema =>
+        schema
+          .lessThan(10000000, 'You cannot exceed $9,999,999')
+          .test('max-decimals', 'Amount can have at most 2 decimal places', function (value) {
+            if (value == null) return true;
+            return /^\d+(\.\d{1,2})?$/.test(String((this as any).originalValue ?? value));
+          })
+          .test('channel-allocation-check', function (value) {
+            const walletAmount = Number(value ?? this.parent.amount) || Number(this.parent.totalAmount) || 0;
+            const errorMessage = validateChannelAllocation(this.parent.channelConfig, walletAmount);
 
-          if (errorMessage === true) {
-            return true;
-          }
+            if (errorMessage === true) {
+              return true;
+            }
 
-          return this.createError({ message: errorMessage });
-        })
-        .when('paymentMethod', {
-          is: WalletPaymentMethod.CreditCard,
-          then: schema => schema.min(5, 'Minimum $5 is required').required('Total fund is required'),
-          otherwise: schema =>
-            schema.when('paymentMethod', {
-              is: WalletPaymentMethod.Contract,
-              then: schema => schema.required('Total fund is required'),
-            }),
-        }),
-  }),
+            return this.createError({ message: errorMessage });
+          })
+          .when('paymentMethod', {
+            is: WalletPaymentMethod.CreditCard,
+            then: schema => schema.min(5, 'Minimum $5 is required').required('Total fund is required'),
+            otherwise: schema =>
+              schema.when('paymentMethod', {
+                is: WalletPaymentMethod.Contract,
+                then: schema => schema.required('Total fund is required'),
+              }),
+          }),
+    }),
   paymentMethod: yup.string().when('isAddFundToWallet', {
     is: true,
     then: schema => schema.required('Please select payment method'),
@@ -164,14 +164,21 @@ export const manageFundSchema = yup.object().shape({
     .when('actionType', {
       is: ManageFundTypes.TRANSFER,
       then: schema =>
-        schema.test('amount-check', 'Amount cannot exceed available balance', function (value) {
-          const { activeWallet } = this.parent;
-          return !value || value <= activeWallet?.currentBalance;
-        }),
+        schema
+          .moreThan(0, 'Amount is required')
+          .test('amount-check', 'Amount cannot exceed available balance', function (value) {
+            const { activeWallet } = this.parent;
+            return !value || value <= activeWallet?.currentBalance;
+          }),
     })
     .when('paymentMethod', {
       is: WalletPaymentMethod.CreditCard,
       then: schema => schema.min(5, 'Minimum $5 is required').required('Please enter amount'),
+    })
+    .when(['paymentMethod', 'activeWallet'], {
+      is: (paymentMethod: string, activeWallet?: { kind?: string }) =>
+        paymentMethod === WalletPaymentMethod.Contract && activeWallet?.kind === WalletKind.Offsite,
+      then: schema => schema.moreThan(0, 'Please enter amount').required('Please enter amount'),
     }),
   walletId: yup.string().when('actionType', {
     is: ManageFundTypes.TRANSFER,

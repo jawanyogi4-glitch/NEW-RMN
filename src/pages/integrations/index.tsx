@@ -1,3 +1,3 @@
-import SocialIntegrations from '@/modules/social-integrations/container/social-integrations.container';
+import UnifiedIntegrations from '@/modules/unified-integrations/unified-integrations.container';
 
-export default SocialIntegrations;
+export default UnifiedIntegrations;

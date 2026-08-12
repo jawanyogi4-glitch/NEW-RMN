@@ -1,7 +1,10 @@
+import { useMemo } from 'react';
 import { useFormikContext } from 'formik';
 import { carterColors } from 'shyftlabs-dsl';
 import FormCardLayout from '@/components/form-card-layout/form-card-layout.component';
 import { useAdItemFormStatus } from '@/modules/social-campaign-forms/ad-item/context/ad-item-status.provider';
+import { isAlreadyInMediaPlan } from '@/modules/social-campaign-forms/common/unified-edit-confirm/unified-edit-confirm.helper';
+import { useAdItemDetails } from '@/modules/social-campaign-forms/contexts/ad-item-details.provider';
 import {
   UnifiedAdItemFormInput,
   UnifiedAudienceTargetingOptionType,
@@ -15,7 +18,17 @@ interface IUnifiedAdItemAudienceForm {
 }
 const UnifiedAdItemAudienceForm: React.FC<IUnifiedAdItemAudienceForm> = ({ handleRemoveTargeting }) => {
   const { isViewMode } = useAdItemFormStatus();
+  const { adItem } = useAdItemDetails();
   const { values, initialValues } = useFormikContext<UnifiedAdItemFormInput>();
+  const isAutoOptimizeLocked = useMemo(
+    () =>
+      isAlreadyInMediaPlan({
+        status: adItem?.status,
+        isAlreadyIncludedInMediaPlan: (adItem as { isAlreadyIncludedInMediaPlan?: boolean | null })
+          ?.isAlreadyIncludedInMediaPlan,
+      }) && Boolean(values.audienceUi?.interestAudienceActive),
+    [adItem, values.audienceUi?.interestAudienceActive],
+  );
   const {
     list: cohortList,
     isLoading: isLoadingCohorts,
@@ -46,6 +59,7 @@ const UnifiedAdItemAudienceForm: React.FC<IUnifiedAdItemAudienceForm> = ({ handl
         handleCohortSearch={handleCohortSearch}
         handleCohortScroll={handleCohortScroll}
         disabled={isViewMode}
+        isAutoOptimizeLocked={isAutoOptimizeLocked}
       />
     </FormCardLayout>
   );

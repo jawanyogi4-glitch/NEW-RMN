@@ -203,9 +203,8 @@ const CampaignDetails: NextPageWithLayout = () => {
                   value={
                     <DateTime
                       date={campaign?.startDate}
-                      hideTime
                       dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-                      dateStyle={{ fontWeight: 'Semibold', color: carterColors['text-900'] }}
+                      dateStyle={{ variant: 'body-strong', color: carterColors['text-900'] }}
                     />
                   }
                 />
@@ -215,9 +214,8 @@ const CampaignDetails: NextPageWithLayout = () => {
                     <DateTime
                       date={campaign?.endDate}
                       roundOff
-                      hideTime
                       dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-                      dateStyle={{ fontWeight: 'Semibold', color: carterColors['text-900'] }}
+                      dateStyle={{ variant: 'body-strong', color: carterColors['text-900'] }}
                     />
                   }
                 />
@@ -228,9 +226,8 @@ const CampaignDetails: NextPageWithLayout = () => {
                   value={
                     <DateTime
                       date={campaign?.createdAt}
-                      hideTime
                       dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-                      dateStyle={{ fontWeight: 'Semibold', color: carterColors['text-900'] }}
+                      dateStyle={{ variant: 'body-strong', color: carterColors['text-900'] }}
                     />
                   }
                 />

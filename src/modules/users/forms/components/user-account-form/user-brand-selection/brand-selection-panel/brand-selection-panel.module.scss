@@ -1,0 +1,23 @@
+.container {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+
+  .tabs {
+    width: 100%;
+  }
+
+  .tab_content {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-04;
+  }
+
+  .search_row {
+    padding: $carter-spatial-07 $carter-spatial-07 0;
+  }
+
+  .search_input {
+    width: 100%;
+  }
+}

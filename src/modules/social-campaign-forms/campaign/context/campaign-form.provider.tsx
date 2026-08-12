@@ -2,14 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Formik, FormikHelpers } from 'formik';
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
-import { CampaignObjective, Wallet } from 'types';
+import { CampaignObjective, UserType, Wallet } from 'types';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
+import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
 import useUser from '@/contexts/user-data/user-data.hook';
 import { getUnifiedCampaignEditSchema, getUnifiedCampaignSchema } from '@/common/schemas/unified-campaign-schema.yup';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import DateTimeParser from '@/lib/date-time-parser';
 import useAccount from '@/contexts/account/account-data.hook';
-import { USER_TYPE } from '@/common/constants';
 import UsersService from '@/services/users/users.service';
 import { UserDropDownItem } from '@/types/users';
 import { budgetDivideByHundred } from '@/common/social.helper';
@@ -23,6 +23,7 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
   const { timeZone } = useAccount();
   const { enableOffsiteWallet } = useFeatureFlag();
   const campaignService = useMemo(() => new UnifiedCampaignService(), []);
+  const adItemService = useMemo(() => new UnifiedAdItemService(), []);
   const userService = useMemo(() => new UsersService(), []);
   const walletService = useMemo(() => new WalletService(), []);
   const isEditMode = Boolean(router.query.campaignId);
@@ -59,7 +60,7 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
       timezone: timeZone,
       currency: 'USD',
       ownerName: `${user?.name} (You)` || '',
-      userType: user?.userType || USER_TYPE.PUBLISHER,
+      userType: user?.userType || UserType.Publisher,
     };
   });
 
@@ -95,6 +96,16 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
           wallet = response?.walletById as Wallet;
         }
 
+        const adItemsResponse = await adItemService.getUnifiedAdItemsList(
+          {
+            page: 1,
+            pageSize: 1,
+            filters: { campaignId: campaign.id as string },
+          },
+          { silent: true },
+        );
+        const hasAdItems = Number(adItemsResponse?.searchUnifiedAdItems?.totalCount ?? 0) > 0;
+
         setInitialValues(prev => ({
           ...prev,
           name: campaign?.name as string,
@@ -106,10 +117,13 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
           mediaPlanId: campaign?.mediaPlanId as string,
           timezone: campaign?.timezone as string,
           totalBudget: budgetDivideByHundred(campaign?.totalBudget),
-          campaignAllottedBudget: budgetDivideByHundred(campaign?.campaignAllottedBudget),
+          campaignTotalBudget: budgetDivideByHundred(campaign?.totalBudget),
+          campaignWalletId: campaign?.walletId as string | undefined,
+          campaignAllottedBudget: hasAdItems ? budgetDivideByHundred(campaign?.campaignAllottedBudget) : 0,
+          hasAdItems,
           currency: campaign?.currency as string,
           ownerName: campaign?.ownerName as string,
-          userType: campaign?.ownerType || USER_TYPE.PUBLISHER,
+          userType: campaign?.ownerType || UserType.Publisher,
           startDate: campaign?.startDate ? DateTimeParser.utc(campaign.startDate).tz(timeZone) : defaultStartDate,
           endDate: campaign?.endDate ? DateTimeParser.utc(campaign.endDate).tz(timeZone) : defaultEndDate,
           wallet,
@@ -123,7 +137,13 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
     values: UnifiedCampaignFormInput,
     formikHelpers: FormikHelpers<UnifiedCampaignFormInput>,
   ) => {
-    const { wallet, brandName: _brandName, ...rest } = values;
+    const {
+      wallet,
+      brandName: _brandName,
+      campaignTotalBudget: _campaignTotalBudget,
+      campaignWalletId: _campaignWalletId,
+      ...rest
+    } = values;
 
     const updateValues = {
       ...rest,

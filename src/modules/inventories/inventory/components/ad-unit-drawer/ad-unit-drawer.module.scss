@@ -1,0 +1,47 @@
+.container {
+  width: 100%;
+  height: 100%;
+}
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  width: 100%;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-09;
+}
+
+.detailsSection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $carter-spatial-07;
+  width: 100%;
+
+  .detailItem {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-02;
+    flex: 0 0 calc(50% - 8px);
+    max-width: calc(50% - 8px);
+    min-width: 0;
+  }
+}
+
+.placementSection {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-02;
+  width: 100%;
+
+  .chipContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $carter-spatial-04;
+  }
+}

@@ -4,8 +4,11 @@
   border-radius: 0 0 5px 5px;
   padding-bottom: 12px;
 
-  ul {
+  .listbox,
+  :global(.MuiAutocomplete-listbox) {
     @include themeScrollbar();
+    max-height: 300px;
+    overflow-y: auto;
   }
 
   .spinner_wrapper {
@@ -14,6 +17,13 @@
     justify-content: center;
     margin-top: 12px;
     margin-right: 12px;
+  }
+
+  @media (max-height: 555px) {
+    .listbox,
+    :global(.MuiAutocomplete-listbox) {
+      max-height: 150px;
+    }
   }
 }
 

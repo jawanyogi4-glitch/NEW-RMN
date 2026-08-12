@@ -1,3 +1,3 @@
-import Users from '@/modules/users/container/users.container';
+import Users from '@/modules/users/users.container';
 
 export default Users;

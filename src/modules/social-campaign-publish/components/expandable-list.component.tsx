@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Typography, carterColors } from 'carter-dsl';
 import styles from './expandable-list.module.scss';
 
 interface ExpandableListProps {
@@ -10,19 +11,33 @@ interface ExpandableListProps {
 const ExpandableList = ({ items, formatItem, maxInitialItems = 1 }: ExpandableListProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  if (items.length === 0) return <span>-</span>;
+  if (items.length === 0) {
+    return (
+      <Typography variant="label-default" color={carterColors['text-primary']}>
+        -
+      </Typography>
+    );
+  }
+
   if (items.length <= maxInitialItems) {
-    return <span>{items.map(formatItem).join(', ')}</span>;
+    return (
+      <Typography variant="label-default" color={carterColors['text-primary']}>
+        {items.map(formatItem).join(', ')}
+      </Typography>
+    );
   }
 
   const visibleItems = isExpanded ? items : items.slice(0, maxInitialItems);
   const hiddenCount = items.length - maxInitialItems;
 
   return (
-    <div className={styles.container}>
-      {visibleItems.map(formatItem).join(', ')}
+    <span className={styles.container}>
+      <Typography variant="label-default" color={carterColors['text-primary']}>
+        {visibleItems.map(formatItem).join(', ')}
+      </Typography>
       {!isExpanded && (
         <button
+          type="button"
           onClick={e => {
             e.stopPropagation();
             setIsExpanded(true);
@@ -34,6 +49,7 @@ const ExpandableList = ({ items, formatItem, maxInitialItems = 1 }: ExpandableLi
       )}
       {isExpanded && items.length > maxInitialItems && (
         <button
+          type="button"
           onClick={e => {
             e.stopPropagation();
             setIsExpanded(false);
@@ -43,7 +59,7 @@ const ExpandableList = ({ items, formatItem, maxInitialItems = 1 }: ExpandableLi
           Show Less
         </button>
       )}
-    </div>
+    </span>
   );
 };
 

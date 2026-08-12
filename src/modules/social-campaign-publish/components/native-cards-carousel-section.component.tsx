@@ -1,8 +1,9 @@
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Typography, Badge, carterColors, Tooltip } from 'shyftlabs-dsl';
+import { Typography, Badge, carterColors } from 'shyftlabs-dsl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { HierarchicalMediaPlanAdItem, HierarchicalMediaPlanCreative } from 'types';
-import { formatMediaPlanDisplayValue, truncateString } from '@/common/helpers';
+import { LabelToolTip } from '@/components/tooltip';
+import { formatMediaPlanDisplayValue } from '@/common/helpers';
 import {
   formatUrlValue,
   resolveCreativePreviewAssetUrl,
@@ -21,7 +22,6 @@ const CardField = ({ label, value }: { label: string; value?: React.ReactNode })
   const isStringValue = typeof value === 'string';
   const stringValue = isStringValue ? value : '';
   const trimmedValue = stringValue.trim() || '—';
-  const showTooltip = isStringValue && trimmedValue !== '—' && trimmedValue.length > 72;
 
   return (
     <div className={styles.card_field}>
@@ -30,11 +30,7 @@ const CardField = ({ label, value }: { label: string; value?: React.ReactNode })
       </Typography>
       <div className={styles.card_field_value}>
         {isStringValue ? (
-          <Tooltip title={showTooltip ? trimmedValue : undefined}>
-            <Typography variant="caption-semibold" color={carterColors['text-900']}>
-              {truncateString(trimmedValue, 72) ?? '—'}
-            </Typography>
-          </Tooltip>
+          <LabelToolTip label={trimmedValue} trimLength={72} labelClassName={styles.card_field_value_text} />
         ) : (
           <Typography variant="caption-semibold" color={carterColors['text-900']}>
             {value ?? '—'}
@@ -67,9 +63,7 @@ export const NativeCardsCarouselSection: FC<NativeCardsCarouselSectionProps> = (
   const placementSlide = useMemo(() => resolveNativePlacementPreviewSlide(creative, adItem), [creative, adItem]);
 
   const previewUrl =
-    resolveCreativePreviewAssetUrl(creative) ??
-    placementSlide?.imageUrl ??
-    cards.find(c => c.assetUrl)?.assetUrl;
+    resolveCreativePreviewAssetUrl(creative) ?? placementSlide?.imageUrl ?? cards.find(c => c.assetUrl)?.assetUrl;
 
   const updateScrollState = useCallback(() => {
     const track = trackRef.current;

@@ -16,7 +16,10 @@ export type UnifiedCampaignFormInput = Omit<UnifiedCampaignInput, 'startDate' | 
   startDate?: DateTimeType;
   timezone?: string;
   totalBudget?: number;
+  campaignTotalBudget?: number;
+  campaignWalletId?: string;
   campaignAllottedBudget?: number;
+  hasAdItems?: boolean;
   ownerName?: string;
   userType?: string;
   brandName?: string;

@@ -345,6 +345,18 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({
     return undefined;
   }, []);
 
+  const hasActiveChannelFilters = Boolean(filters.search || filters.adTypeId);
+
+  const channelStatusFallback = useMemo(
+    () => ({
+      title: hasActiveChannelFilters ? 'No matching campaigns' : 'No Campaigns Found',
+      description: hasActiveChannelFilters
+        ? 'Try adjusting your search or filters to see campaigns for this channel.'
+        : 'No DSP campaigns are linked to this unified campaign yet.',
+    }),
+    [hasActiveChannelFilters],
+  );
+
   return (
     <div className={styles.container}>
       <DynamicTableLayout
@@ -356,9 +368,7 @@ const ChannelStatusComponent: React.FC<ChannelStatusComponentProps> = ({
         data={tableData}
         totalCount={totalCount}
         loading={isLoading || isValidating}
-        tableFallback={{
-          title: 'No Campaigns Found',
-        }}
+        tableFallback={channelStatusFallback}
         rowStyle={getRowStyle}
         defaultSort={{ sortBy: 'dspChannel', sortType: '+' }}
         channelMsg="Auto Syncs Every 1 Hour"

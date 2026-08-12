@@ -149,21 +149,21 @@ export const getCreativesColumns = (options: TGetCreativeColumns) => {
       header: 'Start Date',
 
       enableSorting: true,
-      cell: ({ getValue }) => <DateTime hideTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('endDate', {
       header: 'End Date',
 
       enableSorting: true,
       cell: ({ getValue }) => (
-        <DateTime hideTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
+        <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
       ),
     }),
     columnHelper.accessor('updatedAt', {
       header: 'Updated Date',
       enableSorting: true,
 
-      cell: ({ getValue }) => <DateTime hideTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.display({
       id: 'options',
@@ -246,7 +246,7 @@ export const getTemplateColumns = (options: TGetTemplateColumns) => {
     columnHelper.accessor('updatedAt', {
       header: 'Last Updated',
       enableSorting: false,
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
   );
 

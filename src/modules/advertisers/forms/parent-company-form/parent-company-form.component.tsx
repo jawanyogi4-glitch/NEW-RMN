@@ -2,13 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useFormik } from 'formik';
 import useSWR from 'swr';
-import { Button, PageHeader, SectionCard, TextField, Toggle, Typography } from 'carter-dsl';
+import { Button, PageHeader, SectionCard, TextField, Toggle, Typography, showSnackbar } from 'carter-dsl';
 import { NextPageWithLayout } from '@/types/common';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import { addParentCompanySchema } from '@/common/schemas/advertiser-schema.yup';
 import ParentCompanyService from '@/services/parent-company/parent-company.service';
 import { PlusIcon, FileTextIcon } from '@/lib/icons';
-import { showAlert } from '@/redux/actions';
 import ROUTES from '@/common/routes';
 import { getTouchedFieldError } from '@/common/form-helper';
 import { AdvertiserTabs } from '../../common/advertiser.common';
@@ -59,9 +58,9 @@ const ParentCompanyForm: NextPageWithLayout = () => {
       });
       if (response.data?.updateParentCompany?.id) {
         isCompleted = true;
-        showAlert({
-          title: 'Parent company successfully updated!',
-          variant: 'success',
+        showSnackbar({
+          message: 'Parent company successfully updated!',
+          type: 'success',
         });
       }
     } else {
@@ -70,18 +69,18 @@ const ParentCompanyForm: NextPageWithLayout = () => {
       });
       if (response.data?.createParentCompany?.id) {
         isCompleted = true;
-        showAlert({
-          title: 'Parent company successfully created!',
-          variant: 'success',
+        showSnackbar({
+          message: 'Parent company successfully created!',
+          type: 'success',
         });
       }
     }
     if (isCompleted) {
       router.back();
     } else {
-      showAlert({
-        title: 'Something went wrong',
-        variant: 'danger',
+      showSnackbar({
+        message: 'Something went wrong',
+        type: 'error',
       });
     }
   };
@@ -148,7 +147,7 @@ const ParentCompanyForm: NextPageWithLayout = () => {
               name="customId"
               disabled={!values.customize}
               placeholder="Enter a custom ID"
-              value={values.customize ? values.customId || '' : ''}
+              value={values.customize ? values.customId ?? '' : randomId.current ?? ''}
               onChange={handleChange}
               onBlur={handleBlur}
               label={{ label: 'Custom Advertiser Id' }}

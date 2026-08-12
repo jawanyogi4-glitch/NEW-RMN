@@ -103,13 +103,14 @@ export default class AdvertiserService {
     }
   }
 
-  async getAdvertisersByIds(ids: string[]): Promise<FetchResult<AdvertiserByIdsQuery>> {
+  async getAdvertisersByIds(ids: string[], context?: AdvanceApolloContext): Promise<FetchResult<AdvertiserByIdsQuery>> {
     try {
       const response = await GRAPHQL_CLIENT.query({
         query: AdvertiserByIdsDocument,
         variables: {
           ids,
         },
+        context,
       });
       return response;
     } catch (error) {

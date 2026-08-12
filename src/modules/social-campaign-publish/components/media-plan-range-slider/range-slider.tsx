@@ -2,11 +2,37 @@ import React, { useState, useEffect, useMemo, useCallback, useImperativeHandle, 
 import { Clock, LockKeyhole, LockKeyholeOpen } from 'lucide-react';
 import { Button, Callout, carterColors, TextField, Typography } from 'carter-dsl';
 import { budgetMultiplyByHundred } from '@/common/social.helper';
-import { CarterDialog } from '@/components/carter-dialog';
+import { CarterDialog, useDialogActions } from '@/components/carter-dialog';
 import styles from '../../styles/media-plan-budget-section.module.scss';
 import { BudgetPieChartSliderProps, BudgetPieChartSliderRef } from './range-slider.types';
 
 const DEFAULT_COLOR = carterColors['info-500'];
+const DialogActionsSync = ({
+  isDirty,
+  amountCents,
+  onSave,
+  onCancel,
+}: {
+  isDirty: boolean;
+  amountCents: number[];
+  onSave: (values: number[]) => void;
+  onCancel: () => void;
+}) => {
+  const { updateAction } = useDialogActions();
+
+  useEffect(() => {
+    updateAction('cancel', { onClick: onCancel });
+  }, [onCancel, updateAction]);
+
+  useEffect(() => {
+    updateAction('confirm', {
+      disabled: !isDirty,
+      onClick: () => onSave(amountCents.map(v => budgetMultiplyByHundred(v))),
+    });
+  }, [isDirty, amountCents, onSave, updateAction]);
+
+  return null;
+};
 
 export const MediaPlanChartSlider = forwardRef<BudgetPieChartSliderRef, BudgetPieChartSliderProps>(
   ({ segments, onSave, onCancel }, ref) => {
@@ -269,6 +295,7 @@ export const MediaPlanChartSlider = forwardRef<BudgetPieChartSliderRef, BudgetPi
           },
         ]}
       >
+        <DialogActionsSync isDirty={isDirty} amountCents={amountCents} onSave={onSave} onCancel={onCancel} />
         <div className={styles.range_slider_wrapper}>
           <Callout
             title="Split your budget"

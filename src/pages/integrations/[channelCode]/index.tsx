@@ -1,3 +1,3 @@
-import IntegrateAdAccount from '@/modules/integrate-ad-account/container/integrate-ad-account.container';
+import UnifiedIntegrationDetails from '@/modules/unified-integration-details/unified-integration-details.container';
 
-export default IntegrateAdAccount;
+export default UnifiedIntegrationDetails;

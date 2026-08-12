@@ -1,6 +1,14 @@
-import { PropsWithChildren, memo, useMemo, useRef, useState } from 'react';
+import { PropsWithChildren, memo, useMemo, useState } from 'react';
 import debounce from 'lodash/debounce';
-import { Autocomplete, AutocompleteProps, CircularProgress, FormHelperText, Paper, TextFieldProps } from '@/lib/material-ui';
+import clsx from 'clsx';
+import {
+  Autocomplete,
+  AutocompleteProps,
+  CircularProgress,
+  FormHelperText,
+  Paper,
+  TextFieldProps,
+} from '@/lib/material-ui';
 import { RMNInput } from '../input';
 import styles from './singular-auto-complete.module.scss';
 
@@ -18,8 +26,17 @@ interface ISingularAutoCompleteProps<T> {
 
 const PaperComponent: React.FC<PropsWithChildren<any>> = memo(({ children, isLoading }) => {
   return (
-    <Paper className={styles.paper} onMouseDown={event => event.preventDefault()}>
-      <div>{children}</div>
+    <Paper
+      className={styles.paper}
+      onMouseDown={event => {
+        const target = event.target as HTMLElement;
+        if (target.closest('[role="listbox"]')) {
+          return;
+        }
+        event.preventDefault();
+      }}
+    >
+      {children}
       {isLoading && (
         <div className={styles.spinner_wrapper}>
           <CircularProgress size="18px" />
@@ -45,9 +62,8 @@ const SingularAutoComplete: React.FC<ISingularAutoCompleteProps<any>> = <
     handleSearch,
     handleScroll,
   } = props;
+  const { ListboxProps: listboxPropsFromAutoComplete, ...restAutoCompleteProps } = autoCompleteProps;
   const [searchText, setSearchText] = useState<string>('');
-  // const [scrollPosition, setScrollPosition] = useState<number>(0);
-  const listRef = useRef<HTMLDivElement>(null);
 
   const debouncedSearch = useMemo(
     () =>
@@ -67,21 +83,29 @@ const SingularAutoComplete: React.FC<ISingularAutoCompleteProps<any>> = <
     }
   };
 
-  const onScrollLocal = (scroll: EventTarget & HTMLUListElement) => {
+  const onScrollLocal = (scroll: EventTarget & HTMLElement) => {
     const { scrollTop, clientHeight, scrollHeight } = scroll;
     const currPosition = Math.floor(scrollHeight - scrollTop);
     if (currPosition - clientHeight <= 1 && handleScroll) {
-      // setScrollPosition(prev => prev + currPosition);
       handleScroll();
     }
   };
 
-  // useEffect(() => {
-  //   // To Stop jumping to TOP, When Appending new data,
-  //   if (listRef.current) {
-  //     listRef.current.scrollTop = scrollPosition;
-  //   }
-  // }, [options]);
+  const mergedListboxProps = useMemo(
+    () => ({
+      ...listboxPropsFromAutoComplete,
+      className: clsx(styles.listbox, listboxPropsFromAutoComplete?.className),
+      onScroll: (event: React.UIEvent<HTMLUListElement>) => {
+        onScrollLocal(event.currentTarget);
+        listboxPropsFromAutoComplete?.onScroll?.(event);
+      },
+      onWheel: (event: React.WheelEvent<HTMLUListElement>) => {
+        event.stopPropagation();
+        listboxPropsFromAutoComplete?.onWheel?.(event);
+      },
+    }),
+    [listboxPropsFromAutoComplete, handleScroll],
+  );
 
   // Extract helperText to render it outside of Autocomplete for proper text selection
   const { helperText, ...restInputProps } = renderInputProps || {};
@@ -95,15 +119,10 @@ const SingularAutoComplete: React.FC<ISingularAutoCompleteProps<any>> = <
         disabled={disabled}
         slotProps={{
           paper: {
-            isLoading: autoCompleteProps?.loading,
+            isLoading: restAutoCompleteProps?.loading,
           } as any,
         }}
-        ListboxProps={{
-          onScroll: ({ currentTarget }) => {
-            onScrollLocal(currentTarget);
-          },
-          ref: listRef,
-        }}
+        ListboxProps={mergedListboxProps}
         value={value}
         onOpen={() => {
           if (!value) {
@@ -129,7 +148,7 @@ const SingularAutoComplete: React.FC<ISingularAutoCompleteProps<any>> = <
             onChange={({ target }) => handleSearchTextChange(target.value)}
           />
         )}
-        {...autoCompleteProps}
+        {...restAutoCompleteProps}
       />
       {helperText && (
         <FormHelperText className={styles.helper_text}>{helperText}</FormHelperText>

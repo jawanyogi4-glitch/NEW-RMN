@@ -1,13 +1,22 @@
 import { useMemo } from 'react';
-import { Callout, Checkbox, FileUploadDropzone, RadioGroup, SectionCard, TextField, Typography } from 'carter-dsl';
+import {
+  Callout,
+  Checkbox,
+  DatePicker,
+  FileUploadDropzone,
+  RadioGroup,
+  SectionCard,
+  TextField,
+  Typography,
+} from 'carter-dsl';
 import { useFormikContext } from 'formik';
 import { Wallet, WalletKind, WalletPaymentMethod } from 'types';
-import DateRangePicker from '@/components/date-picker/date-range-picker/date-range-picker.component';
 import { WALLET_PAYMENT_CREDIT_CARD_OPTION, WALLET_PAYMENT_OPTIONS } from '@/common/picker-options';
 import { openUrlInNewTab, parseFileName } from '@/common/helpers';
 import useUser from '@/contexts/user-data/user-data.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useAccount from '@/contexts/account/account-data.hook';
+import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
 import { WalletIcon } from '@/lib/icons';
 import { WalletEnums } from '@/modules/wallets/common/wallet.common';
 import {
@@ -18,6 +27,19 @@ import {
 import { useWalletFormDatesHelper } from '../../helper/wallet-form-dates.helper';
 import WalletChannelAllocation from './wallet-channel-allocation/wallet-channel-allocation.component';
 import styles from './wallet-details-form.module.scss';
+
+const toPickerDate = (value?: string | DateTimeType | null): Date | null => {
+  if (!value) {
+    return null;
+  }
+  if (DateTimeParser.isMoment(value)) {
+    return (value as DateTimeType).toDate();
+  }
+  return new Date(value as string);
+};
+
+const toFormDate = (date: Date | null, timeZone: string): DateTimeType | undefined =>
+  date ? DateTimeParser.tz(date, timeZone) : undefined;
 
 type WalletDetailsProps = {
   isEditForm: boolean;
@@ -270,25 +292,36 @@ const WalletDetails = ({ isEditForm, wallet }: WalletDetailsProps) => {
                     >
                       Start and End Date
                     </Typography>
-                    <DateRangePicker
-                      value={{ startDate: values.startDate, endDate: values.endDate }}
-                      withTimezone
-                      calendarProps={{
-                        startDatePicker: {
-                          minDateTime: minimumStartDate,
-                        },
-                        endDatePicker: {
-                          minDateTime: minimumEndDate,
-                        },
-                      }}
-                      onChange={({ startDate, endDate }) => {
-                        setValues(prev => ({
-                          ...prev,
-                          startDate,
-                          endDate,
-                        }));
-                      }}
-                    />
+                    <div className={styles.date_range}>
+                      <DatePicker
+                        value={toPickerDate(values.startDate)}
+                        timezone={timeZone}
+                        valueOutput="timezone"
+                        minimumDate={minimumStartDate?.toDate()}
+                        hourProps={{ showHours: true }}
+                        placeholder="Start date"
+                        onDateChange={date => {
+                          setValues(prev => ({
+                            ...prev,
+                            startDate: toFormDate(date, timeZone),
+                          }));
+                        }}
+                      />
+                      <DatePicker
+                        value={toPickerDate(values.endDate)}
+                        timezone={timeZone}
+                        valueOutput="timezone"
+                        minimumDate={minimumEndDate?.toDate()}
+                        hourProps={{ showHours: true, includeEndOfDay: true }}
+                        placeholder="End date"
+                        onDateChange={date => {
+                          setValues(prev => ({
+                            ...prev,
+                            endDate: toFormDate(date, timeZone),
+                          }));
+                        }}
+                      />
+                    </div>
                   </div>
                 )}
               </>

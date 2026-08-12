@@ -19,9 +19,7 @@ const GRAPHQL_ENDPOINT = `${process.env.NEXT_PUBLIC_API_BASE_URL}/graphql`;
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { code, state, seatId: seatIdQuery } = req.query;
-
   const baseRedirectURL = getAppBaseUrl() + '/integrations';
-
   const statePayload = parseOAuthCallbackState(state);
   if (!code || !statePayload.oauthState) {
     logger.error(`Missing OAuth parameters: code=${code}, state=${state}`);
@@ -34,8 +32,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       'Content-Type': 'application/json',
     };
 
-    const bearerToken =
-      req.cookies[ACCESS_TOKEN_COOKIE] || statePayload.embeddedSessionToken;
+    const bearerToken = req.cookies[ACCESS_TOKEN_COOKIE] || statePayload.embeddedSessionToken;
     if (bearerToken) {
       headers['Authorization'] = `Bearer ${bearerToken}`;
     }

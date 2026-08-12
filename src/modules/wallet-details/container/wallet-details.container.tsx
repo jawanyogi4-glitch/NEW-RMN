@@ -2,11 +2,9 @@ import { useRouter } from 'next/router';
 import useSWR from 'swr';
 import { useEffect, useMemo, useState } from 'react';
 import { StatusType, WalletKind } from 'types';
-import { Button, defineTabs, MoreMenu, PageHeader, Tabs } from 'carter-dsl';
+import { Button, defineTabs, MoreMenu, PageHeader, Tabs, showSnackbar } from 'carter-dsl';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import WalletService from '@/services/wallet/wallet.service';
-import useAlert from '@/contexts/alert/alert.hook';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
 import useUser from '@/contexts/user-data/user-data.hook';
 import logger from '@/common/logger';
 import { NextPageWithLayout } from '@/types/common';
@@ -38,11 +36,9 @@ const WalletDetails: NextPageWithLayout = () => {
   const { permission } = useUser();
   const [isManageFundOpen, setIsManageFundOpen] = useState<boolean>(false);
 
-  const { showAlert } = useAlert();
-
   useEffect(() => {
     if (!query.paymentError) return;
-    showAlert(query.paymentError as string, AlertVariant.ERROR);
+    showSnackbar({ message: query.paymentError as string, type: 'error' });
     replace({ pathname: router.pathname, query: { id: walletId } }, undefined, { shallow: true });
   }, []);
   const {
@@ -135,7 +131,7 @@ const WalletDetails: NextPageWithLayout = () => {
       await walletService
         .updateWalletStatus(payload)
         .then(_resp => {
-          showAlert('Wallet Archived Successfully', AlertVariant.SUCCESS);
+          showSnackbar({ message: 'Wallet Archived Successfully', type: 'success' });
           push({
             pathname: ROUTES.WALLET.BASE,
             query: {
@@ -147,7 +143,7 @@ const WalletDetails: NextPageWithLayout = () => {
           logger.error(err);
         });
     } catch (error) {
-      showAlert((error as any).message, AlertVariant.ERROR);
+      showSnackbar({ message: (error as any).message, type: 'error' });
     }
   };
 

@@ -38,6 +38,7 @@ interface ICreativesTabProps {
     sortBy: string;
     sortType: '+' | '-';
     search: string;
+    filters?: Record<string, { label?: string; value?: string } | undefined>;
   };
   filterConfigs: any[];
   filterResetKey?: number;
@@ -213,10 +214,9 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
         value: (
           <DateTime
             date={selectedCreative.lastSyncedAt || undefined}
-            hideTime
             dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
             dateStyle={{
-              variant: 'body-semibold',
+              variant: 'body-strong',
               color: carterColors['text-900'],
             }}
           />
@@ -224,6 +224,18 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
       },
     ];
   }, [selectedCreative]);
+
+  const hasActiveFilters = Boolean(filters.search || filters.filters?.adType);
+
+  const creativesFallback = useMemo(
+    () => ({
+      title: hasActiveFilters ? 'No matching creatives' : 'No creatives found',
+      description: hasActiveFilters
+        ? 'Try adjusting your search or filters to see creatives for this ad item.'
+        : 'This ad item does not have any creatives yet.',
+    }),
+    [hasActiveFilters],
+  );
 
   return (
     <div className={styles.creative_tab}>
@@ -237,21 +249,17 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
             onSearch={onSearch}
             style={{ flex: '1 1 200px', minWidth: '200px' }}
           />
-          {filterConfigs.map((config, index) => {
-            const filterValue = filters[config.key as keyof typeof filters];
-            const initialValue = typeof filterValue === 'object' ? filterValue : undefined;
-            return (
+          {filterConfigs.map((config, index) => (
               <PriorityFilters
                 key={`${config.key}-${filterResetKey ?? index}`}
                 mode="single"
                 options={config.options}
                 placeholder={config.placeholder}
-                initialValue={initialValue}
+                initialValue={filters.filters?.[config.key] as any}
                 isOptionEqualToValue={(opt: any, value: any) => opt.value === value?.value}
                 onChange={(selected: any) => onFilterChange(config.key, selected)}
               />
-            );
-          })}
+          ))}
         </div>
         <div className={styles.filters_tools}>
           <ColumnToggle
@@ -279,10 +287,7 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
             sort: [{ id: filters.sortBy, desc: filters.sortType === '-' }],
           }}
           onPaginationChange={onTableChange}
-          // fallback={{
-          //   title: 'No Creatives Found',
-          //   description: 'There are no creatives for this ad item.',
-          // }}
+          fallback={creativesFallback}
         />
       </div>
 
@@ -338,6 +343,7 @@ const CreativeOverviewTab: React.FC<ICreativesTabProps> = props => {
                     )
                   ) : carouselImages.length > 0 ? (
                     <SocialCreativeCarousel
+                      key={selectedCreativeId}
                       images={carouselImages}
                       selectedPlacements={selectedPlacements}
                       showIndicators={true}

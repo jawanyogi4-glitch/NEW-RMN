@@ -14,8 +14,9 @@ const getCarterDialogPortalTarget = (): HTMLElement => {
 };
 
 const toButtonProps = (actions: DialogAction[], closeOnAction: boolean, onClose: () => void): ButtonProps[] =>
-  actions.map(({ id: _id, onClick, ...rest }) => ({
+  actions.map(({ id: _id, testId, onClick, ...rest }) => ({
     ...rest,
+    'data-testid': testId,
     onClick: event => {
       event.stopPropagation();
       onClick?.(event);
@@ -27,6 +28,7 @@ const toButtonProps = (actions: DialogAction[], closeOnAction: boolean, onClose:
 
 const CarterDialogPanel = ({
   title,
+  testId,
   description,
   variant,
   width,
@@ -35,7 +37,10 @@ const CarterDialogPanel = ({
   closeOnAction = true,
   onClose,
   children,
-}: Omit<CarterDialogProps, 'open' | 'actions' | 'blockCloseOnBackdropClick' | 'instanceId' | 'onExited'>) => {
+}: Omit<
+  CarterDialogProps,
+  'open' | 'actions' | 'blockCloseOnBackdropClick' | 'instanceId' | 'onExited' | 'actionSync'
+>) => {
   const { actions } = useDialogActions();
   const buttonActions = useMemo(
     () => toButtonProps(actions, closeOnAction, onClose),
@@ -45,6 +50,7 @@ const CarterDialogPanel = ({
   return (
     <CarterDslDialog
       title={title}
+      data-testid={testId}
       description={description}
       variant={variant}
       width={width}
@@ -63,6 +69,7 @@ const CarterDialog = ({
   onClose,
   onExited,
   title,
+  testId,
   description,
   variant,
   width,
@@ -70,10 +77,13 @@ const CarterDialog = ({
   showCloseButton = true,
   actions = [],
   closeOnAction = true,
+  actionSync,
   children,
+  hideBody,
   blockCloseOnBackdropClick = false,
   instanceId,
 }: CarterDialogProps) => {
+  const shouldHideBody = hideBody ?? (children == null || children === false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const portalTargetRef = useRef<HTMLElement | null>(null);
   const onExitedRef = useRef(onExited);
@@ -204,18 +214,22 @@ const CarterDialog = ({
       <button type="button" className={styles.backdrop} aria-label="Close dialog" onClick={handleBackdropClose} />
       <div className={styles.content}>
         <DialogActionsProvider key={instanceId} initialActions={actions}>
-          <CarterDialogPanel
-            title={title}
-            description={description}
-            variant={variant}
-            width={width}
-            icon={icon}
-            showCloseButton={showCloseButton}
-            closeOnAction={closeOnAction}
-            onClose={handleRequestClose}
-          >
-            {children}
-          </CarterDialogPanel>
+          {actionSync}
+          <div className={shouldHideBody ? styles.hide_body : undefined}>
+            <CarterDialogPanel
+              title={title}
+              testId={testId}
+              description={description}
+              variant={variant}
+              width={width}
+              icon={icon}
+              showCloseButton={showCloseButton}
+              closeOnAction={closeOnAction}
+              onClose={handleRequestClose}
+            >
+              {children}
+            </CarterDialogPanel>
+          </div>
         </DialogActionsProvider>
       </div>
     </dialog>,

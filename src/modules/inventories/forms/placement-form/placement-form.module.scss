@@ -1,0 +1,47 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+
+  .actions_container {
+    display: flex;
+    gap: $carter-spatial-04;
+    align-items: center;
+  }
+
+  .form_group {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-07;
+
+    .half_field {
+      width: 100%;
+      max-width: 528px;
+    }
+
+    .unit_detail_section {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+
+      .choice_row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+
+        .choice_card {
+          flex: 1 1 180px;
+          max-width: 200px;
+          min-width: 160px;
+        }
+      }
+    }
+
+    .ad_units_container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+  }
+}

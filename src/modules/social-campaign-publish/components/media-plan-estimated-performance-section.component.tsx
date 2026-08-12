@@ -51,7 +51,7 @@ const MediaPlanEstimatedPerformanceSection: React.FC<IMediaPlanEstimatedPerforma
           </div>
           <div className={styles.estimated_card_body}>
             <Typography variant="heading-large">
-              {numericHelper(summary?.estimatedImpressions, { shorten: true, trimTo: 1 })}
+              {numericHelper(summary?.estimatedImpressions, { shorten: true, trimTo: 2 })}
             </Typography>
             <Typography variant="label-default" color={carterColors['text-tertiary']}>
               Across all {summary?.channelCount ? summary.channelCount : 0} channels
@@ -73,7 +73,9 @@ const MediaPlanEstimatedPerformanceSection: React.FC<IMediaPlanEstimatedPerforma
             </Typography>
             <Typography variant="label-default" color={carterColors['text-tertiary']}>
               Blended CTR{' '}
-              {summary?.blendedCtr ? numericHelper(summary?.blendedCtr * 100, { trimTo: 2, append: '%' }) : '0%'}{' '}
+              {summary?.blendedCtr
+                ? numericHelper(summary?.blendedCtr * 100, { trimTo: 2, append: '%', appendPosition: 'end' })
+                : '0%'}{' '}
             </Typography>
           </div>
         </Card>
@@ -88,7 +90,7 @@ const MediaPlanEstimatedPerformanceSection: React.FC<IMediaPlanEstimatedPerforma
           </div>
           <div className={styles.estimated_card_body}>
             <Typography variant="heading-large">
-              {numericHelper(summary?.overallRoas, { shorten: true, trimTo: 1, append: 'x', appendPosition: 'end' })}
+              {numericHelper(summary?.overallRoas, { trimTo: 2, append: 'x', appendPosition: 'end' })}
             </Typography>
             <Typography variant="label-default" color={carterColors['text-tertiary']}>
               Est. revenue{' '}

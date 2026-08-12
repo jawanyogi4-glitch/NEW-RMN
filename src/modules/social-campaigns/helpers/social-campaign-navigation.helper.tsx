@@ -211,17 +211,23 @@ export const useCampaignNavHelper = () => {
     });
   };
 
-  const handleSocialCreativeEdit = (creative: UnifiedCreative, adItemId: string, config = { validate: true }) => {
+  const handleSocialCreativeEdit = (
+    creative: UnifiedCreative,
+    adItemId: string,
+    config: { validate?: boolean; campaignId?: string } = { validate: true },
+  ) => {
+    const editQuery = {
+      adItemId,
+      creativeId: creative.id,
+      ...(config.campaignId ? { campaignId: config.campaignId } : {}),
+    };
     if (creative?.status === StatusType.Pending && config.validate) {
       showConfirmationDialog({
         description: CAMPAIGN_WARNING_TITLES.EDIT_CREATIVE,
         confirmHandler: () => {
           router.push({
             pathname: ROUTES.SOCIAL_CAMPAIGNS.CREATIVE_EDIT,
-            query: {
-              adItemId,
-              creativeId: creative.id,
-            },
+            query: editQuery,
           });
         },
       });
@@ -229,10 +235,7 @@ export const useCampaignNavHelper = () => {
     }
     router.push({
       pathname: ROUTES.SOCIAL_CAMPAIGNS.CREATIVE_EDIT,
-      query: {
-        adItemId,
-        creativeId: creative.id,
-      },
+      query: editQuery,
     });
   };
 
@@ -400,17 +403,22 @@ export const useCreativeHelper = () => {
   const creativeService = useMemo(() => new UnifiedCreativeService(), []);
   const { showConfirmationDialog } = useCampaignWarning();
 
-  const handleCreativeEdit = (creative: UnifiedCreative, config = { validate: true }) => {
+  const handleCreativeEdit = (
+    creative: UnifiedCreative,
+    config: { validate?: boolean; campaignId?: string } = { validate: true },
+  ) => {
+    const editQuery = {
+      adItemId: creative.adItemId,
+      creativeId: creative.id,
+      ...(config.campaignId ? { campaignId: config.campaignId } : {}),
+    };
     if (creative?.status === StatusType.Pending && config.validate) {
       showConfirmationDialog({
         description: CAMPAIGN_WARNING_TITLES.EDIT_CREATIVE,
         confirmHandler: () => {
           router.push({
             pathname: ROUTES.SOCIAL_CAMPAIGNS.CREATIVE_EDIT,
-            query: {
-              adItemId: creative.adItemId,
-              creativeId: creative.id,
-            },
+            query: editQuery,
           });
         },
       });
@@ -418,10 +426,7 @@ export const useCreativeHelper = () => {
     }
     router.push({
       pathname: ROUTES.SOCIAL_CAMPAIGNS.CREATIVE_EDIT,
-      query: {
-        adItemId: creative.adItemId,
-        creativeId: creative.id,
-      },
+      query: editQuery,
     });
   };
 

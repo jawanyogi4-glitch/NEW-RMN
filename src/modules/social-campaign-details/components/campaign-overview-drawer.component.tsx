@@ -8,6 +8,7 @@ import {
   PriorityFilters,
   StatusChip,
   ColumnDef,
+  ColumnToggle,
 } from 'shyftlabs-dsl';
 import { X } from 'lucide-react';
 import useSWR from 'swr';
@@ -25,6 +26,8 @@ import { budgetDivideByHundred } from '@/common/social.helper';
 import { getUnifiedFieldsAndValues } from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form.helper';
 import ROUTES from '@/common/routes';
 import { LabelToolTip } from '@/components/tooltip';
+import useConfigs from '@/contexts/app-configs/app-configs.hooks';
+import useDataTableVisibilityHelper from '@/common/data-table.helper';
 import { isOffsiteEditDisabled, shouldShowOffsiteEditButton } from '../helpers/channel-edit.helper';
 import { getCampaignAdItemsColumns } from '../helpers/campaign-overview.helper';
 import styles from '../styles/campaign-overview-drawer.module.scss';
@@ -57,6 +60,9 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
   const router = useRouter();
   const [selectedAdItemId, setSelectedAdItemId] = useState<string>('');
   const [adItemDrawerOpen, setAdItemDrawerOpen] = useState(false);
+  const { enableColumnHiding: enableColumnHidingFromConfig } = useConfigs();
+  const isColumnHidingEnabled = enableColumnHidingFromConfig !== false;
+  const { columnVisibility, handleColumnVisibilityChange } = useDataTableVisibilityHelper();
 
   const [filterResetKey, setFilterResetKey] = useState(0);
   const [tableState, setTableState] = useState({
@@ -72,6 +78,7 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
     if (!open) {
       setTableState({ pageNo: 1, pageSize: 10, sortBy: 'dspChannel', sortType: '-', search: '', filters: {} });
       setFilterResetKey(k => k + 1);
+      handleColumnVisibilityChange({});
     }
   }, [open]);
   const { data: campaignData } = useSWR(open && campaignId ? ['campaign', campaignId] : null, () =>
@@ -85,7 +92,7 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
   } = useSWR(open && campaignId ? ['ad-items', campaignId, tableState] : null, async () => {
     const filters = {
       campaignLinkId: campaignId,
-      adTypes: tableState.filters.adType?.value,
+      adTypes: tableState.filters.adType?.value ? [tableState.filters.adType.value] : undefined,
       search: tableState.search || undefined,
     };
 
@@ -170,7 +177,7 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
     [configData],
   );
 
-  const hasActiveFilters = Boolean(tableState.search || tableState.filters.adType?.value);
+  const hasActiveFilters = Boolean(tableState.search || tableState.filters.adType);
 
   const adItemsFallback = useMemo(
     () => ({
@@ -207,14 +214,6 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
                   trimLength={60}
                 />
                 <div className={styles.action_buttons}>
-                  {campaignData?._links?.self?.href && (
-                    <Button
-                      label="Open in Channel"
-                      variant="secondary"
-                      size="small"
-                      onClick={() => window.open(campaignData?._links?.self?.href || '', '_blank')}
-                    />
-                  )}
                   {shouldShowOffsiteEditButton(campaignData, isActionable) && (
                     <Button
                       label="Edit Campaign"
@@ -252,22 +251,30 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
               </Typography>
 
               <div className={styles.filters_container}>
-                <SearchInput
-                  key={`search-${filterResetKey}`}
-                  placeholder="Search ad items"
-                  initialValue={tableState.search}
-                  onSearch={handleSearch}
-                />
-                {filterConfigs.map(cfg => (
-                  <PriorityFilters
-                    key={`${cfg.key}-${filterResetKey}`}
-                    mode="single"
-                    options={cfg.options}
-                    placeholder={cfg.placeholder}
-                    initialValue={tableState.filters[cfg.key]}
-                    onChange={(val: any) => handleFilterChange(cfg.key, val)}
+                <div className={styles.filters_inputs}>
+                  <SearchInput
+                    key={`search-${filterResetKey}`}
+                    placeholder="Search ad items"
+                    initialValue={tableState.search}
+                    onSearch={handleSearch}
                   />
-                ))}
+                  {filterConfigs.map(cfg => (
+                    <PriorityFilters
+                      key={`${cfg.key}-${filterResetKey}`}
+                      mode="single"
+                      options={cfg.options}
+                      placeholder={cfg.placeholder}
+                      initialValue={tableState.filters[cfg.key]}
+                      onChange={(val: any) => handleFilterChange(cfg.key, val)}
+                    />
+                  ))}
+                </div>
+                <ColumnToggle
+                  columns={columns}
+                  enableColumnHiding={isColumnHidingEnabled}
+                  columnVisibility={columnVisibility}
+                  onColumnVisibilityChange={handleColumnVisibilityChange}
+                />
               </div>
 
               <div className={styles.table_wrapper}>
@@ -275,6 +282,9 @@ const CampaignOverviewDrawer: React.FC<ICampaignOverviewDrawerProps> = ({
                   columns={columns as any}
                   data={adItemsResponse?.content?.filter(Boolean) ?? []}
                   loading={isLoadingAdItems || isAdItemsValidating}
+                  columnVisibility={columnVisibility}
+                  onColumnVisibilityChange={handleColumnVisibilityChange}
+                  enableColumnHiding={isColumnHidingEnabled}
                   fallback={adItemsFallback}
                   pagination={{
                     pageNo: tableState.pageNo,
@@ -319,8 +329,7 @@ const InfoValue = ({ item }: { item: any }) => {
       <DateTime
         date={item.value}
         dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-        hideTime
-        dateStyle={{ variant: 'body-semibold', color: carterColors['text-900'] }}
+        dateStyle={{ variant: 'body-strong', color: carterColors['text-900'] }}
       />
     );
 

@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { useFormik } from 'formik';
 import useSWR from 'swr';
 import unionBy from 'lodash/unionBy';
-import { ColumnDef, createColumnHelper, OverflowList, Typography } from 'carter-dsl';
+import { ColumnDef, createColumnHelper, OverflowList, Typography, showSnackbar } from 'carter-dsl';
 import {
   RoleType,
   SectionType,
@@ -17,10 +17,8 @@ import {
 import { addTeamSchema } from '@/common/schemas.yup';
 import { toTitleCase } from '@/common/helpers';
 import ROUTES from '@/common/routes';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
 import useUser from '@/contexts/user-data/user-data.hook';
 import UsersService from '@/services/users/users.service';
-import { showAlert } from '@/redux/actions';
 
 type TeamFormInput = Omit<UserGroupInput, 'userIdList'> & {
   userIdList: UserAdvanced[];
@@ -205,7 +203,7 @@ export const useTeamForm = () => {
     if (isEditForm) {
       const response = await userService.updateTeam({ id, userInput: payload });
       if (response?.updateUserGroup?.id) {
-        showAlert({ title: 'Team Updated Successfully!', variant: AlertVariant.SUCCESS });
+        showSnackbar({ message: 'Team Updated Successfully!', type: 'success' });
         router.push(ROUTES.WALLET.TEAM);
       }
       return;
@@ -213,7 +211,7 @@ export const useTeamForm = () => {
 
     const response = await userService.createTeam({ input: payload });
     if (response?.createUserGroup?.id) {
-      showAlert({ title: 'Team Created Successfully!', variant: AlertVariant.SUCCESS });
+      showSnackbar({ message: 'Team Created Successfully!', type: 'success' });
       router.push(ROUTES.WALLET.TEAM);
     }
   };

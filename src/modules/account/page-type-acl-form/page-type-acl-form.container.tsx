@@ -1,10 +1,8 @@
 import { useFormik } from 'formik';
 import { useMemo, useState } from 'react';
-import { Button, Card, PageHeader, RadioGroup, Select, Typography, carterColors } from 'carter-dsl';
+import { Button, Card, PageHeader, RadioGroup, Select, Typography, carterColors, showSnackbar } from 'carter-dsl';
 import PageTypeService from '@/services/page-type/page-type.service';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
 import logger from '@/common/logger';
-import { showAlert } from '@/redux/actions';
 import { addPageCategorySchema } from '@/common/schemas/account-settings.yup';
 import { RotateCcw, SearchIcon } from '@/lib/icons';
 import { NextPageWithLayout } from '@/types/common';
@@ -30,7 +28,7 @@ const PageTypeACLForm: NextPageWithLayout = () => {
     validationSchema: addPageCategorySchema,
     onSubmit: async formValues => {
       if (!formValues.advertiserEligible && !formValues.advertiserIds.length) {
-        showAlert({ title: 'Please select at least one advertiser', variant: AlertVariant.WARNING });
+        showSnackbar({ message: 'Please select at least one advertiser', type: 'warning' });
         return;
       }
       try {
@@ -42,11 +40,11 @@ const PageTypeACLForm: NextPageWithLayout = () => {
         });
 
         if (response.data?.updatePageTypeMapping) {
-          showAlert({ title: 'Page Type Updated Successfully', variant: AlertVariant.SUCCESS });
+          showSnackbar({ message: 'Page Type Updated Successfully', type: 'success' });
         }
       } catch (error) {
         logger.error(error);
-        showAlert({ title: 'Failed to update', variant: 'danger' });
+        showSnackbar({ message: 'Failed to update', type: 'error' });
       }
     },
   });

@@ -1,0 +1,28 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+
+  .key_block {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-02;
+    width: fit-content;
+  }
+
+  .copy_icon {
+    cursor: pointer;
+  }
+
+  .callout_collapse {
+    @include collapsible-section($carter-spatial-07);
+  }
+
+  .callout_expanded {
+    @include collapsible-section-expanded();
+  }
+
+  .callout_inner {
+    @include collapsible-section-inner();
+  }
+}

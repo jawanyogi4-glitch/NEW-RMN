@@ -123,13 +123,6 @@ export const toggleSidebar = (payload: boolean) => {
   });
 };
 
-export const toggleHeaderbarCollapsIcon = (payload: boolean) => {
-  store.dispatch({
-    type: types.TOGGLE_HEADERBAR_COLLAPS_ICON,
-    payload,
-  });
-};
-
 export const toggleNotificationDrawer = (payload: boolean) => {
   store.dispatch({
     type: types.TOGGLE_NOTIFICATION_DRAWER,

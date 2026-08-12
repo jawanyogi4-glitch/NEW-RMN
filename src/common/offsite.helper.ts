@@ -11,6 +11,7 @@ const OFFSITE_CHANNEL_BRAND_COLORS = {
   PINTEREST: '#E60023',
   TIKTOK: '#69C9DF',
   TRADE_DESK: carterColors['red-700'],
+  YOUTUBE: '#FF0000',
 } as const;
 
 const DEFAULT_OFFSITE_CHANNEL_COLOR = '#6B7280';

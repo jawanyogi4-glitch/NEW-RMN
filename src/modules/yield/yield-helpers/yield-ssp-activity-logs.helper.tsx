@@ -12,7 +12,7 @@ export const getYieldSSPActivityLogsColumn = ({ userId }: { userId?: string }) =
     columnHelper.accessor('createdAt', {
       header: 'Date Time Stamp',
       enableSorting: false,
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
       size: 120,
     }),
     columnHelper.display({

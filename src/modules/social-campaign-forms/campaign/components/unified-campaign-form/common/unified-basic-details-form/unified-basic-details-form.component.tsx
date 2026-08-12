@@ -25,7 +25,8 @@ const UnifiedBasicDetailsForm = () => {
     },
   });
 
-  const { touched, errors, values, setFieldValue, handleChange } = useFormikContext<UnifiedCampaignFormInput>();
+  const { touched, errors, values, setValues, setFieldValue, handleChange } =
+    useFormikContext<UnifiedCampaignFormInput>();
 
   const {
     isLoading: isUserLoading,
@@ -72,7 +73,7 @@ const UnifiedBasicDetailsForm = () => {
                 handleSearch(text);
               }}
               onChange={({ target }) => {
-                setFieldValue('brandId', target.value);
+                setValues(prev => ({ ...prev, brandId: target.value, wallet: undefined }));
                 if (target.value) {
                   handleUserFilterChange({ advertiserId: target.value });
                 }

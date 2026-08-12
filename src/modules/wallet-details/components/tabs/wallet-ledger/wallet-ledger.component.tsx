@@ -1,7 +1,7 @@
 import React, { ChangeEventHandler, useCallback, useMemo } from 'react';
 import {
   Button,
-  DateRange,
+  DateRangePicker,
   SearchField,
   Table,
   TableFilter,
@@ -144,7 +144,7 @@ const WalletLedger = ({ walletInfo }: IWalletLedger) => {
           onChange={handleSearchChange}
         />
         <div className={styles.actions}>
-          <DateRange
+          <DateRangePicker
             value={dateRangeValue}
             timezone={timeZone}
             valueOutput="timezone"

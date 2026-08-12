@@ -1,7 +1,5 @@
 .container {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
+  display: inline;
 }
 
 .more_button {
@@ -14,18 +12,24 @@
   margin-left: 4px;
   display: inline-block;
   vertical-align: baseline;
+  font-family: inherit;
   font-size: inherit;
-  line-height: 1;
+  font-weight: inherit;
+  line-height: inherit;
 }
 
 .show_less_button {
   color: $carter-brand-600;
   cursor: pointer;
-  text-decoration: underline;
   margin-left: 4px;
-  font-size: 12px;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
   border: none;
-  background-color: white;
-  display: inline-block;
+  background: none;
+  padding: 0;
+  display: inline;
   vertical-align: baseline;
+  text-decoration: none;
 }

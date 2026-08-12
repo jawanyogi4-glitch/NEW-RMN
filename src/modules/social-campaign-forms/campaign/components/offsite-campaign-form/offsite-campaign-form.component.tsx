@@ -11,24 +11,30 @@ import {
   groupOffsiteCampaignFields,
   isOffsiteCampaignDateField,
 } from '@/modules/social-campaign-forms/helpers/offsite-campaign-form.helper';
+import { isDv360DspChannel } from '@/modules/social-campaign-forms/creative/utils/dv360-native-creative.util';
 import FormCardLayout from '@/components/form-card-layout/form-card-layout.component';
 import { BookUser, ClockFading, FileTextIcon, Banknote } from '@/lib/icons';
 import styles from './offsite-campaign-form.module.scss';
 
 interface OffsiteCampaignFormProps {
   editableFields: Array<EditableTypedTranslation>;
+  dspCode?: string | null;
 }
 
 const getTimeFieldAdditionalProps = (
   field: EditableTypedTranslation,
   values: Record<string, unknown>,
   timeZone: string,
+  dspCode?: string | null,
 ): ConfigurableFormFieldDatePickerProps | undefined => {
   if (!isOffsiteCampaignDateField(field)) return undefined;
 
+  const dateOnly = isDv360DspChannel(dspCode);
+
   return {
     withTimezone: true,
-    pickerType: field.key as 'startDate' | 'endDate',
+    dateOnly,
+    pickerType: field.key === 'endDate' ? 'endDate' : 'startDate',
     calendarProps: {
       minDateTime:
         field.key === 'endDate' && values.startDate
@@ -38,7 +44,7 @@ const getTimeFieldAdditionalProps = (
   };
 };
 
-const OffsiteCampaignForm: React.FC<OffsiteCampaignFormProps> = ({ editableFields }) => {
+const OffsiteCampaignForm: React.FC<OffsiteCampaignFormProps> = ({ editableFields, dspCode }) => {
   const { values, setFieldValue, errors, touched, submitCount } = useFormikContext<Record<string, unknown>>();
   const { timeZone } = useAccount();
 
@@ -89,7 +95,7 @@ const OffsiteCampaignForm: React.FC<OffsiteCampaignFormProps> = ({ editableField
                 field={field}
                 value={values[field.key]}
                 onChange={newValue => setFieldValue(field.key, newValue)}
-                additionalProps={getTimeFieldAdditionalProps(field, values, timeZone)}
+                additionalProps={getTimeFieldAdditionalProps(field, values, timeZone, dspCode)}
                 errorMessage={getFieldError(field.key)}
               />
             ))}

@@ -5,7 +5,7 @@ import { Eye, Upload } from 'lucide-react';
 import { CloseIcon, ImagePlus, PlayIcon } from '@/lib/icons';
 import { Skeleton } from '@/lib/material-ui';
 import MediaService from '@/services/media/media.service';
-import { UnifiedPlacementWithChannelGroup } from '@/modules/social-campaign-forms/creative/helpers/unified-display-ad.helper';
+import { UnifiedPlacementWithChannelGroup, UnifiedDisplayPlacementEntry } from '@/modules/social-campaign-forms/creative/helpers/unified-display-ad.helper';
 import {
   placementAspectToNumber,
   ratiosMatch,
@@ -15,6 +15,48 @@ import UnifiedCreativeService from '@/services/unified-creatives/unified-creativ
 import { toTitleCase } from '@/common/utils';
 import { parseUnifiedCreativePlacementDimensionSizes } from '../unified-creative-placement-selection/unified-creative-placement-selection.helper';
 import styles from './creative-asset-selection-dialog.module.scss';
+
+const normalizeLibraryFilterValues = (values: Array<string | undefined | null>): string[] =>
+  Array.from(new Set(values.map(value => value?.trim()).filter((value): value is string => Boolean(value))));
+
+const buildLibraryAssetFilters = ({
+  placement,
+  searchMedia,
+  adType,
+  channelCode,
+}: {
+  placement?: UnifiedDisplayPlacementEntry | null;
+  searchMedia: string;
+  adType?: string;
+  channelCode?: string;
+}) => {
+  const sizes = normalizeLibraryFilterValues([
+    ...(placement?.dimensions?.split(',') ?? []),
+    ...parseUnifiedCreativePlacementDimensionSizes(placement?.dimensions ?? ''),
+  ]);
+  const aspectRatios = normalizeLibraryFilterValues(placement?.aspectRatios ?? []);
+  const adTypes = normalizeLibraryFilterValues(adType ? [adType] : []);
+  const channelCodes = normalizeLibraryFilterValues(channelCode ? [channelCode] : []);
+  const search = searchMedia.trim();
+
+  const hasRequiredFilter =
+    sizes.length > 0 ||
+    aspectRatios.length > 0 ||
+    adTypes.length > 0 ||
+    channelCodes.length > 0 ||
+    search.length > 0;
+
+  return {
+    hasRequiredFilter,
+    filters: {
+      sizes,
+      aspectRatios,
+      adTypes,
+      channelCodes,
+      search,
+    },
+  };
+};
 
 interface ICreativeAssetSelectionDialog {
   availableAssets: string[];
@@ -31,25 +73,31 @@ const CreativeAssetSelectionDialog: React.FC<ICreativeAssetSelectionDialog> = pr
   const [searchMedia, setSearchMedia] = useState('');
   const unifiedCreativeService = useMemo(() => new UnifiedCreativeService(), []);
   const { placementWithChannel, onClose, onApply, onImportNewAsset, previewMediaType, adType } = props;
-  const sizes = placementWithChannel?.placement?.dimensions?.split(',') ?? [];
+  const placement = placementWithChannel?.placement ?? null;
   const channelCode = placementWithChannel?.channelGroup?.channelCode ?? undefined;
+  const libraryAssetFilters = useMemo(
+    () =>
+      buildLibraryAssetFilters({
+        placement: placement ?? undefined,
+        searchMedia,
+        adType,
+        channelCode,
+      }),
+    [placement, searchMedia, adType, channelCode],
+  );
   const { data: libraryAssets, isLoading: assetsLoading } = useSWR(
-    sizes.length > 0 ? { key: 'unified-fav-assets', sizes, searchMedia, adType, channelCode } : null,
+    libraryAssetFilters.hasRequiredFilter
+      ? { key: 'unified-fav-assets', filters: libraryAssetFilters.filters }
+      : null,
     payload =>
       unifiedCreativeService.getLibraryCreativeAssets(
         {
-          filters: {
-            sizes: payload.sizes,
-            search: searchMedia,
-            adTypes: payload.adType ? [payload.adType] : [],
-            channelCodes: payload.channelCode ? [payload.channelCode] : [],
-          },
+          filters: payload.filters,
         },
         { silent: true },
       ),
   );
   const channelGroup = placementWithChannel?.channelGroup ?? null;
-  const placement = placementWithChannel?.placement ?? null;
   const linkedAssetUrl = placementWithChannel?.linkedAssetUrl;
 
   const localAssets = props.availableAssets ?? [];

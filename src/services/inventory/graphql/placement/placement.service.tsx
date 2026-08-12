@@ -60,13 +60,14 @@ export default class PlacementService {
     }
   }
 
-  async getPlacementsByIds(ids: string[]): Promise<FetchResult<GetPlacementsByIdsQuery>> {
+  async getPlacementsByIds(ids: string[], context?: AdvanceApolloContext): Promise<FetchResult<GetPlacementsByIdsQuery>> {
     try {
       const response = await GRAPHQL_CLIENT.query({
         query: GetPlacementsByIdsDocument,
         variables: {
           ids,
         },
+        context,
       });
       return response;
     } catch (err) {

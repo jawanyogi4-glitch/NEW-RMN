@@ -105,7 +105,7 @@ const SocialCreativeCarousel: React.FC<UnifiedCreativeCarouselProps> = ({
 
             {format === 'VIDEO' && images && images[currentImageIndex] && (
               <video
-                key={`carousel-video-${currentImageIndex}`}
+                key={`carousel-video-${images[currentImageIndex]}`}
                 className={styles.carousel_video}
                 preload="auto"
                 controls

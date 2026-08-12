@@ -102,11 +102,11 @@ const UnifiedCreativeCard: React.FC<UnifiedCreativeCardProps> = ({
       <div className={styles.footer_container}>
         <div className={styles.footer_item}>
           <Typography>Created</Typography>
-          <DateTime date={creative.createdAt} dateFormat={DATE_FORMAT.MMM_DD_YYYY} hideTime />
+          <DateTime date={creative.createdAt} dateFormat={DATE_FORMAT.MMM_DD_YYYY} />
         </div>
         <div className={styles.footer_item}>
           <Typography>Updated</Typography>
-          <DateTime date={creative.updatedAt} dateFormat={DATE_FORMAT.MMM_DD_YYYY} hideTime />
+          <DateTime date={creative.updatedAt} dateFormat={DATE_FORMAT.MMM_DD_YYYY} />
         </div>
       </div>
     </div>

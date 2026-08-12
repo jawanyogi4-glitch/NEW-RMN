@@ -1,0 +1,33 @@
+.form_field {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+
+  .choice_section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .choice_label {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+
+      .required {
+        color: $carter-red-500;
+      }
+    }
+
+    .choice_row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      .choice_card {
+        flex: 1 1 160px;
+        max-width: 200px;
+        min-width: 140px;
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { Bell, CircleCheckBig, Clock, MenuIcon, PanelLeftClose, Sparkles } from 'lucide-react';
+import { Bell, CircleCheckBig, Clock, MenuIcon, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
 import { Tooltip } from 'shyftlabs-dsl';
@@ -12,7 +12,7 @@ import useAccountFeatures from '@/contexts/account-features/account-features.hoo
 import { Drawer } from '@/lib/material-ui';
 import Notifications from '@/modules/notifications/container/notifications.container';
 import ROUTES from '@/common/routes';
-import { toggleHeaderbarCollapsIcon, toggleNotificationDrawer, toggleSidebar } from '@/redux/actions';
+import { toggleNotificationDrawer, toggleSidebar } from '@/redux/actions';
 import { IRootState } from '@/redux/reducers';
 import ChatAgentDrawer from './components/chat-agent-drawer/chat-agent-drawer.component';
 import TopBarButton from './components/topbar-button/topbar-button.component';
@@ -42,7 +42,6 @@ const TopBar: React.FC = () => {
 
   const {
     notificationDrawer: isNotificationDrawerVisible,
-    headerbarCollapsIcon: desktopSidebarState,
     sidebar: isSidebarOpen,
   } = useSelector((state: IRootState) => state.common);
 
@@ -64,17 +63,12 @@ const TopBar: React.FC = () => {
     <>
       <div className={`${styles.container} ${isMobile ? styles.mobile : ''}`}>
         <div className={styles.brand_section}>
-          {isMobile ? (
-            <MenuIcon className={styles.menu_icon} size={24} onClick={() => toggleSidebar(!isSidebarOpen)} />
-          ) : (
-            <PanelLeftClose
-              size={24}
-              className={styles.collapse_icon}
-              data-toggle={desktopSidebarState}
-              onClick={() => toggleHeaderbarCollapsIcon(!desktopSidebarState)}
-            />
+          {isMobile && (
+            <>
+              <MenuIcon className={styles.menu_icon} size={24} onClick={() => toggleSidebar(!isSidebarOpen)} />
+              <div className={styles.vertical_divider} />
+            </>
           )}
-          <div className={styles.vertical_divider} />
           <div className={styles.logo}>
             <img src={client?.invertLogo} className={styles.logo_img} alt="Client Logo" />
           </div>

@@ -10,7 +10,7 @@ export const getChangeTabColumns = () => {
   const columns: ColumnDef<AuditEntry, any>[] = [
     columnHelper.accessor('createdAt', {
       size: 30,
-      cell: ({ getValue }) => <DateTime date={getValue() ?? ''} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue() ?? ''} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('executionType', {
       size: 10,

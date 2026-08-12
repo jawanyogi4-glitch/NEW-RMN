@@ -78,7 +78,7 @@ const createSharedWalletColumns = (isEditAllowed: Maybe<boolean> | undefined, ha
       header: 'Created On',
       cell: info =>
         info.getValue() ? (
-          <DateTime hideTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
+          <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
         ) : (
           '--'
         ),
@@ -89,7 +89,7 @@ const createSharedWalletColumns = (isEditAllowed: Maybe<boolean> | undefined, ha
       header: 'Last Updated At',
       cell: info =>
         info.getValue() ? (
-          <DateTime hideTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
+          <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
         ) : (
           '--'
         ),

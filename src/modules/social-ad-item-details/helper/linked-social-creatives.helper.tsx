@@ -95,12 +95,12 @@ export const getLinkedSocialCreativeColumns = (options: TLinkedSocialCreativeCol
     columnHelper.accessor('createdAt', {
       header: 'Created Date',
       enableSorting: true,
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('updatedAt', {
       header: 'Updated Date',
       enableSorting: true,
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
   );
 

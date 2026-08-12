@@ -125,7 +125,7 @@ export const getReportListColumns = (options: TColumnOptions) => {
       header: 'Created On',
       enableSorting: true,
       enableHiding: true,
-      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('ownerName', {
       header: 'Created By',
@@ -291,12 +291,12 @@ const getCampaignListColumns = () => {
     }),
     columnHelper.accessor('startDate', {
       header: 'Start Date',
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime />,
+      cell: ({ getValue }) => <DateTime date={getValue()} />,
     }),
 
     columnHelper.accessor('endDate', {
       header: 'End Date',
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime />,
+      cell: ({ getValue }) => <DateTime date={getValue()} />,
     }),
   );
   return columns;
@@ -320,11 +320,11 @@ const getAdItemListColumns = () => {
     }),
     columnHelper.accessor('startDate', {
       header: 'Start Date',
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime />,
+      cell: ({ getValue }) => <DateTime date={getValue()} />,
     }),
     columnHelper.accessor('endDate', {
       header: 'End Date',
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime />,
+      cell: ({ getValue }) => <DateTime date={getValue()} />,
     }),
   );
   return columns;
@@ -470,11 +470,11 @@ const getUnifiedCampaignListColumns = () => {
     }),
     columnHelper.accessor('startDate', {
       header: 'Start Date',
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime />,
+      cell: ({ getValue }) => <DateTime date={getValue()} />,
     }),
     columnHelper.accessor('endDate', {
       header: 'End Date',
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime />,
+      cell: ({ getValue }) => <DateTime date={getValue()} />,
     }),
   );
   return columns;

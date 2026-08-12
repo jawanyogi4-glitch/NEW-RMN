@@ -60,6 +60,12 @@ import {
   OffsiteTargetingPerformanceDocument,
   OffsiteTargetingPerformanceQuery,
   OffsiteTargetingPerformanceQueryVariables,
+  SearchYoutubeChannelsDocument,
+  SearchYoutubeChannelsQuery,
+  SearchYoutubeChannelsQueryVariables,
+  SearchYoutubeVideosDocument,
+  SearchYoutubeVideosQuery,
+  SearchYoutubeVideosQueryVariables,
   TopPerformingGeoDocument,
   TopPerformingGeoQuery,
   TopPerformingGeoQueryVariables,
@@ -566,6 +572,42 @@ export default class UnifiedCampaignService {
       return response?.data?.offsiteOptimisationAuditLogs;
     } catch (error) {
       logger.error('Error while fetching offsite optimisation audit logs');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async searchYoutubeChannels(
+    variables: SearchYoutubeChannelsQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<SearchYoutubeChannelsQuery['searchYoutubeChannels'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: SearchYoutubeChannelsDocument,
+        variables,
+        context,
+      });
+      return response?.data?.searchYoutubeChannels;
+    } catch (error) {
+      logger.error('Error while searching YouTube channels');
+      logger.error(error);
+      return undefined;
+    }
+  }
+
+  async searchYoutubeVideos(
+    variables: SearchYoutubeVideosQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<SearchYoutubeVideosQuery['searchYoutubeVideos'] | undefined> {
+    try {
+      const response = await GRAPHQL_CLIENT.query({
+        query: SearchYoutubeVideosDocument,
+        variables,
+        context,
+      });
+      return response?.data?.searchYoutubeVideos;
+    } catch (error) {
+      logger.error('Error while searching YouTube videos');
       logger.error(error);
       return undefined;
     }

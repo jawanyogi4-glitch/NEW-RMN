@@ -44,8 +44,18 @@ export const normalizeOffsiteGeolocation = (geo: unknown): OffsiteGeolocationFor
     city,
     state,
     country,
-    lat: typeof record.lat === 'number' ? record.lat : undefined,
-    lng: typeof record.lng === 'number' ? record.lng : undefined,
+    lat:
+      typeof record.lat === 'number'
+        ? record.lat
+        : typeof record.latitude === 'number'
+          ? record.latitude
+          : undefined,
+    lng:
+      typeof record.lng === 'number'
+        ? record.lng
+        : typeof record.longitude === 'number'
+          ? record.longitude
+          : undefined,
     rangeInKms: typeof record.rangeInKms === 'number' ? record.rangeInKms : undefined,
     geometryData: record.geometryData,
   };
@@ -62,8 +72,8 @@ export const getOffsiteGeolocationId = (geo: OffsiteGeolocationFormValue): strin
 export const toLocationDataList = (geolocations: OffsiteGeolocationFormValue[]): LocationData[] =>
   geolocations.map(geo => ({
     id: getOffsiteGeolocationId(geo),
-    lat: geo.lat ?? 0,
-    lng: geo.lng ?? 0,
+    lat: geo.lat ?? Number.NaN,
+    lng: geo.lng ?? Number.NaN,
     country: geo.country,
     state: geo.state,
     city: geo.city,

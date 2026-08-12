@@ -1,18 +1,22 @@
-import { CarterAccordion, carterColors, Typography, Chip } from 'shyftlabs-dsl';
+import { Accordion, carterColors, Typography, Chip } from 'carter-dsl';
 import {
   ChannelCode,
   HierarchicalMediaPlanSaveResult,
   HierarchicalMediaPlanAdItem,
   HierarchicalMediaPlanCreative,
+  MediaPlanFieldChange,
 } from 'types';
 import { useState, useRef, useEffect } from 'react';
-import { formatMediaPlanDisplayValue, numericHelper } from '@/common/helpers';
+import { formatMediaPlanDisplayValue, numericHelper, truncateString } from '@/common/helpers';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { DATE_FORMAT } from '@/common/constants';
 import { budgetDivideByHundred } from '@/common/social.helper';
 import NewEntityChip from '@/components/new-entity-chip';
 import { LabelToolTip } from '@/components/tooltip';
+import useAccount from '@/contexts/account/account-data.hook';
 import styles from '../styles/publish-media-plan.module.scss';
+import { formatFieldChangeValue, getEntityFieldChange } from '../helpers/media-plan-field-change.helper';
+import FieldChangeValue from './field-change-value.component';
 import ExpandableList from './expandable-list.component';
 import { AdItemCreativesSection } from './ad-item-creatives-section.component';
 
@@ -40,26 +44,113 @@ const isNewEntity = (effectiveStatus: string | null | undefined): boolean => {
   return effectiveStatus === 'ADDED';
 };
 
-const FieldItem = ({ label, value, variant }: { label: string; value?: React.ReactNode; variant?: 'horizontal' }) => {
+const FieldItem = ({
+  label,
+  value,
+  versionFieldChanges,
+  fieldKey,
+  dspFieldKey,
+}: {
+  label: string;
+  value?: React.ReactNode;
+  versionFieldChanges?: MediaPlanFieldChange[] | null;
+  fieldKey?: string;
+  dspFieldKey?: string;
+}) => {
+  const change = fieldKey ? getEntityFieldChange(versionFieldChanges, fieldKey, dspFieldKey) : undefined;
+  const displayValue = change ? <FieldChangeValue change={change} /> : value;
+
   return (
-    <div className={variant === 'horizontal' ? styles.field_item_horizontal : styles.field_item}>
-      <Typography variant="caption-medium" color={carterColors['text-600']}>
+    <div className={styles.field_item}>
+      <Typography variant="label-default" color={carterColors['text-tertiary']}>
         {label}
       </Typography>
       <div className={styles.field_value_cell}>
-        {typeof value === 'string' ? (
-          <LabelToolTip label={value} trimLength={40} labelClassName={styles.field_value_text} />
+        {typeof displayValue === 'string' ? (
+          <LabelToolTip label={displayValue} trimLength={40} labelClassName={styles.field_value_text} />
         ) : (
-          <div className={styles.field_value_rich}>
-            <Typography variant="caption-semibold" color={carterColors['text-900']}>
-              {value}
-            </Typography>
-          </div>
+          <div className={styles.field_value_rich}>{displayValue}</div>
         )}
       </div>
     </div>
   );
 };
+
+const renderScalarCampaignFields = (
+  campaign: {
+    startDate?: string | null;
+    endDate?: string | null;
+    totalBudget?: number | null;
+    versionFieldChanges?: MediaPlanFieldChange[] | null;
+  },
+  timeZone: string,
+) => {
+  const fields: Array<{ label: string; fieldKey: string; value: React.ReactNode }> = [];
+
+  if (campaign.startDate) {
+    fields.push({
+      label: 'Start Date:',
+      fieldKey: 'startDate',
+      value: formatFieldChangeValue(campaign.startDate, 'startDate', timeZone),
+    });
+  }
+  if (campaign.endDate) {
+    fields.push({
+      label: 'End Date:',
+      fieldKey: 'endDate',
+      value: formatFieldChangeValue(campaign.endDate, 'endDate', timeZone),
+    });
+  }
+  if (campaign.totalBudget != null) {
+    fields.push({
+      label: 'Total Budget:',
+      fieldKey: 'totalBudget',
+      value: formatFieldChangeValue(campaign.totalBudget, 'totalBudget'),
+    });
+  }
+
+  return fields;
+};
+
+const renderScalarAdItemFields = (
+  adItem: {
+    startDate?: string | null;
+    endDate?: string | null;
+    lifetimeBudget?: number | null;
+  },
+  timeZone: string,
+) => {
+  const fields: Array<{ label: string; fieldKey: string; value: React.ReactNode }> = [];
+
+  if (adItem.startDate) {
+    fields.push({
+      label: 'Start Date:',
+      fieldKey: 'startDate',
+      value: formatFieldChangeValue(adItem.startDate, 'startDate', timeZone),
+    });
+  }
+  if (adItem.endDate) {
+    fields.push({
+      label: 'End Date:',
+      fieldKey: 'endDate',
+      value: formatFieldChangeValue(adItem.endDate, 'endDate', timeZone),
+    });
+  }
+  if (adItem.lifetimeBudget != null) {
+    fields.push({
+      label: 'Lifetime Budget:',
+      fieldKey: 'lifetimeBudget',
+      value: formatFieldChangeValue(adItem.lifetimeBudget, 'lifetimeBudget'),
+    });
+  }
+
+  return fields;
+};
+
+const AD_ITEM_SCALAR_FIELD_KEYS = new Set(['startDate', 'endDate', 'lifetimeBudget', 'lifetimeBudgetMicro']);
+
+const filterBidBudgetFieldsForScalarOverlap = <T extends { fieldKey?: string }>(fields: T[]): T[] =>
+  fields.filter(field => !field.fieldKey || !AD_ITEM_SCALAR_FIELD_KEYS.has(field.fieldKey));
 
 const getCampaignObjectiveKey = (type: string) => {
   switch (type) {
@@ -93,6 +184,7 @@ const getCampaignObjectiveValue = (
 };
 
 const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
+  const { timeZone } = useAccount();
   const [openAccordions, setOpenAccordions] = useState<Set<string>>(new Set());
   const [expandedCreativeKey, setExpandedCreativeKey] = useState<string | null>(null);
   const [openCampaignAccordions, setOpenCampaignAccordions] = useState<Set<string>>(new Set());
@@ -207,6 +299,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
             fields.push({
               label: `${subLabel}:`,
               value: displayValue,
+              fieldKey: subKey,
             });
           });
         } else {
@@ -221,10 +314,9 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
               <DateTime
                 date={value || ''}
                 dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-                hideTime
                 dateStyle={{
-                  variant: 'caption-semibold',
-                  color: carterColors['text-900'],
+                  variant: 'label-default',
+                  color: carterColors['text-primary'],
                 }}
               />
             );
@@ -236,6 +328,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
           fields.push({
             label: `${label}:`,
             value: ['Currency', 'Time Zone', 'Timezone'].includes(label) ? value : formattedValue,
+            fieldKey: key,
           });
         }
       }
@@ -269,6 +362,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
             fields.push({
               label: `${subLabel}:`,
               value: displayValue,
+              fieldKey: subKey,
             });
           });
         } else {
@@ -292,6 +386,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
           fields.push({
             label: `${label}:`,
             value: ['Pacing Strategy', 'Bidding Strategy'].includes(label) ? value : formattedValue,
+            fieldKey: key,
           });
         }
       }
@@ -319,7 +414,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
       const locationFieldSets = [
         ['adItem_geolocation_city', 'adItem_geolocation_state', 'adItem_geolocation_country'],
         ['adItem_city', 'adItem_state', 'adItem_country'],
-        ['city', 'state', 'country', 'zipcode'],
+        ['city', 'state', 'country', 'zipcode', 'region', 'countryCode'],
       ];
 
       const parts: string[] = locationFieldSets
@@ -345,6 +440,8 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
         'country',
         'city',
         'state',
+        'region',
+        'countryCode',
         'adItem_country',
         'adItem_geolocation_country',
         'adItem_geolocation_state',
@@ -355,7 +452,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
     };
 
     targetingTranslations.forEach(translation => {
-      const { key, value } = translation;
+      const { key, value, valueType } = translation;
       if (value === undefined || value === null || value === '' || key === 'targetingMetadata') {
         return;
       }
@@ -363,7 +460,9 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
       const label = camelCaseToReadable(key);
       let formattedValue: React.ReactNode = value;
 
-      if (Array.isArray(value)) {
+      if (valueType === 'LABELED_URL_ARRAY') {
+        formattedValue = value;
+      } else if (Array.isArray(value)) {
         const isGeolocationArray = value.some(isGeolocationObject);
         const formatter = isGeolocationArray ? formatGeolocation : formatMediaPlanDisplayValue;
         formattedValue = <ExpandableList items={value} formatItem={formatter} maxInitialItems={3} />;
@@ -378,6 +477,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
           fields.push({
             label: `${subLabel}:`,
             value: displayValue,
+            fieldKey: subKey,
           });
         });
         return;
@@ -388,6 +488,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
       fields.push({
         label: `${label}:`,
         value: formattedValue,
+        fieldKey: key,
       });
     });
 
@@ -406,26 +507,28 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
     const isCampaignOpen = openCampaignAccordions.has(campaignKey);
     const isFirstCampaign = campaignIndex === 0;
     const campaignIsNew = isNewEntity((campaign as { effectiveStatus?: string | null }).effectiveStatus);
-    const campaignAccordionHeaderBg = campaignIsNew ? carterColors['green-200'] : carterColors['brand-100'];
 
     return (
-      <div key={campaignKey} className={styles.campaign_accordion_wrapper} data-open={isCampaignOpen}>
-        <CarterAccordion
-          title={
+      <div
+        key={campaignKey}
+        className={styles.campaign_accordion_wrapper}
+        data-open={isCampaignOpen}
+        data-header-bg={campaignIsNew ? 'new' : 'existing'}
+      >
+        <Accordion
+          className={styles.media_plan_accordion}
+          label={
             <div className={styles.campaign_accordion_title}>
               {/* Left side */}
               <div className={styles.campaign_title_left}>
-                <span className={styles.level_chip}>Campaign</span>
-                <div className={styles.campaign_title_name_wrap}>
-                  <LabelToolTip
-                    label={campaign?.name || 'Campaign'}
-                    trimLength={48}
-                    labelClassName={styles.campaign_name_header}
-                  />
-                </div>
+                <LabelToolTip
+                  label={campaign?.name || 'Campaign'}
+                  trimLength={60}
+                  labelClassName={styles.campaign_name_header}
+                />
                 {campaign?.campaignId && (
                   <span className={styles.campaign_id_shrink}>
-                    <Typography variant="body-regular" color={carterColors['text-600']}>
+                    <Typography variant="body-default" color={carterColors['text-tertiary']}>
                       {campaign?.campaignId}
                     </Typography>
                   </span>
@@ -436,26 +539,26 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
               <div className={styles.campaign_title_right}>
                 <div className={styles.campaign_title_metrics}>
                   <div className={styles.campaign_metric_item}>
-                    <Typography variant="caption-regular" color={carterColors['text-600']}>
+                    <Typography variant="label-small" color={carterColors['text-tertiary']}>
                       Objective
                     </Typography>
-                    <Typography variant="caption-semibold" color={carterColors['text-900']}>
+                    <Typography variant="label-default" color={carterColors['text-primary']}>
                       {campaignObjective}
                     </Typography>
                   </div>
                   <div className={styles.campaign_metric_item}>
-                    <Typography variant="caption-regular" color={carterColors['text-600']}>
+                    <Typography variant="label-small" color={carterColors['text-tertiary']}>
                       Ad Items
                     </Typography>
-                    <Typography variant="caption-semibold" color={carterColors['text-900']}>
+                    <Typography variant="label-default" color={carterColors['text-primary']}>
                       {adItemData.length}
                     </Typography>
                   </div>
                   <div className={styles.campaign_metric_item}>
-                    <Typography variant="caption-regular" color={carterColors['text-600']}>
+                    <Typography variant="label-small" color={carterColors['text-tertiary']}>
                       Creatives
                     </Typography>
-                    <Typography variant="caption-semibold" color={carterColors['text-900']}>
+                    <Typography variant="label-default" color={carterColors['text-primary']}>
                       {totalCreatives}
                     </Typography>
                   </div>
@@ -464,13 +567,10 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
               </div>
             </div>
           }
-          backgroundColor={campaignAccordionHeaderBg}
-          hoverColor={campaignAccordionHeaderBg}
-          headerHeight="64px"
-          contentPadding={0}
+          variant="filled"
           defaultOpen={isFirstCampaign}
-          onClick={isOpen => {
-            if (isOpen) {
+          onOpenChange={open => {
+            if (open) {
               setOpenCampaignAccordions(prev => new Set([...Array.from(prev), campaignKey]));
             } else {
               setOpenCampaignAccordions(prev => {
@@ -482,36 +582,60 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
           }}
         >
           <div className={styles.dsp_details}>
+            {renderScalarCampaignFields(campaign, timeZone).map(field => (
+              <FieldItem
+                key={`campaign-scalar-${field.fieldKey}`}
+                label={field.label}
+                value={field.value}
+                versionFieldChanges={campaign.versionFieldChanges}
+                fieldKey={field.fieldKey}
+              />
+            ))}
             {campaignFields.map((field, fieldIndex) => (
-              <FieldItem key={`campaign-dsp-${fieldIndex}`} label={field.label} value={field.value} />
+              <FieldItem
+                key={`campaign-dsp-${fieldIndex}`}
+                label={field.label}
+                value={field.value}
+                versionFieldChanges={campaign.versionFieldChanges}
+                fieldKey={field.fieldKey}
+                dspFieldKey={field.fieldKey}
+              />
             ))}
           </div>
           <div className={styles.ad_summary_head}>
-            <Typography variant="body-semibold" color={carterColors['text-900']} verticalPadding="16px">
+            <Typography
+              variant="body-strong"
+              color={carterColors['text-primary']}
+              className={styles.ad_items_summary_title}
+            >
               AD ITEMS SUMMARY
             </Typography>
             <div className={styles.ad_items_container}>
               {adItemData?.map((adItem: HierarchicalMediaPlanAdItem, index: number) => {
-                const dspBidBudgetFields = getBidBudgetFieldsFromDsp(adItem as HierarchicalMediaPlanAdItem);
+                const adItemScalarFields = renderScalarAdItemFields(adItem as HierarchicalMediaPlanAdItem, timeZone);
+                const dspBidBudgetFields = filterBidBudgetFieldsForScalarOverlap(
+                  getBidBudgetFieldsFromDsp(adItem as HierarchicalMediaPlanAdItem),
+                );
                 const dspTargetingFields = getTargetingFieldsFromDsp(adItem as HierarchicalMediaPlanAdItem);
                 const adItemCreatives = getCreativesForAdItem(adItem as HierarchicalMediaPlanAdItem);
                 const adItemStateKey = `${campaignKey}-ad-${index}`;
                 const adItemIndexForCreatives = campaignIndex * 10000 + index;
                 const adItemIsNew = isNewEntity(adItem?.effectiveStatus);
-                const adItemAccordionHeaderBg = adItemIsNew ? carterColors['green-200'] : carterColors['white'];
 
                 return (
                   <div
                     className={styles.ad_item_details}
                     key={adItemStateKey}
                     data-open={openAccordions.has(adItemStateKey)}
+                    data-header-bg={adItemIsNew ? 'new' : 'default'}
                     ref={el => {
                       accordionRefs.current[adItemStateKey] = el;
                     }}
                   >
-                    <CarterAccordion
+                    <Accordion
                       key={adItemStateKey}
-                      title={
+                      className={styles.media_plan_accordion}
+                      label={
                         <div className={styles.ad_item_accordion_title}>
                           <span className={styles.level_chip}>Ad Item</span>
                           <div className={styles.ad_item_accordion_title_name}>
@@ -525,48 +649,35 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
                             <DateTime
                               date={adItem?.startDate || ''}
                               dateFormat={DATE_FORMAT.MMM_DD_YYYY}
-                              hideTime
                               dateStyle={{
-                                variant: 'caption-regular',
-                                color: carterColors['text-800'],
+                                variant: 'label-small',
+                                color: carterColors['neutral-800'],
                               }}
                             />
-                            <Typography variant="caption-regular" color={carterColors['text-600']}>
+                            <Typography variant="label-small" color={carterColors['text-tertiary']}>
                               →
                             </Typography>
                             <DateTime
                               date={adItem?.endDate || ''}
                               dateFormat={DATE_FORMAT.MMM_DD_YYYY}
-                              hideTime
                               dateStyle={{
-                                variant: 'caption-regular',
-                                color: carterColors['text-900'],
+                                variant: 'label-small',
+                                color: carterColors['text-primary'],
                               }}
                             />
                           </div>
                           <div className={styles.ad_item_accordion_title_badges}>
                             {adItemCreatives.length > 0 && (
-                              <Chip
-                                label={`Creatives ${adItemCreatives.length}`}
-                                variant="filled"
-                                style={{
-                                  fontSize: '12px',
-                                  padding: '2px 8px',
-                                  gap: '8px',
-                                }}
-                              />
+                              <Chip label={`Creatives ${adItemCreatives.length}`} emphasis="solid" size="small" />
                             )}
                             {isNewEntity(adItem?.effectiveStatus) && <NewEntityChip variant="green" label="New" />}
                           </div>
                         </div>
                       }
-                      backgroundColor={adItemAccordionHeaderBg}
-                      hoverColor={adItemAccordionHeaderBg}
-                      headerHeight="64px"
-                      contentPadding={0}
+                      variant="filled"
                       defaultOpen={index === 0}
-                      onClick={isOpen => {
-                        if (isOpen) {
+                      onOpenChange={open => {
+                        if (open) {
                           setOpenAccordions(prev => new Set([...Array.from(prev), adItemStateKey]));
                         } else {
                           setOpenAccordions(prev => {
@@ -578,17 +689,36 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
                       }}
                     >
                       <div className={styles.ad_item_content_wrapper}>
+                        {adItemScalarFields.length > 0 && (
+                          <div className={styles.ad_item_scalar_fields}>
+                            {adItemScalarFields.map(field => (
+                              <FieldItem
+                                key={`ad-item-scalar-${field.fieldKey}`}
+                                label={field.label}
+                                value={field.value}
+                                versionFieldChanges={adItem?.versionFieldChanges}
+                                fieldKey={field.fieldKey}
+                              />
+                            ))}
+                          </div>
+                        )}
                         <div className={styles.ad_item_bid_targeting_row}>
                           <div data-section="bid-budget" className={styles.ad_item_section}>
                             <div className={styles.ad_item_section_header}>
-                              <Typography variant="body-semibold" color={carterColors['text-900']}>
+                              <Typography variant="body-strong" color={carterColors['text-primary']}>
                                 Bid & Budget
                               </Typography>
                             </div>
                             <div className={styles.ad_item_section_body}>
                               <div className={styles.section_fields}>
                                 {dspBidBudgetFields.map((field, fieldIndex) => (
-                                  <FieldItem key={`dsp-bid-${fieldIndex}`} label={field.label} value={field.value} />
+                                  <FieldItem
+                                    key={`dsp-bid-${fieldIndex}`}
+                                    label={field.label}
+                                    value={field.value}
+                                    versionFieldChanges={adItem?.versionFieldChanges}
+                                    fieldKey={field.fieldKey}
+                                  />
                                 ))}
                               </div>
                             </div>
@@ -596,7 +726,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
 
                           <div className={styles.ad_item_section}>
                             <div className={styles.ad_item_section_header}>
-                              <Typography variant="body-semibold" color={carterColors['text-900']}>
+                              <Typography variant="body-strong" color={carterColors['text-primary']}>
                                 Targeting
                               </Typography>
                             </div>
@@ -606,7 +736,32 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
                                   <FieldItem
                                     key={`dsp-targeting-${fieldIndex}`}
                                     label={field.label}
-                                    value={field.value}
+                                    value={
+                                      field.valueType === 'LABELED_URL_ARRAY' ? (
+                                        <div className={styles.labeled_url_list}>
+                                          {(Array.isArray(field.value) ? field.value : [])
+                                            .filter((item: any) => item && item.url)
+                                            .map((item: any, itemIndex: number) => (
+                                              <a
+                                                key={`dsp-targeting-${fieldIndex}-${itemIndex}`}
+                                                href={item.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                              >
+                                                <Chip
+                                                  label={truncateString(item.label || item.url, 30)}
+                                                  size="small"
+                                                  title={item.label || item.url}
+                                                />
+                                              </a>
+                                            ))}
+                                        </div>
+                                      ) : (
+                                        field.value
+                                      )
+                                    }
+                                    versionFieldChanges={adItem?.versionFieldChanges}
+                                    fieldKey={field.fieldKey}
                                   />
                                 ))}
                               </div>
@@ -628,13 +783,13 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
                           </div>
                         )}
                       </div>
-                    </CarterAccordion>
+                    </Accordion>
                   </div>
                 );
               })}
             </div>
           </div>
-        </CarterAccordion>
+        </Accordion>
       </div>
     );
   };
@@ -643,7 +798,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
     return (
       <div className={styles.details_container}>
         <div className={styles.dsp_details}>
-          <Typography variant="body-regular" color={carterColors['text-600']}>
+          <Typography variant="body-default" color={carterColors['text-tertiary']}>
             No campaigns found for this channel.
           </Typography>
         </div>

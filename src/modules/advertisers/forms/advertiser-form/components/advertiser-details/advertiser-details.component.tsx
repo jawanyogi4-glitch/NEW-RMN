@@ -1,5 +1,5 @@
 import { KeyboardEvent, useMemo, useState } from 'react';
-import { Button, Chip, RadioGroup, SectionCard, Select, TextField } from 'carter-dsl';
+import { Button, Chip, RadioGroup, SectionCard, Select, TextField, Typography } from 'carter-dsl';
 import { useFormikContext } from 'formik';
 import uniq from 'lodash/uniq';
 import { BOOLEAN_ENUM } from '@/common/constants';
@@ -103,7 +103,11 @@ const AdvertiserDetails = () => {
                   {values.domains?.map(domain => (
                     <Chip
                       key={domain}
-                      label={domain}
+                      label={
+                        <Typography length={30} variant="label-default">
+                          {domain}
+                        </Typography>
+                      }
                       size="small"
                       onRemove={() => {
                         const next = (values.domains ?? []).filter(item => item !== domain);

@@ -1,3 +1,3 @@
-import PlacementFormContainer from '@/modules/inventory/container/placement-form.container';
+import PlacementForm from '@/modules/inventories/forms/placement-form/placement-form.component';
 
-export default PlacementFormContainer;
+export default PlacementForm;

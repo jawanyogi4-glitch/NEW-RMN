@@ -1,13 +1,16 @@
 import { useRouter } from 'next/router';
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useCallback, type ComponentType, type ReactNode } from 'react';
 import useSWR from 'swr';
-import { carterColors, CarterTabType, Chip, Typography } from 'shyftlabs-dsl';
+import { carterColors, Chip, Typography } from 'carter-dsl';
 import {
   EnumUnifiedCampaignScenario,
+  MediaPlanRequestInput,
   OffsiteStatusType,
   StatusType,
+  UnifiedAdItemMappingInput,
   UnifiedCampaign,
   UnifiedCampaignScenario,
+  UnifiedPendingChange,
 } from 'types';
 import { OctagonAlertIcon } from 'lucide-react';
 import { Dialog } from '@/lib/material-ui';
@@ -37,13 +40,28 @@ import TargetingPerformanceTabCommonComponent from '@/layouts/details-page-layou
 import PerformanceTabCommonComponent from '@/layouts/details-page-layout/performance-tab-common.component';
 import DSPChannelsCatalogProvider from '@/contexts/dsp-channels-catalog/dsp-channels-catalog.provider';
 import SuggestedActionsSection from '@/components/suggested-actions-section/suggested-actions-section.component';
+import UnifiedMediaPlanService from '@/services/unified-media-plan/unified-media-plan.service';
 import SocialCampaignDetailsActions from '../components/social-campaign-details-actions.component';
 import styles from '../styles/social-campaign-details.module.scss';
 import SocialSubmitForReview from '../components/social-submit-for-review.component';
+import RepublishMediaPlanConfirmDialog from '../components/republish-media-plan-confirm-dialog.component';
+import RepublishPendingChangesModal from '../components/republish-pending-changes-modal.component';
+import { RepublishStep } from '../helpers/republish-wizard.types';
 import { ActivityLogTab } from '../components/tabs/activity-log-tab.component';
 import ChannelStatusComponent from '../components/tabs/channel-status.component';
 import OptimizationTabComponent from '../components/tabs/optimization-tab/optimization-tab.component';
 import UnifiedAdItemList from '../components/tabs/unified-ad-item-list/unified-ad-item-list.component';
+
+type SocialCampaignDetailsTab = {
+  title: string;
+  component: ComponentType<any>;
+  additionalData?: Record<string, unknown>;
+  iconProps?: {
+    icon: ReactNode;
+    verticalAlign?: string;
+    horizontalAlign?: string;
+  };
+};
 
 const SocialCampaignDetails: NextPageWithLayout = () => {
   const router = useRouter();
@@ -183,11 +201,34 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
   }, [campaign, campaign?.dspChannels, activeChannels, isLoadingChannels]);
 
   const [isSubmitModalVisible, setIsSubmitModalVisible] = useState<boolean>(false);
+  const [submitMode, setSubmitMode] = useState<'create' | 'republish'>('create');
+  const [republishStep, setRepublishStep] = useState<RepublishStep>('idle');
+  const [republishUnifiedAdItemList, setRepublishUnifiedAdItemList] = useState<UnifiedAdItemMappingInput[]>([]);
+  const [isCreatingMediaPlan, setIsCreatingMediaPlan] = useState(false);
+
+  const mediaPlanService = useMemo(() => new UnifiedMediaPlanService(), []);
+
+  const { data: pendingChangesData } = useSWR(
+    republishStep !== 'idle' && campaign?.id
+      ? { key: 'unified-pending-changes', unifiedCampaignId: campaign.id }
+      : null,
+    payload => mediaPlanService.getUnifiedPendingChanges({ unifiedCampaignId: payload.unifiedCampaignId }, { silent: true }),
+  );
+
+  const resetRepublishWizard = useCallback(() => {
+    setRepublishStep('idle');
+    setSubmitMode('create');
+    setRepublishUnifiedAdItemList([]);
+    setIsCreatingMediaPlan(false);
+  }, []);
 
   const handleSubmitModalClose = () => {
     setIsSubmitModalVisible(false);
+    if (submitMode === 'republish') {
+      resetRepublishWizard();
+    }
   };
-  const tabs: CarterTabType[] = [
+  const tabs: SocialCampaignDetailsTab[] = [
     {
       title: 'Performance',
       component: PerformanceTabCommonComponent,
@@ -271,10 +312,9 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
         <DateTime
           date={campaign?.derivedStartDate}
           dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-          hideTime
           dateStyle={{
-            variant: 'body-semibold',
-            color: carterColors['text-900'],
+            variant: 'body-strong',
+            color: carterColors['text-primary'],
           }}
         />
       ),
@@ -286,11 +326,10 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
         <DateTime
           date={campaign?.derivedEndDate}
           dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-          hideTime
           roundOff
           dateStyle={{
-            variant: 'body-semibold',
-            color: carterColors['text-900'],
+            variant: 'body-strong',
+            color: carterColors['text-primary'],
           }}
         />
       ),
@@ -299,7 +338,7 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
       key: 'created_by',
       label: 'Created By',
       value: (
-        <Typography variant="body-semibold" color={carterColors['text-900']}>
+        <Typography variant="body-strong" color={carterColors['text-primary']}>
           {campaign?.ownerName}
         </Typography>
       ),
@@ -311,10 +350,9 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
         <DateTime
           date={campaign?.createdAt}
           dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-          hideTime
           dateStyle={{
-            variant: 'body-semibold',
-            color: carterColors['text-900'],
+            variant: 'body-strong',
+            color: carterColors['text-primary'],
           }}
         />
       ),
@@ -322,6 +360,82 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
   ];
 
   const handleSubmitForMediaPlan = () => {
+    setSubmitMode('create');
+    setRepublishStep('idle');
+    setIsSubmitModalVisible(true);
+  };
+
+  const handleRePublishMediaPlan = () => {
+    setSubmitMode('republish');
+    setRepublishStep('confirm');
+  };
+
+  const handleRepublishConfirmContinue = () => {
+    setRepublishStep('entitySelect');
+    setIsSubmitModalVisible(true);
+  };
+
+  const handleRepublishConfirmCancel = () => {
+    resetRepublishWizard();
+  };
+
+  const createRepublishMediaPlan = async (unifiedAdItemList: UnifiedAdItemMappingInput[], appliedUnifiedChangeIds: string[]) => {
+    setIsCreatingMediaPlan(true);
+    try {
+      const mediaPlanPayload: MediaPlanRequestInput = {
+        unifiedCampaignId: campaign?.id,
+        unifiedAdItemList,
+        appliedUnifiedChangeIds: appliedUnifiedChangeIds.length ? appliedUnifiedChangeIds : undefined,
+      };
+      const response = await mediaPlanService.createMediaPlan({ request: mediaPlanPayload });
+      if (response?.createMediaPlan?.mediaPlan?.id) {
+        showAlert({
+          title: 'Media Plan Created Successfully',
+          variant: 'success',
+        });
+        resetRepublishWizard();
+        setIsSubmitModalVisible(false);
+        router.push({
+          pathname: ROUTES.SOCIAL_CAMPAIGNS.PUBLISH_CAMPAIGN,
+          query: { id: response.createMediaPlan.mediaPlan.id, unifiedCampaignId: campaign?.id },
+        });
+        return;
+      }
+      showAlert({
+        title: 'Failed to create media plan. Please try again.',
+        variant: 'danger',
+      });
+    } catch {
+      showAlert({
+        title: 'Failed to create media plan. Please try again.',
+        variant: 'danger',
+      });
+    } finally {
+      setIsCreatingMediaPlan(false);
+    }
+  };
+
+  const handleRepublishEntityNext = ({ unifiedAdItemList }: { unifiedAdItemList: UnifiedAdItemMappingInput[] }) => {
+    setRepublishUnifiedAdItemList(unifiedAdItemList);
+    const pendingChanges = pendingChangesData ?? [];
+
+    if (pendingChanges.length === 0) {
+      setRepublishStep('creating');
+      createRepublishMediaPlan(unifiedAdItemList, []);
+      return;
+    }
+
+    setIsSubmitModalVisible(false);
+    setRepublishStep('pendingChanges');
+  };
+
+  const handleRepublishPendingChangesNext = (selectedChangeIds: string[]) => {
+    setRepublishStep('creating');
+    createRepublishMediaPlan(republishUnifiedAdItemList, selectedChangeIds);
+  };
+
+  const handleRepublishPendingChangesCancel = () => {
+    setRepublishStep('entitySelect');
     setIsSubmitModalVisible(true);
   };
 
@@ -368,7 +482,7 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
       case EnumUnifiedCampaignScenario.MediaPlanPublishPending:
         return handleEditExistingMediaPlan;
       case EnumUnifiedCampaignScenario.UnpublishedMediaPlanChanges:
-        return handleSubmitForMediaPlan;
+        return campaign?.internalMediaPlanId ? handleRePublishMediaPlan : handleSubmitForMediaPlan;
       case EnumUnifiedCampaignScenario.FailedOnSomeChannels:
         return handleViewChannelStatus;
       case EnumUnifiedCampaignScenario.NoAdItems:
@@ -387,8 +501,8 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
         isLoading={isLoadingCampaign}
         title={
           <div className={styles.page_title}>
-            <Chip disabled label={campaign?.id} />
-            <Typography variant="body-large-semibold" trimLength={30}>
+            <Chip label={campaign?.id} intent="inactive" />
+            <Typography variant="body-strong" length={30}>
               {campaign?.name}
             </Typography>
           </div>
@@ -405,6 +519,7 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
                 handleEdit={() => handleSocialCampaignEdit(campaign)}
                 handleAddNewAdItem={handleAddNewAdItem}
                 handleSubmitForMediaPlan={handleSubmitForMediaPlan}
+                onRePublishMediaPlan={handleRePublishMediaPlan}
               />
             );
           }
@@ -432,15 +547,37 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
           <SuggestedActionsSection scenarios={suggestedActionScenarios} getCtaHandler={getCampaignScenarioCtaHandler} />
         </div>
       )}
-      <DetailsPageTabs tabs={tabs} currentTab={currentTab} handleTabChange={handleTabChange} />
+      <DetailsPageTabs
+        tabs={tabs as React.ComponentProps<typeof DetailsPageTabs>['tabs']}
+        currentTab={currentTab}
+        handleTabChange={handleTabChange}
+      />
 
       <Dialog maxWidth="md" fullWidth open={isSubmitModalVisible} onClose={handleSubmitModalClose}>
         <SocialSubmitForReview
-          campaign={campaign as any}
+          campaign={campaign!}
           onCloseClick={handleSubmitModalClose}
           isOpen={isSubmitModalVisible}
+          mode={submitMode}
+          onRepublishNext={handleRepublishEntityNext}
+          isSubmitting={isCreatingMediaPlan}
         />
       </Dialog>
+
+      <RepublishMediaPlanConfirmDialog
+        open={republishStep === 'confirm'}
+        onCancel={handleRepublishConfirmCancel}
+        onContinue={handleRepublishConfirmContinue}
+      />
+
+      <RepublishPendingChangesModal
+        open={republishStep === 'pendingChanges'}
+        pendingChanges={(pendingChangesData ?? []) as UnifiedPendingChange[]}
+        dspChannels={campaign?.dspChannels ?? undefined}
+        onCancel={handleRepublishPendingChangesCancel}
+        onNext={handleRepublishPendingChangesNext}
+        isSubmitting={isCreatingMediaPlan}
+      />
     </div>
   );
 };

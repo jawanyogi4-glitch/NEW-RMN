@@ -71,13 +71,13 @@ const getActivityDetails = (row: WalletHistory) => {
       return {
         titleAppend: 'from',
         urlLabel: row.metadata?.campaignName,
-        url: `${ROUTES.SOCIAL_CAMPAIGNS.BASE}/${row.metadata?.campaignId}`,
+        url: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${row.metadata?.campaignId}`,
       };
     case WalletHistoryType.AllocatedToUnifiedCampaign:
       return {
         titleAppend: 'to',
         urlLabel: row.metadata?.campaignName,
-        url: `${ROUTES.SOCIAL_CAMPAIGNS.BASE}/${row.metadata?.campaignId}`,
+        url: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${row.metadata?.campaignId}`,
       };
     default:
       return {};
@@ -91,7 +91,7 @@ export const getWalletTransactionColumns = ({ onDownloadFile }: GetWalletTransac
       header: 'Date Time Stamp',
       cell: info =>
         info.getValue() ? (
-          <DateTime hideTime date={info.getValue()} dateFormat={DATE_FORMAT.MM_D_YYYY_H_MM_A} />
+          <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MM_D_YYYY_H_MM_A} />
         ) : (
           <Typography variant="body-medium">--</Typography>
         ),

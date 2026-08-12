@@ -1,0 +1,17 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+}
+
+.header_actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.tab_label {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}

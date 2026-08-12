@@ -1,0 +1,201 @@
+.matrix {
+  display: flex;
+  align-items: stretch;
+  gap: $carter-spatial-07;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.labels_column {
+  flex: 0 0 248px;
+  display: flex;
+  flex-direction: column;
+  background-color: $carter-neutral-0;
+  border-radius: $carter-spatial-04;
+  padding: $carter-spatial-07 0;
+}
+
+$header-content-height: calc(20px + #{$carter-spatial-02} + 60px);
+$header-min-height: calc(#{$carter-spatial-07} + #{$header-content-height} + #{$carter-spatial-09});
+
+.labels_header {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: $carter-spatial-02;
+  box-sizing: border-box;
+  min-height: $header-min-height;
+  padding: $carter-spatial-07 $carter-spatial-07 $carter-spatial-09;
+  border-bottom: 1px solid $carter-grey-300;
+
+  > * {
+    margin: 0;
+  }
+}
+
+.roles_track {
+  --role-gap: #{$carter-spatial-02};
+  --role-pad: #{$carter-spatial-07};
+  --role-count: 3;
+
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  gap: var(--role-gap);
+  align-items: stretch;
+  min-width: 0;
+  padding: var(--role-pad);
+  background-color: $carter-neutral-100;
+  border-radius: $carter-spatial-04;
+}
+
+.selection_highlight {
+  position: absolute;
+  z-index: 0;
+  top: var(--role-pad);
+  bottom: var(--role-pad);
+  left: var(--role-pad);
+  width: calc((100% - var(--role-pad) * 2 - var(--role-gap) * (var(--role-count) - 1)) / var(--role-count));
+  border-radius: $carter-spatial-04;
+  background-color: $carter-neutral-0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  overflow: hidden;
+  transform: translateX(calc(var(--selected-index, 0) * (100% + var(--role-gap))));
+  transition: transform 280ms ease-in-out;
+}
+
+.selection_header {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: $carter-spatial-02;
+  box-sizing: border-box;
+  min-height: $header-min-height;
+  padding: $carter-spatial-07 $carter-spatial-09 $carter-spatial-09;
+  border-bottom: 1px solid $carter-grey-300;
+  background: linear-gradient(180deg, $carter-brand-600 0%, $carter-brand-700 100%);
+
+  // Invisible copy of header text keeps height in sync with real column headers
+  > * {
+    margin: 0;
+    visibility: hidden;
+  }
+}
+
+.role_column {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: $carter-spatial-04;
+  background-color: transparent;
+
+  &[data-disabled='true'] {
+    .role_header {
+      cursor: not-allowed;
+    }
+  }
+}
+
+.role_header {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: $carter-spatial-02;
+  width: 100%;
+  min-height: $header-min-height;
+  padding: $carter-spatial-07 $carter-spatial-09 $carter-spatial-09;
+  border-bottom: 1px solid $carter-grey-300;
+  cursor: pointer;
+  background: transparent;
+
+  > * {
+    margin: 0;
+    transition: color 220ms ease-in-out;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $carter-brand-500;
+    outline-offset: -2px;
+  }
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: $carter-spatial-07 0;
+}
+
+.row_cell {
+  display: flex;
+  align-items: center;
+  flex: 0 0 64px;
+  min-height: 64px;
+  height: 64px;
+  padding: $carter-spatial-06 $carter-spatial-09;
+  box-sizing: border-box;
+
+  > * {
+    margin: 0;
+  }
+}
+
+.labels_column .row_cell {
+  padding-left: $carter-spatial-07;
+  padding-right: $carter-spatial-07;
+}
+
+.custom_select_wrap {
+  width: 100%;
+  pointer-events: none;
+
+  .select_input {
+    font-weight: $carter-font-weight-500;
+    color: $carter-text-secondary;
+  }
+
+  &[data-active='true'] {
+    pointer-events: auto;
+  }
+
+  &:not([data-active='true']) {
+    .select_input {
+      font-weight: $carter-font-weight-400;
+      color: $carter-neutral-400;
+      opacity: 1;
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .labels_column {
+    flex: 0 0 200px;
+  }
+
+  .role_column {
+    min-width: 160px;
+  }
+
+  .row_cell {
+    padding-left: $carter-spatial-07;
+    padding-right: $carter-spatial-07;
+  }
+
+  .labels_column .row_cell {
+    padding-left: $carter-spatial-06;
+    padding-right: $carter-spatial-06;
+  }
+
+  .role_header,
+  .selection_header {
+    padding-left: $carter-spatial-07;
+    padding-right: $carter-spatial-07;
+  }
+}

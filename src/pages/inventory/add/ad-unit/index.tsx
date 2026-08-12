@@ -1,3 +1,3 @@
-import AdUnitFormContainer from '@/modules/inventory/container/ad-unit-form.container';
+import AdUnitForm from '@/modules/inventories/forms/ad-unit-form/ad-unit-form.component';
 
-export default AdUnitFormContainer;
+export default AdUnitForm;

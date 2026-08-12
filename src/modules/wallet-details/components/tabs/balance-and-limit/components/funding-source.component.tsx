@@ -18,7 +18,7 @@ const FundingSource = ({ fundingSource, paymentMethod }: FundingSourceProps) => 
       <div className={styles.funding_rows}>
         <div className={styles.funding_row}>
           <Typography variant="label-default" color={carterColors['text-tertiary']}>
-            Wallet type
+            Payment Method
           </Typography>
           <Badge status="brand" emphasis="subtle" size="small">
             {toTitleCase(fundingSource.paymentMethod ?? '')}

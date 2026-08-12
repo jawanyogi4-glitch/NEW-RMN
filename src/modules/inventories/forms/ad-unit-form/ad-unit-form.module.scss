@@ -1,0 +1,98 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+
+  .actions_container {
+    display: flex;
+    gap: $carter-spatial-04;
+    align-items: center;
+  }
+
+  .skeleton_gap {
+    margin-top: 8px;
+  }
+
+  .form_group {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-07;
+
+    .half_field {
+      width: 100%;
+      max-width: 528px;
+    }
+
+    .ad_tag_content {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 528px;
+      min-height: 72px;
+      padding: 8px 16px;
+      background-color: $carter-brand-100;
+      border: 1px solid $carter-neutral-200;
+      border-radius: 8px;
+
+      .ad_tag {
+        flex: 1;
+        min-width: 0;
+        word-break: normal;
+        word-wrap: break-word;
+      }
+    }
+
+    .unit_detail_section {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+
+      .choice_row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+
+        .choice_card {
+          flex: 1 1 180px;
+          max-width: 200px;
+          min-width: 160px;
+        }
+      }
+
+      .ad_size_section {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+
+        .ad_size_input {
+          max-width: 120px;
+        }
+      }
+
+      .page_type_select {
+        display: flex;
+        gap: 16px;
+
+        .field {
+          flex: 1;
+        }
+      }
+    }
+
+    .advanced_input {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 24px;
+      align-items: start;
+
+      .placement_button {
+        color: $carter-brand-600;
+        padding: 0;
+        height: min-content;
+      }
+    }
+  }
+}

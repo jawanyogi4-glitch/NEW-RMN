@@ -220,7 +220,11 @@ export const getOffsiteWalletColumns = (config: TGetOffsiteWalletColumns = {}) =
       cell: info => {
         const walletType = info.row.original.type;
         if (walletType === WalletType.AdvertiserSpecific) {
-          return <Typography variant="body-medium">{info.row.original.advertiserName ?? ''}</Typography>;
+          return (
+            <Typography variant="body-medium" length={30}>
+              {info.row.original.advertiserName ?? ''}
+            </Typography>
+          );
         }
         if (walletType === WalletType.ParentLevel) {
           return (
@@ -228,6 +232,7 @@ export const getOffsiteWalletColumns = (config: TGetOffsiteWalletColumns = {}) =
               items={info.row?.original.parentLevelAdvertisersMapping || []}
               getLabel={item => item.name ?? ''}
               variant="body-medium"
+              length={30}
               noWrap
             />
           );
@@ -246,6 +251,7 @@ export const getOffsiteWalletColumns = (config: TGetOffsiteWalletColumns = {}) =
             items={info.row.original?.userGroupMapping ?? []}
             getLabel={item => item.name ?? ''}
             variant="body-medium"
+            length={30}
             noWrap
           />
         );
@@ -295,7 +301,7 @@ export const getOffsiteWalletColumns = (config: TGetOffsiteWalletColumns = {}) =
     }),
     columnHelper.accessor('createdAt', {
       header: 'Created On',
-      cell: info => <DateTime date={info.row.original.createdAt} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />,
+      cell: info => <DateTime date={info.row.original.createdAt} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
       enableSorting: true,
     }),
   );

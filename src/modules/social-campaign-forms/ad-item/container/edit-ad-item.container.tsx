@@ -1,4 +1,4 @@
-import { Button } from 'shyftlabs-dsl';
+import { Button } from 'carter-dsl';
 import { UnifiedAdItemInput, UnifiedInventoryInput } from 'types';
 import { useRouter } from 'next/router';
 import { useMemo, useState, useRef } from 'react';
@@ -13,6 +13,13 @@ import { OffsiteFormLayout } from '@/layouts/offsite-form-layout/offsite-form-la
 import { getSocialCampaignJourneyLabels } from '@/modules/campaign/helpers/campaign-navigation.helper';
 import ROUTES from '@/common/routes';
 import SocialChannelProvider from '@/contexts/social-channels/social-channels.provider';
+import { DateUtils } from '@/components/date-picker/helper/date-utils';
+import { DateTimeType } from '@/lib/date-time-parser';
+import {
+  ConfirmFlightDateChangeModal,
+  haveDatesChanged,
+  isAlreadyInMediaPlan,
+} from '@/modules/social-campaign-forms/common/unified-edit-confirm';
 import AdItemFormProvider from '../context/ad-item-form.provider';
 import CampaignDetailsProvider, { useCampaignDetails } from '../../contexts/campaign-details.provider';
 import SocialAdItemForm from '../components/unified-ad-item-form/ad-item-form.component';
@@ -32,14 +39,18 @@ import {
 const EditAdItem: NextPageWithLayout = () => {
   const router = useRouter();
   const { campaign } = useCampaignDetails();
-  const { refetchAdItem } = useAdItemDetails();
+  const { adItem, refetchAdItem } = useAdItemDetails();
   const adItemService = useMemo(() => new UnifiedAdItemService(), []);
   const { handleAdItemRoute, activeStep } = useCampaignFormQueryHelper();
+  const { timeZone: accountTimeZone } = useAccount();
   const adItemId = router.query.adItemId;
   const campaignId = router.query.campaignId;
+  const [showFlightDateModal, setShowFlightDateModal] = useState(false);
+  const [pendingAdItemInput, setPendingAdItemInput] = useState<UnifiedAdItemInput | null>(null);
+  const [isConfirmingDates, setIsConfirmingDates] = useState(false);
 
-  const handleOnSubmit = async (adItemInput: UnifiedAdItemInput) => {
-    const { ...adItem } = adItemInput;
+  const persistAdItem = async (adItemInput: UnifiedAdItemInput) => {
+    const { ...adItemPayload } = adItemInput;
 
     const transformedPlacements: UnifiedInventoryInput['placements'] =
       (adItemInput.inventory?.placements as PlacementWithSelected[])?.map((placement: PlacementWithSelected) =>
@@ -47,21 +58,21 @@ const EditAdItem: NextPageWithLayout = () => {
       ) || [];
 
     const updateValues: UnifiedAdItemInput = {
-      ...adItem,
+      ...adItemPayload,
       campaignId: campaignId as string,
       adAccounts:
-        adItem.adAccounts?.map((adAccount: any) => ({
+        adItemPayload.adAccounts?.map((adAccount: any) => ({
           dspCode: adAccount.dspCode,
           adAccount: adAccount.adAccount,
           seatId: adAccount.seatId,
         })) || [],
       inventory: {
-        ...adItem.inventory,
+        ...adItemPayload.inventory,
         placements: transformedPlacements,
       },
       context: {
-        ...adItem.context,
-        categories: adItem.context?.categories?.map((category: any) => category.sourceId) || [],
+        ...adItemPayload.context,
+        categories: adItemPayload.context?.categories?.map((category: any) => category.sourceId) || [],
       },
     };
 
@@ -135,6 +146,37 @@ const EditAdItem: NextPageWithLayout = () => {
       }
     } catch (error) {
       logger.error(error);
+    }
+  };
+
+  const handleOnSubmit = async (adItemInput: UnifiedAdItemInput) => {
+    const datesChanged = haveDatesChanged(
+      adItemInput.startDate,
+      adItemInput.endDate,
+      adItem?.startDate,
+      adItem?.endDate,
+    );
+    if (datesChanged && isAlreadyInMediaPlan(adItem?.status)) {
+      setPendingAdItemInput(adItemInput);
+      setShowFlightDateModal(true);
+      return;
+    }
+    await persistAdItem(adItemInput);
+  };
+
+  const handleFlightDateConfirm = async (payload: { startDate: DateTimeType; endDate: DateTimeType }) => {
+    if (!pendingAdItemInput) return;
+    setIsConfirmingDates(true);
+    try {
+      await persistAdItem({
+        ...pendingAdItemInput,
+        startDate: DateUtils.getStartDateInUTC(payload.startDate, accountTimeZone),
+        endDate: DateUtils.getEndDateInUTC(payload.endDate, accountTimeZone),
+      });
+      setShowFlightDateModal(false);
+      setPendingAdItemInput(null);
+    } finally {
+      setIsConfirmingDates(false);
     }
   };
 
@@ -251,19 +293,19 @@ const EditAdItem: NextPageWithLayout = () => {
                 <>
                   <Button
                     size="small"
-                    variant="text-only"
-                    label="Discard"
+                    variant="tertiary"
                     onClick={() => {
                       handleAdItemRoute({
                         mode: 'exit',
                         formType: 'ad-item',
                       });
                     }}
-                  />
+                  >
+                    Discard
+                  </Button>
 
                   <Button
                     size="small"
-                    label={journeyLabels.nextButton}
                     disabled={!canSave}
                     type="submit"
                     onClick={async () => {
@@ -328,7 +370,9 @@ const EditAdItem: NextPageWithLayout = () => {
                         formikProps.submitForm();
                       }
                     }}
-                  />
+                  >
+                    {journeyLabels.nextButton}
+                  </Button>
                 </>
               );
             }}
@@ -352,6 +396,22 @@ const EditAdItem: NextPageWithLayout = () => {
                 }
               }}
               getSectionErrors={validation.getSectionErrors}
+            />
+            <ConfirmFlightDateChangeModal
+              open={showFlightDateModal}
+              adItemName={adItem?.name ?? undefined}
+              previousStartDate={adItem?.startDate}
+              previousEndDate={adItem?.endDate}
+              initialStartDate={formikProps.values.startDate}
+              initialEndDate={formikProps.values.endDate}
+              campaignStartDate={campaign?.startDate}
+              campaignEndDate={campaign?.endDate}
+              onCancel={() => {
+                setShowFlightDateModal(false);
+                setPendingAdItemInput(null);
+              }}
+              onConfirm={handleFlightDateConfirm}
+              isConfirming={isConfirmingDates}
             />
           </OffsiteFormLayout>
         );

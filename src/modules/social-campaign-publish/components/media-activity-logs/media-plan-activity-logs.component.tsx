@@ -116,7 +116,6 @@ const ActivityCard: React.FC<{
           <DateTime
             date={log.createdAt as string}
             dateFormat={DATE_FORMAT.HH_MM_A}
-            hideTime
             dateStyle={{
               variant: 'body-medium',
               color: carterColors['text-500'],

@@ -13,6 +13,48 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    .error_container {
+      display: flex;
+      padding: 8px 12px;
+      align-items: flex-start;
+      gap: 8px;
+      border-radius: 12px;
+      background: $carter-red-100;
+      .error_body_container {
+        display: flex;
+        padding: 2px 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        flex: 1 0 0;
+        .error_row_container {
+          padding-left: 4px;
+          display: flex;
+          gap: 4px;
+          align-items: center;
+          .dot {
+            height: 4px;
+            width: 4px;
+            border-radius: 50%;
+            background-color: $carter-red-700;
+          }
+        }
+      }
+    }
+    .description_container {
+      display: flex;
+      padding: 8px 12px;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 16px;
+      border-radius: 8px;
+      background: $carter-yellow-100;
+      box-shadow: 0 4px 8px 3px rgba(0, 0, 0, 0.05), 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+      .close_icon {
+        cursor: pointer;
+        color: $carter-text-secondary;
+      }
+    }
   }
 }
 
@@ -122,20 +164,17 @@
       // border-left: 4px solid $carter-brand-200;
     }
 
-    // Move the accordion icon to the left side
-    :global(.MuiAccordionSummary-root) {
-      flex-direction: row-reverse;
+    // Carter accordion: icon on the left, 64px header
+    :global([class*='carter_accordion-module_trigger']) {
+      min-height: 64px;
+    }
 
-      :global(.MuiAccordionSummary-expandIconWrapper) {
-        margin-right: 12px;
-        margin-left: 0;
-      }
+    &[data-header-bg='new'] :global([class*='carter_accordion-module_trigger']) {
+      background-color: $carter-green-200;
+    }
 
-      :global(.MuiAccordionSummary-content) {
-        margin-left: 0;
-        min-width: 0;
-        overflow: hidden;
-      }
+    &[data-header-bg='existing'] :global([class*='carter_accordion-module_trigger']) {
+      background-color: $carter-brand-100;
     }
   }
 
@@ -146,14 +185,13 @@
     align-items: center;
     min-width: 0;
     gap: 16px;
+    padding-right: 16px;
   }
 
   .campaign_title_left {
     display: flex;
-    align-items: center;
-    gap: 24px;
+    flex-direction: column;
     min-width: 0;
-    flex: 1;
   }
 
   .campaign_name_header {
@@ -235,21 +273,17 @@
         // border-left: 4px solid $carter-brand-200;
       }
 
-      // Move the accordion icon to the left side
-      :global(.MuiAccordionSummary-root) {
-        flex-direction: row-reverse;
-        border-bottom: 1px solid $carter-grey-200;
+      // Carter accordion: icon on the left, 64px header
+      :global([class*='carter_accordion-module_trigger']) {
+        min-height: 64px;
+      }
 
-        :global(.MuiAccordionSummary-expandIconWrapper) {
-          margin-right: 12px;
-          margin-left: 0;
-        }
+      &[data-header-bg='new'] :global([class*='carter_accordion-module_trigger']) {
+        background-color: $carter-green-200;
+      }
 
-        :global(.MuiAccordionSummary-content) {
-          margin-left: 0;
-          min-width: 0;
-          overflow: hidden;
-        }
+      &[data-header-bg='default'] :global([class*='carter_accordion-module_trigger']) {
+        background-color: $white-100;
       }
 
       .ad_item_accordion_title {
@@ -291,6 +325,16 @@
         gap: 16px;
         padding: 16px;
         background-color: $carter-grey-100;
+      }
+
+      .ad_item_scalar_fields {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px 24px;
+        padding: 16px;
+        background-color: $white-100;
+        border: 1px solid $carter-grey-200;
+        border-radius: 6px;
       }
 
       .ad_item_bid_targeting_row {
@@ -613,12 +657,13 @@
 }
 
 .field_value_text {
+  display: block;
+  width: 100%;
+  min-width: 0;
   font-weight: 600;
   font-size: 12px;
   line-height: 16px;
   color: $carter-text-900;
-  display: block;
-  min-width: 0;
 }
 
 .field_item_horizontal {
@@ -670,6 +715,17 @@
   font-size: 14px;
 }
 
+.media_plan_accordion {
+  :global([class*='carter_accordion-module_content_inner']) {
+    padding: 0;
+  }
+}
+
+.ad_items_summary_title {
+  display: block;
+  padding: 16px 0;
+}
+
 .accordion_title_with_chips {
   display: flex;
   align-items: center;
@@ -715,5 +771,16 @@
     cursor: pointer;
     width: 14px;
     height: 14px;
+  }
+}
+
+.labeled_url_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  a {
+    text-decoration: none;
+    width: fit-content;
   }
 }

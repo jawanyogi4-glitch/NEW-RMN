@@ -12,6 +12,7 @@ import {
   AdAccountInput,
   SeatResponse,
   UnifiedAdSlotResponseDto,
+  LabeledUrl,
 } from 'types';
 import { useCallback, useMemo, useState } from 'react';
 import useSWR from 'swr';
@@ -25,6 +26,7 @@ import { fetchTerritoryPolygon } from '@/components/geolocation-map/utils/territ
 import AudienceService from '@/services/audience/audience.service';
 import AudiexService from '@/services/audiex/audiex.service';
 import { ALL_OFFSITE_AD_TYPES } from '@/common/constants';
+import { numericHelper } from '@/common/helpers';
 import { showAlert } from '@/redux/actions';
 import {
   buildAudienceMatchInput,
@@ -98,6 +100,40 @@ const getBidStrategyInitialValue = (value?: string, type: string = '') => {
   return value;
 };
 
+export const formatBidStrategyGoalValueDisplay = (
+  value?: number | string | null,
+  bidStrategy?: string | null,
+): string => {
+  if (value == null || value === '') {
+    return '--';
+  }
+
+  const normalized = getBidStrategyInitialValue(String(value), bidStrategy ?? '');
+  if (normalized == null || normalized === '') {
+    return '--';
+  }
+
+  const fieldType = getGoalStrategyInputType(bidStrategy ?? '');
+  switch (fieldType) {
+    case 'budget':
+      return (
+        numericHelper(normalized, {
+          append: '$',
+          appendPosition: 'start',
+          forceTrim: true,
+          trimTo: 5,
+          includeZero: true,
+        }) ?? '--'
+      );
+    case 'percentage':
+      return `${normalized}%`;
+    case 'multiplier':
+      return `x${normalized}`;
+    default:
+      return String(normalized);
+  }
+};
+
 export const getSocialAdItemPayload = (
   values: UnifiedAdItemInput,
   campaign?: UnifiedCampaign,
@@ -168,6 +204,18 @@ export const getSocialAdItemPayload = (
     maxAge: values.maxAge,
     maxBid: budgetMultiplyByHundred(values.maxBid),
     minAge: values.minAge,
+    channelSpecificDetails: formValues.channelSpecificDetails && {
+      youtubeChannelLinks: (formValues.channelSpecificDetails.youtubeChannelLinks || []).map(item => ({
+        label: item.label,
+        url: item.url,
+      })),
+      youtubeVideoLinks: (formValues.channelSpecificDetails.youtubeVideoLinks || []).map(item => ({
+        label: item.label,
+        url: item.url,
+      })),
+      websiteUrls: formValues.channelSpecificDetails.websiteUrls || [],
+      appLinks: formValues.channelSpecificDetails.appLinks || [],
+    },
     autoOptimizeCohort: Boolean(values.autoOptimizeCohort),
     ...(audience ? { audience } : {}),
   };
@@ -268,16 +316,22 @@ export const getSocialAdItemInitialValues = async (
     bidStrategyGoalValue: '',
     firstPartyCohorts: [],
     audienceUi: DEFAULT_AUDIENCE_UI,
+    channelSpecificDetails: {
+      youtubeChannelLinks: [],
+      youtubeVideoLinks: [],
+      websiteUrls: [],
+      appLinks: [],
+    },
     autoOptimizeCohort: false,
   };
 
   const transformedAdAccounts = prevData?.adAccounts?.map((account: any) => {
     const channelData = channelResponse?.find((ch: any) => ch.channelCode === account.dspCode);
 
-    let seatId = account.seatId || account.adAccount || '';
+    let seatId = account.seatId !== undefined ? account.seatId ?? '' : account.adAccount || '';
 
-    if (channelData?.seats) {
-      const matchingSeat = channelData.seats.find((seat: any) => (seat?.id ?? '') === (seatId ?? ''));
+    if (channelData?.seats && seatId !== '') {
+      const matchingSeat = channelData.seats.find((seat: any) => (seat?.id ?? '') === seatId);
       if (!matchingSeat) {
         seatId = channelData.seats[0]?.id ?? '';
       }
@@ -356,6 +410,24 @@ export const getSocialAdItemInitialValues = async (
     minAge: prevData?.minAge != null ? prevData.minAge : InitialValues.minAge,
     firstPartyCohorts:
       mapSavedFirstPartyCohorts(prevData?.audience?.firstPartyCohorts) || InitialValues.firstPartyCohorts,
+    channelSpecificDetails: {
+      youtubeChannelLinks:
+        prevData?.channelSpecificDetails?.youtubeChannelLinks
+          ?.filter((item): item is LabeledUrl => Boolean(item))
+          .map(item => ({ label: item.label ?? undefined, url: item.url ?? undefined })) ||
+        InitialValues.channelSpecificDetails.youtubeChannelLinks,
+      youtubeVideoLinks:
+        prevData?.channelSpecificDetails?.youtubeVideoLinks
+          ?.filter((item): item is LabeledUrl => Boolean(item))
+          .map(item => ({ label: item.label ?? undefined, url: item.url ?? undefined })) ||
+        InitialValues.channelSpecificDetails.youtubeVideoLinks,
+      websiteUrls:
+        (prevData?.channelSpecificDetails?.websiteUrls?.filter(Boolean) as string[]) ||
+        InitialValues.channelSpecificDetails.websiteUrls,
+      appLinks:
+        (prevData?.channelSpecificDetails?.appLinks?.filter(Boolean) as string[]) ||
+        InitialValues.channelSpecificDetails.appLinks,
+    },
     audienceUi: (() => {
       const savedAudience = prevData?.audience;
       const hasInterestAudience = Boolean(savedAudience?.brief?.trim());
@@ -812,22 +884,14 @@ export const useChannelPickerForSocialAd = (config: Partial<{ values: UnifiedAdI
   };
 };
 
-export const useFirstPartyAudienceForAdItem = ({
-  channels,
-}: {
-  channels?: Array<AdAccountInput>;
-}) => {
+export const useFirstPartyAudienceForAdItem = ({ channels }: { channels?: Array<AdAccountInput> }) => {
   const audiexService = useMemo(() => new AudiexService(), []);
   const [search, setSearch] = useState<string>();
 
   const channelCodes = useMemo(
     () =>
       Array.from(
-        new Set(
-          (channels ?? [])
-            .map(item => item.dspCode)
-            .filter((code): code is string => Boolean(code?.trim())),
-        ),
+        new Set((channels ?? []).map(item => item.dspCode).filter((code): code is string => Boolean(code?.trim()))),
       ),
     [channels],
   );
@@ -862,13 +926,7 @@ export const useAudienceMatch = () => {
   const audienceService = useMemo(() => new AudienceService(), []);
 
   const fetchAudienceMatch = useCallback(
-    async ({
-      brief,
-      adAccounts,
-    }: {
-      brief: string;
-      adAccounts: Array<AdAccountInput | null | undefined>;
-    }) => {
+    async ({ brief, adAccounts }: { brief: string; adAccounts: Array<AdAccountInput | null | undefined> }) => {
       const input = buildAudienceMatchInput(brief, adAccounts);
       if (!input) {
         if (!brief.trim()) {
@@ -900,8 +958,4 @@ export const useAudienceMatch = () => {
   return { fetchAudienceMatch };
 };
 
-export {
-  buildAudienceInputFromUi,
-  buildInterestChannelMatchesFromSavedAudience,
-  resolveAudienceForAdItemSubmit,
-};
+export { buildAudienceInputFromUi, buildInterestChannelMatchesFromSavedAudience, resolveAudienceForAdItemSubmit };

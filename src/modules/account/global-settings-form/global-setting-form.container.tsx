@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { PageHeader, Button, Card, Select, Toggle, Typography, carterColors } from 'carter-dsl';
 import { CURRENCY_OPTIONS } from '@/common/picker-options';
-import { ChevronDownIcon, RotateCcw } from '@/lib/icons';
+import { RotateCcw } from '@/lib/icons';
 import { NextPageWithLayout } from '@/types/common';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
-import { joinClasses } from '@/common/helpers/join-classes.helper';
 import { AD_ITEM_AUTO_APPROVAL_KEYS, CREATIVE_AUTO_APPROVAL_KEYS } from './helper/global-settings.helper';
 import AutoApprovalSection from './components/auto-approval-section/auto-approval-section.component';
 import { useGlobalSettingsForm } from './hooks/use-global-settings-form.hook';
@@ -39,16 +38,7 @@ const GlobalSettingForm: NextPageWithLayout = () => {
     handleTimezoneScroll,
   } = useTimezoneOptions({ initialTimezone: account?.timeZoneName });
 
-  const [isApprovalSectionsOpen, setIsApprovalSectionsOpen] = useState(false);
-
   const currencyOptions = useMemo(() => CURRENCY_OPTIONS.map(item => ({ label: item.label, value: item.value })), []);
-
-  const onChangeRequestToggle = (checked: boolean) => {
-    handleChangeRequestToggle(checked);
-    if (!checked) {
-      setIsApprovalSectionsOpen(false);
-    }
-  };
 
   return (
     <form className={styles.container} onSubmit={handleSubmit}>
@@ -138,76 +128,6 @@ const GlobalSettingForm: NextPageWithLayout = () => {
             disabled={isViewOnly}
             onCheckedChange={checked => setFieldValue('approveWalletRequest', checked)}
           />
-          <div className={styles.change_request_row}>
-            <Toggle
-              id="change-request"
-              size="small"
-              label="Change Request"
-              description="Let selected fields in Ad Items and Creatives update directly, skipping the approval workflow."
-              checked={!!values.approveChangeRequest}
-              disabled={isViewOnly}
-              onCheckedChange={onChangeRequestToggle}
-            />
-            <button
-              type="button"
-              className={joinClasses(styles.expand_button, isApprovalSectionsOpen && styles.expand_button_open)}
-              aria-expanded={isApprovalSectionsOpen}
-              aria-label="Toggle Ad Items and Creatives"
-              onClick={() => setIsApprovalSectionsOpen(prev => !prev)}
-            >
-              <ChevronDownIcon size={20} color={carterColors['text-secondary']} />
-            </button>
-          </div>
-
-          <div
-            className={joinClasses(
-              styles.approval_sections,
-              isApprovalSectionsOpen && styles.approval_sections_expanded,
-            )}
-            aria-hidden={!isApprovalSectionsOpen}
-          >
-            <div className={styles.approval_sections_inner}>
-              <AutoApprovalSection
-                title="Ad Items"
-                type="adItem"
-                isAllSelected={isAllAdItemSelected}
-                disabled={isViewOnly}
-                values={values.autoApproveFields.adItem}
-                onAllowAllChange={() => handleAllowAllClick('adItem')}
-                onFieldChange={(key, checked) => handleAutoApproveFieldChange(key, checked, 'adItem')}
-                accordions={[
-                  {
-                    title: 'Configuration',
-                    list: AD_ITEM_AUTO_APPROVAL_KEYS.CONFIGURATION,
-                    defaultOpen: true,
-                  },
-                  {
-                    title: 'Budget',
-                    list: budgetKeys,
-                  },
-                  {
-                    title: 'Audience Targeting',
-                    list: AD_ITEM_AUTO_APPROVAL_KEYS.AUDIENCE,
-                  },
-                ]}
-              />
-              <AutoApprovalSection
-                title="Creatives"
-                type="creative"
-                isAllSelected={isAllCreativeSelected}
-                disabled={isViewOnly}
-                values={values.autoApproveFields.creative}
-                onAllowAllChange={() => handleAllowAllClick('creative')}
-                onFieldChange={(key, checked) => handleAutoApproveFieldChange(key, checked, 'creative')}
-                accordions={[
-                  {
-                    title: 'Creatives',
-                    list: CREATIVE_AUTO_APPROVAL_KEYS,
-                  },
-                ]}
-              />
-            </div>
-          </div>
 
           {enableBidMultiplier && (
             <Toggle
@@ -220,6 +140,65 @@ const GlobalSettingForm: NextPageWithLayout = () => {
               onCheckedChange={checked => setFieldValue('autoApproveFields.sharedFields.bidMultiplier', checked)}
             />
           )}
+
+          <Toggle
+            id="change-request"
+            size="small"
+            label="Change Request"
+            description="Let selected fields in Ad Items and Creatives update directly, skipping the approval workflow."
+            checked={!!values.approveChangeRequest}
+            disabled={isViewOnly}
+            onCheckedChange={handleChangeRequestToggle}
+          />
+        </div>
+
+        <div
+          className={`${styles.approval_sections_collapse} ${
+            values.approveChangeRequest ? styles.approval_sections_expanded : ''
+          }`}
+          aria-hidden={!values.approveChangeRequest}
+        >
+          <div className={styles.approval_sections_inner}>
+            <AutoApprovalSection
+              title="Ad Items"
+              type="adItem"
+              isAllSelected={isAllAdItemSelected}
+              disabled={isViewOnly || !values.approveChangeRequest}
+              values={values.autoApproveFields.adItem}
+              onAllowAllChange={() => handleAllowAllClick('adItem')}
+              onFieldChange={(key, checked) => handleAutoApproveFieldChange(key, checked, 'adItem')}
+              accordions={[
+                {
+                  title: 'Configuration',
+                  list: AD_ITEM_AUTO_APPROVAL_KEYS.CONFIGURATION,
+                  defaultOpen: true,
+                },
+                {
+                  title: 'Budget',
+                  list: budgetKeys,
+                },
+                {
+                  title: 'Audience Targeting',
+                  list: AD_ITEM_AUTO_APPROVAL_KEYS.AUDIENCE,
+                },
+              ]}
+            />
+            <AutoApprovalSection
+              title="Creatives"
+              type="creative"
+              isAllSelected={isAllCreativeSelected}
+              disabled={isViewOnly || !values.approveChangeRequest}
+              values={values.autoApproveFields.creative}
+              onAllowAllChange={() => handleAllowAllClick('creative')}
+              onFieldChange={(key, checked) => handleAutoApproveFieldChange(key, checked, 'creative')}
+              accordions={[
+                {
+                  title: 'Creatives',
+                  list: CREATIVE_AUTO_APPROVAL_KEYS,
+                },
+              ]}
+            />
+          </div>
         </div>
       </Card>
     </form>

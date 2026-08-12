@@ -18,11 +18,21 @@ export interface IDatePicker {
   withTimezone?: boolean;
   pickerType?: DatePickerType;
   disabled?: boolean;
+  /** When true, only the calendar date can be edited (no time picker). Used for DV360 channel status edits. */
+  dateOnly?: boolean;
   calendarProps?: Omit<DateTimePickerProps<DateTimeType>, 'onChange' | 'value' | 'viewRenderers'>;
 }
 
 const DatePicker: React.FC<IDatePicker> = props => {
-  const { calendarProps, withTimezone = false, onChange, value: propValue, pickerType = 'startDate', disabled } = props;
+  const {
+    calendarProps,
+    withTimezone = false,
+    onChange,
+    value: propValue,
+    pickerType = 'startDate',
+    disabled,
+    dateOnly = false,
+  } = props;
   const { timeZone } = useAccount();
 
   const dateValue = withTimezone
@@ -37,7 +47,13 @@ const DatePicker: React.FC<IDatePicker> = props => {
 
   const handleChangeForPicker = (key: DatePickerType, date?: Maybe<DateTimeType>, time?: string) => {
     let newDate = date?.clone();
-    if (time) {
+    if (dateOnly) {
+      if (!newDate) {
+        onChange(null);
+        return;
+      }
+      newDate = key === 'endDate' ? newDate.endOf('day') : newDate.startOf('day');
+    } else if (time) {
       const [hour, minute] = time.split(':');
       newDate?.set('hour', Number(hour)).set('minute', Number(minute));
     } else {
@@ -74,6 +90,9 @@ const DatePicker: React.FC<IDatePicker> = props => {
       },
     },
     slotProps: {
+      popper: {
+        sx: { zIndex: 1500 },
+      },
       field: {
         readOnly: true,
       },
@@ -85,8 +104,8 @@ const DatePicker: React.FC<IDatePicker> = props => {
         fullWidth: true,
       },
     },
-    views: ['year', 'day', 'hours'],
-    format: DATE_FORMAT.MMM_DD_YYYY_HH_MM,
+    views: dateOnly ? ['year', 'month', 'day'] : ['year', 'day', 'hours'],
+    format: dateOnly ? DATE_FORMAT.MMM_DD_YYYY : DATE_FORMAT.MMM_DD_YYYY_HH_MM,
   };
 
   return (
@@ -97,11 +116,15 @@ const DatePicker: React.FC<IDatePicker> = props => {
           value={dateValue}
           onChange={date => handleChangeForPicker(pickerType, date)}
           {...baseProps}
-          viewRenderers={{
-            hours: config => (
-              <TimePicker type={pickerType} config={config} handleChangeForPicker={handleChangeForPicker} />
-            ),
-          }}
+          viewRenderers={
+            dateOnly
+              ? undefined
+              : {
+                  hours: config => (
+                    <TimePicker type={pickerType} config={config} handleChangeForPicker={handleChangeForPicker} />
+                  ),
+                }
+          }
           {...(calendarProps ?? {})}
         />
       </LocalizationProvider>

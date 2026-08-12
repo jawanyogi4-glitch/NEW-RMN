@@ -109,7 +109,7 @@ export const getCreativesColumns = (
     columnHelper.accessor('lastSyncedAt', {
       header: 'Last Synced',
       size: 150,
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: info => <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
   ];
 };

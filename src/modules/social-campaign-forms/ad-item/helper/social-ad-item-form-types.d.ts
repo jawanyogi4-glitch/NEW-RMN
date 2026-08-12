@@ -61,7 +61,18 @@ export type UnifiedAdItemFormInput = Partial<{
   audience?: UnifiedAdItemAudienceInput;
   useCategoriesForAudience: boolean;
   bidStrategyGoalValue?: number | string;
+  channelSpecificDetails: {
+    youtubeChannelLinks?: Array<LabeledUrlValue>;
+    youtubeVideoLinks?: Array<LabeledUrlValue>;
+    websiteUrls?: Array<string>;
+    appLinks?: Array<string>;
+  };
 }>;
+
+export type LabeledUrlValue = {
+  label?: string;
+  url?: string;
+};
 
 export type UnifiedAudienceTargetingOptionType =
   | 'page-category'

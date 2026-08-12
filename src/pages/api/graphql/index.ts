@@ -4,6 +4,7 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import axios from 'axios';
 import { OptionsType, setCookie } from 'cookies-next/server';
 import { ACCESS_TOKEN_COOKIE, ACCOUNT_ID_COOKIE } from '@/common/constants';
+import { sessionCookieOptions } from '@/common/helpers';
 import environments from '@/common/environments';
 
 // Get the GraphQL endpoint from environment variable
@@ -20,13 +21,6 @@ export const config = {
   api: {
     bodyParser: true,
   },
-};
-
-const cookieOptions: OptionsType = {
-  httpOnly: true,
-  secure: !environments.ALLOW_INSECURE,
-  sameSite: !environments.ALLOW_INSECURE ? 'strict' : 'lax',
-  path: '/',
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -127,7 +121,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       setCookie(ACCESS_TOKEN_COOKIE, response.data.data.login.token, {
         req,
         res,
-        ...cookieOptions,
+        ...sessionCookieOptions,
         maxAge: 24 * 60 * 60,
       } as OptionsType);
     }
@@ -139,7 +133,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       setCookie(ACCESS_TOKEN_COOKIE, '', {
         req,
         res,
-        ...cookieOptions,
+        ...sessionCookieOptions,
         maxAge: 0,
       } as OptionsType);
     }

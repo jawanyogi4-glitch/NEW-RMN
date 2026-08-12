@@ -217,6 +217,7 @@ const TeamsList = () => {
       />
       <Drawer
         open={isDrawerVisible}
+        data-testid="team-member-drawer"
         header={{
           title: 'Team Composition',
           description: `All members with access to ${selectedUserGroup.current?.name}`,

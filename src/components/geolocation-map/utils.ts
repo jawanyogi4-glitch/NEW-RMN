@@ -46,3 +46,16 @@ export const createBounds = (leaflet: any, locations: Array<{ lat: number; lng: 
 export const validateGeometry = (geometry: any): boolean => {
   return geometry && (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon');
 };
+
+export const buildGeolocationSearchQuery = (location: {
+  city?: string;
+  state?: string;
+  country?: string;
+}): string => [location.city, location.state, location.country].filter(Boolean).join(', ');
+
+export const isValidMapCoordinate = (lat?: number, lng?: number): boolean =>
+  typeof lat === 'number' &&
+  typeof lng === 'number' &&
+  Number.isFinite(lat) &&
+  Number.isFinite(lng) &&
+  !(lat === 0 && lng === 0);

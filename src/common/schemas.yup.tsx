@@ -193,7 +193,7 @@ export const addAdUnitSchema = yup.object().shape({
     .max(256, `Ad unit name ${CHARACTER_LIMIT.inputMax}`)
     .required('Ad unit name is required'),
   platformId: yup.string().required('Platform type is required'),
-  slotType: yup.string().oneOf(Object.values(SlotType)).nullable().required('Ad unit type is required.'),
+  slotType: yup.string().oneOf(Object.values(SlotType)).required('Ad unit type is required.'),
   adWidth: yup.number().when('slotType', {
     is: SlotType.Display,
     then: schema => schema.required('Must input ad size width'),
@@ -202,12 +202,22 @@ export const addAdUnitSchema = yup.object().shape({
     is: SlotType.Display,
     then: schema => schema.required('Must input ad size height'),
   }),
-  pageType: yup.string().nullable().required('Page type is required.'),
+  pageType: yup.string().required('Page type is required.'),
   placementIds: yup.array().of(yup.string()),
-  placements: yup.array(),
-  roadblockEligible: yup.string(),
+  placements: yup.array().of(
+    yup.object().shape({
+      label: yup.string(),
+      value: yup.string(),
+    }),
+  ),
+  roadblockEligible: yup.boolean(),
   advertiserIds: yup.array().of(yup.string()),
-  advertisers: yup.array(),
+  advertisers: yup.array().of(
+    yup.object().shape({
+      label: yup.string(),
+      value: yup.string(),
+    }),
+  ),
   targetWindow: yup.string().oneOf(['default', 'blank_'], 'Must select one value for target window.'),
   adServeType: yup.string().oneOf(Object.values(AdServeType)),
   floorPrice: yup
@@ -223,7 +233,7 @@ export const addAdUnitSchema = yup.object().shape({
       // Allow integers or decimals with up to 2 digits after the dot
       return /^\d+(\.\d{1,2})?$/.test(value.toString());
     }),
-  preview: yup.string(),
+  preview: yup.boolean(),
   tileNumber: yup
     .string()
     .when('slotType', {

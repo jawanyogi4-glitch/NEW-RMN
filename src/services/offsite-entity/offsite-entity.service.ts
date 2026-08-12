@@ -26,7 +26,17 @@ export default class OffsiteEntityService {
         variables,
         context,
       });
-      return response.data?.getMediaPlanEntityForEdit;
+      const entity = response.data?.getMediaPlanEntityForEdit;
+      if (!entity) {
+        return undefined;
+      }
+      return {
+        ...entity,
+        translations: entity.translations?.map(translation => ({
+          ...translation,
+          overrideCanEditAll: false,
+        })),
+      };
     } catch (error) {
       logger.error(error);
       return undefined;

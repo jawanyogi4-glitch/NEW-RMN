@@ -68,7 +68,7 @@ export const getMediaLibraryColumns = (options: TGetMediaLibraryColumns) => {
     columnHelper.accessor('createdAt', {
       header: 'Uploaded On',
       enableSorting: true,
-      cell: ({ getValue }) => <DateTime hideTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.display({
       id: 'options',

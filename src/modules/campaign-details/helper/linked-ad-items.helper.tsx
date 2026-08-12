@@ -168,12 +168,12 @@ export const getLinkedAdItemColumns = (options: TLinkedAdItemColumns) => {
     }),
     columnHelper.accessor('startDate', {
       header: 'Start Date',
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('endDate', {
       header: 'End Date',
       cell: ({ getValue }) => (
-        <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
+        <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
       ),
     }),
     columnHelper.accessor('totalBudget', {

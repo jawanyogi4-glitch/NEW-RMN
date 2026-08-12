@@ -295,7 +295,7 @@ function mapAdItemGroup(
     id: adItem.dspAdItemId ?? '',
     dspCampaignId: dspCampaign.dspCampaignId ?? '',
     dspCampaignName: dspCampaign.dspCampaignName ?? '',
-    name: adItem.unifiedAdItemName ?? adItem.dspAdItemName ?? '',
+    name: adItem.dspAdItemName ?? adItem.unifiedAdItemName ?? '',
     channelCode,
     channelLogoUrl: getChannelLogoUrl(campaign, channelCode),
     state: normalizeAdItemState(adItem.state),

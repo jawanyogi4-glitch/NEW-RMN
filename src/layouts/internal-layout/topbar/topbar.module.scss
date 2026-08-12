@@ -24,16 +24,6 @@
     align-items: center;
     gap: $carter-spatial-04;
 
-    .collapse_icon {
-      color: $white-100;
-      cursor: pointer;
-      transition: transform 0.3s ease-in-out;
-
-      &[data-toggle='true'] {
-        transform: rotateY(180deg);
-      }
-    }
-
     .menu_icon {
       color: $white-100;
       cursor: pointer;

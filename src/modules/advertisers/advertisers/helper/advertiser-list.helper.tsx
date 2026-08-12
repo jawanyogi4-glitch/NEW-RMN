@@ -1,4 +1,3 @@
-import { Advertiser, PlatformScope, StatusType, UserAdvanced } from 'types';
 import {
   Badge,
   Button,
@@ -11,20 +10,23 @@ import {
   OverflowList,
   Typography,
   carterColors,
-  type ChipIntent,
+  showSnackbar,
   type MoreMenuItem,
   type TableFilterGroup,
   type TableFilterValue,
 } from 'carter-dsl';
 import router from 'next/router';
+import { Advertiser, PlatformScope, StatusType, UserAdvanced } from 'types';
 import { convertToTitleCase, toTitleCase } from '@/common/helpers';
+import { getStatusChipIntent } from '@/common/status-chip.helper';
 import ROUTES from '@/common/routes';
 import { DATE_FORMAT } from '@/common/constants';
 import { ADVERTISER_TYPES, PARTIAL_STATUS_OPTIONS } from '@/common/picker-options';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { SelectOption } from '@/types/common';
 import AdvertiserService from '@/services/advertisers/advertisers.service';
-import { showAlert, showCarterDialog } from '@/redux/actions';
+import { showCarterDialog } from '@/redux/actions';
+import { UserLastActiveCell } from '@/modules/users/helper/user-list.helper';
 
 export const STATUS_FILTER_ID = 'status';
 export const TYPE_FILTER_ID = 'type';
@@ -54,17 +56,6 @@ type GetAdvertiserFilterGroupsArgs = {
   isLoadingParentCompany: boolean;
   onParentCompanySearch: (search: string) => void;
   onParentCompanyLoadMore: () => void;
-};
-
-export const getStatusChipIntent = (status?: string | null): ChipIntent => {
-  switch (status) {
-    case StatusType.Active:
-      return 'positive';
-    case StatusType.Inactive:
-      return 'inactive';
-    default:
-      return 'neutral';
-  }
 };
 
 export const getAdvertiserFilterGroups = ({
@@ -377,8 +368,8 @@ export const userCompositionColumns = ({ platformScope }: { platformScope: Platf
   }
   columns.push(
     columnHelper.accessor('lastLoginTimestamp', {
-      header: 'Last active',
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY} />,
+      header: 'Last Active',
+      cell: ({ row }) => <UserLastActiveCell user={row.original} />,
       size: 140,
       enableSorting: false,
     }),
@@ -430,9 +421,9 @@ export const showUpdateAdvertiserStatusDialog = ({
             .updateAdvertiserStatus(advertiser.id as string, isActive ? StatusType.Inactive : StatusType.Active)
             .then(() => {
               onSuccess();
-              showAlert({
-                title: 'Advertiser status successfully updated',
-                variant: 'success',
+              showSnackbar({
+                message: 'Advertiser status successfully updated',
+                type: 'success',
                 testId: 'advertiser-status-update-message',
               });
             })
@@ -477,7 +468,7 @@ export const showBulkUpdateAdvertiserStatusDialog = ({
             .multiStatusChangeAdvertiserById(selected, isActive ? StatusType.Inactive : StatusType.Active)
             .then(res => {
               onSuccess();
-              showAlert({ title: res.msg, variant: 'success' });
+              showSnackbar({ message: res.msg, type: 'success' });
             })
             .catch(() => {}),
       },
@@ -499,7 +490,7 @@ export const handleAdvertiserBulkAction = ({
   onSuccess,
 }: HandleAdvertiserBulkActionArgs) => {
   if (!selected.length) {
-    showAlert({ title: 'Select at least one advertiser', variant: 'warning' });
+    showSnackbar({ message: 'Select at least one advertiser', type: 'warning' });
     return;
   }
 
@@ -509,7 +500,7 @@ export const handleAdvertiserBulkAction = ({
     : selected.every(item => item.status === StatusType.Inactive);
 
   if (!isValidSelection) {
-    showAlert({ title: 'No actions available for the current selection', variant: 'warning' });
+    showSnackbar({ message: 'No actions available for the current selection', type: 'warning' });
     return;
   }
 

@@ -10,13 +10,10 @@
 
 .sidebar,
 .sidebar_mobile {
-  overflow-y: auto;
+  // overflow-y:auto clips the collapse toggle (DSL positions it at right: -14px)
+  overflow: visible;
   border-radius: $carter-border-radius-large;
   height: calc(100vh - $top-bar-height - ($carter-spatial-03 * 2));
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
 
   @include mobile {
     border: none;

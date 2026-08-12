@@ -1,33 +1,18 @@
 import unionBy from 'lodash/unionBy';
 import { useCallback, useMemo, useState } from 'react';
 import useSWR from 'swr';
-import { AdItem, AdItemsQueryVariables, Maybe, StatusType } from 'types';
-import { Chip, type ChipIntent, NumericDisplay } from 'carter-dsl';
+import { AdItem, AdItemsQueryVariables, Maybe } from 'types';
+import { Chip, NumericDisplay } from 'carter-dsl';
 import AdItemService from '@/services/ad-item/ad-item.service';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
 import { toTitleCase } from '@/common/helpers';
+import { getStatusChipIntent } from '@/common/status-chip.helper';
 
 type TAdItemListOptions = {
   walletId?: string;
   campaignId?: string;
   sharedWalletId?: string;
   isEditMode?: boolean;
-};
-
-const getStatusChipIntent = (status?: string | null): ChipIntent => {
-  switch (status) {
-    case StatusType.Active:
-      return 'positive';
-    case StatusType.Inactive:
-      return 'inactive';
-    case StatusType.Completed:
-      return 'neutral';
-    case StatusType.Paused:
-    case StatusType.Draft:
-      return 'warning';
-    default:
-      return 'neutral';
-  }
 };
 
 export const useAdItemListForSharedWallet = (options: TAdItemListOptions) => {

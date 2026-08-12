@@ -71,7 +71,7 @@ const OffsiteCreativeHostingFees: React.FC<OffsiteCreativeHostingFeesProps> = ({
           );
         })}
       </div>
-      <Callout title="Charged per 1,000 impressions (CPM) — tier-independent. Invoiced as CPM × impressions ÷ 1,000." />
+      <Callout title="Charged per 1,000 impressions (CPM) - tier-independent. Invoiced as CPM × impressions ÷ 1,000." />
     </div>
   );
 };

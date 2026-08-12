@@ -1,7 +1,6 @@
 import {
   Badge,
   Chip,
-  type ChipIntent,
   ColumnDef,
   HyperLink,
   NumericDisplay,
@@ -10,9 +9,10 @@ import {
   type TableFilterGroup,
   type TableFilterValue,
 } from 'carter-dsl';
-import { GetUnifiedCampaignsByWalletIdQuery, StatusType } from 'types';
+import { GetUnifiedCampaignsByWalletIdQuery } from 'types';
 import ROUTES from '@/common/routes';
 import { toTitleCase } from '@/common/helpers';
+import { getStatusChipIntent } from '@/common/status-chip.helper';
 import { CAMPAIGN_ARCHIVED_STATUS, SOCIAL_CAMPAIGN_STATUS } from '@/common/picker-options';
 import RoundingHeader from '@/modules/wallets/wallet/components/rounding-header/rounding-header.component';
 import styles from '../unified-campaign-for-wallet.module.scss';
@@ -53,22 +53,6 @@ type ChannelOption = {
 type GetUnifiedCampaignFilterGroupsArgs = {
   channelOptions: ChannelOption[];
   isLoadingChannels?: boolean;
-};
-
-const getStatusChipIntent = (status?: string | null): ChipIntent => {
-  switch (status) {
-    case StatusType.Active:
-      return 'positive';
-    case StatusType.Inactive:
-      return 'inactive';
-    case StatusType.Completed:
-      return 'neutral';
-    case StatusType.Paused:
-    case StatusType.Draft:
-      return 'warning';
-    default:
-      return 'neutral';
-  }
 };
 
 const ChannelLogoList = ({ logos }: { logos?: Array<string | null | undefined> }) => {

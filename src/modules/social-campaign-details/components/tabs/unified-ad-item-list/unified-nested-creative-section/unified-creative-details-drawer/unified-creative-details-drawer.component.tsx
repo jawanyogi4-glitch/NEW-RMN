@@ -161,9 +161,8 @@ const UnifiedCreativeDetailsDrawer: React.FC<UnifiedCreativeDetailsDrawerProps> 
           value={
             <DateTime
               date={creative?.createdAt}
-              hideTime
               dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-              dateStyle={{ color: carterColors['text-900'], variant: 'caption-medium' }}
+              dateStyle={{ color: carterColors['text-900'], variant: 'label-default' }}
             />
           }
         />
@@ -172,9 +171,8 @@ const UnifiedCreativeDetailsDrawer: React.FC<UnifiedCreativeDetailsDrawerProps> 
           value={
             <DateTime
               date={creative?.updatedAt}
-              hideTime
               dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-              dateStyle={{ color: carterColors['text-900'], variant: 'caption-medium' }}
+              dateStyle={{ color: carterColors['text-900'], variant: 'label-default' }}
             />
           }
         />

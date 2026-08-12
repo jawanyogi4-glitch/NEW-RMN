@@ -12,6 +12,7 @@ import {
   TextField,
   Typography,
   carterColors,
+  showSnackbar,
 } from 'carter-dsl';
 import { AdItem, SectionType, SharedWalletInput, StatusType } from 'types';
 import { CircularProgress } from '@/lib/material-ui';
@@ -21,10 +22,9 @@ import NoDataPlaceholder from '@/components/no-data-placeholder/no-data-placehol
 import { toTitleCase } from '@/common/helpers';
 import logger from '@/common/logger';
 import { createSharedWalletSchema, updateSharedWalletSchema } from '@/common/schemas/shared-wallet-schema.yup';
-import { showAlert } from '@/redux/actions';
 import WalletService from '@/services/wallet/wallet.service';
 import { useAdItemListForSharedWallet } from '@/modules/wallet-details/components/tabs/shared-wallet-tab/helpers/create-shared-wallet.helper';
-import { getStatusChipIntent } from '../shared-wallet-details-drawer/helpers/shared-wallet-details-drawer.helper';
+import { getStatusChipIntent } from '@/common/status-chip.helper';
 import styles from './shared-wallet-form-dialog.module.scss';
 
 const CANCEL_ACTION_ID = 'cancel-shared-wallet';
@@ -71,11 +71,11 @@ const SharedWalletFormDialogContent = ({
               sectionType,
             });
           }
-          showAlert({
-            title: isToEnableSharedWallet
+          showSnackbar({
+            message: isToEnableSharedWallet
               ? 'Shared Wallet Enabled Successfully!'
               : 'Shared Wallet Updated Successfully!',
-            variant: 'success',
+            type: 'success',
           });
         }
       } else {
@@ -84,9 +84,9 @@ const SharedWalletFormDialogContent = ({
           sectionType,
         });
         if (response?.createSharedWallet?.id) {
-          showAlert({
-            title: 'Shared Wallet Created Successfully!',
-            variant: 'success',
+          showSnackbar({
+            message: 'Shared Wallet Created Successfully!',
+            type: 'success',
           });
         }
       }

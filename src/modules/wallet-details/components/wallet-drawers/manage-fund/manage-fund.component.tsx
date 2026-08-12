@@ -8,9 +8,10 @@ import {
   RadioGroup,
   Select,
   TextField,
-  Tooltip,
   Typography,
   carterColors,
+  showSnackbar,
+  Tooltip,
   type FileUploadItem,
 } from 'carter-dsl';
 import { Wallet as WalletType, WalletActionType, WalletBalanceInput, WalletPaymentMethod, WalletKind } from 'types';
@@ -20,19 +21,14 @@ import ROUTES from '@/common/routes';
 import { manageFundSchema } from '@/common/schemas/wallet-schema.yup';
 import { ManageFundTitle, ManageFundTypes } from '@/services/wallet/interfaces/wallet.interfaces';
 import WalletService from '@/services/wallet/wallet.service';
-import useAlert from '@/contexts/alert/alert.hook';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
 import { WALLET_PAYMENT_CREDIT_CARD_OPTION, WALLET_PAYMENT_OPTIONS } from '@/common/picker-options';
 import useUser from '@/contexts/user-data/user-data.hook';
-import {
-  OFFSITE_STRIPE_SETUP_KEY,
-  PENDING_OFFSITE_WALLET_FUND_KEY,
-  clearOffsiteWalletSession,
-} from '@/modules/wallets/common/wallet.common';
+import { OFFSITE_STRIPE_SETUP_KEY, clearOffsiteWalletSession } from '@/modules/wallets/common/wallet.common';
 import { useManageFundWallet } from '@/modules/wallets/wallet/helper/manage-fund.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import { CarterDialog, useDialogActions } from '@/components/carter-dialog';
 import { InfoIcon, Banknote, CircleDollarSign, WalletIcon as Wallet } from '@/lib/icons';
+import { getTouchedFieldError } from '@/common/form-helper';
 import { sanitizeAmount } from '../shared-wallet-details/helper/shared-wallet-details.helper';
 import styles from './manage-fund.module.scss';
 
@@ -85,8 +81,6 @@ const ManageFundContent = ({ activeWallet, onClose, getAllWallets }: ManageFundC
     isPublisher,
   );
 
-  const { showAlert } = useAlert();
-
   const isOnsiteWallet = activeWallet.kind === WalletKind.Onsite;
   const isLockedPaymentMethod = !isOnsiteWallet && Boolean(activeWallet.paymentMethod);
   const savedFundingSource = activeWallet.fundingSource || activeWallet.ioContractNumber || '';
@@ -132,24 +126,18 @@ const ManageFundContent = ({ activeWallet, onClose, getAllWallets }: ManageFundC
             const setup = setupResponse?.createOffsitePaymentSetup;
 
             if (!setup?.clientSecret || !setup?.intentId) {
-              showAlert('Failed to initialize card setup. Please try again.', AlertVariant.ERROR);
+              showSnackbar({ message: 'Failed to initialize card setup. Please try again.', type: 'error' });
               return;
             }
 
             clearOffsiteWalletSession();
-            sessionStorage.setItem(
-              PENDING_OFFSITE_WALLET_FUND_KEY,
-              JSON.stringify({
-                walletId: activeWallet.id,
-                amount,
-              }),
-            );
             sessionStorage.setItem(
               OFFSITE_STRIPE_SETUP_KEY,
               JSON.stringify({
                 clientSecret: setup.clientSecret,
                 intentId: setup.intentId,
                 amount: String(amount),
+                walletId: activeWallet.id,
               }),
             );
             router.push({
@@ -178,17 +166,28 @@ const ManageFundContent = ({ activeWallet, onClose, getAllWallets }: ManageFundC
           id: activeWallet.id,
           walletBalanceInput: input,
         });
-        showAlert('Successfully updated', AlertVariant.SUCCESS);
+        showSnackbar({ message: 'Successfully updated', type: 'success' });
         getAllWallets();
         onClose();
       } catch (error: any) {
-        showAlert(error?.message || 'Unable to update wallet funds', AlertVariant.ERROR);
+        showSnackbar({ message: error?.message || 'Unable to update wallet funds', type: 'error' });
       }
     },
   });
 
-  const { touched, errors, values, handleChange, setFieldValue, setValues, isValid, dirty, handleSubmit, submitCount } =
-    manageFundForm;
+  const {
+    touched,
+    errors,
+    values,
+    handleChange,
+    handleBlur,
+    setFieldValue,
+    setValues,
+    isValid,
+    dirty,
+    handleSubmit,
+    submitCount,
+  } = manageFundForm;
 
   submitHandlerRef.current = () => handleSubmit();
 
@@ -200,7 +199,7 @@ const ManageFundContent = ({ activeWallet, onClose, getAllWallets }: ManageFundC
         setDownloadUrl('');
       }
     } catch (error) {
-      showAlert((error as any)?.message, AlertVariant.ERROR);
+      showSnackbar({ message: (error as any)?.message, type: 'error' });
     }
   };
 
@@ -213,7 +212,7 @@ const ManageFundContent = ({ activeWallet, onClose, getAllWallets }: ManageFundC
       const MAX_FILE_SIZE = 30000; // 30MB in KB
       const fileSizeKiloBytes = selectedFile.size / 1024;
       if (fileSizeKiloBytes > MAX_FILE_SIZE) {
-        showAlert('File size should be less than 30 MB', AlertVariant.ERROR);
+        showSnackbar({ message: 'File size should be less than 30 MB', type: 'error' });
         return;
       }
       const response = await walletService.uploadLegalContract(selectedFile);
@@ -222,7 +221,7 @@ const ManageFundContent = ({ activeWallet, onClose, getAllWallets }: ManageFundC
         setDownloadUrl(response?.downloadUrl);
       }
     } catch (error) {
-      showAlert((error as any)?.message, AlertVariant.ERROR);
+      showSnackbar({ message: (error as any)?.message, type: 'error' });
     }
   };
 
@@ -349,11 +348,16 @@ const ManageFundContent = ({ activeWallet, onClose, getAllWallets }: ManageFundC
     }
   };
 
-  const amountError = touched.amount && typeof errors.amount === 'string' ? errors.amount : undefined;
-  const paymentMethodError =
-    touched.paymentMethod && typeof errors.paymentMethod === 'string' ? errors.paymentMethod : undefined;
+  const amountError = getTouchedFieldError(touched, errors, 'amount');
+  const paymentMethodError = getTouchedFieldError(touched, errors, 'paymentMethod');
   const lockedPaymentMethodDescription =
     selectedPaymentMethod === WalletPaymentMethod.Contract ? 'IO / Legal contract' : 'Credit card';
+
+  const isFundAmountRequired =
+    values.actionType === ManageFundTypes.TRANSFER ||
+    (values.actionType === ManageFundTypes.ADD &&
+      (values.paymentMethod === WalletPaymentMethod.CreditCard ||
+        (!isOnsiteWallet && values.paymentMethod === WalletPaymentMethod.Contract)));
 
   return (
     <>
@@ -364,7 +368,11 @@ const ManageFundContent = ({ activeWallet, onClose, getAllWallets }: ManageFundC
             label={
               <MetricLabel
                 label="Available Balance"
-                tooltip="The amount of fund that can be allocated to different ad items."
+                tooltip={
+                  isOnsiteWallet
+                    ? 'The amount of fund that can be allocated to different ad items.'
+                    : 'The amount of fund that can be allocated to different campaigns.'
+                }
               />
             }
             value={formatCurrency(activeWallet.currentBalance)}
@@ -421,10 +429,11 @@ const ManageFundContent = ({ activeWallet, onClose, getAllWallets }: ManageFundC
           <TextField
             data-testid="fund-amount"
             name="amount"
-            label={{ label: ManageFundTitle[values.actionType] ?? ManageFundTitle.ADD, required: true }}
+            label={{ label: ManageFundTitle[values.actionType] ?? ManageFundTitle.ADD, required: isFundAmountRequired }}
             placeholder="Enter amount"
             value={values.amount === 0 ? '' : String(values.amount)}
             onChange={event => handleAmountChange(event.target.value)}
+            onBlur={handleBlur}
             trailingIcon={<span className={styles.currency_adornment}>USD</span>}
             validationState={amountError ? 'error' : 'none'}
             helperText={amountError}
@@ -519,6 +528,7 @@ const ManageFundContent = ({ activeWallet, onClose, getAllWallets }: ManageFundC
 
       <CarterDialog
         open={isConfirmDialogOpen}
+        testId="confirm-funds-dailog"
         onClose={() => setIsConfirmDialogOpen(false)}
         title="Adding funds to your wallet?"
         variant="warning"
@@ -556,6 +566,7 @@ const ManageFund = ({ open, onClose, activeWallet, getAllWallets }: IManageFundT
   return (
     <CarterDialog
       open={open}
+      testId="manage-fund-drawer"
       onClose={onClose}
       width="lg"
       icon={<Wallet size={20} />}
@@ -575,6 +586,7 @@ const ManageFund = ({ open, onClose, activeWallet, getAllWallets }: IManageFundT
         },
         {
           id: SUBMIT_ACTION_ID,
+          testId: 'submit-button',
           children: 'Confirm',
           variant: 'primary',
           disabled: true,

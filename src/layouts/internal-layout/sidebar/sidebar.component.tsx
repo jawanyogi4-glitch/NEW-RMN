@@ -8,7 +8,7 @@ import useUser from '@/contexts/user-data/user-data.hook';
 import useAccount from '@/contexts/account/account-data.hook';
 import { toggleSidebar } from '@/redux/actions';
 import { CrossTabEventType, crossTabSyncService } from '@/services/cross-tab-sync/cross-tab-sync.service';
-import { clearLocalStorage, windowRedirection } from '@/common/helpers';
+import { clearLocalStorage, cookiesOptions, windowRedirection } from '@/common/helpers';
 import environments from '@/common/environments';
 import { ACCOUNT_ID_COOKIE, AUTH_PROVIDER, ROUTE_REFS } from '@/common/constants';
 import ROUTES from '@/common/routes';
@@ -24,7 +24,7 @@ const Sidebar: React.FC = () => {
   const { reload, replace, asPath } = useRouter();
   const currentAccountId = getCookie(ACCOUNT_ID_COOKIE) || user?.accountId;
 
-  const { sidebar, headerbarCollapsIcon: isSidebarCollapsed } = useSelector((state: IRootState) => state.common);
+  const { sidebar } = useSelector((state: IRootState) => state.common);
 
   const onSignOut = () => {
     crossTabSyncService.broadcast(CrossTabEventType.LOGOUT);
@@ -48,7 +48,7 @@ const Sidebar: React.FC = () => {
       const storageService = new StorageService();
       storageService.removeStorage('JOB_ID');
       storageService.removeStorage('EXPORT_BULK_JOB_ID');
-      setCookie(ACCOUNT_ID_COOKIE, accountId);
+      setCookie(ACCOUNT_ID_COOKIE, accountId, cookiesOptions);
 
       crossTabSyncService.broadcast(CrossTabEventType.ACCOUNT_SWITCH, {
         accountId: accountId ?? undefined,
@@ -65,7 +65,6 @@ const Sidebar: React.FC = () => {
 
   const getSidebarProps = (isMobile?: boolean): SidebarProps => ({
     className: isMobile ? styles.sidebar_mobile : styles.sidebar,
-    expanded: !isSidebarCollapsed,
     activeId,
     sections,
     profile: {

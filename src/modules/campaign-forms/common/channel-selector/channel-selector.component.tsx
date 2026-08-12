@@ -15,7 +15,10 @@ interface ChannelSelectorProps {
   disabledChannels?: string[];
 }
 
-const normalizeDsp = (code: string | undefined | null) => String(code ?? '').trim().toUpperCase();
+const normalizeDsp = (code: string | undefined | null) =>
+  String(code ?? '')
+    .trim()
+    .toUpperCase();
 
 const ChannelSelector: React.FC<ChannelSelectorProps> = ({
   options,
@@ -42,8 +45,7 @@ const ChannelSelector: React.FC<ChannelSelectorProps> = ({
     (selectedValues ?? []).forEach(value => {
       const code = value.dspCode;
       if (!code) return;
-      const seatId = value.seatId ?? value.adAccount ?? value.adAccountId ?? '';
-      if (seatId && seatId !== '') next[code] = seatId;
+      next[code] = value.seatId ?? value.adAccount ?? value.adAccountId ?? '';
     });
     setSelectedSeats(next);
   }, [selectionSyncKey]);
@@ -70,18 +72,19 @@ const ChannelSelector: React.FC<ChannelSelectorProps> = ({
   };
 
   const handleToggle = (channelCode: string, enabled: boolean) => {
+    const hasSeatSelected = channelCode in selectedSeats;
     const seatId = selectedSeats[channelCode];
-    if (enabled && !seatId) {
+    if (enabled && !hasSeatSelected) {
       // If enabling without a seat selected, select the first one by default
       const channel = channels.find(c => c.channelCode === channelCode);
       if (channel && channel.seats.length > 0) {
         const firstSeat = channel.seats[0]?.id || '';
         setSelectedSeats(prev => ({ ...prev, [channelCode]: firstSeat }));
         onChannelToggle?.(channelCode, firstSeat, enabled);
+        return;
       }
-    } else {
-      onChannelToggle?.(channelCode, seatId || '', enabled);
     }
+    onChannelToggle?.(channelCode, seatId || '', enabled);
   };
 
   const handleSeatChange = (channelCode: string, seatId: string) => {
@@ -108,8 +111,7 @@ const ChannelSelector: React.FC<ChannelSelectorProps> = ({
         const selectedSeat = selectedSeats[channel.channelCode];
         const showSeatDropdown = hasSeats(channel.seats);
         const isChannelDisabled =
-          disabled ||
-          disabledChannels.some(dc => normalizeDsp(dc) === normalizeDsp(channel.channelCode));
+          disabled || disabledChannels.some(dc => normalizeDsp(dc) === normalizeDsp(channel.channelCode));
 
         return (
           <div

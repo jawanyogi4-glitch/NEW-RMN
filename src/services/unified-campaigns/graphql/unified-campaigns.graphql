@@ -50,6 +50,7 @@ query GetUnifiedCampaign($id: ID!) {
     brandName
     ownerId
     ownerName
+    hasUnifiedChanges
     ownerType
     currency
     isOptimize
@@ -880,6 +881,35 @@ query OffsiteOptimisationAuditLogs($campaignId: ID!, $page: Int, $pageSize: Int)
       adItemId
       campaignId
       executionType
+    }
+  }
+}
+
+query SearchYoutubeChannels($maxResults: Int, $query: String!) {
+  searchYoutubeChannels(maxResults: $maxResults, query: $query) {
+    nextPageToken
+    content {
+      channelId
+      channelLink
+      title
+      description
+      thumbnailUrl
+    }
+  }
+}
+
+query SearchYoutubeVideos($maxResults: Int, $query: String!) {
+  searchYoutubeVideos(maxResults: $maxResults, query: $query) {
+    nextPageToken
+    content {
+      videoId
+      videoLink
+      title
+      channelId
+      channelTitle
+      description
+      thumbnailUrl
+      publishedAt
     }
   }
 }

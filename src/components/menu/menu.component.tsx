@@ -4,7 +4,6 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { Typography } from 'shyftlabs-dsl';
 import { MoreHorizontalIcon, CheckIcon } from '@/lib/icons';
-import optionSelectStyles from '../roles-permissions-component/permissions.module.scss';
 
 const MoreMenu: React.FC<MoreMenuProps> = props => {
   const { options = [], Icon, activeOption, stopPropagation, fallback = '', className = '' } = props;
@@ -65,9 +64,7 @@ const MoreMenu: React.FC<MoreMenuProps> = props => {
             selected={option.label === selectedOption} // Add selected prop to highlight the selected option
           >
             {option.apply ? option.apply(option.label) : <Typography>{option.label}</Typography>}
-            {option.label === selectedOption && option.showCheckmark && (
-              <CheckIcon className={optionSelectStyles.checkmarkIcon} />
-            )}
+            {option.label === selectedOption && option.showCheckmark && <CheckIcon />}
             {/* CheckIcon next to selected option */}
           </MenuItem>
         ))}

@@ -70,3 +70,11 @@ $dialog-easing: ease;
     transition: none;
   }
 }
+
+// carter-dsl Dialog always renders an empty .body with spatial-08 padding.
+.hide_body {
+  :global([class*='dialog-module_body']) {
+    display: none;
+    padding: 0;
+  }
+}

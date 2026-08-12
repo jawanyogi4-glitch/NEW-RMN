@@ -3,7 +3,7 @@ import useSWR from 'swr';
 import capitalize from 'lodash/capitalize';
 import { Banknote, FileChartLine, Layers, ReceiptText, Wallet } from 'lucide-react';
 import { CarterLineChart } from 'shyftlabs-dsl';
-import { carterColors, DateRange, MetricCard, type MetricCardVariant, Typography } from 'carter-dsl';
+import { carterColors, DateRangePicker, MetricCard, type MetricCardVariant, Typography } from 'carter-dsl';
 import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
 import { Skeleton } from '@/lib/material-ui';
 import WalletService from '@/services/wallet/wallet.service';
@@ -115,7 +115,7 @@ const WalletSummary = () => {
             Daily trend over {dateRangeLabel}
           </Typography>
         </div>
-        <DateRange
+        <DateRangePicker
           value={{
             start: selectedDate.startDate.toDate(),
             end: selectedDate.endDate.toDate(),

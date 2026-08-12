@@ -267,9 +267,11 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
               ) : cardNativeCopy ? (
                 <div className={styles.thumb_native_copy}>
                   <div className={styles.thumb_native_copy_text}>
-                    <Typography variant="caption-regular" color={carterColors['text-700']}>
-                      {cardNativeCopy}
-                    </Typography>
+                    <LabelToolTip
+                      label={cardNativeCopy}
+                      trimLength={120}
+                      labelClassName={styles.native_copy_tooltip_text}
+                    />
                   </div>
                 </div>
               ) : (
@@ -435,9 +437,11 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
                       Ad preview (copy)
                     </Typography>
                     <div className={styles.native_copy_body}>
-                      <Typography variant="caption-regular" color={carterColors['text-700']}>
-                        {expandedNativeCopy}
-                      </Typography>
+                      <LabelToolTip
+                        label={expandedNativeCopy}
+                        trimLength={240}
+                        labelClassName={styles.native_copy_tooltip_text}
+                      />
                     </div>
                   </div>
                 ) : null}

@@ -129,13 +129,13 @@ export const getCampaignColumns = (options: TGetCampaignColumns) => {
     columnHelper.accessor('startDate', {
       header: 'Start Date',
       enableSorting: true,
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('endDate', {
       header: 'End Date',
       enableSorting: true,
       cell: ({ getValue }) => (
-        <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
+        <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
       ),
     }),
     columnHelper.accessor('totalCurrentImpressions', {
@@ -441,13 +441,13 @@ export const getAdItemColumns = (options: TGetAdItemColumns) => {
     columnHelper.accessor('startDate', {
       header: 'Start Date',
       enableSorting: true,
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('endDate', {
       header: 'End Date',
       enableSorting: true,
       cell: ({ getValue }) => (
-        <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
+        <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
       ),
     }),
     columnHelper.accessor('impressions', {
@@ -560,12 +560,12 @@ export const getArchivedCampaignColumns = (options: TGetArchivedCampaignColumns)
     }),
     columnHelper.accessor('startDate', {
       header: 'Start Date',
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('endDate', {
       header: 'End Date',
       cell: ({ getValue }) => (
-        <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
+        <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
       ),
     }),
     columnHelper.accessor('revenue', {

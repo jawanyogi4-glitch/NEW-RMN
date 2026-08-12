@@ -4,7 +4,7 @@ import axios from 'axios';
 import environments from '@/common/environments';
 import logger from '@/common/logger';
 import { ACCESS_TOKEN_COOKIE, ID_TOKEN_COOKIE, COOKIES_KEYS } from '@/common/constants';
-import { getAppBaseUrl } from '@/common/helpers';
+import { getAppBaseUrl, sessionCookieOptions } from '@/common/helpers';
 
 interface AuthRequest extends NextApiRequest {}
 interface AuthResponse extends NextApiResponse {}
@@ -58,11 +58,11 @@ async function callback(req: AuthRequest, res: AuthResponse) {
     const access_token = response.data.access_token;
     const id_token = response.data.id_token;
 
-    setCookie(ACCESS_TOKEN_COOKIE, access_token, { req, res, httpOnly: true });
+    setCookie(ACCESS_TOKEN_COOKIE, access_token, { req, res, ...sessionCookieOptions });
     // Persist the id_token so logout can perform RP-initiated (silent) logout
     // via id_token_hint, avoiding authentik's hosted logout-confirmation page.
     if (id_token) {
-      setCookie(ID_TOKEN_COOKIE, id_token, { req, res, httpOnly: true });
+      setCookie(ID_TOKEN_COOKIE, id_token, { req, res, ...sessionCookieOptions });
     }
 
     res.redirect(getAppBaseUrl());

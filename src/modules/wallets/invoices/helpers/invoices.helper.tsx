@@ -77,7 +77,7 @@ export const getCCInvoicesColumns = (options: WalletInvoicesColumnsOptions) => {
       header: 'Payment Date',
       enableSorting: true,
       cell: info => (
-        <DateTime date={info.getValue() as string | undefined} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />
+        <DateTime date={info.getValue() as string | undefined} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
       ),
     }),
     columnHelper.accessor('fileName', {
@@ -157,7 +157,7 @@ export const getIOInvoicesColumns = (options: WalletIOInvoicesOptions) => {
       header: 'Payment Date',
       enableSorting: true,
       cell: info => (
-        <DateTime date={info.getValue() as string | undefined} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />
+        <DateTime date={info.getValue() as string | undefined} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
       ),
     }),
     columnHelper.accessor('status', {

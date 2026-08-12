@@ -4,6 +4,7 @@ import { closeCarterDialog } from '@/redux/actions';
 import type { IRootState } from '@/redux/reducers';
 import type { CarterDialogState } from './carter-dialog.types';
 import CarterDialog from './carter-dialog.component';
+import CarterDialogContent from './carter-dialog-content.component';
 
 const CarterDialogContainer = () => {
   const carterDialog = useSelector((state: IRootState) => state.common.carterDialog);
@@ -19,7 +20,13 @@ const CarterDialogContainer = () => {
     return null;
   }
 
-  const { Content, contentProps, instanceId, ...dialogProps } = rendered;
+  const { Content, contentProps, content, instanceId, ...dialogProps } = rendered;
+
+  const body = Content ? (
+    <Content {...(contentProps ?? {})} />
+  ) : content != null ? (
+    <CarterDialogContent>{content}</CarterDialogContent>
+  ) : null;
 
   return (
     <CarterDialog
@@ -34,7 +41,7 @@ const CarterDialogContainer = () => {
       instanceId={instanceId}
       {...dialogProps}
     >
-      {Content ? <Content {...(contentProps ?? {})} /> : null}
+      {body}
     </CarterDialog>
   );
 };

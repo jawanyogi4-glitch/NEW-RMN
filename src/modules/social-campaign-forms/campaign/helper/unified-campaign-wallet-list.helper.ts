@@ -1,10 +1,10 @@
 import { unionBy } from 'lodash';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { StatusType, Wallet, WalletKind, WalletsQueryVariables } from 'types';
 import WalletService from '@/services/wallet/wallet.service';
 
-const useUnifiedCampaignWalletList = ({ invokeQuery }: { invokeQuery: boolean }) => {
+const useUnifiedCampaignWalletList = ({ invokeQuery, brandId }: { invokeQuery: boolean; brandId?: string }) => {
   const walletService = useMemo(() => new WalletService(), []);
 
   const [walletFilters, setWalletFilters] = useState<WalletsQueryVariables>({
@@ -13,10 +13,23 @@ const useUnifiedCampaignWalletList = ({ invokeQuery }: { invokeQuery: boolean })
     filters: {
       status: StatusType.Active,
       kinds: [WalletKind.Offsite],
+      ...(brandId ? { advertiserId: brandId } : {}),
     },
   });
 
   const [list, setList] = useState<Array<Wallet>>([]);
+
+  useEffect(() => {
+    setList([]);
+    setWalletFilters(prev => ({
+      ...prev,
+      page: 1,
+      filters: {
+        ...prev.filters,
+        advertiserId: brandId,
+      },
+    }));
+  }, [brandId]);
 
   const { data, isLoading, isValidating } = useSWR(
     invokeQuery ? { key: 'unifiedCampaignWalletList', filters: walletFilters, setList } : null,

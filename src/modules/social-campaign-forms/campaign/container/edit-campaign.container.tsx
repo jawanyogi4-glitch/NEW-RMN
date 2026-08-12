@@ -1,24 +1,28 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useRouter } from 'next/router';
-import { Button } from 'shyftlabs-dsl';
+import useSWR from 'swr';
+import { Button } from 'carter-dsl';
 import { UnifiedCampaignInput } from 'types';
 import { NextPageWithLayout } from '@/types/common';
 import DataLayout from '@/layouts/data-layout/data-layout.component';
 import { showAlert } from '@/redux/actions';
 import logger from '@/common/logger';
-import { budgetMultiplyByHundred } from '@/common/social.helper';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
+import UnifiedMediaPlanService from '@/services/unified-media-plan/unified-media-plan.service';
 import { OffsiteFormLayout } from '@/layouts/offsite-form-layout/offsite-form-layout.component';
 import { OffsiteStepsConfigInitialValue } from '@/layouts/offsite-form-layout/helpers/offsite-steps-config';
 import ROUTES from '@/common/routes';
 import useAccount from '@/contexts/account/account-data.hook';
-import { DateUtils } from '@/components/date-picker/helper/date-utils';
-import DateTimeParser from '@/lib/date-time-parser';
-import { DATE_FORMAT } from '@/common/constants';
+import {
+  CampaignDateUpdateModal,
+  ConfirmBudgetUpdateModal,
+  isCampaignEditConfirmEnabled,
+  useCampaignEditConfirm,
+} from '@/modules/social-campaign-forms/common/unified-edit-confirm';
 import { useCampaignFormQueryHelper } from '../helper/campaign-progress.helper';
 import { UnifiedCampaignFormInput } from '../helper/campaign-form.type';
 import { UnifiedCampaignFormProvider } from '../context/campaign-form.provider';
-import SocialCampaignDetailsProvider from '../../contexts/campaign-details.provider';
+import SocialCampaignDetailsProvider, { useCampaignDetails } from '../../contexts/campaign-details.provider';
 import UnifiedCampaignForm from '../components/unified-campaign-form/unified-campaign-form.component';
 
 const EditCampaignContent: NextPageWithLayout = () => {
@@ -28,34 +32,70 @@ const EditCampaignContent: NextPageWithLayout = () => {
   const adItemId = query.adItemId as string;
   const creativeId = query.creativeId as string;
   const campaignService = useMemo(() => new UnifiedCampaignService(), []);
+  const mediaPlanService = useMemo(() => new UnifiedMediaPlanService(), []);
   const { handleCampaignRoute } = useCampaignFormQueryHelper();
   const { timeZone } = useAccount();
+  const { campaign } = useCampaignDetails();
 
-  const handleFormSubmit = async (campaign: UnifiedCampaignFormInput) => {
-    delete campaign.ownerName;
-    delete campaign.userType;
-    delete campaign.campaignAllottedBudget;
-    delete campaign.id;
-    try {
-      const editedCampaignResponse = await campaignService.updateUnifiedCampaign({
-        id: campaignId,
-        campaign: {
-          ...campaign,
-          totalBudget: budgetMultiplyByHundred(campaign.totalBudget),
-          startDate: DateUtils.getStartDateInUTC(campaign.startDate, timeZone),
-          endDate: DateTimeParser.utc(campaign.endDate).format(`${DATE_FORMAT.DEFAULT}.SSS[Z]`),
-        } as UnifiedCampaignInput,
-      });
+  const internalMediaPlanId = campaign?.internalMediaPlanId;
+  const { data: mediaPlanData } = useSWR(
+    internalMediaPlanId
+      ? { key: 'media-plan-status-for-campaign-edit-confirm', mediaPlanId: internalMediaPlanId }
+      : null,
+    () => mediaPlanService.getMediaPlanById({ mediaPlanId: internalMediaPlanId as string }, { silent: true }),
+  );
 
-      const hasSuccessfulEdit = editedCampaignResponse?.data?.updateUnifiedCampaign?.id;
+  const editConfirmEnabled = useMemo(
+    () => isCampaignEditConfirmEnabled(campaign, mediaPlanData?.mediaPlan?.status),
+    [campaign, mediaPlanData?.mediaPlan?.status],
+  );
 
-      if (hasSuccessfulEdit) {
-        showAlert({ title: 'Campaign Updated Successfully !', variant: 'success' });
-        handleCampaignRoute({ mode: 'save-exit', nextId: campaignId });
+  const persistCampaign = useCallback(
+    async (campaignPayload: UnifiedCampaignInput) => {
+      try {
+        const editedCampaignResponse = await campaignService.updateUnifiedCampaign({
+          id: campaignId,
+          campaign: campaignPayload,
+        });
+        return Boolean(editedCampaignResponse?.data?.updateUnifiedCampaign?.id);
+      } catch (error) {
+        logger.error(error);
+        return false;
       }
-    } catch (error) {
-      logger.error(error);
+    },
+    [campaignId, campaignService],
+  );
+
+  const {
+    adItems,
+    isConfirming,
+    showDateModal,
+    showBudgetModal,
+    pending,
+    beginSubmit,
+    handleDateConfirm,
+    handleBudgetConfirm,
+    handleCancel,
+  } = useCampaignEditConfirm({
+    campaign,
+    campaignId,
+    timeZone,
+    persistCampaign,
+    editConfirmEnabled,
+  });
+
+  const completeCampaignSave = (ok: boolean) => {
+    if (!ok) return;
+    showAlert({ title: 'Campaign Updated Successfully !', variant: 'success' });
+    handleCampaignRoute({ mode: 'save-exit', nextId: campaignId });
+  };
+
+  const handleFormSubmit = async (formValues: UnifiedCampaignFormInput) => {
+    // Block accidental form submit while confirm modals are open (e.g. date picker OK click-through).
+    if (showDateModal || showBudgetModal) {
+      return;
     }
+    completeCampaignSave(await beginSubmit(formValues));
   };
 
   const handleSubStepClick = (subStepId: string) => {
@@ -120,19 +160,44 @@ const EditCampaignContent: NextPageWithLayout = () => {
             <>
               <Button
                 size="small"
-                variant="text-only"
-                label="Discard"
+                variant="tertiary"
                 onClick={() => {
                   router.push({
                     pathname: `${ROUTES.SOCIAL_CAMPAIGNS.CAMPAIGN_BASE}/${campaignId}`,
                   });
                 }}
-              />
-              <Button size="small" label="Submit Changes" disabled={!dirty || !isValid} type="submit" />
+              >
+                Discard
+              </Button>
+              <Button size="small" disabled={!dirty || !isValid || isConfirming} type="submit">
+                Submit Changes
+              </Button>
             </>
           )}
         >
           <UnifiedCampaignForm />
+          <CampaignDateUpdateModal
+            open={showDateModal}
+            adItems={adItems}
+            previousStartDate={campaign?.startDate}
+            previousEndDate={campaign?.endDate}
+            initialStartDate={pending?.formValues.startDate ?? values.startDate}
+            initialEndDate={pending?.formValues.endDate ?? values.endDate}
+            campaignStatus={campaign?.status}
+            onCancel={handleCancel}
+            onConfirm={async payload => completeCampaignSave(await handleDateConfirm(payload))}
+            isConfirming={isConfirming}
+          />
+          <ConfirmBudgetUpdateModal
+            open={showBudgetModal}
+            adItems={adItems}
+            previousBudgetCents={Number(campaign?.totalBudget ?? 0)}
+            nextBudgetDisplay={Number(pending?.formValues.totalBudget ?? values.totalBudget ?? 0)}
+            currency={values.currency || 'USD'}
+            onCancel={handleCancel}
+            onConfirm={async payload => completeCampaignSave(await handleBudgetConfirm(payload))}
+            isConfirming={isConfirming}
+          />
         </OffsiteFormLayout>
       )}
     </UnifiedCampaignFormProvider>

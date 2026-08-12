@@ -130,7 +130,7 @@ export const getFundRequestColumns = ({
         enableSorting: false,
         cell: info =>
           info.getValue() ? (
-            <DateTime hideTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
+            <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
           ) : (
             <Typography variant="body-medium">--</Typography>
           ),

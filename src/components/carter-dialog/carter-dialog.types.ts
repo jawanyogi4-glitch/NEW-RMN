@@ -3,11 +3,18 @@ import type { ButtonProps, DialogVariant, DialogWidth } from 'carter-dsl';
 
 export type DialogAction = ButtonProps & {
   id: string;
+  testId?: string;
 };
 
 type CarterDialogBase = {
   title: ReactNode;
+  testId?: string;
   description?: ReactNode;
+  /**
+   * Simple body content (string/node). Prefer this over one-off Typography Content components.
+   * Ignored when `Content` is provided.
+   */
+  content?: ReactNode;
   variant?: DialogVariant;
   width?: DialogWidth;
   icon?: ReactNode;
@@ -33,6 +40,10 @@ export type CarterDialogProps = CarterDialogBase & {
   onClose: () => void;
   /** Called after the exit animation finishes (useful when parent unmounts on close). */
   onExited?: () => void;
+  /** Rendered inside DialogActionsProvider but outside the DSL dialog body (e.g. action sync hooks). */
+  actionSync?: ReactNode;
   children?: ReactNode;
+  /** Hide carter-dsl body slot (and its default padding) when the dialog has no body content. */
+  hideBody?: boolean;
   blockCloseOnBackdropClick?: boolean;
 };

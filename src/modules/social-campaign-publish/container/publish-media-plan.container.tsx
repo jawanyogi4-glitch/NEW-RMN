@@ -2,7 +2,7 @@ import { useRouter } from 'next/router';
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import useSWR from 'swr';
 import { HierarchicalMediaPlanSaveResult, StatusType } from 'types';
-import { Badge, Button, ButtonGroup, TabItem } from 'carter-dsl';
+import { Badge, Button, ButtonGroup, carterColors, TabItem, Typography } from 'carter-dsl';
 import { NextPageWithLayout } from '@/types/common';
 import UnifiedMediaPlanService from '@/services/unified-media-plan/unified-media-plan.service';
 import { showAlert } from '@/redux/actions';
@@ -10,6 +10,7 @@ import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
 import ROUTES from '@/common/routes';
 import { isMediaPlanPublishable } from '@/modules/social-campaign-details/helpers/channel-edit.helper';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
+import { CloseIcon, InfoIcon } from '@/lib/icons';
 import styles from '../styles/publish-media-plan.module.scss';
 import MediaPlanHeader from '../components/header.component';
 import MediaPlanDetails from '../components/media-plan-details.component';
@@ -19,41 +20,7 @@ import { MediaPlanVersionIdObject } from '../helpers/media-plan-types';
 import { OverviewTab } from '../components/tabs/overview-tab.component';
 import { CampaignsTab } from '../components/tabs/campaigns-tab.component';
 import { generateOverviewTabData } from '../helpers/overview-data-aggregator.helper';
-
-// const CampaignDurationField = (props: Partial<Record<'startDate' | 'endDate', string | Date | null>>) => {
-//   const { startDate, endDate } = props;
-//   if (!startDate && !endDate) {
-//     return <Typography>--</Typography>;
-//   }
-//   const dayDifference = getAdItemDayDifference(startDate, endDate);
-//   return (
-//     <div className={styles.duration_container}>
-//       <DateTime
-//         date={startDate || ''}
-//         dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-//         hideTime
-//         dateStyle={{
-//           variant: 'body-semibold',
-//           color: carterColors['text-900'],
-//         }}
-//       />
-//       {' - '}
-//       <DateTime
-//         date={endDate || ''}
-//         dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-//         hideTime
-//         roundOff
-//         dateStyle={{
-//           variant: 'body-semibold',
-//           color: carterColors['text-900'],
-//         }}
-//       />
-//       <Typography variant="body-medium" color={carterColors['text-700']}>
-//         {`(${dayDifference} days)`}
-//       </Typography>
-//     </div>
-//   );
-// };
+import PublishMediaPlanConfirmDialog from '../components/publish-media-plan-confirm-dialog.component';
 
 const PublishMediaPlanContainer: NextPageWithLayout = () => {
   const router = useRouter();
@@ -168,7 +135,11 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
     g.versions?.some(v => v?.mediaPlan?.id === router.query.id),
   )?.majorVersion;
 
-  const publishMediaPlan = async () => {
+  const [showPublishConfirm, setShowPublishConfirm] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
+
+  const publishMediaPlan = useCallback(async () => {
+    setIsPublishing(true);
     try {
       const response = await mediaPlanService.publishMediaPlan({ mediaPlanId: router.query.id as string });
       if (response?.data?.publishMediaPlan) {
@@ -176,6 +147,7 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
           title: 'Media Plan Published Successfully',
           variant: 'success',
         });
+        setShowPublishConfirm(false);
         router.back();
       }
     } catch (_error) {
@@ -183,8 +155,10 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
         title: 'Media Plan Published Failed',
         variant: 'danger',
       });
+    } finally {
+      setIsPublishing(false);
     }
-  };
+  }, [mediaPlanService, router]);
 
   const dspChannelsService = useMemo(() => new DSPChannelsService(), []);
 
@@ -208,57 +182,6 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
     if (!mediaPlanData?.campaigns?.length) return [];
     return (mediaPlanData.campaigns || []).flatMap(campaign => campaign?.adItems || []);
   }, [mediaPlanData]);
-
-  // Helper function to get all creatives from nested ad items
-  // const allCreatives = useMemo(() => {
-  //   if (!mediaPlanData?.campaigns?.length) return [];
-  //   return (mediaPlanData.campaigns || []).flatMap(campaign =>
-  //     (campaign?.adItems || []).flatMap(adItem => adItem?.creatives || []),
-  //   );
-  // }, [mediaPlanData]);
-
-  // Calculate the earliest start date and latest end date from all campaigns
-  // const campaignDateRange = useMemo(() => {
-  //   if (!mediaPlanData?.campaigns?.length) {
-  //     return {
-  //       startDate: allAdItems?.[0]?.startDate || null,
-  //       endDate: allAdItems?.[0]?.endDate || null,
-  //     };
-  //   }
-
-  //   let earliestStart: string | Date | null = null;
-  //   let latestEnd: string | Date | null = null;
-
-  //   mediaPlanData.campaigns.forEach(campaign => {
-  //     if (campaign?.startDate) {
-  //       const startDate = new Date(campaign.startDate);
-  //       if (!earliestStart || startDate < new Date(earliestStart)) {
-  //         earliestStart = campaign.startDate;
-  //       }
-  //     }
-
-  //     if (campaign?.endDate) {
-  //       const endDate = new Date(campaign.endDate);
-  //       if (!latestEnd || endDate > new Date(latestEnd)) {
-  //         latestEnd = campaign.endDate;
-  //       }
-  //     }
-  //   });
-
-  //   // Fallback to allAdItems if no campaign dates found
-  //   return {
-  //     startDate: earliestStart || allAdItems?.[0]?.startDate || null,
-  //     endDate: latestEnd || allAdItems?.[0]?.endDate || null,
-  //   };
-  // }, [mediaPlanData, allAdItems]);
-
-  // Calculate total budget from all campaigns
-  // const totalBudget = useMemo(() => {
-  //   if (!mediaPlanData?.campaigns?.length) return 0;
-  //   return mediaPlanData.campaigns.reduce((sum, campaign) => {
-  //     return sum + (campaign?.totalBudget || 0);
-  //   }, 0);
-  // }, [mediaPlanData]);
 
   const handleBudgetUpdate = useCallback(() => {
     if (activityLogsRefetchRef.current) {
@@ -331,82 +254,9 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
     ];
   }, [overviewData, dspChannelTabs.length]);
 
-  // const fieldsData = [
-  //   {
-  //     key: 'name',
-  //     label: 'Campaign Name',
-  //     value: (
-  //       <LabelToolTip
-  //         label={mediaPlanData?.campaigns?.[0]?.name || ''}
-  //         trimLength={20}
-  //         labelClassName={styles.field_value}
-  //       />
-  //     ),
-  //   },
-  //   {
-  //     key: 'campaign',
-  //     label: 'Media Plan ID',
-  //     value: (
-  //       <Typography variant="body-semibold" color={carterColors['text-900']}>
-  //         {mediaPlanData?.mediaPlan?.id || ''}
-  //       </Typography>
-  //     ),
-  //   },
-  //   {
-  //     key: 'objective',
-  //     label: 'Campaign Objective',
-  //     value: (
-  //       <Typography variant="body-semibold" color={carterColors['text-900']}>
-  //         {mediaPlanData?.campaigns?.[0]?.objective || ''}
-  //       </Typography>
-  //     ),
-  //   },
-  //   {
-  //     key: 'advertiser',
-  //     label: 'Advertiser Name',
-  //     value: (
-  //       <Typography variant="body-semibold" color={carterColors['text-900']} trimLength={30}>
-  //         {mediaPlanData?.mediaPlan?.advertiserName || mediaPlanData?.campaigns?.[0]?.advertiserId || ''}
-  //       </Typography>
-  //     ),
-  //   },
-  //   {
-  //     key: 'total_budget',
-  //     label: 'Total Budget',
-  //     value: (
-  //       <Typography variant="body-semibold" color={carterColors['text-900']}>
-  //         {numericHelper(budgetDivideByHundred(totalBudget), {
-  //           append: '$',
-  //           includeZero: true,
-  //         }) || ''}
-  //       </Typography>
-  //     ),
-  //   },
-  //   {
-  //     key: 'total_ad_items',
-  //     label: 'Total Ad Items',
-  //     value: (
-  //       <Typography variant="body-semibold" color={carterColors['text-900']}>
-  //         {allAdItems?.length || 0}
-  //       </Typography>
-  //     ),
-  //   },
-  //   {
-  //     key: 'total_creatives',
-  //     label: 'Total Creatives',
-  //     value: (
-  //       <Typography variant="body-semibold" color={carterColors['text-900']}>
-  //         {allCreatives?.length || 0}
-  //       </Typography>
-  //     ),
-  //   },
-  //   {
-  //     key: 'created_on',
-  //     label: 'Duration',
-  //     value: <CampaignDurationField startDate={campaignDateRange.startDate} endDate={campaignDateRange.endDate} />,
-  //   },
-  // ];
+  const [showMessage, setShowMessage] = useState(true);
 
+  const errorData = mediaPlanData?.campaigns?.flatMap(c => c?.errors) || [];
   return (
     <div className={styles.media_container}>
       <MediaPlanHeader
@@ -434,8 +284,8 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
                 size="small"
                 type="submit"
                 variant="primary"
-                onClick={publishMediaPlan}
-                disabled={!isMediaPlanPublishable(mediaPlanData?.mediaPlan?.status)}
+                onClick={() => setShowPublishConfirm(true)}
+                disabled={mediaPlanData?.hasError || !isMediaPlanPublishable(mediaPlanData?.mediaPlan?.status)}
               >
                 Publish
               </Button>
@@ -455,6 +305,41 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
         status={mediaPlanData?.mediaPlan?.status || ''}
       />
       <div className={styles.content_container}>
+        {mediaPlanData?.hasError && errorData?.length > 0 && (
+          <div className={styles.error_container}>
+            <InfoIcon type="info" size={24} color={carterColors['red-700']} />
+            <div className={styles.error_body_container}>
+              <Typography variant="body-medium" color={carterColors['red-700']}>
+                Something went wrong while processing your request. Please check your input and try again. If the issue
+                persists, contact support for assistance.
+              </Typography>
+
+              {errorData?.map((data, index) => (
+                <div className={styles.error_row_container}>
+                  <div className={styles.dot} />
+                  <Typography variant="body-medium" color={carterColors['red-700']} key={index}>
+                    {data?.errorMessage}
+                  </Typography>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {showMessage && (
+          <div className={styles.description_container}>
+            <Typography variant="body-default" color={carterColors['text-secondary']}>
+              Some details in your Media Plan may look slightly different from what you originally entered. This is
+              because our system automatically aligns your inputs with the requirements of each advertising platform to
+              ensure your campaigns run smoothly and perform as intended. You may also notice additional fields that
+              weren’t visible during campaign setup. These represent the exact values and configurations that will be
+              passed to each platform. In other words, the Media Plan shows you the final deployment-ready details so
+              you can review everything before publishing.
+            </Typography>
+            <span>
+              <CloseIcon size={20} className={styles.close_icon} onClick={() => setShowMessage(false)} />
+            </span>
+          </div>
+        )}
         <div className={styles.budget_section_container}>
           {tabButtons.length > 0 && (
             <>
@@ -478,6 +363,12 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
           )}
         </div>
       </div>
+      <PublishMediaPlanConfirmDialog
+        open={showPublishConfirm}
+        onCancel={() => setShowPublishConfirm(false)}
+        onPublish={publishMediaPlan}
+        isPublishing={isPublishing}
+      />
     </div>
   );
 };

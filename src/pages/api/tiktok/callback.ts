@@ -3,7 +3,7 @@ import axios from 'axios';
 import { setCookie } from 'cookies-next';
 import { ChannelCode } from 'types';
 import logger from '@/common/logger';
-import { getAppBaseUrl } from '@/common/helpers';
+import { getAppBaseUrl, sessionCookieOptions } from '@/common/helpers';
 import { ACCESS_TOKEN_COOKIE } from '@/common/constants';
 import { parseOAuthCallbackState } from '@/pages/api/lib/parse-oauth-callback-state';
 
@@ -69,7 +69,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
 
     if (bearerToken) {
-      setCookie(ACCESS_TOKEN_COOKIE, bearerToken, { req, res, httpOnly: true });
+      setCookie(ACCESS_TOKEN_COOKIE, bearerToken, { req, res, ...sessionCookieOptions });
     }
 
     if (!response.data?.data?.oAuth2Callback?.success) {

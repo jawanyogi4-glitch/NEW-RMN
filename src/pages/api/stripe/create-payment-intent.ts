@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { serialize } from 'cookie';
 import logger from '@/common/logger';
 import { ACCESS_TOKEN_COOKIE, ACCOUNT_ID_COOKIE } from '@/common/constants';
+import { sessionCookieOptions } from '@/common/helpers';
 import ROUTES from '@/common/routes';
 import { ServerSideHttpClient } from '@/services/network/server-side-http-client';
 
@@ -29,10 +30,8 @@ export type StripeSessionPayload = {
 };
 
 const cookieBase = () => ({
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
+  ...sessionCookieOptions,
   sameSite: 'strict' as const,
-  path: '/',
 });
 
 export const setStripeCookie = (res: NextApiResponse, value: StripeSessionPayload) => {
@@ -46,11 +45,8 @@ export const clearStripeCookie = (res: NextApiResponse) => {
   res.setHeader(
     'Set-Cookie',
     serialize(STRIPE_SESSION_COOKIE, '', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      ...cookieBase(),
       maxAge: 0,
-      path: '/',
     }),
   );
 };

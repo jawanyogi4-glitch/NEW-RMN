@@ -223,8 +223,19 @@
 }
 
 .card_field_value {
-  word-break: break-word;
   min-width: 0;
+  overflow: hidden;
+}
+
+.card_field_value_text {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: $carter-text-900;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: break-word;
 }
 
 .empty_state {

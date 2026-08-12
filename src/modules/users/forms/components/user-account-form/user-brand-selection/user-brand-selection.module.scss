@@ -1,0 +1,37 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-04;
+
+  .header_container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .body_container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $carter-spatial-07;
+    align-items: start;
+  }
+
+  .selection_panel {
+    min-width: 0;
+  }
+
+  .selected_panel {
+    min-width: 0;
+    // Match left column height without contributing to row size
+    height: 0;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    &:only-child {
+      height: auto;
+      min-height: 455px;
+    }
+  }
+}

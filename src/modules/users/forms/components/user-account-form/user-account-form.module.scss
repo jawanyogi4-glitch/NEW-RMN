@@ -1,0 +1,25 @@
+.section_fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $carter-spatial-06;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.full_width {
+  grid-column: 1 / -1;
+}
+
+.brand_selection_collapse {
+  @include collapsible-section($carter-spatial-06);
+}
+
+.brand_selection_expanded {
+  @include collapsible-section-expanded();
+}
+
+.brand_selection_inner {
+  @include collapsible-section-inner();
+}

@@ -4,7 +4,7 @@ import { UnifiedAdItem } from 'types';
 import FieldItem from '@/components/field-item/field-item.component';
 import { numericHelper, toTitleCase } from '@/common/helpers';
 import { budgetDivideByHundred } from '@/common/social.helper';
-import { getUnifiedFieldsAndValues } from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form.helper';
+import { getUnifiedFieldsAndValues, formatBidStrategyGoalValueDisplay } from '@/modules/social-campaign-forms/ad-item/helper/social-ad-item-form.helper';
 import styles from '../../styles/ad-item-tabs/ad-item-config-tab.module.scss';
 import { getInventoryDetailsForUnifiedAdItem } from '../../helper/social-ad-item-config.helper';
 
@@ -53,6 +53,10 @@ const AdItemConfigTabComponent = ({ adItem, configData }: { adItem: UnifiedAdIte
             }
           />
           <FieldItem label="Budget Strategy" value={adItem?.bidStrategy ?? '--'} />
+          <FieldItem
+            label="Bid Strategy Goal"
+            value={formatBidStrategyGoalValueDisplay(adItem?.bidStrategyGoalValue, adItem?.bidStrategy)}
+          />
           <FieldItem label="Pacing Strategy" value={budgetPacing ?? '--'} />
         </div>
       </CarterAccordion>

@@ -1,7 +1,6 @@
 import { SharedWallet, StatusType } from 'types';
 import {
   Chip,
-  type ChipIntent,
   ColumnDef,
   Button,
   MoreMenu,
@@ -16,6 +15,7 @@ import {
 } from 'carter-dsl';
 import { DATE_FORMAT } from '@/common/constants';
 import { toTitleCase } from '@/common/helpers';
+import { getStatusChipIntent } from '@/common/status-chip.helper';
 import { PARTIAL_STATUS_OPTIONS } from '@/common/picker-options';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { CircleCheck, PauseCircleIcon, PencilIcon } from '@/lib/icons';
@@ -43,17 +43,6 @@ export enum VisibleDialogType {
   Edit = 'edit',
   Enable = 'enable',
 }
-
-const getStatusChipIntent = (status?: string | null): ChipIntent => {
-  switch (status) {
-    case StatusType.Active:
-      return 'positive';
-    case StatusType.Inactive:
-      return 'inactive';
-    default:
-      return 'neutral';
-  }
-};
 
 export const getSharedWalletFilterGroups = (): TableFilterGroup[] => [
   {
@@ -128,7 +117,7 @@ export const getSharedWalletTableColumns = ({ isEditAllowed, handlers }: GetShar
       header: 'Created On',
       cell: info =>
         info.getValue() ? (
-          <DateTime hideTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
+          <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
         ) : (
           '--'
         ),
@@ -138,7 +127,7 @@ export const getSharedWalletTableColumns = ({ isEditAllowed, handlers }: GetShar
       header: 'Last Updated At',
       cell: info =>
         info.getValue() ? (
-          <DateTime hideTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
+          <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
         ) : (
           '--'
         ),

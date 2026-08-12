@@ -1,4 +1,4 @@
-import { DateRange, SearchField, TableFilter, type DateRangeValue, type TableFilterValue } from 'carter-dsl';
+import { DateRangePicker, SearchField, TableFilter, type DateRangeValue, type TableFilterValue } from 'carter-dsl';
 import { ChangeEventHandler, useCallback, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { DataTable } from 'shyftlabs-dsl';
@@ -172,9 +172,10 @@ const OnsiteInvoices = () => {
           className={styles.search_input}
           placeholder="Search invoices (wallet or file name)"
           onChange={handleSearchChange}
+          data-testid="search-invoices"
         />
         <div className={styles.filters_actions}>
-          <DateRange
+          <DateRangePicker
             value={dateRange}
             timezone={timeZone}
             valueOutput="timezone"
@@ -188,6 +189,7 @@ const OnsiteInvoices = () => {
             value={filterValue}
             onValueChange={handleFilterChange}
             triggerAriaLabel="Invoice filters"
+            data-testid="invoice-wallet-filter"
           />
         </div>
       </div>

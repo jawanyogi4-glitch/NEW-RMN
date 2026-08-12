@@ -31,6 +31,7 @@ mutation CreateMediaPlan($request: MediaPlanRequestInput!) {
       startDate
       endDate
       status
+      effectiveStatus
       offsiteId
       metadata
       createdAt
@@ -212,6 +213,7 @@ mutation UpdateMediaPlan($mediaPlanId: String!, $allocations: [MediaPlanDSPBudge
       startDate
       endDate
       status
+      effectiveStatus
       offsiteId
       metadata
       createdAt
@@ -396,11 +398,18 @@ query GetMediaPlanById($mediaPlanId: String!) {
       startDate
       endDate
       status
+      effectiveStatus
       offsiteId
       metadata
       createdAt
       updatedAt
       dspTranslations
+      versionFieldChanges {
+        field
+        oldValue
+        newValue
+        dspFieldKey
+      }
       logoUrl
       errors {
         errorType
@@ -423,6 +432,12 @@ query GetMediaPlanById($mediaPlanId: String!) {
         dspCode
         adAccountId
         dspTranslations
+        versionFieldChanges {
+          field
+          oldValue
+          newValue
+          dspFieldKey
+        }
         errors {
           errorType
           errorMessage
@@ -558,9 +573,36 @@ query GetMediaPlanById($mediaPlanId: String!) {
           createdAt
           updatedAt
           dspTranslations
+          versionFieldChanges {
+            field
+            oldValue
+            newValue
+            dspFieldKey
+          }
         }
       }
     }
+  }
+}
+
+query UnifiedPendingChanges($unifiedCampaignId: ID!) {
+  unifiedPendingChanges(unifiedCampaignId: $unifiedCampaignId) {
+    id
+    unifiedCampaignId
+    entityType
+    entityId
+    entityName
+    fieldKey
+    oldValue
+    newValue
+    versionBumpHint
+    dspFieldKeys {
+      dspCode
+      key
+    }
+    createdAt
+    updatedAt
+    updatedBy
   }
 }
 

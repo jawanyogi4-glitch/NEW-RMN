@@ -4,7 +4,7 @@ import { ResponseCookie } from 'next/dist/compiled/@edge-runtime/cookies';
 import { ACCESS_TOKEN_COOKIE, AUTH_PROVIDER, REDIRECT_URI_COOKIE, USER_ACL } from './common/constants';
 import environments from './common/environments';
 import ROUTES from './common/routes';
-import { cookiesOptions, validateAndSanitizeUrl } from './common/helpers';
+import { sessionCookieOptions, validateAndSanitizeUrl } from './common/helpers';
 import { addSecurityHeaders } from './middleware/security-headers';
 import { showMessage } from './redux/actions';
 
@@ -96,7 +96,7 @@ const redirectToDownloadCenter = (req: NextRequest, emailQueries: string, access
     const nextResponse = NextResponse.redirect(new URL(validatedUrl));
     nextResponse.cookies.delete(REDIRECT_URI_COOKIE);
     if (accessToken) {
-      nextResponse.cookies.set(ACCESS_TOKEN_COOKIE, accessToken, cookiesOptions as Partial<ResponseCookie>);
+      nextResponse.cookies.set(ACCESS_TOKEN_COOKIE, accessToken, sessionCookieOptions as Partial<ResponseCookie>);
     }
     return nextResponse;
   } catch (error) {
@@ -129,7 +129,7 @@ export default async function middleware(req: NextRequest) {
         return redirectToLogin(req);
       }
       accessTokenValue = user.accessToken;
-      res.cookies.set(ACCESS_TOKEN_COOKIE, user.accessToken || '', cookiesOptions as Partial<ResponseCookie>);
+      res.cookies.set(ACCESS_TOKEN_COOKIE, user.accessToken || '', sessionCookieOptions as Partial<ResponseCookie>);
       break;
     case AUTH_PROVIDER.authentik:
     case AUTH_PROVIDER.rmn:
@@ -138,7 +138,7 @@ export default async function middleware(req: NextRequest) {
         return redirectToLogin(req);
       }
       accessTokenValue = accessToken.value;
-      res.cookies.set(ACCESS_TOKEN_COOKIE, accessToken.value, cookiesOptions as Partial<ResponseCookie>);
+      res.cookies.set(ACCESS_TOKEN_COOKIE, accessToken.value, sessionCookieOptions as Partial<ResponseCookie>);
       break;
   }
 

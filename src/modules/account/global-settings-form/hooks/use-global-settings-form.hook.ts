@@ -1,11 +1,10 @@
 import { useFormik } from 'formik';
 import { useEffect, useMemo } from 'react';
 import { AccountInput, Currency, Timezone } from 'types';
+import { showSnackbar } from 'carter-dsl';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useAccount from '@/contexts/account/account-data.hook';
 import AccountService from '@/services/account/account.service';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
-import { showAlert } from '@/redux/actions';
 import { globalSettingValidationSchema } from '@/common/schemas/account-settings.yup';
 import useUser from '@/contexts/user-data/user-data.hook';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
@@ -22,9 +21,7 @@ export type GlobalSettingFormInput = Omit<AccountInput, 'timezoneName' | 'logoUr
   timezoneName?: Timezone;
 };
 
-const getClearedAutoApproveFields = (
-  autoApproveFields?: GlobalSettingFormInput['autoApproveFields'],
-) => ({
+const getClearedAutoApproveFields = (autoApproveFields?: GlobalSettingFormInput['autoApproveFields']) => ({
   adItem: [
     ...AD_ITEM_AUTO_APPROVAL_KEYS.CONFIGURATION,
     ...AD_ITEM_AUTO_APPROVAL_KEYS.BUDGET,
@@ -73,7 +70,7 @@ export const useGlobalSettingsForm = () => {
         const response = await accountService.updateAccountById(payload as any);
         if (response?.updateAccount?.id) {
           refetchUser();
-          showAlert({ title: 'Account Settings Updated', variant: AlertVariant.SUCCESS });
+          showSnackbar({ message: 'Account Settings Updated', type: 'success' });
         }
       },
     });
@@ -94,15 +91,14 @@ export const useGlobalSettingsForm = () => {
     return CREATIVE_AUTO_APPROVAL_KEYS_LENGTH === activeAutoApproveCreatives;
   }, [values.autoApproveFields]);
 
-  // Keep Change Request in sync with selected fields / bid multiplier (same as legacy behavior).
   useEffect(() => {
     const isAnySelected =
       Object.values(values.autoApproveFields?.adItem ?? {}).some(Boolean) ||
       Object.values(values.autoApproveFields?.creative ?? {}).some(Boolean) ||
       !!values.autoApproveFields?.sharedFields?.bidMultiplier;
 
-    if (isAnySelected !== values.approveChangeRequest) {
-      setFieldValue('approveChangeRequest', isAnySelected);
+    if (isAnySelected && !values.approveChangeRequest) {
+      setFieldValue('approveChangeRequest', true);
     }
   }, [values.autoApproveFields]);
 

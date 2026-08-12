@@ -4,7 +4,6 @@ import {
   GetAdSlotByIdDocument,
   GetAdSlotsDocument,
   UpdateAdSlotByIdDocument,
-  SlotType,
   CreateAdSlotMutation,
   AdSlotsWithDistinctAdSizesQuery,
   AdSlotsWithDistinctAdSizesQueryVariables,
@@ -16,11 +15,14 @@ import {
   GetAdSlotsQueryVariables,
   GetAdSlotsQuery,
   AdSlot,
-  AdSlotInput,
+  GetAdSlotByIdQuery,
+  GetAdSlotByIdQueryVariables,
+  CreateAdSlotMutationVariables,
+  Maybe,
+  UpdateAdSlotByIdMutationVariables,
 } from 'types';
 import logger from '@/common/logger';
 import GRAPHQL_CLIENT from '@/services/network/graphql.service';
-import { AdUnitFormProps, AdSlotObjProp } from '@/modules/inventory/interface/inventory';
 import { AdvanceApolloContext } from '@/index';
 
 export default class AdSlotService {
@@ -42,57 +44,21 @@ export default class AdSlotService {
     }
   }
 
-  async getSingleAdSlot(options: string): Promise<Record<string, any>> {
+  async getAdSlotById(
+    variables: GetAdSlotByIdQueryVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<GetAdSlotByIdQuery | undefined> {
     try {
-      const response = await GRAPHQL_CLIENT.query({
+      const response: any = await GRAPHQL_CLIENT.query({
         query: GetAdSlotByIdDocument,
-        variables: {
-          id: options,
-        },
+        variables,
+        context,
       });
       return response.data;
     } catch (err) {
       logger.error('Error while fetching ad slots by id');
       logger.error(err);
-      throw err;
-    }
-  }
-
-  async getAdSlotsById(options: string[]): Promise<AdSlotObjProp[]> {
-    try {
-      const adSlotItems: any = [];
-      await Promise.all(
-        options.map((adslot: string) => {
-          return this.getSingleAdSlot(adslot);
-        }),
-      ).then(res => {
-        for (let i = 0; i < res.length; i += 1) {
-          const { adSlotById = {} } = res[i];
-          adSlotItems.push(adSlotById);
-        }
-      });
-      return adSlotItems;
-    } catch (err) {
-      logger.error('Error while fetching ad slots by id');
-      logger.error(err);
-      throw err;
-    }
-  }
-
-  async getAdSlotById(adSlotId: string, context?: AdvanceApolloContext): Promise<AdSlotObjProp> {
-    try {
-      const response: any = await GRAPHQL_CLIENT.query({
-        query: GetAdSlotByIdDocument,
-        variables: {
-          id: adSlotId,
-        },
-        context,
-      });
-      return response.data.adSlotById;
-    } catch (err) {
-      logger.error('Error while fetching ad slots by id');
-      logger.error(err);
-      throw err;
+      return undefined;
     }
   }
 
@@ -113,80 +79,32 @@ export default class AdSlotService {
     }
   }
 
-  async createAdSlot(options: AdUnitFormProps): Promise<FetchResult<CreateAdSlotMutation>> {
+  async createAdSlot(variables: CreateAdSlotMutationVariables): Promise<Maybe<CreateAdSlotMutation> | undefined> {
     try {
-      const {
-        adHeight,
-        adWidth,
-        advertiserIds,
-        tileNumber,
-        placementIds,
-        placements: _placements,
-        advertisers: _advertiser,
-        ...parameters
-      } = options;
-
-      const adSlotPayload: AdSlotInput = {
-        ...parameters,
-        name: parameters.name.trim(),
-        adSize: parameters.slotType !== SlotType.Display ? parameters.slotType : `${adWidth}x${adHeight}`,
-        roadblockEligible: JSON.parse(options.roadblockEligible),
-        preview: options.preview === 'true',
-        placementIds,
-        advertiserIds,
-      };
-
-      if (options.slotType === SlotType.Product && Number(tileNumber?.length) > 0) {
-        adSlotPayload.tileNumber = tileNumber?.split(',').map(Number);
-      }
-
       const response = await GRAPHQL_CLIENT.mutate({
         mutation: CreateAdSlotDocument,
-        variables: {
-          adSlot: adSlotPayload,
-        },
+        variables,
       });
-      return response;
+      return response.data;
     } catch (error) {
       logger.error('Error while creating ad slot', error);
-      throw error;
+      return undefined;
     }
   }
 
-  async updateAdSlot(options: AdUnitFormProps, id: string): Promise<FetchResult<UpdateAdSlotByIdMutation>> {
+  async updateAdSlot(
+    variables: UpdateAdSlotByIdMutationVariables,
+  ): Promise<Maybe<UpdateAdSlotByIdMutation> | undefined> {
     try {
-      const parameters: any = { ...options };
-      delete parameters.adHeight;
-      delete parameters.adWidth;
-      delete parameters.placements;
-      delete parameters.advertisers;
-      delete parameters.tileNumber;
-
-      const adSlotPayload: AdSlotInput = {
-        ...parameters,
-        name: parameters.name.trim(),
-        adSize:
-          parameters.slotType !== SlotType.Display ? parameters.slotType : `${options?.adWidth}x${options?.adHeight}`,
-        roadblockEligible: JSON.parse(options.roadblockEligible),
-        preview: options.preview === 'true',
-      };
-
-      if (options.slotType === SlotType.Product && options.tileNumber) {
-        adSlotPayload.tileNumber = options.tileNumber?.length ? options.tileNumber.split(',').map(Number) : undefined;
-      }
-
       const response = await GRAPHQL_CLIENT.mutate({
         mutation: UpdateAdSlotByIdDocument,
-        variables: {
-          id,
-          adSlot: adSlotPayload,
-        },
+        variables,
       });
-      return response;
+      return response.data;
     } catch (error) {
       logger.error('Error while updating ad slot');
       logger.error(error);
-      throw error;
+      return undefined;
     }
   }
 

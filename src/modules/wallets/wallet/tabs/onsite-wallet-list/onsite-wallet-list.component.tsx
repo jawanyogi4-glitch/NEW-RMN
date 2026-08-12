@@ -9,6 +9,7 @@ import {
   TableColumnVisibility,
   TableFilter,
   Typography,
+  showSnackbar,
   type TableFilterValue,
   type TablePaginationState,
   type TableRef,
@@ -23,7 +24,7 @@ import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ROUTES from '@/common/routes';
 import ManageFund from '@/modules/wallet-details/components/wallet-drawers/manage-fund/manage-fund.component';
 import { InboxIcon } from '@/lib/icons';
-import { showAlert, showDialog } from '@/redux/actions';
+import { showDialog } from '@/redux/actions';
 import logger from '@/common/logger';
 import {
   getOnsiteWalletColumns,
@@ -59,6 +60,7 @@ const OnsiteWalletList = () => {
 
   const onSuspendClick = (wallet: Wallet) => {
     showDialog({
+      'data-testid': 'suspend-wallet-dialog',
       title: 'Suspend Wallet ?',
       description: `This action will suspend ${wallet.name} wallet.`,
       variant: 'danger',
@@ -69,7 +71,7 @@ const OnsiteWalletList = () => {
             .updateWalletStatus({ id: wallet.id, status: StatusType.Inactive })
             .then(() => {
               getAllWallets();
-              showAlert({ title: 'Wallet Suspended Successfully', variant: 'success' });
+              showSnackbar({ message: 'Wallet Suspended Successfully', type: 'success' });
             })
             .catch(error => {
               logger.error(error);
@@ -286,7 +288,11 @@ const OnsiteWalletList = () => {
       <Drawer
         open={drawerType === 'fund-approval'}
         drawerWidth="lg"
-        header={{ title: 'Fund Approval', onClose: closeDrawer }}
+        data-testid="fund-approval-drawer"
+        header={{
+          title: 'Fund Approval',
+          onClose: closeDrawer,
+        }}
       >
         <FundApprovalDrawer
           kinds={[WalletKind.Onsite]}

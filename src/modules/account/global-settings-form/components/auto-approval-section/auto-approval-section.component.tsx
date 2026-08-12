@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { carterColors, Toggle, Typography } from 'carter-dsl';
 import SwitchAccordion, { type ApproveFields } from '../switch-accordion/switch-accordion.component';
 import styles from './auto-approval-section.module.scss';
@@ -29,14 +30,18 @@ const AutoApprovalSection: React.FC<AutoApprovalSectionProps> = ({
   onAllowAllChange,
   onFieldChange,
 }) => {
+  const [openAccordion, setOpenAccordion] = useState(() => accordions.find(item => item.defaultOpen)?.title);
+
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <Typography variant="body-strong">{title}</Typography>
+        <Typography variant="body-strong" color={carterColors['text-secondary']}>
+          {title}
+        </Typography>
         <Toggle
           id={`${type}-allow-all`}
           size="small"
-          label={isAllSelected ? 'Deny all' : 'Allow all'}
+          label="Allow all"
           checked={isAllSelected}
           disabled={disabled}
           onCheckedChange={onAllowAllChange}
@@ -46,16 +51,13 @@ const AutoApprovalSection: React.FC<AutoApprovalSectionProps> = ({
         {accordions.map(accordion => (
           <SwitchAccordion
             key={`${type}-${accordion.title}`}
-            title={
-              <Typography variant="body-medium" color={carterColors['text-primary']}>
-                {accordion.title}
-              </Typography>
-            }
+            title={accordion.title}
             type={type}
             list={accordion.list}
             values={values}
             disabled={disabled}
-            defaultOpen={accordion.defaultOpen}
+            open={openAccordion === accordion.title}
+            onOpenChange={isOpen => setOpenAccordion(isOpen ? accordion.title : undefined)}
             onChange={onFieldChange}
           />
         ))}

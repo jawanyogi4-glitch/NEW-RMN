@@ -27,7 +27,7 @@ const HTTP_OR_HTTPS_URL_REGEX =
   /^(https?:\/\/)([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}(:\d{1,5})?(\/[^\s]*)?(\?[^\s#]*)?(#[^\s]*)?$/;
 
 /** Reject dangerous schemes; validate http(s) URLs with the shared landing-page pattern. */
-function isAllowedHttpOrHttpsUrl(trimmed: string): boolean {
+export function isAllowedHttpOrHttpsUrl(trimmed: string): boolean {
   if (!trimmed) return false;
   if (/\s/.test(trimmed)) return false;
   if (/^(javascript|data|vbscript|file|blob):/i.test(trimmed)) return false;

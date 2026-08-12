@@ -1,0 +1,105 @@
+.date_group_body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.campaign_date_range {
+  width: 100%;
+  pointer-events: none;
+}
+
+.select_all_changes_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid $carter-grey-300;
+  border-bottom: 1px solid $carter-grey-300;
+  margin-bottom: 12px;
+}
+
+.select_all_changes_left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.accordion_list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+  @include themeScrollbar();
+}
+
+.accordion_title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.group_body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.change_row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.placement_change_row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.placement_change_body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.change_detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.diff_value {
+  display: inline;
+  min-width: 0;
+  font-weight: 600;
+  color: $carter-text-900;
+  word-break: break-word;
+}
+
+.old_value {
+  color: $carter-red-600;
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+.arrow {
+  color: $carter-red-600;
+  font-weight: 500;
+  margin: 0 4px;
+}
+
+.new_value {
+  color: $carter-text-900;
+  font-weight: 600;
+}

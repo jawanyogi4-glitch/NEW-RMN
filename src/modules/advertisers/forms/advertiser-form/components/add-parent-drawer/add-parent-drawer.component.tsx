@@ -1,10 +1,9 @@
 import { useFormik } from 'formik';
 import { useEffect, useMemo, useRef } from 'react';
-import { Drawer, TextField, Toggle, Typography } from 'carter-dsl';
+import { Drawer, TextField, Toggle, Typography, showSnackbar } from 'carter-dsl';
 import { ParentCompanyInput } from 'types';
 import { addParentCompanySchema } from '@/common/schemas/advertiser-schema.yup';
 import ParentCompanyService from '@/services/parent-company/parent-company.service';
-import { showAlert } from '@/redux/actions';
 import { getTouchedFieldError } from '@/common/form-helper';
 import styles from './add-parent-drawer.module.scss';
 
@@ -31,7 +30,7 @@ const AddNewParentDrawer = ({ open, onClose, onCreate }: IAddNewParentDrawer) =>
   const formik = useFormik<ParentCompanyFormInput>({
     initialValues: {
       name: '',
-      customId: randomId.current,
+      customId: '',
       customize: false,
     },
     validateOnChange: true,
@@ -41,16 +40,17 @@ const AddNewParentDrawer = ({ open, onClose, onCreate }: IAddNewParentDrawer) =>
       const parentCompany = { ...rest, ...(!customize && { customId: randomId.current }) };
       const res = await parentCompanyService.createParentCompany({ parentCompany });
       if (res.data?.createParentCompany?.id) {
-        showAlert({ title: 'Parent company successfully created!', variant: 'success' });
+        showSnackbar({ message: 'Parent company successfully created!', type: 'success' });
         onCreate();
       } else {
-        showAlert({ title: `Error: ${res.errors}`, variant: 'danger' });
+        showSnackbar({ message: `Error: ${res.errors}`, type: 'error' });
       }
     },
   });
 
   const { errors, touched, values, dirty, handleChange, setFieldValue, handleSubmit } = formik;
   const nameError = getTouchedFieldError(touched, errors, 'name');
+  const customIdError = getTouchedFieldError(touched, errors, 'customId');
 
   return (
     <Drawer
@@ -99,7 +99,9 @@ const AddNewParentDrawer = ({ open, onClose, onCreate }: IAddNewParentDrawer) =>
           value={values.customize ? (values.customId as string) : randomId.current || ''}
           onChange={handleChange}
           placeholder="Enter custom ID"
-          label={{ label: 'Custom Id (optional)' }}
+          label={{ label: 'Custom Id', required: values.customize }}
+          validationState={customIdError ? 'error' : 'none'}
+          helperText={customIdError}
         />
         <div className={styles.toggle_row}>
           <Toggle

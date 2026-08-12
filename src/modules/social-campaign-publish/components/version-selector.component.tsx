@@ -88,9 +88,8 @@ const VersionSelector: React.FC<IVersionSelectorProps> = ({
                   <DateTime
                     date={version?.mediaPlan?.createdAt as string}
                     dateFormat={DATE_FORMAT.MMM_DD_YYYY}
-                    hideTime
                     dateStyle={{
-                      variant: currentMediaPlanId === version?.mediaPlan?.id ? 'caption-semibold' : 'caption-regular',
+                      variant: currentMediaPlanId === version?.mediaPlan?.id ? 'label-default' : 'label-small',
                       color: carterColors['text-400'],
                     }}
                   />

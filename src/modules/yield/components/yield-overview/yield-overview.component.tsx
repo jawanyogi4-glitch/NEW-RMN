@@ -54,9 +54,8 @@ const YieldDetailOverview = ({ yieldGroup }: { yieldGroup: YieldGroupByIdQuery['
         <DateTime
           date={createdAt}
           dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-          hideTime
           dateStyle={{
-            variant: 'body-semibold',
+            variant: 'body-strong',
             color: carterColors['text-900'],
           }}
         />

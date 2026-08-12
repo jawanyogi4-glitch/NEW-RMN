@@ -1,0 +1,145 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+
+  .filters_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carter-spatial-04;
+    padding: $carter-spatial-07;
+    padding-bottom: 0;
+    flex-shrink: 0;
+
+    .search_input {
+      min-width: 320px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: $carter-spatial-04;
+    }
+  }
+
+  .divider_frame {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding: $carter-spatial-02 $carter-spatial-07;
+    background-color: $carter-neutral-100;
+    border-bottom: 1px solid $carter-border-default;
+    flex-shrink: 0;
+  }
+
+  .list_detail_container {
+    width: 100%;
+    display: flex;
+    gap: $carter-spatial-07;
+    flex: 1;
+    min-height: 0;
+    padding: 0 $carter-spatial-07 $carter-spatial-07;
+
+    .placement_list {
+      @include scrollable-y();
+      min-height: 0;
+      align-self: stretch;
+      padding: $carter-spatial-07;
+      width: 306px;
+      flex-shrink: 0;
+      border-right: 1px solid $carter-neutral-100;
+
+      .placement_list_items {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+
+        .placement_list_item {
+          width: 100%;
+          min-width: 0;
+
+          .list_item {
+            display: flex;
+            height: 48px;
+            padding: $carter-spatial-02 $carter-spatial-04;
+            align-items: center;
+            justify-content: space-between;
+            gap: $carter-spatial-02;
+            width: 100%;
+            min-width: 0;
+            border-radius: $carter-spatial-04;
+            background-color: transparent;
+            overflow: hidden;
+
+            // Shrink the label slot so Typography truncate can measure overflow.
+            > *:not(:last-child) {
+              flex: 1;
+              min-width: 0;
+              overflow: hidden;
+            }
+
+            .title_container {
+              flex: 1;
+              min-width: 0;
+              text-align: left;
+            }
+
+            &:hover {
+              background-color: $carter-brand-100;
+            }
+
+            &.selected {
+              background-color: $carter-brand-100;
+            }
+          }
+        }
+      }
+
+      .list_loader {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: $carter-spatial-04 0;
+      }
+    }
+
+    .placement_info {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: $carter-spatial-07;
+      padding: $carter-spatial-07 $carter-spatial-07 0;
+      border: 1px solid $carter-border-subtle;
+      border-radius: 0 0 $carter-spatial-04 $carter-spatial-04;
+      box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.08);
+      overflow: auto;
+
+      .placement_info_header {
+        display: flex;
+        max-width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        gap: $carter-spatial-04;
+        min-width: 0;
+        flex-shrink: 0;
+
+        .placement_name {
+          flex: 1;
+          min-width: 0;
+        }
+      }
+    }
+  }
+}

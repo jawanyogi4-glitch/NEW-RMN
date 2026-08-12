@@ -39,31 +39,7 @@
     width: 100%;
   }
 
-  .change_request_row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: $carter-spatial-04;
-    width: 100%;
-  }
-
-  .expand_button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    padding: 0;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    transition: transform 250ms ease;
-
-    &.expand_button_open {
-      transform: rotate(180deg);
-    }
-  }
-
-  .approval_sections {
+  .approval_sections_collapse {
     @include collapsible-section($carter-spatial-09);
     width: 100%;
   }
@@ -77,5 +53,6 @@
     display: flex;
     flex-direction: column;
     gap: $carter-spatial-09;
+    width: 100%;
   }
 }

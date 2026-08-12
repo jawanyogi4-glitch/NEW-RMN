@@ -82,7 +82,7 @@ const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
 
     // Format value based on type for display
     if (field.valueType === 'DATE' && value) {
-      displayValue = <DateTime date={value} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} hideTime />;
+      displayValue = <DateTime date={value} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />;
     } else if (field.valueType === 'CURRENCY' && value !== null && value !== undefined) {
       displayValue = `$ ${Number(value).toFixed(2)}`;
     } else if (field.valueType === 'ARRAY' && Array.isArray(value)) {

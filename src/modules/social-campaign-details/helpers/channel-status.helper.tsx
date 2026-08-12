@@ -130,11 +130,7 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
       header: 'Channel',
       size: 140,
       cell: ({ row }) => (
-        <SocialChannel
-          redirectUrl={row.original.status !== 'UNKNOWN' ? row.original._links?.self?.href : undefined}
-          name={row.original.dspChannelName}
-          logoUrl={row.original.dspLogoUrl as string}
-        />
+        <SocialChannel name={row.original.dspChannelName} logoUrl={row.original.dspLogoUrl as string} />
       ),
     }),
 
@@ -190,13 +186,13 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
     columnHelper.accessor('startDate', {
       header: 'Start Date',
       size: 150,
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: info => <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
 
     columnHelper.accessor('endDate', {
       header: 'End Date',
       size: 150,
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: info => <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
 
     columnHelper.display({
@@ -307,7 +303,7 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
     columnHelper.accessor('lastUpdatedAt', {
       header: 'Updated At',
       size: 150,
-      cell: info => <DateTime date={info.getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: info => <DateTime date={info.getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
   ];
 };

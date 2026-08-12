@@ -307,11 +307,6 @@ export const COOKIES_KEYS = [
   REDIRECT_URI_COOKIE,
 ];
 
-export enum USER_TYPE {
-  PUBLISHER = 'publisher',
-  ADVERTISER = 'advertiser',
-}
-
 export enum PLATFORM {
   ALL_PLATFORM = 'All Platform',
   WEBSITE = 'Website',
@@ -454,8 +449,6 @@ export const DEFAULT_HTML_EDITOR_VALUE = `<!DOCTYPE html>
     <!-- place your content here -->
 </body>
 </html>`;
-
-export const API_KEY_COPY_WARNING = `API key generated! Copy and store it securely. Previous keys will expire in 72 hours.`;
 
 export const AD_ITEM_TYPE = {
   [AdItemType.NativeFixed]: 'Native Fixed',
@@ -1231,6 +1224,7 @@ export const DSP_CHANNELS: Record<string, string> = {
   META_FACEBOOK: 'Meta Facebook',
   META_INSTAGRAM: 'Meta Instagram',
   WALMART_OFFSITE: 'Walmart Offsite',
+  YOUTUBE: 'YouTube',
 };
 
 export enum PlatformScope {

@@ -58,6 +58,7 @@ const WalletOverview = ({ overview }: { overview?: WalletByIdQuery }) => {
             getLabel={item => item.name ?? ''}
             variant="body-strong"
             color={carterColors['neutral-800']}
+            length={30}
             noWrap
           />
         );
@@ -180,7 +181,7 @@ const WalletOverview = ({ overview }: { overview?: WalletByIdQuery }) => {
               </Typography>
               <div className={styles.field_value}>
                 {typeof field.value === 'string' ? (
-                  <Typography variant="body-strong" color={carterColors['neutral-800']}>
+                  <Typography variant="body-strong" color={carterColors['neutral-800']} length={30}>
                     {field.value || '--'}
                   </Typography>
                 ) : (

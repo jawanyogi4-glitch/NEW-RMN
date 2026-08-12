@@ -70,7 +70,9 @@ export const getBudgetDistributionColumns = (): ColumnDef<BudgetDistributionRow,
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
           <Chip label={strategy} />
           {target != null && (
-            <Typography>Target {numericHelper(target, { append: '$', appendPosition: 'start', trimTo: 2 })}</Typography>
+            <Typography>
+              Target {numericHelper(budgetDivideByHundred(target), { append: '$', appendPosition: 'start', trimTo: 2 })}
+            </Typography>
           )}
         </div>
       );
@@ -79,12 +81,12 @@ export const getBudgetDistributionColumns = (): ColumnDef<BudgetDistributionRow,
   budgetDistributionColumnHelper.accessor('goalBid', {
     header: 'Goal CPM',
     size: 160,
-    cell: ({ getValue }) => <NumericHelper value={getValue()} mode="currency" fallback="--" />,
+    cell: ({ getValue }) => <NumericHelper value={budgetDivideByHundred(getValue())} mode="currency" fallback="--" />,
   }),
   budgetDistributionColumnHelper.accessor('actualBid', {
     header: 'Actual CPM',
     size: 160,
-    cell: ({ getValue }) => <NumericHelper value={getValue()} mode="currency" fallback="--" />,
+    cell: ({ getValue }) => <NumericHelper value={budgetDivideByHundred(getValue())} mode="currency" fallback="--" />,
   }),
   budgetDistributionColumnHelper.display({
     id: 'budgetDisplay',
@@ -93,8 +95,8 @@ export const getBudgetDistributionColumns = (): ColumnDef<BudgetDistributionRow,
     cell: ({ row }) => {
       return (
         <DataTracker
-          startValue={row.original?.budget}
-          endValue={row.original?.totalBudget}
+          startValue={budgetDivideByHundred(row.original?.budget || 0)}
+          endValue={budgetDivideByHundred(row.original?.totalBudget || 0)}
           trackerColor={carterColors['neutral-500']}
           valueFormatter={value => `$${formatNumberWithSuffix(value as number, 2)}`}
         />

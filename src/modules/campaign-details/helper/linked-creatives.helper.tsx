@@ -102,13 +102,13 @@ export const getLinkedCreativesColumns = (options: TGetLinkedCreativeColumns) =>
     columnHelper.accessor('startDate', {
       header: 'Start Date',
       enableSorting: true,
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('endDate', {
       header: 'End Date',
       enableSorting: true,
       cell: ({ getValue }) => (
-        <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
+        <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} roundOff />
       ),
     }),
     columnHelper.display({
@@ -177,7 +177,7 @@ export const getLinkedCreativesColumns = (options: TGetLinkedCreativeColumns) =>
     columnHelper.accessor('updatedAt', {
       header: 'Updated At',
       enableSorting: true,
-      cell: ({ getValue }) => <DateTime date={getValue()} hideTime dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.display({
       header: 'Options',

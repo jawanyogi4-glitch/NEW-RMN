@@ -190,6 +190,8 @@ export interface UnifiedAudienceSelectorProps {
   handleCohortSearch: (search?: string) => void;
   handleCohortScroll: () => void;
   disabled?: boolean;
+  /** When true, auto-optimize budget cannot be changed (e.g. ad item already on a published media plan). */
+  isAutoOptimizeLocked?: boolean;
 }
 
 type Segment = { kind: 'interest' } | { kind: 'cohort'; audiexCohortId: string };
@@ -203,6 +205,7 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
   handleCohortSearch,
   handleCohortScroll,
   disabled = false,
+  isAutoOptimizeLocked = false,
 }) => {
   const { values, setFieldValue } = useFormikContext<UnifiedAdItemFormInput>();
   const { seats } = useSocialChannels();
@@ -515,7 +518,9 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
                           </button>
                         </div>
                       </div>
-                      <div className={styles.optimize_card}>
+                      <div
+                        className={`${styles.optimize_card} ${isAutoOptimizeLocked ? styles.optimize_card_locked : ''}`}
+                      >
                         <div className={styles.optimize_card_text}>
                           <Typography variant="body-semibold" color={carterColors['text-900']}>
                             Auto-optimize budget
@@ -524,6 +529,11 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
                             Split cohorts into ad items below, then let the system shift spend toward the
                             best-performing ad items automatically.
                           </Typography>
+                          {isAutoOptimizeLocked ? (
+                            <Typography variant="caption-regular" color={carterColors['text-500']}>
+                              Locked after media plan publish — channel ad items have been created.
+                            </Typography>
+                          ) : null}
                         </div>
                         <div className={styles.optimize_switch}>
                           <CarterSwitch
@@ -532,7 +542,7 @@ const UnifiedAudienceSelector: React.FC<UnifiedAudienceSelectorProps> = ({
                             name="autoOptimizeCohort"
                             size="small"
                             checked={Boolean(values.autoOptimizeCohort)}
-                            disabled={disabled}
+                            disabled={disabled || isAutoOptimizeLocked}
                             onChange={e => setFieldValue('autoOptimizeCohort', e.target.checked)}
                           />
                         </div>

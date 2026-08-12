@@ -1,13 +1,12 @@
-import { Button } from 'shyftlabs-dsl';
+import { Button, MoreMenu, carterColors } from 'carter-dsl';
 import { Maybe, UnifiedCampaign, StatusType } from 'types';
-import { BookCheck } from 'lucide-react';
+import { ChevronDown, FileIcon, FileTextIcon } from 'lucide-react';
 import { useRouter } from 'next/router';
-import { PlusIcon } from '@/lib/icons';
+import { PencilIcon, PlusIcon } from '@/lib/icons';
 import useUser from '@/contexts/user-data/user-data.hook';
 import { isOffsiteCampaignActionAllowed } from '@/common/helpers';
 import useSocialCampaignPermission from '@/contexts/social-campaign-permission/social-campaign-permission.hook';
 import ROUTES from '@/common/routes';
-import { closeDialog, showDialog } from '@/redux/actions';
 import styles from '../styles/social-campaign-details-actions.module.scss';
 
 interface ISocialCampaignDetailsActions {
@@ -15,10 +14,11 @@ interface ISocialCampaignDetailsActions {
   handleEdit: () => void;
   handleAddNewAdItem: () => void;
   handleSubmitForMediaPlan: () => void;
+  onRePublishMediaPlan: () => void;
 }
 
 const SocialCampaignDetailsActions: React.FC<ISocialCampaignDetailsActions> = props => {
-  const { campaign, handleEdit, handleAddNewAdItem, handleSubmitForMediaPlan } = props;
+  const { campaign, handleEdit, handleAddNewAdItem, handleSubmitForMediaPlan, onRePublishMediaPlan } = props;
   const { hasFullAccess } = useSocialCampaignPermission();
   const { isAdvertiser } = useUser();
   const router = useRouter();
@@ -28,71 +28,90 @@ const SocialCampaignDetailsActions: React.FC<ISocialCampaignDetailsActions> = pr
     hasFullAccess &&
     ![StatusType.Inactive, StatusType.Completed].includes((campaign as UnifiedCampaign)?.status as StatusType);
 
-  const showMediaPlanCreationDialog = () => handleSubmitForMediaPlan();
-
-  const handleEditExistingMediaPlan = () => {
+  const handleViewMediaPlan = () => {
     router.push({
       pathname: ROUTES.SOCIAL_CAMPAIGNS.PUBLISH_CAMPAIGN,
       query: { id: campaign?.internalMediaPlanId, unifiedCampaignId: campaign?.id },
     });
   };
 
-  const handleMediaPlanClick = () => {
-    if (campaign?.canCreateMediaPlan && !!campaign?.internalMediaPlanId) {
-      showDialog({
-        title: 'Choose Media Plan Action',
-        description: 'You have an existing media plan. Would you like to create a new one or edit the current plan?',
-        variant: 'info',
-        onClose: closeDialog,
-        confirmButtonProps: {
-          label: 'Create New Plan',
-          onClick: showMediaPlanCreationDialog,
-        },
-        rejectButtonProps: {
-          label: 'Edit Current Plan',
-          onClick: handleEditExistingMediaPlan,
-        },
-      });
-      return;
-    }
-
-    if (campaign?.canCreateMediaPlan) {
-      showMediaPlanCreationDialog();
-      return;
-    }
-
-    if (campaign?.internalMediaPlanId) {
-      handleEditExistingMediaPlan();
-    }
-  };
-
-  const isMediaPlanVisible = campaign?.canCreateMediaPlan || !!campaign?.internalMediaPlanId;
+  const hasExistingMediaPlan = !!campaign?.internalMediaPlanId;
+  const canCreateMediaPlan = !!campaign?.canCreateMediaPlan;
+  const hasUnifiedChanges = !!campaign?.hasUnifiedChanges;
+  const showDropdown = hasExistingMediaPlan && (hasUnifiedChanges || canCreateMediaPlan);
+  const isMediaPlanVisible = canCreateMediaPlan || hasExistingMediaPlan;
 
   return (
     <div className={styles.container}>
       {canModifyCampaign && isModificationAllowed && (
         <Button
-          label="Edit Campaign"
-          disabled={campaign?.status === StatusType.Pending}
-          variant="text-only"
+          variant="secondary"
           size="small"
+          className={styles.edit_campaign_button}
+          hideShadow
+          disabled={campaign?.status === StatusType.Pending}
+          aria-label="Edit Campaign"
           onClick={handleEdit}
-        />
+        >
+          <PencilIcon size={16} color={carterColors['brand-600']} />
+        </Button>
       )}
 
-      {isMediaPlanVisible && (
-        <Button
-          label="Media Plan"
-          icon={<BookCheck />}
-          size="small"
-          variant="tertiary"
-          iconPosition="left"
-          onClick={handleMediaPlanClick}
-        />
-      )}
+      {isMediaPlanVisible &&
+        (showDropdown ? (
+          <MoreMenu
+            triggerAriaLabel="Media plan actions"
+            trigger={
+              <Button
+                size="small"
+                variant="tertiary"
+                startIcon={<FileTextIcon size={16} color={carterColors['brand-700']} />}
+                endIcon={<ChevronDown size={16} color={carterColors['brand-700']} />}
+                data-testid="media-plan-dropdown-trigger"
+              >
+                Media Plan
+              </Button>
+            }
+            items={[
+              {
+                id: 'view-media-plan',
+                label: 'View Media Plan',
+                onClick: handleViewMediaPlan,
+              },
+              ...(hasUnifiedChanges || canCreateMediaPlan
+                ? [
+                    {
+                      id: 'republish-media-plan',
+                      label: 'Re-Publish Plan',
+                      onClick: onRePublishMediaPlan,
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        ) : (
+          <Button
+            startIcon={<FileIcon />}
+            size="small"
+            variant="tertiary"
+            onClick={() => {
+              if (canCreateMediaPlan) {
+                handleSubmitForMediaPlan();
+                return;
+              }
+              if (hasExistingMediaPlan) {
+                handleViewMediaPlan();
+              }
+            }}
+          >
+            Media Plan
+          </Button>
+        ))}
 
       {canModifyCampaign && isModificationAllowed && (
-        <Button label="New Ad Item" icon={<PlusIcon />} size="small" iconPosition="left" onClick={handleAddNewAdItem} />
+        <Button startIcon={<PlusIcon />} size="small" onClick={handleAddNewAdItem}>
+          New Ad Item
+        </Button>
       )}
     </div>
   );

@@ -7,6 +7,7 @@ import {
   TableColumnVisibility,
   TableFilter,
   Typography,
+  showSnackbar,
   type TableFilterValue,
   type TablePaginationState,
   type TableRef,
@@ -20,7 +21,7 @@ import { getSortBy } from '@/common/data-table.helper';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import ROUTES from '@/common/routes';
 import ManageFund from '@/modules/wallet-details/components/wallet-drawers/manage-fund/manage-fund.component';
-import { showAlert, showDialog } from '@/redux/actions';
+import { showDialog } from '@/redux/actions';
 import logger from '@/common/logger';
 import {
   getOffsiteWalletColumns,
@@ -55,6 +56,7 @@ const OffsiteWalletList = () => {
 
   const onSuspendClick = (wallet: Wallet) => {
     showDialog({
+      'data-testid': 'suspend-wallet-dialog',
       title: 'Suspend Wallet ?',
       description: `This action will suspend ${wallet.name} wallet.`,
       variant: 'danger',
@@ -65,7 +67,7 @@ const OffsiteWalletList = () => {
             .updateWalletStatus({ id: wallet.id, status: StatusType.Inactive })
             .then(() => {
               getAllWallets();
-              showAlert({ title: 'Wallet Suspended Successfully', variant: 'success' });
+              showSnackbar({ message: 'Wallet Suspended Successfully', type: 'success' });
             })
             .catch(error => {
               logger.error(error);

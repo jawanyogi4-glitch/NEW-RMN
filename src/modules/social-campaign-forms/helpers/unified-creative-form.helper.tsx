@@ -1111,12 +1111,10 @@ export const getUnifiedCreativeInitialValues = async (
   const { adItem } = configs;
 
   // If we have an adType and no previous data, use type-specific initial values
+  // We are selecting 0th index ad-type
   if (!!adItem?.adTypes.length && !prevData) {
-    const adItemType = (adItem.adTypes?.[0] || adItem.adType) as string;
-    const adTypeInitialValues = getInitialValuesForAdType(adItemType);
     return {
-      ...adTypeInitialValues,
-      adType: adItemType,
+      ...getInitialValuesForAdType(),
       adItemId: String(adItem.id || ''),
     };
   }

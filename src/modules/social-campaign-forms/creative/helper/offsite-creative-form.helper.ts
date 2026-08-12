@@ -74,12 +74,19 @@ export const getCreativeStatusFromEntityData = (data: unknown): string | undefin
   return typeof status === 'string' ? status : undefined;
 };
 
+/** Creative ad type must never be editable on channel edit, even when BE marks it editable. */
+const NON_EDITABLE_CREATIVE_TRANSLATION_KEYS = new Set(['type', 'adtype', 'ad_type']);
+
+export const isNonEditableCreativeTranslationField = (key: string): boolean =>
+  NON_EDITABLE_CREATIVE_TRANSLATION_KEYS.has(key.toLowerCase());
+
 export const getEffectiveFieldEditability = (
   field: EditableTypedTranslation,
   canEditAll: boolean,
   isCreativeAccepted: boolean,
 ): boolean => {
   if (isCreativeAccepted) return false;
+  if (isNonEditableCreativeTranslationField(field.key)) return false;
   if (canEditAll) return true;
   return field.isEditable;
 };
@@ -95,9 +102,7 @@ export const hasEditableCreativeFormFields = (
   const hasEditableTranslation = translations.some(field =>
     getEffectiveFieldEditability(field, canEditAll, isCreativeAccepted),
   );
-  const hasEditableAsset = assets.some(asset =>
-    getEffectiveFieldEditability(asset, canEditAll, isCreativeAccepted),
-  );
+  const hasEditableAsset = assets.some(asset => getEffectiveFieldEditability(asset, canEditAll, isCreativeAccepted));
 
   return hasEditableTranslation || hasEditableAsset;
 };
@@ -311,15 +316,14 @@ export const createOffsiteCreativeValidationSchema = (
   const { canEditAll, isCreativeAccepted } = options;
   const shape: Record<string, yup.AnySchema> = {};
 
-  const shouldValidateField = (field: EditableTypedTranslation) => {
-    if (isCreativeAccepted) return false;
-    if (canEditAll) return field.isEditable;
-    return getEffectiveFieldEditability(field, canEditAll, isCreativeAccepted);
-  };
+  const shouldValidateField = (field: EditableTypedTranslation) =>
+    getEffectiveFieldEditability(field, canEditAll, isCreativeAccepted);
 
   translations.filter(shouldValidateField).forEach(field => {
     const label = formatFieldLabel(field.key);
-    shape[field.key] = yup.mixed().test('required', `${label} is required`, value => !isEditableFieldValueEmpty(value, field));
+    shape[field.key] = yup
+      .mixed()
+      .test('required', `${label} is required`, value => !isEditableFieldValueEmpty(value, field));
   });
 
   assets.filter(shouldValidateField).forEach(asset => {

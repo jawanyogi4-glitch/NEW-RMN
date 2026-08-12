@@ -1,7 +1,7 @@
 import {
   carterColors,
   Chip,
-  DateRange,
+  DateRangePicker,
   SearchField,
   TableFilter,
   Typography,
@@ -214,9 +214,10 @@ const IOInvoices = () => {
           className={styles.search_input}
           placeholder="Search invoices (wallet or file name)"
           onChange={handleSearchChange}
+          data-testid="search-invoices"
         />
         <div className={styles.filters_actions}>
-          <DateRange
+          <DateRangePicker
             value={dateRange}
             timezone={timeZone}
             valueOutput="timezone"
@@ -230,6 +231,7 @@ const IOInvoices = () => {
             value={filterValue}
             onValueChange={handleFilterChange}
             triggerAriaLabel="Invoice filters"
+            data-testid="invoice-wallet-filter"
           />
         </div>
       </div>

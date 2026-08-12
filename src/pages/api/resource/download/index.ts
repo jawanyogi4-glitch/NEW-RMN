@@ -29,7 +29,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const accountId = extractAccountId(req.query?.accountId as string);
 
   if (accountId) {
-    setCookie(ACCOUNT_ID_COOKIE, accountId, { req, res });
+    setCookie(ACCOUNT_ID_COOKIE, accountId, { req, res, ...cookiesOptions });
   }
 
   if (accessToken) {

@@ -38,9 +38,8 @@ const AdItemBasicDetails = () => {
           <DateTime
             date={adItem?.createdAt}
             dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-            hideTime
             dateStyle={{
-              variant: 'body-semibold',
+              variant: 'body-strong',
               color: carterColors['text-900'],
             }}
           />
@@ -52,9 +51,8 @@ const AdItemBasicDetails = () => {
           <DateTime
             date={adItem?.startDate}
             dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-            hideTime
             dateStyle={{
-              variant: 'body-semibold',
+              variant: 'body-strong',
               color: carterColors['text-900'],
             }}
           />
@@ -66,10 +64,9 @@ const AdItemBasicDetails = () => {
           <DateTime
             date={adItem?.endDate}
             dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
-            hideTime
             roundOff
             dateStyle={{
-              variant: 'body-semibold',
+              variant: 'body-strong',
               color: carterColors['text-900'],
             }}
           />

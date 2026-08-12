@@ -56,7 +56,7 @@ export const getSharedWalletTransactionLogColumns = () => {
       header: 'Date & Time Stamp',
       enableSorting: false,
 
-      cell: ({ getValue }) => <DateTime hideTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
+      cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('sourceAdItemId', {
       header: 'Source Ad Item ID',

@@ -2,16 +2,13 @@ import { PlatformScope, WalletKind } from 'types';
 import ROUTES from '@/common/routes';
 
 /* eslint-disable max-len */
-export interface IOnFormComplete {
-  (isComplete: boolean): void;
-}
 
 export const WalletEnums = {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
   WALLET_UPDATE: 'Wallet Updated Successfully!',
   WALLET_CREATE: 'Wallet Created Successfully!',
-  WALLET_FUND_UPDATE: 'Successfully updated',
+  WALLET_FUND_UPDATE: 'Successfully added funds to wallet',
   WALLET_AMOUNT_TOOLTIP: 'The amount of dollars to be allocated to this wallet',
   WALLET_TYPE_TOOLTIP:
     'The Open Wallet can be used in any campaign by any advertiser. An advertiser-specific wallet is for single advertiser only.',
@@ -22,18 +19,17 @@ export const WalletEnums = {
     'Linked Ad Items start before the first contract request date. Wallet scheduling cannot be configured until ad item dates are updated.',
 };
 
-export const PENDING_OFFSITE_WALLET_CREATE_KEY = 'pendingOffsiteWalletCreate';
-export const PENDING_OFFSITE_WALLET_FUND_KEY = 'pendingOffsiteWalletFund';
 export const OFFSITE_STRIPE_SETUP_KEY = 'offsiteStripeSetup';
 
-const OFFSITE_WALLET_SESSION_KEYS = [
-  PENDING_OFFSITE_WALLET_CREATE_KEY,
-  PENDING_OFFSITE_WALLET_FUND_KEY,
-  OFFSITE_STRIPE_SETUP_KEY,
-] as const;
+export type OffsiteStripeSetupSession = {
+  clientSecret: string;
+  intentId: string;
+  amount: string;
+  walletId: string;
+};
 
 export const clearOffsiteWalletSession = () => {
-  OFFSITE_WALLET_SESSION_KEYS.forEach(key => sessionStorage.removeItem(key));
+  sessionStorage.removeItem(OFFSITE_STRIPE_SETUP_KEY);
 };
 
 export interface WalletPaymentOption {

@@ -100,6 +100,18 @@ mutation CreateUnifiedAdItem($adItem: UnifiedAdItemInput!) {
       negativeKeywords
       categories
     }
+    channelSpecificDetails {
+      appLinks
+      websiteUrls
+      youtubeChannelLinks {
+        label
+        url
+      }
+      youtubeVideoLinks {
+        label
+        url
+      }
+    }
 
     status
     effectiveStatus
@@ -246,6 +258,18 @@ query GetUnifiedAdItem($id: ID!) {
       message
       cta
     }
+    channelSpecificDetails {
+      appLinks
+      websiteUrls
+      youtubeChannelLinks {
+        label
+        url
+      }
+      youtubeVideoLinks {
+        label
+        url
+      }
+    }
   }
 }
 
@@ -336,6 +360,18 @@ mutation UpdateUnifiedAdItem($id: ID!, $adItem: UnifiedAdItemInput!) {
     context {
       keywords
       negativeKeywords
+    }
+    channelSpecificDetails {
+      appLinks
+      websiteUrls
+      youtubeChannelLinks {
+        label
+        url
+      }
+      youtubeVideoLinks {
+        label
+        url
+      }
     }
     status
     effectiveStatus
@@ -914,5 +950,21 @@ query GetUnifiedAdSlotsAdvanced($filter: AdSlotFilterDto!) {
         }
       }
     }
+  }
+}
+
+mutation BulkUpdateUnifiedAdItemBudgetAndDates(
+  $campaignId: ID!
+  $adItems: [UnifiedAdItemBudgetDateUpdateInput!]!
+) {
+  bulkUpdateUnifiedAdItemBudgetAndDates(campaignId: $campaignId, adItems: $adItems) {
+    id
+    campaignId
+    name
+    lifetimeBudget
+    startDate
+    endDate
+    status
+    effectiveStatus
   }
 }

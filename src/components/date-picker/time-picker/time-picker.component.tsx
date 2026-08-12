@@ -27,6 +27,7 @@ const TimePicker: React.FC<ITimePicker> = props => {
     <div className={styles.container}>
       {TIME_OPTIONS.map(item => (
         <button
+          type="button"
           key={item.value}
           disabled={
             !DateUtils.isHoursValid(item.value, {

@@ -129,10 +129,9 @@ const MediaLibraryDetailsDrawerContainer: React.FC<IMediaLibraryDetailsDrawerCon
                   value={
                     mediaCatalog.updatedAt ? (
                       <DateTime
-                        hideTime
                         date={mediaCatalog.updatedAt}
                         dateStyle={{
-                          variant: 'body-large-medium',
+                          variant: 'body-large',
                           color: carterColors['text-900'],
                         }}
                         dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
