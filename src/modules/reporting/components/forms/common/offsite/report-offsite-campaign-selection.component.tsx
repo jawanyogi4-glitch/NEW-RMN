@@ -1,10 +1,9 @@
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import { ReportType, UnifiedCampaign, UnifiedCampaignFilters } from 'types';
-import Field from '@/components/field/field.component';
 import useUnifiedCampaignListForReport from '@/modules/reporting/helper/unified-campaign-list.helper';
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
 import styles from '../../../../styles/forms/common/report-coverage-selection.module.scss';
 import ReportRadioGroup from '../report-radio-group.component';
+import ReportEntitySelect from '../report-entity-select.component';
 
 interface IReportOffsiteCampaignSelection {
   coverAllCampaign?: boolean;
@@ -33,39 +32,34 @@ const ReportOffsiteCampaignSelection: React.FC<IReportOffsiteCampaignSelection> 
 
   return (
     <div className={styles.container}>
-      <Field
+      <ReportRadioGroup
         label="Campaign Coverage"
-        moreInfo="Should all campaign data be included, or only data from specific campaigns?"
-      >
-        <ReportRadioGroup
-          options={[
-            {
-              label: 'All Campaigns',
-              value: true,
-            },
-            {
-              label: 'Specific Campaign',
-              value: false,
-            },
-          ]}
-          value={!!coverAllCampaign}
-          onValueChange={handleCoverageChange}
-        />
-      </Field>
+        tooltip="Should all campaign data be included, or only data from specific campaigns?"
+        options={[
+          {
+            label: 'All Campaigns',
+            value: true,
+          },
+          {
+            label: 'Specific Campaign',
+            value: false,
+          },
+        ]}
+        value={!!coverAllCampaign}
+        onValueChange={handleCoverageChange}
+      />
       {!coverAllCampaign && (
-        <TabularAutocomplete
-          inputProps={{
-            placeholder: 'Search Campaign',
-          }}
-          enableRowSelection
+        <ReportEntitySelect<CampaignWithId>
+          placeholder="Search Campaign"
           columns={columns}
+          options={list as CampaignWithId[]}
+          selected={coverageCampaignIds}
           loading={loading}
           hasNextPage={hasNextPage}
-          options={list as CampaignWithId[]}
-          selectedOptions={coverageCampaignIds}
+          getRowLabel={row => row.name ?? String(row.id)}
           onSelectionChange={handleCampaignSelect}
-          handleSearch={handleSearch}
-          onScroll={handleScroll}
+          onSearch={handleSearch}
+          onLoadMore={handleScroll}
         />
       )}
     </div>

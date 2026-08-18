@@ -48,14 +48,18 @@ export const hasPartialPlacementsSelected = (formValues: FormValuesWithInventory
 };
 
 /**
- * Determine if the form can be saved based on completion progress or partial placements
+ * Determine if the form can be saved based on completion progress or partial placements.
  */
 export const canSaveWithPartialPlacements = (
   formValues: FormValuesWithInventory,
-  progress: FormProgress
+  progress: FormProgress,
+  validatedForms: string[] = [],
 ): boolean => {
+  if (progress.completed >= REQUIRED_COMPLETION_STEPS) {
+    return true;
+  }
   const hasPartialPlacements = hasPartialPlacementsSelected(formValues);
-  return progress.completed >= REQUIRED_COMPLETION_STEPS || hasPartialPlacements;
+  return hasPartialPlacements && validatedForms.includes('details') && validatedForms.includes('budget');
 };
 
 /**
@@ -63,10 +67,11 @@ export const canSaveWithPartialPlacements = (
  */
 export const getPlacementValidationResult = (
   formValues: FormValuesWithInventory,
-  progress: FormProgress
+  progress: FormProgress,
+  validatedForms: string[] = [],
 ): PlacementValidationResult => {
   const hasPartialPlacements = hasPartialPlacementsSelected(formValues);
-  const canSave = canSaveWithPartialPlacements(formValues, progress);
+  const canSave = canSaveWithPartialPlacements(formValues, progress, validatedForms);
 
   const requiredValidations: string[] = [];
   if (hasPartialPlacements && progress.completed < REQUIRED_COMPLETION_STEPS) {
@@ -87,12 +92,10 @@ export const getPlacementValidationResult = (
 export const validateRequiredSectionsForPartialSave = async (
   validation: FormValidation,
   formValues: any,
-  requiredSections: string[] = ['details', 'budget']
+  requiredSections: string[] = ['details', 'budget'],
 ): Promise<{ isValid: boolean; errorMessage?: string }> => {
   try {
-    const validationPromises = requiredSections.map(section =>
-      validation.validateForm(section, formValues)
-    );
+    const validationPromises = requiredSections.map(section => validation.validateForm(section, formValues));
 
     const validationResults = await Promise.all(validationPromises);
     const allValid = validationResults.every(result => result === true);
@@ -121,7 +124,7 @@ export const validateRequiredSectionsForPartialSave = async (
  */
 export const validateAllSectionsForCompleteSave = async (
   validation: FormValidation,
-  formValues: any
+  formValues: any,
 ): Promise<{ isValid: boolean; errorMessage?: string }> => {
   try {
     const allValid = await validation.validateAllForms(formValues);

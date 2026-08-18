@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFormikContext } from 'formik';
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { Maybe, ReportType, UserAdvanced, UserType, Wallet, WalletsQueryVariables } from 'types';
 import unionBy from 'lodash/unionBy';
@@ -8,10 +7,10 @@ import { TReportForm } from '@/modules/reporting/helper/report';
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
 import useUser from '@/contexts/user-data/user-data.hook';
 import WalletService from '@/services/wallet/wallet.service';
-import Field from '@/components/field/field.component';
 import styles from '../../../styles/forms/types/report-campaign-form.module.scss';
 import ReportRadioGroup from '../common/report-radio-group.component';
 import ReportParentAdvertiserSelection from '../common/report-parent-advertiser-selection.component';
+import ReportEntitySelect from '../common/report-entity-select.component';
 
 type WalletWithId = Wallet & { id: string };
 
@@ -66,12 +65,11 @@ const WalletReportForm: React.FC<IWalletReportForm> = props => {
 
   return (
     <div className={styles.container} data-enable-margin-top>
-      <Field
-        label="Report Coverage"
-        errorMessage={errors.WALLET?.coverageWalletIds as string}
-        moreInfo="To include all wallet data or just data of specific wallets"
-      >
+      <div className={styles.field}>
         <ReportRadioGroup
+          label="Report Coverage"
+          errorMessage={errors.WALLET?.coverageWalletIds as string}
+          tooltip="To include all wallet data or just data of specific wallets"
           options={[
             {
               label: 'All Wallets',
@@ -99,38 +97,34 @@ const WalletReportForm: React.FC<IWalletReportForm> = props => {
           }}
         />
         {!WALLET.coverAllWallet && (
-          <div className={styles.search_container}>
-            <TabularAutocomplete
-              inputProps={{
-                placeholder: 'Search Wallet',
-              }}
-              enableRowSelection
-              columns={columns}
-              loading={isLoading || isValidating}
-              hasNextPage={Number(data?.wallets.totalCount) > Number(walletList.length)}
-              options={walletList as WalletWithId[]}
-              selectedOptions={WALLET.coverageWalletIds as WalletWithId[]}
-              onSelectionChange={selected => setFieldValue('WALLET.coverageWalletIds', selected)}
-              handleSearch={search => {
-                setWalletFilters(prev => ({
-                  ...prev,
-                  page: 1,
-                  filters: {
-                    ...prev.filters,
-                    search,
-                  },
-                }));
-              }}
-              onScroll={() => {
-                setWalletFilters(prev => ({
-                  ...prev,
-                  page: Number(prev.page) + 1,
-                }));
-              }}
-            />
-          </div>
+          <ReportEntitySelect<WalletWithId>
+            placeholder="Search Wallet"
+            columns={columns}
+            loading={isLoading || isValidating}
+            hasNextPage={Number(data?.wallets.totalCount) > Number(walletList.length)}
+            options={walletList as WalletWithId[]}
+            selected={(WALLET.coverageWalletIds as WalletWithId[]) ?? []}
+            getRowLabel={row => row.name ?? String(row.id)}
+            onSelectionChange={selected => setFieldValue('WALLET.coverageWalletIds', selected)}
+            onSearch={search => {
+              setWalletFilters(prev => ({
+                ...prev,
+                page: 1,
+                filters: {
+                  ...prev.filters,
+                  search,
+                },
+              }));
+            }}
+            onLoadMore={() => {
+              setWalletFilters(prev => ({
+                ...prev,
+                page: Number(prev.page) + 1,
+              }));
+            }}
+          />
         )}
-      </Field>
+      </div>
       {hasAccess && WALLET.coverAllWallet && (
         <ReportParentAdvertiserSelection enableBorderTop reportType={ReportType.Wallet} isEditMode={isEditMode} />
       )}

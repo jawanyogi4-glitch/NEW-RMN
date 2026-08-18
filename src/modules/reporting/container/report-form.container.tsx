@@ -1,24 +1,21 @@
 import { Formik } from 'formik';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
-import { Button, carterColors, CarterSelect, Typography } from 'shyftlabs-dsl';
+import { Button, PageHeader, SectionCard, Select, showSnackbar } from 'carter-dsl';
 import { CampaignType, ReportType, SectionType, UserAdvanced } from 'types';
 import useSWR from 'swr';
+import { FileChartColumnIcon, NewspaperIcon, SquarePlayIcon, WrenchIcon } from 'lucide-react';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import { NextPageWithLayout } from '@/types/common';
 import DateTimeParser from '@/lib/date-time-parser';
 import useAccount from '@/contexts/account/account-data.hook';
 import { addReportingSchema } from '@/common/schemas/report-schema.yup';
-import PageHeader from '@/components/page-header/page-header.component';
 import ROUTES from '@/common/routes';
 import useUser from '@/contexts/user-data/user-data.hook';
 import UsersService from '@/services/users/users.service';
-import Field from '@/components/field/field.component';
 import ReportService from '@/services/reports/reports.service';
 import { isDateRangeAllowed } from '@/common/helpers';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
 import logger from '@/common/logger';
-import useAlert from '@/contexts/alert/alert.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import useAccountFeatures from '@/contexts/account-features/account-features.hook';
@@ -30,6 +27,15 @@ import ReportConfigurationForm from '../components/forms/report-configuration-fo
 import ReportRecipientsForm from '../components/forms/common/report-recipients-form.component';
 import { TReportForm } from '../helper/report';
 import ReportRadioGroup from '../components/forms/common/report-radio-group.component';
+import { ReportingTabs } from '../common/reporting.common';
+
+/** Unified report types whose configuration is a channel/campaign filter rather than metric selection. */
+const CHANNEL_FILTER_REPORT_TYPES = [
+  ReportType.CarterCampaignLevel,
+  ReportType.CarterAdItemLevel,
+  ReportType.CarterCreativeLevel,
+  ReportType.ChannelLevelAdItem,
+];
 
 const ReportForm: NextPageWithLayout = () => {
   const router = useRouter();
@@ -41,7 +47,6 @@ const ReportForm: NextPageWithLayout = () => {
   const { enableYieldManagement, enableSocialCampaign } = useFeatureFlag();
   const { timeZone } = useAccount();
   const { platformScope } = useAccountFeatures();
-  const { showAlert } = useAlert();
 
   const hasSocialCampaignAccess = enableSocialCampaign && !permission?.OFFSITE_CAMPAIGNS.noAccess;
 
@@ -72,7 +77,7 @@ const ReportForm: NextPageWithLayout = () => {
     },
   });
 
-  useSWR(
+  const { isLoading, isValidating } = useSWR(
     { key: 'getReportById', reportId },
     payload => (payload.reportId ? reportService.getReportById({ id: payload.reportId }) : undefined),
     {
@@ -112,7 +117,10 @@ const ReportForm: NextPageWithLayout = () => {
             maxAllowedRange: reportMaxDuration,
           })
         ) {
-          showAlert(`Report can be generated for a maximum of ${reportMaxDuration} days.`, AlertVariant.ERROR);
+          showSnackbar({
+            message: `Report can be generated for a maximum of ${reportMaxDuration} days.`,
+            type: 'error',
+          });
           return;
         }
         if (isEditMode) {
@@ -122,16 +130,21 @@ const ReportForm: NextPageWithLayout = () => {
         }
       }
       if (reportData?.data?.createReport?.id || reportData?.data?.createSchedule?.id) {
-        showAlert(`Report created successfully`, AlertVariant.SUCCESS);
+        showSnackbar({ message: 'Report created successfully', type: 'success' });
       } else {
-        showAlert(`Report updated successfully`, AlertVariant.SUCCESS);
+        showSnackbar({ message: 'Report updated successfully', type: 'success' });
       }
       const isOffsiteReport = formValues.campaignType === CampaignType.Offsite;
-      router.push({ pathname: ROUTES.REPORT.BASE, ...(isOffsiteReport && { query: { tab: 'offsite-report' } }) });
+      router.push({
+        pathname: ROUTES.REPORT.BASE,
+        ...(isOffsiteReport && { query: { tab: ReportingTabs.UNIFIED } }),
+      });
     } catch (e) {
       logger.error(e);
     }
   };
+
+  const pageTitle = isEditMode ? 'Update Report' : 'Create Report';
 
   return (
     <Formik
@@ -140,48 +153,50 @@ const ReportForm: NextPageWithLayout = () => {
       onSubmit={handleFormSubmit}
       enableReinitialize
     >
-      {({ values, isValid, dirty, handleSubmit, setValues }) => (
-        <form className={styles.container} onSubmit={handleSubmit}>
-          <PageHeader
-            title={isEditMode ? 'Update Report' : 'Create Report'}
-            ActionComponent={() => (
-              <div className={styles.form_actions}>
-                <Button label="Discard" variant="text-only" type="button" size="small" onClick={() => router.back()} />
-                <Button
-                  disabled={!dirty || !isValid}
-                  label={reportId ? 'Update Report' : 'Generate Report'}
-                  iconPosition="left"
-                  type="submit"
-                  variant="primary"
-                  size="small"
-                />
-              </div>
-            )}
-          />
-          <div className={styles.body_container}>
-            <div className={styles.section_container}>
-              <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-                Report Detail
-              </Typography>
-              <ReportDetailsForm isEditMode={isEditMode} />
-            </div>
+      {({ values, isValid, dirty, handleSubmit, setValues }) => {
+        const showCampaignTypeSelector = platformScope.both && hasSocialCampaignAccess && !isEditMode;
+        const isChannelFilterType = CHANNEL_FILTER_REPORT_TYPES.includes(values.type);
 
-            <div className={styles.section_container}>
-              <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-                Report Type
-              </Typography>
-              {platformScope.both && hasSocialCampaignAccess && !isEditMode && (
-                <Field label="Campaign Type" required className={styles.fields_container}>
+        return (
+          <form className={styles.container} onSubmit={handleSubmit} noValidate>
+            <PageHeader
+              title={pageTitle}
+              sticky
+              loading={isLoading || isValidating}
+              description="Configure the data, period, and delivery for this report."
+              onBack={() => router.back()}
+              breadcrumbs={[{ label: 'Reporting', href: ROUTES.REPORT.BASE }, { label: pageTitle }]}
+              actions={
+                <div className={styles.form_actions}>
+                  <Button type="button" variant="secondary" size="small" onClick={() => router.back()}>
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="small"
+                    disabled={!dirty || !isValid}
+                    data-testid={isEditMode ? 'reporting-update-button' : 'reporting-submit-button'}
+                  >
+                    {isEditMode ? 'Update Report' : 'Generate Report'}
+                  </Button>
+                </div>
+              }
+            />
+
+            <SectionCard icon={<NewspaperIcon size={24} />} label="Report Detail">
+              <ReportDetailsForm isEditMode={isEditMode} />
+            </SectionCard>
+
+            <SectionCard icon={<FileChartColumnIcon size={24} />} label="Report Type">
+              <div className={styles.section_fields}>
+                {showCampaignTypeSelector && (
                   <ReportRadioGroup
+                    label="Campaign Type"
+                    required
                     options={[
-                      {
-                        label: 'On-Site Campaigns',
-                        value: CampaignType.Standard,
-                      },
-                      {
-                        label: 'Unified Campaigns',
-                        value: CampaignType.Offsite,
-                      },
+                      { label: 'On-Site Campaigns', value: CampaignType.Standard },
+                      { label: 'Unified Campaigns', value: CampaignType.Offsite },
                     ]}
                     value={values.campaignType}
                     onValueChange={value => {
@@ -196,16 +211,21 @@ const ReportForm: NextPageWithLayout = () => {
                       }));
                     }}
                   />
-                </Field>
-              )}
-              <Field label="Report Type" required className={styles.fields_container}>
-                <CarterSelect
-                  id="report-type"
-                  width="100%"
+                )}
+                <Select
+                  type="single"
+                  readOnly
+                  placeholder="Select report type"
+                  label={{ label: 'Report Type', required: true }}
                   value={values.type}
-                  testId="reporting-type-dropdown"
-                  optionTestId="reporting-type-option"
-                  onChange={({ target }) => {
+                  data-testid="reporting-type-dropdown"
+                  list={{
+                    options: getReportTypeFilterOptions(permission, {
+                      enableYieldManagement,
+                      campaignType: values.campaignType,
+                    }).filter(item => item.value !== 'all'),
+                  }}
+                  onValueChange={value => {
                     setValues(prev => ({
                       ...prev,
                       ...REPORT_INITIAL_VALUES,
@@ -213,36 +233,25 @@ const ReportForm: NextPageWithLayout = () => {
                       schedule: prev.schedule,
                       campaignType: prev.campaignType,
                       email: prev.email,
-                      type: target.value as ReportType,
+                      type: value as ReportType,
                     }));
                   }}
-                  options={getReportTypeFilterOptions(permission, {
-                    enableYieldManagement,
-                    campaignType: values.campaignType,
-                  }).filter(item => item.value !== 'all')}
                 />
-              </Field>
-            </div>
+              </div>
+            </SectionCard>
 
-            <div className={styles.section_container}>
-              {![
-                ReportType.CreditCardTransaction,
-                ReportType.CreditCardWallet,
-                ReportType.CarterCampaignLevel,
-                ReportType.CarterAdItemLevel,
-                ReportType.CarterCreativeLevel,
-                ReportType.ChannelLevelAdItem,
-              ].includes(values.type) && (
-                <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-                  Report Configuration
-                </Typography>
-              )}
-              <ReportConfigurationForm currentUser={currentUser as UserAdvanced} isEditMode={isEditMode} />
-              <ReportRecipientsForm />
-            </div>
-          </div>
-        </form>
-      )}
+            <SectionCard
+              icon={isChannelFilterType ? <SquarePlayIcon size={24} /> : <WrenchIcon size={24} />}
+              label={isChannelFilterType ? 'Channel Filter' : 'Report Configuration'}
+            >
+              <div className={styles.section_fields}>
+                <ReportConfigurationForm currentUser={currentUser as UserAdvanced} isEditMode={isEditMode} />
+                <ReportRecipientsForm />
+              </div>
+            </SectionCard>
+          </form>
+        );
+      }}
     </Formik>
   );
 };

@@ -761,17 +761,31 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
 
   .url_wrapper {
-    word-break: break-all;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1;
     color: $carter-brand-600;
-    width: fit-content;
   }
   svg {
     cursor: pointer;
     width: 14px;
     height: 14px;
+    flex-shrink: 0;
   }
+}
+
+.media_url_list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .labeled_url_list {

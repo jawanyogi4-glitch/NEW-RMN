@@ -110,7 +110,11 @@ const AdvertiserForm: NextPageWithLayout = () => {
       <form className={styles.container} onSubmit={handleSubmit} noValidate>
         <PageHeader
           title={pageTitle}
-          description="Add a new advertiser with its category, revenue sharing, and parent company."
+          description={
+            isEditForm
+              ? 'Configure advertiser and set its category, revenue sharing, and parent company.'
+              : 'Add a new advertiser with its category, revenue sharing, and parent company.'
+          }
           onBack={() => router.back()}
           breadcrumbs={[{ label: 'Advertiser', href: ROUTES.ADVERTISERS.BASE }, { label: pageTitle }]}
           actions={

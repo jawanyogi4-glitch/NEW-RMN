@@ -5,22 +5,29 @@ import SessionStorageService, { SESSION_STORAGE_KEYS } from '@/services/storage/
 
 const sessionStorageService = new SessionStorageService();
 
-export const AudienceTabs = {
-  AUDIENCES: 'Audiences',
-  KEY: 'Key/Values',
+const AudienceTabs = {
+  ON_SITE_COHORTS: 'on-site-cohorts',
+  UNIFIED_COHORTS: 'unified-cohorts',
+  KEY_VALUES: 'key-values',
 };
 
-export const AudienceTabTitle = (tab: string) => {
+export const getAudienceTabInfo = (tab: string) => {
   switch (tab) {
-    case 'key/values':
+    case AudienceTabs.KEY_VALUES:
       return {
         title: 'Key/Values',
-        route: ROUTES.AUDIENCE.KEY_VALUES,
+        description: 'Create and manage the key/values you target across campaigns.',
       };
+    case AudienceTabs.UNIFIED_COHORTS:
+      return {
+        title: 'Unified Cohorts',
+        description: 'Create and manage the unified cohorts you target across campaigns.',
+      };
+    case AudienceTabs.ON_SITE_COHORTS:
     default:
       return {
-        title: 'Audiences',
-        route: ROUTES.AUDIENCE.BASE,
+        title: 'On-site Cohorts',
+        description: 'Create and manage the on-site cohorts you target across campaigns.',
       };
   }
 };

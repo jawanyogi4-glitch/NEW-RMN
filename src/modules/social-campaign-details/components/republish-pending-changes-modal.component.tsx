@@ -280,6 +280,7 @@ const RepublishPendingChangesModal: React.FC<RepublishPendingChangesModalProps> 
       confirmDisabled={selectedCount === 0}
       isConfirming={isSubmitting}
       width="lg"
+      className={styles.dialog}
     >
       <div className={styles.select_all_changes_row}>
         <div className={styles.select_all_changes_left}>

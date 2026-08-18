@@ -317,6 +317,9 @@ export const buildDateModalRows = (
   });
 };
 
+export const CAMPAIGN_DATE_OUT_OF_RANGE_MESSAGE =
+  'Falls outside the new campaign range — inherit, or set custom dates within range';
+
 export const hasValidCustomDatesInRange = (
   row: CampaignDateAdItemRow,
   campaignStart?: DateTimeType | null,
@@ -332,6 +335,12 @@ export const hasValidCustomDatesInRange = (
     campaignEnd,
   );
 };
+
+export const adItemNeedsDateSelection = (
+  row: CampaignDateAdItemRow,
+  campaignStart?: DateTimeType | null,
+  campaignEnd?: DateTimeType | null,
+): boolean => row.isOutOfRange && !hasValidCustomDatesInRange(row, campaignStart, campaignEnd);
 
 export const buildBudgetModalRows = (adItems: UnifiedEditConfirmAdItem[]): CampaignBudgetAdItemRow[] => {
   return adItems.map(item => ({
@@ -410,14 +419,25 @@ export const sumBudgetAllocations = (rows: CampaignBudgetAdItemRow[]): number =>
   return rows.reduce((sum, row) => sum + Number(row.allocation || 0), 0);
 };
 
+/** Absolute allocation on budget decrease: sum ≤ target, allocation ≥ spend per row. */
 export const areBudgetDecreaseRowsValid = (rows: CampaignBudgetAdItemRow[], targetBudgetDisplay: number): boolean => {
   const total = Number(sumBudgetAllocations(rows).toFixed(2));
   const target = Number(Number(targetBudgetDisplay || 0).toFixed(2));
-  if (total !== target) return false;
+  if (total < 0 || total > target) return false;
   return rows.every(row => {
     const spendDisplay = budgetDivideByHundred(Number(row.spend ?? 0));
     return Number(row.allocation || 0) >= spendDisplay;
   });
+};
+
+export const isBudgetDecreaseFullyAllocated = (
+  rows: CampaignBudgetAdItemRow[],
+  targetBudgetDisplay: number,
+): boolean => {
+  const allocated = Number(sumBudgetAllocations(rows).toFixed(2));
+  const target = Number(Number(targetBudgetDisplay || 0).toFixed(2));
+  if (allocated !== target || target === 0) return false;
+  return areBudgetDecreaseRowsValid(rows, targetBudgetDisplay);
 };
 
 /** Optional delta allocation on budget increase: sum ≤ increase, new budget ≥ spend per row. */

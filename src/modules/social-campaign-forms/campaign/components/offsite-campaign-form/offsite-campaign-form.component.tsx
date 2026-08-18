@@ -25,15 +25,11 @@ const getTimeFieldAdditionalProps = (
   field: EditableTypedTranslation,
   values: Record<string, unknown>,
   timeZone: string,
-  dspCode?: string | null,
 ): ConfigurableFormFieldDatePickerProps | undefined => {
   if (!isOffsiteCampaignDateField(field)) return undefined;
 
-  const dateOnly = isDv360DspChannel(dspCode);
-
   return {
     withTimezone: true,
-    dateOnly,
     pickerType: field.key === 'endDate' ? 'endDate' : 'startDate',
     calendarProps: {
       minDateTime:
@@ -47,6 +43,8 @@ const getTimeFieldAdditionalProps = (
 const OffsiteCampaignForm: React.FC<OffsiteCampaignFormProps> = ({ editableFields, dspCode }) => {
   const { values, setFieldValue, errors, touched, submitCount } = useFormikContext<Record<string, unknown>>();
   const { timeZone } = useAccount();
+  // Channel-status edit only: DV360 date fields are date-only (no time picker).
+  const dateOnly = isDv360DspChannel(dspCode);
 
   const getFieldError = (key: string) => {
     const error = errors[key];
@@ -72,6 +70,7 @@ const OffsiteCampaignForm: React.FC<OffsiteCampaignFormProps> = ({ editableField
                 field={field}
                 value={values[field.key]}
                 onChange={newValue => setFieldValue(field.key, newValue)}
+                dateOnly={dateOnly}
                 errorMessage={getFieldError(field.key)}
               />
             ))}
@@ -95,7 +94,8 @@ const OffsiteCampaignForm: React.FC<OffsiteCampaignFormProps> = ({ editableField
                 field={field}
                 value={values[field.key]}
                 onChange={newValue => setFieldValue(field.key, newValue)}
-                additionalProps={getTimeFieldAdditionalProps(field, values, timeZone, dspCode)}
+                additionalProps={getTimeFieldAdditionalProps(field, values, timeZone)}
+                dateOnly={dateOnly}
                 errorMessage={getFieldError(field.key)}
               />
             ))}
@@ -118,6 +118,7 @@ const OffsiteCampaignForm: React.FC<OffsiteCampaignFormProps> = ({ editableField
                 field={field}
                 value={values[field.key]}
                 onChange={newValue => setFieldValue(field.key, newValue)}
+                dateOnly={dateOnly}
                 errorMessage={getFieldError(field.key)}
               />
             ))}
@@ -139,6 +140,7 @@ const OffsiteCampaignForm: React.FC<OffsiteCampaignFormProps> = ({ editableField
                 field={field}
                 value={values[field.key]}
                 onChange={newValue => setFieldValue(field.key, newValue)}
+                dateOnly={dateOnly}
                 errorMessage={getFieldError(field.key)}
               />
             ))}

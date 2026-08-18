@@ -1,8 +1,7 @@
 import { FC, useEffect, useMemo, useState } from 'react';
-import { Typography, Badge, carterColors } from 'shyftlabs-dsl';
+import { Chip, Typography, carterColors } from 'carter-dsl';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { HierarchicalMediaPlanAdItem, HierarchicalMediaPlanCreative } from 'types';
-import { SerializedStyles } from '@emotion/react';
 import { toTitleCase } from '@/common/helpers';
 import NewEntityChip from '@/components/new-entity-chip';
 import { LabelToolTip } from '@/components/tooltip';
@@ -88,7 +87,7 @@ const formatAudioDurationLabel = (seconds?: number): string => {
 
 const FieldRow = ({ label, value }: { label: string; value?: React.ReactNode }) => (
   <div className={pmStyles.field_item}>
-    <Typography variant="caption-medium" color={carterColors['text-600']}>
+    <Typography variant="label-default" color={carterColors['text-tertiary']}>
       {label}
     </Typography>
     <div className={pmStyles.field_value_cell}>
@@ -96,7 +95,7 @@ const FieldRow = ({ label, value }: { label: string; value?: React.ReactNode }) 
         <LabelToolTip label={value} trimLength={72} labelClassName={pmStyles.field_value_text} />
       ) : (
         <div className={pmStyles.field_value_rich}>
-          <Typography variant="caption-semibold" color={carterColors['text-900']}>
+          <Typography variant="body-strong" color={carterColors['text-primary']}>
             {value}
           </Typography>
         </div>
@@ -205,7 +204,7 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
   return (
     <div className={styles.ad_item_section_inner}>
       <div className={styles.creatives_header}>
-        <Typography variant="body-semibold" color={carterColors['text-900']}>
+        <Typography variant="body-strong" color={carterColors['text-primary']}>
           Creatives
         </Typography>
         {creatives.some(c => isNewEntity(c?.effectiveStatus)) && <NewEntityChip label="New" variant="green" />}
@@ -241,7 +240,7 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
               <div className={styles.summary_card_header}>
                 <div className={styles.summary_card_title_row}>
                   <div className={styles.summary_card_heading}>
-                    <Typography variant="caption-semibold" color={carterColors['text-800']}>
+                    <Typography variant="body-strong" color={carterColors['neutral-800']}>
                       {`Creative ${creativeIndex + 1}`}
                     </Typography>
                   </div>
@@ -276,7 +275,7 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
                 </div>
               ) : (
                 <div className={styles.thumb_placeholder}>
-                  <Typography variant="caption-regular" color={carterColors['text-500']}>
+                  <Typography variant="label-small" color={carterColors['text-tertiary']}>
                     No preview
                   </Typography>
                 </div>
@@ -290,32 +289,20 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
                     labelClassName={styles.creative_card_name}
                   />
                 </div>
-                <Typography variant="caption-regular" color={carterColors['text-600']}>
+                <Typography variant="label-small" color={carterColors['text-secondary']}>
                   {toTitleCase(creative?.type ?? '')}
                 </Typography>
                 <div className={styles.placement_count_badge}>
                   {cardIsAudioCreative ? (
-                    <Badge
-                      variant="secondary"
-                      customStyle={
-                        {
-                          padding: '4px 10px',
-                          fontWeight: 600,
-                          backgroundColor: carterColors['orange-200'],
-                          color: carterColors['orange-700'],
-                        } as unknown as SerializedStyles
-                      }
+                    <Chip
+                      intent="warning"
                       label={cardHasCompanionBanner ? 'Audio + Companion' : 'Audio'}
+                      size="small"
                     />
                   ) : (
-                    <Badge
-                      variant="secondary"
-                      customStyle={
-                        {
-                          padding: '4px 8px',
-                        } as unknown as SerializedStyles
-                      }
+                    <Chip
                       label={`${placementCount} ${placementCount === 1 ? 'Placement' : 'Placements'}`}
+                      size="small"
                     />
                   )}
                 </div>
@@ -334,7 +321,7 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
                 ) : (
                   <ChevronDown size={16} color={carterColors['brand-600']} />
                 )}
-                <Typography variant="body-semibold" color={carterColors['text-800']}>
+                <Typography variant="body-strong" color={carterColors['neutral-800']}>
                   {isOpen ? 'Hide Details' : 'View Details'}
                 </Typography>
               </button>
@@ -354,7 +341,7 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
                   trimLength={56}
                   labelClassName={styles.detail_creative_name}
                 />
-                <Typography variant="caption-regular" color={carterColors['text-700']}>
+                <Typography variant="label-small" color={carterColors['text-secondary']}>
                   {buildSubtitle(expandedCreative.creative, adItem)}
                 </Typography>
               </div>
@@ -383,21 +370,21 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
                 <div className={styles.audio_publish_preview_section}>
                   <div className={styles.audio_publish_preview_header}>
                     <span className={styles.audio_publish_preview_title}>
-                      <Typography variant="caption-semibold" color={carterColors['text-900']}>
+                      <Typography variant="body-strong" color={carterColors['text-primary']}>
                         Placement preview
                       </Typography>
                     </span>
                     <div className={styles.audio_publish_preview_chips} aria-label="Audio placement details">
                       {audioSpotChipSeconds != null && audioSpotChipSeconds > 0 ? (
                         <span className={styles.audio_publish_chip_duration}>
-                          <Typography variant="caption-semibold" color={carterColors['orange-700']}>
+                          <Typography variant="body-strong" color={carterColors['orange-700']}>
                             {formatAudioSpotChipLabel(audioSpotChipSeconds)}
                           </Typography>
                         </span>
                       ) : null}
                       {expandedAudioPublishMeta?.skippable !== undefined ? (
                         <span className={styles.audio_publish_chip_skip}>
-                          <Typography variant="caption-semibold" color={carterColors['text-800']}>
+                          <Typography variant="body-strong" color={carterColors['neutral-800']}>
                             {expandedAudioPublishMeta.skippable ? 'Skippable' : 'Non-skippable'}
                           </Typography>
                         </span>
@@ -433,7 +420,7 @@ export const AdItemCreativesSection: FC<AdItemCreativesSectionProps> = ({
               <>
                 {expandedNativeCopy ? (
                   <div className={styles.asset_preview_native_copy}>
-                    <Typography variant="caption-semibold" color={carterColors['text-800']}>
+                    <Typography variant="body-strong" color={carterColors['neutral-800']}>
                       Ad preview (copy)
                     </Typography>
                     <div className={styles.native_copy_body}>

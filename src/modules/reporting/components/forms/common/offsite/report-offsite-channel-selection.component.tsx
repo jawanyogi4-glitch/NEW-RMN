@@ -1,13 +1,11 @@
 import { useMemo } from 'react';
-import { carterColors, CarterMultiSelect, Typography } from 'shyftlabs-dsl';
+import { Checkbox, Select, SelectOption, Typography } from 'carter-dsl';
 import useSWR from 'swr';
 import { ChannelCode, Maybe, OffsiteSeatInput } from 'types';
-import { SelectList } from '@/types/common';
 import { Skeleton } from '@/lib/material-ui';
-import { CheckIcon } from '@/lib/icons';
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
-import Field from '@/components/field/field.component';
 import styles from '../../../../styles/forms/common/report-offsite-channel-selection.module.scss';
+import ReportField from '../report-field.component';
 
 interface IReportOffsiteChannelSelection {
   selectedChannels: Array<string>;
@@ -25,7 +23,7 @@ interface IReportOffsiteChannelSelection {
   handleSeatChange: (input: Array<OffsiteSeatInput>) => void;
 }
 
-const DUMMY_CHANNEL = new Array(7).fill('');
+const DUMMY_CHANNEL = new Array(10).fill('');
 
 const ReportOffsiteChannelSelection: React.FC<IReportOffsiteChannelSelection> = props => {
   const {
@@ -81,49 +79,62 @@ const ReportOffsiteChannelSelection: React.FC<IReportOffsiteChannelSelection> = 
     return false;
   };
 
-  const parseChannelSeat = (value: string) => {
+  const parseChannelSeat = (value: string): { channelCode: string; seatId: string | null } => {
     const match = value.match(/^\[([^\]]+)\]\.(.+)$/);
 
     if (!match) {
       return { channelCode: '', seatId: '' };
     }
 
-    const [, channelCode, seatId] = match;
+    const [, channelCode, rawSeatId] = match;
+
+    //this is a case of internal seat need to send seatId as null not 'null'
+    const seatId = rawSeatId === 'null' ? null : rawSeatId;
 
     return { channelCode, seatId };
   };
 
   const availableSeats = useMemo(() => {
-    const seats: Array<SelectList> = [];
+    const seats: Array<SelectOption> = [];
     channels
       ?.filter(item => selectedChannels.includes(item?.channelCode as string))
       .forEach(channel => {
         channel?.seats?.forEach(seat => {
-          if (seat?.id) {
-            seats.push({
-              label: seat.id,
-              value: `[${channel.channelCode}].${seat.id}`,
-            });
-          }
+          seats.push({
+            label: seat?.orgName
+              ? `${seat.orgName} - ${seat?.id ? seat.id : 'Internal'}`
+              : seat?.id
+              ? seat.id
+              : 'Internal',
+            value: `[${channel.channelCode}].${seat?.id}`,
+          });
         });
       });
     return seats;
   }, [channels, selectedChannels]);
 
-  const selectedSeats = useMemo(() => {
+  // Kept as options so the Select can still resolve chip labels for seats whose
+  // channel is no longer part of `availableSeats`.
+  const selectedSeatOptions = useMemo<Array<SelectOption>>(() => {
     return selectedSeatsInForm.flatMap(channel =>
-      channel.seatIds.map(seatId => ({
-        label: seatId,
-        value: `[${channel.channelCode}].${seatId}`,
-      })),
+      channel.seatIds.map(seatId => {
+        const value = `[${channel.channelCode}].${seatId}`;
+        const matchedOption = availableSeats.find(seat => seat.value === value);
+        return {
+          label: matchedOption?.label ?? seatId,
+          value,
+        };
+      }),
     );
-  }, [selectedSeatsInForm]);
+  }, [selectedSeatsInForm, availableSeats]);
 
-  const onSeatIdsChange = (selected: Array<SelectList>) => {
-    const seatsMap = selected.reduce<Record<string, OffsiteSeatInput>>((acc, item) => {
-      const { channelCode, seatId } = parseChannelSeat(item.value);
+  const selectedSeatValues = useMemo(() => selectedSeatOptions.map(item => item.value), [selectedSeatOptions]);
 
-      if (!channelCode || !seatId) {
+  const onSeatIdsChange = (selected: Array<string>) => {
+    const seatsMap = selected.reduce<Record<string, OffsiteSeatInput>>((acc, value) => {
+      const { channelCode, seatId } = parseChannelSeat(value);
+
+      if (!channelCode) {
         return acc;
       }
 
@@ -146,65 +157,59 @@ const ReportOffsiteChannelSelection: React.FC<IReportOffsiteChannelSelection> = 
 
   return (
     <div className={styles.container}>
-      <Typography variant="body-large-semibold" color={carterColors['text-900']}>
-        Channel Filter
-      </Typography>
-      <Field label="Select Channels" required>
+      <ReportField label="Select Channels" required>
         <div className={styles.channel_container}>
           {isLoading
-            ? DUMMY_CHANNEL.map((_, index) => <Skeleton key={index} width={220} height={40} variant="rounded" />)
+            ? DUMMY_CHANNEL.map((_, index) => <Skeleton key={index} width="100%" height={48} variant="rounded" />)
             : channels?.map(channel => {
                 const isSelected = isChannelSelected(channel?.channelCode);
                 const disabled = isChannelDisabled(channel?.channelCode);
                 return (
-                  <button
-                    type="button"
+                  <div
                     key={channel?.channelCode}
                     className={styles.channel_card}
                     data-selected={isSelected}
-                    disabled={disabled}
-                    onClick={() => handleChannelToggle(channel?.channelCode ?? '')}
+                    data-disabled={disabled}
                     data-testid={`channel-card-${channel?.channelCode}`}
                   >
-                    <div className={styles.checkbox_container}>
-                      <div className={styles.checkbox}>
-                        {isSelected && (
-                          <div className={styles.checkbox_icon}>
-                            <CheckIcon size={16} color={carterColors.white} />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className={styles.channel_content}>
-                      {channel?.logoUrl && (
-                        <img
-                          src={channel.logoUrl}
-                          alt={channel.channelName || 'Channel'}
-                          className={styles.channel_logo}
-                        />
-                      )}
-                      <Typography variant="body-semibold">{channel?.channelName}</Typography>
-                    </div>
-                  </button>
+                    <Checkbox
+                      id={`channel-${channel?.channelCode}`}
+                      size="small"
+                      checked={isSelected}
+                      disabled={disabled}
+                      onCheckedChange={() => handleChannelToggle(channel?.channelCode ?? '')}
+                      label={
+                        <span className={styles.channel_content}>
+                          {channel?.logoUrl && (
+                            <img
+                              src={channel.logoUrl}
+                              alt={channel.channelName || 'Channel'}
+                              className={styles.channel_logo}
+                            />
+                          )}
+                          <Typography as="span" variant="body-strong">
+                            {channel?.channelName}
+                          </Typography>
+                        </span>
+                      }
+                    />
+                  </div>
                 );
               })}
         </div>
-      </Field>
+      </ReportField>
 
       <div className={styles.seat_id_section}>
-        <Field label="Select Seat ID" required>
-          <CarterMultiSelect
-            placeholder={
-              selectedChannels.length ? 'Select Seat ID for selected channels' : 'Select Channels to continue'
-            }
-            options={availableSeats}
-            value={selectedSeats}
-            disabled={!selectedChannels.length}
-            isOptionEqualToValue={(opt, val) => opt.value === val.value}
-            onChange={(_e, selected) => onSeatIdsChange(selected as Array<SelectList>)}
-            renderItem={item => <Typography>{item.label}</Typography>}
-          />
-        </Field>
+        <Select
+          type="multi"
+          label={{ label: 'Select Seat ID', required: true }}
+          placeholder={selectedChannels.length ? 'Select Seat ID for selected channels' : 'Select Channels to continue'}
+          disabled={!selectedChannels.length}
+          value={selectedSeatValues}
+          knownOptions={selectedSeatOptions}
+          onValueChange={(selected: string[]) => onSeatIdsChange(selected)}
+          list={{ options: availableSeats }}
+        />
       </div>
       <div className={styles.divider} />
     </div>

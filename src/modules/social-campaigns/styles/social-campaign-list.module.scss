@@ -71,4 +71,36 @@
     padding: 12px 14px;
     min-width: 128px;
   }
+  // Budget column styles
+  .budget_container {
+    width: 100%;
+  }
+
+  .budget_text_row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 4px;
+    span {
+      flex: 0;
+    }
+  }
+
+  .progress_bar_container {
+    height: 6px;
+    background: $carter-grey-200;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress_bar_fill {
+    height: 100%;
+
+    &.high_usage {
+      background: $carter-red-500;
+    }
+
+    &.normal_usage {
+      background: $carter-green-500;
+    }
+  }
 }

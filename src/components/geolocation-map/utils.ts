@@ -1,9 +1,29 @@
 import { PlaceFeature } from './types';
 import { PLACE_ICONS, DEFAULT_PLACE_ICON } from './constants';
 
+/** Joins city/state/country and drops consecutive duplicate segments (e.g. New York, New York, US). */
+export const formatLocationHierarchy = (location: {
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+}): string => {
+  const parts: string[] = [];
+  [location.city, location.state, location.country].forEach(part => {
+    const trimmed = part?.trim();
+    if (!trimmed) return;
+    if (parts.length > 0 && parts[parts.length - 1].toLowerCase() === trimmed.toLowerCase()) return;
+    parts.push(trimmed);
+  });
+  return parts.join(', ');
+};
+
 export const formatAddress = (properties: PlaceFeature['properties']): string => {
   return (
-    [properties.city, properties.state, properties.country].filter(Boolean).join(', ') ||
+    formatLocationHierarchy({
+      city: properties.city,
+      state: properties.state,
+      country: properties.country,
+    }) ||
     properties.osm_value ||
     ''
   );
@@ -51,7 +71,7 @@ export const buildGeolocationSearchQuery = (location: {
   city?: string;
   state?: string;
   country?: string;
-}): string => [location.city, location.state, location.country].filter(Boolean).join(', ');
+}): string => formatLocationHierarchy(location);
 
 export const isValidMapCoordinate = (lat?: number, lng?: number): boolean =>
   typeof lat === 'number' &&

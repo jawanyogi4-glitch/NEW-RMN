@@ -37,6 +37,7 @@ const CarterDialogPanel = ({
   closeOnAction = true,
   onClose,
   children,
+  className,
 }: Omit<
   CarterDialogProps,
   'open' | 'actions' | 'blockCloseOnBackdropClick' | 'instanceId' | 'onExited' | 'actionSync'
@@ -58,6 +59,7 @@ const CarterDialogPanel = ({
       showCloseButton={showCloseButton}
       onClose={onClose}
       actions={buttonActions}
+      className={className}
     >
       {children}
     </CarterDslDialog>
@@ -82,6 +84,7 @@ const CarterDialog = ({
   hideBody,
   blockCloseOnBackdropClick = false,
   instanceId,
+  className,
 }: CarterDialogProps) => {
   const shouldHideBody = hideBody ?? (children == null || children === false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -226,6 +229,7 @@ const CarterDialog = ({
               showCloseButton={showCloseButton}
               closeOnAction={closeOnAction}
               onClose={handleRequestClose}
+              className={className}
             >
               {children}
             </CarterDialogPanel>

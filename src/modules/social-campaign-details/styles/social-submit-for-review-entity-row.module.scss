@@ -1,0 +1,57 @@
+.container {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  flex: 1;
+  padding: 12px 24px;
+  border-bottom: 1px solid $carter-grey-200;
+
+  .info_container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .expand_button {
+    all: unset;
+    background-color: $carter-brand-100;
+    border-radius: 4.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+
+    svg {
+      color: $carter-text-700;
+    }
+  }
+
+  &:hover,
+  &[data-active='true'] {
+    background-color: $carter-brand-100;
+
+    .expand_button {
+      cursor: pointer;
+      background-color: $white-100;
+
+      svg {
+        color: $carter-brand-600;
+      }
+    }
+  }
+
+  &[data-disabled='true'] {
+    cursor: not-allowed;
+
+    .info_container span {
+      color: $carter-text-200;
+    }
+  }
+}

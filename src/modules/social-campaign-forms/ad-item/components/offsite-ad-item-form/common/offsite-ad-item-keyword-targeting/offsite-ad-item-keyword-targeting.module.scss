@@ -1,0 +1,39 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+
+  .section_header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .bulk_actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 12px;
+    background-color: $carter-brand-100;
+    border: 1px solid $carter-brand-200;
+    border-radius: 6px;
+  }
+
+  .match_type_cell {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+
+    .remove_icon {
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  }
+
+  .error_message {
+    margin-top: 4px;
+  }
+}

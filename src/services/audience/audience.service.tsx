@@ -4,7 +4,6 @@ import {
   AudienceTargetKeyValuesByIdQuery,
   AudienceTargetKeyValuesByIdQueryVariables,
   AudienceTargetKeyValuesDocument,
-  AudienceTargetKeyValuesInput,
   AudienceTargetKeyValuesQuery,
   AudienceTargetKeyValuesQueryVariables,
   AudienceTargetKeywordsDocument,
@@ -64,6 +63,9 @@ import {
   GetAudienceMatchDocument,
   GetAudienceMatchQuery,
   OffsiteAudienceMatchInput,
+  Maybe,
+  CreateAudienceTargetKeyValuesMutationVariables,
+  UpdateAudienceTargetKeyValuesMutationVariables,
 } from 'types';
 import logger from '@/common/logger';
 import { AdvanceApolloContext, TMediaType } from '@/index';
@@ -256,38 +258,34 @@ export default class AudienceService {
   }
 
   async createKeyValue(
-    input: AudienceTargetKeyValuesInput,
-  ): Promise<FetchResult<CreateAudienceTargetKeyValuesMutation>> {
+    variables: CreateAudienceTargetKeyValuesMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<Maybe<CreateAudienceTargetKeyValuesMutation> | undefined> {
     try {
-      const keyValueResp = await GRAPHQL_CLIENT.mutate({
+      const response = await GRAPHQL_CLIENT.mutate({
         mutation: CreateAudienceTargetKeyValuesDocument,
-        variables: {
-          audienceTargetKeyValuesInput: input,
-        },
+        variables,
+        context,
       });
-      return keyValueResp;
+      return response.data;
     } catch (error) {
       logger.error(error);
-      throw error;
     }
   }
 
   async updateKeyValue(
-    id: any,
-    input: AudienceTargetKeyValuesInput,
-  ): Promise<FetchResult<UpdateAudienceTargetKeyValuesMutation>> {
+    variables: UpdateAudienceTargetKeyValuesMutationVariables,
+    context?: AdvanceApolloContext,
+  ): Promise<Maybe<UpdateAudienceTargetKeyValuesMutation> | undefined> {
     try {
-      const keyValueResp = await GRAPHQL_CLIENT.mutate({
+      const response = await GRAPHQL_CLIENT.mutate({
         mutation: UpdateAudienceTargetKeyValuesDocument,
-        variables: {
-          id,
-          audienceTargetKeyValuesInput: input,
-        },
+        variables,
+        context,
       });
-      return keyValueResp;
+      return response.data;
     } catch (error) {
       logger.error(error);
-      throw error;
     }
   }
 

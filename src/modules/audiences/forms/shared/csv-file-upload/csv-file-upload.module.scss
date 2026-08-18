@@ -1,0 +1,11 @@
+.file_upload {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-04;
+
+  .file_meta {
+    display: flex;
+    align-items: center;
+    gap: $carter-spatial-06;
+  }
+}

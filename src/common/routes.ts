@@ -88,10 +88,9 @@ const AUDIENCE_ROUTES = {
   AUDIENCE_ADD: '/audience/segment/add',
   EDIT: '/audience/segment/edit',
   CANVAS: '/audience/audience-canvas',
-  AUDIENCE_CANVAS: '/audience/audience-canvas/[id]',
   KEY_VALUES: '/audience?tab=key%2Fvalues',
+  KEY_VALUES_FORM: '/audience/key-values',
   KEY_VALUES_ADD: '/audience/key-values/add',
-  KEY_VALUES_EDIT: '/audience/key-values/edit',
 };
 
 const ACCOUNT_ROUTES = {

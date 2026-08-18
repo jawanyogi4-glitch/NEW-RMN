@@ -211,7 +211,7 @@ const AdItemDrawer: React.FC<IAdItemDrawerProps> = ({
             tabIndex={0}
             onKeyDown={e => e.key === 'Enter' && handleCampaignClick()}
           >
-            <Typography variant="body-semibold" color={carterColors['brand-600']}>
+            <Typography variant="body-semibold" color={carterColors['brand-600']} trimLength={30}>
               {campaignName}
             </Typography>
           </span>

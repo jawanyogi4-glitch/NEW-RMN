@@ -81,7 +81,7 @@ const MediaPlanBudgetSection: React.FC<IMediaPlanBudgetSection> = ({ mediaPlan, 
   const mediaPlanService = useMemo(() => new UnifiedMediaPlanService(), []);
 
   const mediaPlanId = mediaPlan?.mediaPlan?.id;
-  const { data: budgetDistribution } = useSWR(
+  const { data: budgetDistribution, mutate: budgetDistributionMutation } = useSWR(
     mediaPlanId ? { key: 'media-budget-distribution', mediaPlanId } : null,
     ({ mediaPlanId: id }) => mediaPlanService.getMediaBudgetDistribution({ mediaPlanId: id }, { silent: true }),
   );
@@ -186,7 +186,7 @@ const MediaPlanBudgetSection: React.FC<IMediaPlanBudgetSection> = ({ mediaPlan, 
       if (response?.mediaPlan?.id) {
         showAlert({ title: 'Budget Distribution Updated Successfully!', variant: 'success' });
         mediaPlanRefetch();
-
+        budgetDistributionMutation(); //to recall budget distribution
         if (onBudgetUpdate) {
           onBudgetUpdate();
         }

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFormikContext } from 'formik';
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { Campaign, CampaignsQueryVariables, Maybe, ReportType, UserAdvanced, UserType } from 'types';
 import unionBy from 'lodash/unionBy';
@@ -8,10 +7,10 @@ import { TReportForm } from '@/modules/reporting/helper/report';
 import CampaignService from '@/services/campaign/campaign.service';
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
 import useUser from '@/contexts/user-data/user-data.hook';
-import Field from '@/components/field/field.component';
 import styles from '../../../styles/forms/types/report-campaign-form.module.scss';
 import ReportRadioGroup from '../common/report-radio-group.component';
 import ReportParentAdvertiserSelection from '../common/report-parent-advertiser-selection.component';
+import ReportEntitySelect from '../common/report-entity-select.component';
 
 type CampaignWithId = Campaign & { id: string };
 
@@ -70,35 +69,31 @@ const FinancialReportForm: React.FC<IFinancialReportForm> = props => {
 
   return (
     <div className={styles.container}>
-      <Field
+      <ReportRadioGroup
         required
-        label="Grouped Report ?"
-        moreInfo="Should the financial report be grouped at Ad Item Level?"
         className={styles.financial_row}
-      >
+        label="Grouped Report ?"
+        tooltip="Should the financial report be grouped at Ad Item Level?"
+        options={[
+          {
+            label: 'Yes',
+            value: true,
+          },
+          {
+            label: 'No',
+            value: false,
+          },
+        ]}
+        value={FINANCIAL.groupedFinancial}
+        onValueChange={value => {
+          setFieldValue('FINANCIAL.groupedFinancial', value);
+        }}
+      />
+      <div className={styles.field}>
         <ReportRadioGroup
-          options={[
-            {
-              label: 'Yes',
-              value: true,
-            },
-            {
-              label: 'No',
-              value: false,
-            },
-          ]}
-          value={FINANCIAL.groupedFinancial}
-          onValueChange={value => {
-            setFieldValue('FINANCIAL.groupedFinancial', value);
-          }}
-        />
-      </Field>
-      <Field
-        label="Report Coverage"
-        errorMessage={errors.FINANCIAL?.coverageCampaignIds as string}
-        moreInfo="Should all campaign data be included, or only data from specific campaigns?"
-      >
-        <ReportRadioGroup
+          label="Report Coverage"
+          errorMessage={errors.FINANCIAL?.coverageCampaignIds as string}
+          tooltip="Should all campaign data be included, or only data from specific campaigns?"
           options={[
             {
               label: 'All Campaigns',
@@ -126,38 +121,34 @@ const FinancialReportForm: React.FC<IFinancialReportForm> = props => {
           }}
         />
         {!FINANCIAL.coverAllCampaign && (
-          <div className={styles.search_container}>
-            <TabularAutocomplete
-              inputProps={{
-                placeholder: 'Search Campaign',
-              }}
-              enableRowSelection
-              columns={columns}
-              loading={isLoading || isValidating}
-              hasNextPage={Number(campaignData?.totalCount) > Number(campaignList.length)}
-              options={campaignList as CampaignWithId[]}
-              selectedOptions={FINANCIAL.coverageCampaignIds as CampaignWithId[]}
-              onSelectionChange={selected => setFieldValue('FINANCIAL.coverageCampaignIds', selected)}
-              handleSearch={search => {
-                setCampaignFilters(prev => ({
-                  ...prev,
-                  page: 1,
-                  filters: {
-                    ...prev.filters,
-                    search,
-                  },
-                }));
-              }}
-              onScroll={() => {
-                setCampaignFilters(prev => ({
-                  ...prev,
-                  page: Number(prev.page) + 1,
-                }));
-              }}
-            />
-          </div>
+          <ReportEntitySelect<CampaignWithId>
+            placeholder="Search Campaign"
+            columns={columns}
+            loading={isLoading || isValidating}
+            hasNextPage={Number(campaignData?.totalCount) > Number(campaignList.length)}
+            options={campaignList as CampaignWithId[]}
+            selected={(FINANCIAL.coverageCampaignIds as CampaignWithId[]) ?? []}
+            getRowLabel={row => row.name ?? String(row.id)}
+            onSelectionChange={selected => setFieldValue('FINANCIAL.coverageCampaignIds', selected)}
+            onSearch={search => {
+              setCampaignFilters(prev => ({
+                ...prev,
+                page: 1,
+                filters: {
+                  ...prev.filters,
+                  search,
+                },
+              }));
+            }}
+            onLoadMore={() => {
+              setCampaignFilters(prev => ({
+                ...prev,
+                page: Number(prev.page) + 1,
+              }));
+            }}
+          />
         )}
-      </Field>
+      </div>
       {hasAccess && FINANCIAL.coverAllCampaign && (
         <ReportParentAdvertiserSelection enableBorderTop reportType={ReportType.Financial} isEditMode={isEditMode} />
       )}

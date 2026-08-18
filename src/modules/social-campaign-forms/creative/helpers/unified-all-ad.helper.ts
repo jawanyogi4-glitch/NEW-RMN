@@ -107,7 +107,7 @@ export function detectImageUrlsFromCode(raw: string): string[] {
 export const UNIFIED_DISPLAY_BEST_PRACTICES = [
   'Use high-resolution files for best rendering quality.',
   'Ensure your creative matches the aspect ratio recommended for your selected placements.',
-  'For Facebook and Instagram, you can choose different creatives as per the placements with text variations to improve Ad delivery.',
+  'You can select different creatives as per each placement  if required, to improve Ad Delivery',
 ];
 
 export const HTML5_CODE_PLACEHOLDER = `<!DOCTYPE html>

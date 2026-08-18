@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useFormikContext } from 'formik';
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { AdSlot, GetAdSlotsQueryVariables, Platform, ReportType } from 'types';
 import unionBy from 'lodash/unionBy';
@@ -16,13 +15,13 @@ import {
   INVENTORY_PAGE_TYPE_RADIO,
   PLATFORM_RADIO_LIST,
 } from '@/modules/reporting/helper/create-report.helper';
-import Field from '@/components/field/field.component';
 import { convertToTitleCase } from '@/common/helpers';
 import PlatformService from '@/services/inventory/graphql/platform/platform.service';
 import ReportMetricSelection from '../common/report-metric-selection.component';
 import styles from '../../../styles/forms/types/report-inventory-form.module.scss';
 import ReportRadioGroup from '../common/report-radio-group.component';
 import ReportCheckboxGroup from '../common/report-checkbox-group.component';
+import ReportEntitySelect from '../common/report-entity-select.component';
 
 type AdSlotWithId = AdSlot & { id: string };
 
@@ -171,13 +170,12 @@ const InventoryReportForm: React.FC = () => {
         selected={INVENTORY.metrics}
         metrics={inventoryMetrics}
       />
-      <Field
-        label="Report Coverage"
-        required
-        moreInfo="To include all inventory data or just data of specific ad units"
-        errorMessage={errors.INVENTORY?.coverageAdSlotIds as string}
-      >
+      <div className={styles.field}>
         <ReportRadioGroup
+          label="Report Coverage"
+          required
+          tooltip="To include all inventory data or just data of specific ad units"
+          errorMessage={errors.INVENTORY?.coverageAdSlotIds as string}
           options={AD_UNIT_RADIO_LIST}
           value={INVENTORY.coverAllInventory}
           onValueChange={value => {
@@ -196,87 +194,82 @@ const InventoryReportForm: React.FC = () => {
           }}
         />
         {!INVENTORY.coverAllInventory && (
-          <div className={styles.search_container}>
-            <TabularAutocomplete
-              inputProps={{
-                placeholder: 'Search Ad Unit',
-              }}
-              enableRowSelection
-              columns={columns}
-              loading={isLoading || isValidating}
-              hasNextPage={Number(adSlotData?.data.adSlots?.totalCount) > Number(adSlotList.length)}
-              options={adSlotList as AdSlotWithId[]}
-              selectedOptions={INVENTORY.coverageAdSlotIds as AdSlotWithId[]}
-              onSelectionChange={selected => setFieldValue('INVENTORY.coverageAdSlotIds', selected)}
-              handleSearch={name => {
-                setAdSlotFilters(prev => ({
-                  ...prev,
-                  page: 1,
-                  filters: {
-                    ...prev.filters,
-                    name,
-                  },
-                }));
-              }}
-              onScroll={() => {
-                setAdSlotFilters(prev => ({
-                  ...prev,
-                  page: Number(prev.page) + 1,
-                }));
-              }}
-            />
-          </div>
+          <ReportEntitySelect<AdSlotWithId>
+            placeholder="Search Ad Unit"
+            columns={columns}
+            loading={isLoading || isValidating}
+            hasNextPage={Number(adSlotData?.data.adSlots?.totalCount) > Number(adSlotList.length)}
+            options={adSlotList as AdSlotWithId[]}
+            selected={(INVENTORY.coverageAdSlotIds as AdSlotWithId[]) ?? []}
+            getRowLabel={row => row.name ?? String(row.id)}
+            onSelectionChange={selected => setFieldValue('INVENTORY.coverageAdSlotIds', selected)}
+            onSearch={name => {
+              setAdSlotFilters(prev => ({
+                ...prev,
+                page: 1,
+                filters: {
+                  ...prev.filters,
+                  name,
+                },
+              }));
+            }}
+            onLoadMore={() => {
+              setAdSlotFilters(prev => ({
+                ...prev,
+                page: Number(prev.page) + 1,
+              }));
+            }}
+          />
         )}
-      </Field>
+      </div>
       {INVENTORY.coverAllInventory && (
         <div className={styles.configuration}>
-          <Field label="Platforms" required errorMessage={errors.INVENTORY?.coveragePlatformIds as string}>
-            <ReportCheckboxGroup
-              options={platformList}
-              selected={INVENTORY.coveragePlatformIds ?? []}
-              HeaderComponent={() => (
-                <ReportRadioGroup
-                  options={PLATFORM_RADIO_LIST}
-                  value={INVENTORY.coverAllPlatform}
-                  onValueChange={checked => handleRadioGroupCheckChange(checked, 'platform')}
-                />
-              )}
-              onCheckboxChange={list => handleCheckboxGroupChange(list, 'platform')}
-            />
-          </Field>
-          <Field label="Ad Type" required errorMessage={errors.INVENTORY?.coverageAdTypes as string}>
-            <ReportCheckboxGroup
-              options={INVENTORY_AD_TYPE_LIST}
-              selected={INVENTORY.coverageAdTypes ?? []}
-              HeaderComponent={() => (
-                <ReportRadioGroup
-                  options={INVENTORY_AD_TYPE_RADIO}
-                  value={INVENTORY.coverageAdTypes?.length === INVENTORY_AD_TYPE_LIST.length}
-                  onValueChange={checked => handleRadioGroupCheckChange(checked, 'ad-type')}
-                />
-              )}
-              onCheckboxChange={list => handleCheckboxGroupChange(list, 'ad-type')}
-            />
-          </Field>
-          <Field
-            label="Page Type"
-            required
-            moreInfo="Only selected page types will be compiled into the report"
-            errorMessage={errors.INVENTORY?.coveragePageTypes as string}
-          >
-            <ReportCheckboxGroup
-              options={pageTypeOptions}
-              selected={INVENTORY.coveragePageTypes ?? []}
-              HeaderComponent={() => (
-                <ReportRadioGroup
-                  options={INVENTORY_PAGE_TYPE_RADIO}
-                  value={INVENTORY.coveragePageTypes?.length === pageTypeOptions.length}
-                  onValueChange={checked => handleRadioGroupCheckChange(checked, 'page-type')}
-                />
-              )}
-              onCheckboxChange={list => handleCheckboxGroupChange(list, 'page-type')}
-            />
-          </Field>
+          <ReportCheckboxGroup
+            options={platformList}
+            selected={INVENTORY.coveragePlatformIds ?? []}
+            HeaderComponent={() => (
+              <ReportRadioGroup
+                label="Platforms"
+                required
+                errorMessage={errors.INVENTORY?.coveragePlatformIds as string}
+                options={PLATFORM_RADIO_LIST}
+                value={INVENTORY.coverAllPlatform}
+                onValueChange={checked => handleRadioGroupCheckChange(checked, 'platform')}
+              />
+            )}
+            onCheckboxChange={list => handleCheckboxGroupChange(list, 'platform')}
+          />
+          <ReportCheckboxGroup
+            options={INVENTORY_AD_TYPE_LIST}
+            selected={INVENTORY.coverageAdTypes ?? []}
+            HeaderComponent={() => (
+              <ReportRadioGroup
+                label="Ad Type"
+                required
+                errorMessage={errors.INVENTORY?.coverageAdTypes as string}
+                options={INVENTORY_AD_TYPE_RADIO}
+                value={INVENTORY.coverageAdTypes?.length === INVENTORY_AD_TYPE_LIST.length}
+                onValueChange={checked => handleRadioGroupCheckChange(checked, 'ad-type')}
+              />
+            )}
+            onCheckboxChange={list => handleCheckboxGroupChange(list, 'ad-type')}
+          />
+          <ReportCheckboxGroup
+            options={pageTypeOptions}
+            selected={INVENTORY.coveragePageTypes ?? []}
+            HeaderComponent={() => (
+              <ReportRadioGroup
+                label="Page Type"
+                required
+                tooltip="Only selected page types will be compiled into the report"
+                errorMessage={errors.INVENTORY?.coveragePageTypes as string}
+                options={INVENTORY_PAGE_TYPE_RADIO}
+                value={INVENTORY.coveragePageTypes?.length === pageTypeOptions.length}
+                onValueChange={checked => handleRadioGroupCheckChange(checked, 'page-type')}
+              />
+            )}
+            onCheckboxChange={list => handleCheckboxGroupChange(list, 'page-type')}
+          />
         </div>
       )}
     </div>

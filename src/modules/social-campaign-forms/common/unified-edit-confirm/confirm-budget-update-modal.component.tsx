@@ -1,6 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Badge, Table, TextField, Typography, createColumnHelper, type ColumnDef } from 'carter-dsl';
-import { CarterCheckbox, carterColors } from 'shyftlabs-dsl';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  Badge,
+  Table,
+  TextField,
+  Typography,
+  carterColors,
+  createColumnHelper,
+  type ColumnDef,
+} from 'carter-dsl';
 import { CircleCheck, Clock, TriangleAlert, Wallet } from 'lucide-react';
 import { budgetDivideByHundred } from '@/common/social.helper';
 import UnifiedEditConfirmDialog from './unified-edit-confirm-dialog.component';
@@ -15,6 +22,7 @@ import {
   getAdItemCurrentBudgetDisplay,
   getBudgetDeltaDisplay,
   hasBudgetIncreased,
+  isBudgetDecreaseFullyAllocated,
   isBudgetIncreaseFullyAllocated,
   sumBudgetAllocations,
 } from './unified-edit-confirm.helper';
@@ -24,6 +32,9 @@ import {
   UnifiedEditConfirmAdItem,
 } from './unified-edit-confirm.types';
 import styles from './unified-edit-confirm.module.scss';
+
+/** Column width ratio shared by the ad-items table and custom totals row (180+140+100+148). */
+const BUDGET_AD_ITEM_COLUMN_TEMPLATE = '180fr 140fr 100fr 148fr';
 
 type ConfirmBudgetUpdateModalProps = {
   open: boolean;
@@ -54,7 +65,7 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
   isConfirming,
 }) => {
   const [rows, setRows] = useState<CampaignBudgetAdItemRow[]>([]);
-  const [acknowledged, setAcknowledged] = useState(false);
+  const budgetAdItemsCardRef = useRef<HTMLDivElement>(null);
 
   const isIncrease = hasBudgetIncreased(nextBudgetDisplay, previousBudgetCents);
   const previousDisplay = budgetDivideByHundred(previousBudgetCents);
@@ -64,17 +75,39 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
   useEffect(() => {
     if (!open) return;
     setRows(isIncrease ? buildBudgetIncreaseModalRows(adItems) : buildBudgetModalRows(adItems));
-    setAcknowledged(false);
   }, [open, adItems, isIncrease]);
+
+  useLayoutEffect(() => {
+    if (!open || rows.length === 0) return undefined;
+
+    const card = budgetAdItemsCardRef.current;
+    if (!card) return undefined;
+
+    const syncScrollbarGutter = () => {
+      const scroll = card.querySelector<HTMLElement>('[class*="scroll_vertical"]');
+      if (!scroll) return;
+      const gutter = Math.max(0, scroll.offsetWidth - scroll.clientWidth);
+      card.style.setProperty('--budget-table-scrollbar', `${gutter}px`);
+    };
+
+    syncScrollbarGutter();
+    const observer = new ResizeObserver(syncScrollbarGutter);
+    observer.observe(card);
+
+    return () => observer.disconnect();
+  }, [open, rows.length]);
 
   const isValid = useMemo(() => {
     if (isIncrease) {
       return areBudgetIncreaseRowsValid(rows, budgetDelta);
     }
-    return acknowledged && areBudgetDecreaseRowsValid(rows, nextBudgetDisplay);
-  }, [acknowledged, budgetDelta, isIncrease, nextBudgetDisplay, rows]);
+    return areBudgetDecreaseRowsValid(rows, nextBudgetDisplay);
+  }, [budgetDelta, isIncrease, nextBudgetDisplay, rows]);
 
   const isFullyAllocated = isIncrease && isBudgetIncreaseFullyAllocated(rows, budgetDelta);
+  const isDecreaseFullyAllocated = !isIncrease && isBudgetDecreaseFullyAllocated(rows, nextBudgetDisplay);
+  const isDecreaseOverAllocated =
+    !isIncrease && Number(allocated.toFixed(2)) > Number(Number(nextBudgetDisplay || 0).toFixed(2));
 
   const handleAllocationChange = useCallback((id: string, value: string) => {
     const numeric = Number(value);
@@ -112,7 +145,6 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
         id: 'totalBudget',
         header: 'Total Budget',
         meta: { label: 'Total Budget', align: 'start' },
-        size: 280,
         enableSorting: false,
         cell: ({ row }) => (
           <span className={styles.budget_value}>
@@ -129,7 +161,7 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
       columnHelper.accessor('budgetDelta', {
         id: 'budgetDelta',
         header: isIncrease ? 'Increase by' : 'Reduce by',
-        meta: { label: isIncrease ? 'Increase by' : 'Reduce by', align: 'start' },
+        meta: { label: isIncrease ? 'Increase by' : 'Reduce by', align: 'center' },
         size: 280,
         enableSorting: false,
         cell: ({ getValue }) => (
@@ -148,8 +180,14 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
         header: 'Unified Ad Item',
         meta: { label: 'Unified Ad Item', align: 'start' },
         enableSorting: false,
-        footer: () => <Typography variant="body-strong">Total</Typography>,
-        cell: ({ getValue }) => <Typography variant="body-medium">{getValue()}</Typography>,
+        size: 180,
+        minSize: 180,
+        maxSize: 180,
+        cell: ({ getValue }) => (
+          <Typography variant="body-medium" truncate length={32}>
+            {getValue()}
+          </Typography>
+        ),
       }),
       columnHelper.accessor(row => getAdItemCurrentBudgetDisplay(row), {
         id: 'allocatedBudget',
@@ -159,9 +197,6 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
         minSize: 140,
         maxSize: 140,
         enableSorting: false,
-        footer: () => (
-          <Typography variant="body-medium">{formatCurrencyDisplay(totalAllocatedBudget, currency)}</Typography>
-        ),
         cell: ({ getValue }) => (
           <Typography variant="body-medium">{formatCurrencyDisplay(getValue(), currency)}</Typography>
         ),
@@ -174,7 +209,6 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
         minSize: 100,
         maxSize: 100,
         enableSorting: false,
-        footer: () => <Typography variant="body-medium">{formatCurrencyDisplay(totalSpend, currency)}</Typography>,
         cell: ({ getValue }) => (
           <Typography variant="body-medium">{formatCurrencyDisplay(getValue(), currency)}</Typography>
         ),
@@ -186,20 +220,6 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
         minSize: 148,
         maxSize: 148,
         enableSorting: false,
-        footer: () => (
-          <TextField
-            className={styles.allocation_input}
-            inputClassName={styles.allocation_input_field}
-            type="text"
-            value={String(allocated ?? 0)}
-            disabled
-            leadingIcon={
-              <span className={styles.currency_adornment} aria-hidden>
-                $
-              </span>
-            }
-          />
-        ),
         cell: ({ row, getValue }) => (
           <TextField
             className={styles.allocation_input}
@@ -217,7 +237,7 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
         ),
       }),
     ] as ColumnDef<CampaignBudgetAdItemRow, unknown>[];
-  }, [allocated, currency, handleAllocationChange, totalAllocatedBudget, totalSpend]);
+  }, [currency, handleAllocationChange]);
 
   const handleConfirm = () => {
     const adItemUpdates = isIncrease ? buildBudgetIncreaseBulkUpdates(rows) : buildBudgetDecreaseBulkUpdates(rows);
@@ -248,42 +268,76 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
         </div>
 
         {isIncrease ? (
-          <div className={styles.allocation_badge_row}>
-            <Badge status="brand" emphasis="subtle" size="medium" showLeadingIcon icon={<CircleCheck size={12} />}>
-              Available to allocate to Ad Item (Optional)
-            </Badge>
-          </div>
+          <Badge
+            status="brand"
+            emphasis="subtle"
+            size="medium"
+            showLeadingIcon
+            className={styles.badge_container}
+            icon={<CircleCheck size={12} />}
+          >
+            Available to allocate to ad items (Optional)
+          </Badge>
         ) : (
-          <>
-            <div className={`${styles.footer_banner} ${styles.warning}`}>
-              <TriangleAlert size={16} />
-              Reduce each ad item&apos;s budget to match the new total budget. (Required)
-            </div>
-            <div className={styles.apply_all_row}>
-              <CarterCheckbox
-                checked={acknowledged}
-                onChange={({ target }) => setAcknowledged(Boolean(target.checked))}
-                label="Reduce individual items budget to match the new total budget (Required)"
-              />
-            </div>
-          </>
+          <Badge
+            status="brand"
+            emphasis="subtle"
+            size="medium"
+            showLeadingIcon
+            className={styles.badge_container}
+            icon={<CircleCheck size={12} />}
+          >
+            Reduce each ad item&apos;s budget to match the new total budget. (Required)
+          </Badge>
         )}
 
-        <div className={styles.table_wrap}>
-          <Table
-            columns={columns}
-            data={rows}
-            getRowId={row => row.id}
-            hidePagination
-            stickyHeader
-            maxHeight={300}
-            showSummaryRow={rows.length > 0}
-            embedded
-            fallback={{
-              title: 'No ad items found',
-              description: 'Add ad items to this campaign to distribute budget.',
-            }}
-          />
+        <div className={`${styles.table_wrap} ${styles.budget_ad_items_table}`}>
+          <div className={styles.budget_ad_items_card} ref={budgetAdItemsCardRef}>
+            <Table
+              columns={columns}
+              data={rows}
+              getRowId={row => row.id}
+              hidePagination
+              stickyHeader
+              maxHeight={300}
+              embedded
+              fallback={{
+                title: 'No ad items found',
+                description: 'Add ad items to this campaign to distribute budget.',
+              }}
+            />
+
+            {rows.length > 0 && (
+              <div
+                className={styles.budget_items_footer_row}
+                style={{ gridTemplateColumns: BUDGET_AD_ITEM_COLUMN_TEMPLATE }}
+              >
+                <div className={styles.budget_items_footer_cell}>
+                  <Typography variant="body-strong">Total</Typography>
+                </div>
+                <div className={styles.budget_items_footer_cell}>
+                  <Typography variant="body-medium">{formatCurrencyDisplay(totalAllocatedBudget, currency)}</Typography>
+                </div>
+                <div className={styles.budget_items_footer_cell}>
+                  <Typography variant="body-medium">{formatCurrencyDisplay(totalSpend, currency)}</Typography>
+                </div>
+                <div className={styles.budget_items_footer_cell}>
+                  <TextField
+                    className={styles.allocation_input}
+                    inputClassName={styles.allocation_input_field}
+                    type="text"
+                    value={String(allocated ?? 0)}
+                    disabled
+                    leadingIcon={
+                      <span className={styles.currency_adornment} aria-hidden>
+                        $
+                      </span>
+                    }
+                  />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className={styles.allocation_footer}>
@@ -293,6 +347,7 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
               emphasis="subtle"
               size="medium"
               showLeadingIcon
+              className={styles.badge_container}
               icon={
                 isFullyAllocated ? (
                   <CircleCheck size={12} />
@@ -316,21 +371,34 @@ const ConfirmBudgetUpdateModal: React.FC<ConfirmBudgetUpdateModalProps> = ({
                   )} available to distribute.`}
             </Badge>
           ) : (
-            <div
-              className={`${styles.footer_banner} ${
-                Number(allocated.toFixed(2)) === Number(Number(nextBudgetDisplay || 0).toFixed(2))
-                  ? styles.success
-                  : styles.warning
-              }`}
+            <Badge
+              status={isDecreaseFullyAllocated ? 'positive' : isDecreaseOverAllocated ? 'negative' : 'brand'}
+              emphasis="subtle"
+              size="medium"
+              showLeadingIcon
+              className={styles.badge_container}
+              icon={
+                isDecreaseFullyAllocated ? (
+                  <CircleCheck size={12} />
+                ) : isDecreaseOverAllocated ? (
+                  <TriangleAlert size={12} />
+                ) : (
+                  <Clock size={12} />
+                )
+              }
             >
-              {Number(allocated.toFixed(2)) === Number(Number(nextBudgetDisplay || 0).toFixed(2)) ? (
-                <CircleCheck size={16} />
-              ) : (
-                <TriangleAlert size={16} />
-              )}
-              Allocated across ad items: {formatCurrencyDisplay(allocated, currency)} of{' '}
-              {formatCurrencyDisplay(nextBudgetDisplay, currency)}.
-            </div>
+              {isDecreaseFullyAllocated
+                ? 'Fully allocated and each ad item stays at or above what it\u2019s already spent.'
+                : isDecreaseOverAllocated
+                  ? `Allocated ${formatCurrencyDisplay(
+                      allocated,
+                      currency,
+                    )} exceeds the new total budget of ${formatCurrencyDisplay(nextBudgetDisplay, currency)}.`
+                  : `Allocated ${formatCurrencyDisplay(allocated, currency)} of ${formatCurrencyDisplay(
+                      nextBudgetDisplay,
+                      currency,
+                    )} across ad items.`}
+            </Badge>
           )}
         </div>
       </div>

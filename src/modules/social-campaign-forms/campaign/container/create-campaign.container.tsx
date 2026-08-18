@@ -1,6 +1,5 @@
 import React, { useMemo, useRef } from 'react';
 import { Button } from 'carter-dsl';
-import { UnifiedCampaignInput } from 'types';
 import { NextPageWithLayout } from '@/types/common';
 import DataLayout from '@/layouts/data-layout/data-layout.component';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
@@ -8,14 +7,13 @@ import { getCampaignJourneyLabels } from '@/modules/campaign/helpers/campaign-na
 import { OffsiteStepsConfigInitialValue } from '@/layouts/offsite-form-layout/helpers/offsite-steps-config';
 import { OffsiteFormLayout } from '@/layouts/offsite-form-layout/offsite-form-layout.component';
 import { showAlert } from '@/redux/actions';
-import { budgetMultiplyByHundred } from '@/common/social.helper';
-import { DateUtils } from '@/components/date-picker/helper/date-utils';
 import useAccount from '@/contexts/account/account-data.hook';
 import CampaignDetailsProvider from '../../contexts/campaign-details.provider';
 import AdItemDetailsProvider from '../../contexts/ad-item-details.provider';
 import { useCampaignFormQueryHelper } from '../helper/campaign-progress.helper';
 import { UnifiedCampaignFormProvider } from '../context/campaign-form.provider';
 import { UnifiedCampaignFormInput } from '../helper/campaign-form.type';
+import { buildUnifiedCampaignInputFromForm } from '../helper/campaign-form.helper';
 import UnifiedCampaignForm from '../components/unified-campaign-form/unified-campaign-form.component';
 
 const CreateSocialCampaign: NextPageWithLayout = () => {
@@ -26,18 +24,8 @@ const CreateSocialCampaign: NextPageWithLayout = () => {
 
   const handleCampaignSubmit = async (socialCampaign: UnifiedCampaignFormInput) => {
     const shouldExit = isSaveAndExit.current;
-    delete socialCampaign.ownerName;
-    delete socialCampaign.userType;
-    if (!socialCampaign.mediaPlanId) {
-      delete socialCampaign.mediaPlanId;
-    }
 
-    const campaignPayload: UnifiedCampaignInput = {
-      ...socialCampaign,
-      totalBudget: budgetMultiplyByHundred(socialCampaign.totalBudget),
-      startDate: DateUtils.getStartDateInUTC(socialCampaign.startDate, timeZone),
-      endDate: DateUtils.getEndDateInUTC(socialCampaign.endDate, timeZone),
-    };
+    const campaignPayload = buildUnifiedCampaignInputFromForm(socialCampaign, timeZone);
 
     let nextCampaignId;
     if (campaignId) {

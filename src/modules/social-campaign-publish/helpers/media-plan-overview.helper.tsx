@@ -65,7 +65,7 @@ export const getBudgetDistributionColumns = (): ColumnDef<BudgetDistributionRow,
     cell: ({ row }) => {
       const strategy = row.original.bidStrategy;
       const target = row.original.target != null ? Number(row.original.target) : null;
-      if (!strategy) return <Typography>'--'</Typography>;
+      if (!strategy) return <Typography>--</Typography>;
       return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
           <Chip label={strategy} />
@@ -112,22 +112,6 @@ type EstimatedPerformanceOverall = Pick<
   'budgetCents' | 'estimatedImpressions' | 'estimatedClicks' | 'estimatedCtr' | 'estimatedRoas'
 >;
 
-/**
- * `showSummaryRow` renders the footer as a second, independent `<table>` (own colgroup,
- * synced by scroll listener) that only gets `table-layout: fixed` when row expansion uses
- * `subRows`. Without that, each table's auto-layout distributes the fill-width surplus
- * across columns based on its own row content, so the two tables can drift out of sync
- * pixel-wise. Pinning every cell/footer's content to its column's exact `size` keeps each
- * column's preferred width identical in both tables, so the surplus is split the same way.
- */
-const FixedWidthCell: React.FC<{ width: number; align?: 'start' | 'end'; children: React.ReactNode }> = ({
-  width,
-  align = 'start',
-  children,
-}) => (
-  <div style={{ width, display: 'flex', justifyContent: align === 'end' ? 'flex-end' : 'flex-start' }}>{children}</div>
-);
-
 export const getEstimatedPerformanceColumns = (
   overall?: EstimatedPerformanceOverall | null,
 ): ColumnDef<EstimatedPerformanceChannel, any>[] => [
@@ -142,37 +126,21 @@ export const getEstimatedPerformanceColumns = (
     size: 100,
     meta: { align: 'center' },
     cell: ({ getValue }) => <NumericHelper value={budgetDivideByHundred(getValue())} mode="currency" fallback="--" />,
-    footer: () => (
-      <FixedWidthCell width={100}>
-        <NumericHelper value={budgetDivideByHundred(overall?.budgetCents)} mode="currency" fallback="--" />
-      </FixedWidthCell>
-    ),
+    footer: () => <NumericHelper value={budgetDivideByHundred(overall?.budgetCents)} mode="currency" fallback="--" />,
   }),
   estimatedPerformanceColumnHelper.accessor('estimatedImpressions', {
     header: 'Est. Impressions',
     size: 100,
     meta: { align: 'center' },
     cell: ({ getValue }) => <NumericHelper value={getValue()} mode="none" fallback="--" />,
-    footer: () => (
-      <FixedWidthCell width={100}>
-        <NumericHelper value={overall?.estimatedImpressions} mode="none" fallback="--" />
-      </FixedWidthCell>
-    ),
+    footer: () => <NumericHelper value={overall?.estimatedImpressions} mode="none" fallback="--" />,
   }),
   estimatedPerformanceColumnHelper.accessor('estimatedClicks', {
     header: 'Est. Clicks',
     size: 100,
     meta: { align: 'center' },
-    cell: ({ getValue }) => (
-      <FixedWidthCell width={100}>
-        <NumericHelper value={getValue()} mode="none" fallback="--" />
-      </FixedWidthCell>
-    ),
-    footer: () => (
-      <FixedWidthCell width={100}>
-        <NumericHelper value={overall?.estimatedClicks} mode="none" fallback="--" />
-      </FixedWidthCell>
-    ),
+    cell: ({ getValue }) => <NumericHelper value={getValue()} mode="none" fallback="--" />,
+    footer: () => <NumericHelper value={overall?.estimatedClicks} mode="none" fallback="--" />,
   }),
   estimatedPerformanceColumnHelper.accessor('estimatedCtr', {
     header: 'CTR',
@@ -194,17 +162,10 @@ export const getEstimatedPerformanceColumns = (
     header: 'ROAS',
     size: 100,
     meta: { align: 'end' },
-    cell: ({ getValue }) => (
-      <FixedWidthCell width={100} align="end">
-        {numericHelper(getValue(), { append: 'x', trimTo: 2, appendPosition: 'end' })}
-      </FixedWidthCell>
-    ),
-    footer: () => (
-      <FixedWidthCell width={100} align="end">
-        {overall?.estimatedRoas != null
-          ? numericHelper(overall.estimatedRoas, { append: 'x', trimTo: 2, appendPosition: 'end' })
-          : '--'}
-      </FixedWidthCell>
-    ),
+    cell: ({ getValue }) => numericHelper(getValue(), { append: 'x', trimTo: 2, appendPosition: 'end' }),
+    footer: () =>
+      overall?.estimatedRoas != null
+        ? numericHelper(overall.estimatedRoas, { append: 'x', trimTo: 2, appendPosition: 'end' })
+        : '--',
   }),
 ];

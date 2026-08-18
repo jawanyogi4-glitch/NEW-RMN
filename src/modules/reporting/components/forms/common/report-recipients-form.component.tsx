@@ -1,4 +1,4 @@
-import { CarterCheckbox, carterColors, TabularAutocomplete, Typography } from 'shyftlabs-dsl';
+import { Checkbox } from 'carter-dsl';
 import { useFormikContext } from 'formik';
 import { useMemo, useState } from 'react';
 import useSWR from 'swr';
@@ -8,6 +8,7 @@ import UsersService from '@/services/users/users.service';
 import { TReportForm } from '@/modules/reporting/helper/report';
 import { getReportRecipientsColumns } from '@/modules/reporting/helper/report-list.helper';
 import styles from '../../../styles/forms/common/report-recipients-form.module.scss';
+import ReportEntitySelect from './report-entity-select.component';
 
 const ReportRecipientsForm = () => {
   const userService = useMemo(() => new UsersService(), []);
@@ -50,11 +51,11 @@ const ReportRecipientsForm = () => {
       className={styles.container}
       data-borderless={[ReportType.CreditCardTransaction, ReportType.CreditCardWallet].includes(type)}
     >
-      <CarterCheckbox
+      <Checkbox
         id="allow-email-report"
-        label="Email this Report to specific recipients"
+        label="Email this report to specific recipients"
         checked={email.allowEmailReport}
-        onChange={() => {
+        onCheckedChange={() => {
           setValues(prev => ({
             ...prev,
             email: {
@@ -67,15 +68,17 @@ const ReportRecipientsForm = () => {
         }}
       />
       {email.allowEmailReport && (
-        <TabularAutocomplete
-          inputProps={{
-            placeholder: 'Search Recipients',
-          }}
-          enableRowSelection
+        <ReportEntitySelect<UserAdvanced>
+          label="Select Recipients"
+          placeholder="Select Recipients"
+          data-testid="reporting-recipients-select"
           columns={columns}
           options={usersList}
+          selected={email.recipients ?? []}
           loading={isLoading || isValidating}
-          selectedOptions={email.recipients}
+          hasNextPage={Number(data?.data.usersAdvanced.totalCount) > Number(usersList.length)}
+          errorMessage={errors.email?.recipients as string}
+          getRowLabel={row => row.name ?? row.email ?? String(row.id)}
           onSelectionChange={selected => {
             setValues(prev => ({
               ...prev,
@@ -87,8 +90,7 @@ const ReportRecipientsForm = () => {
               },
             }));
           }}
-          hasNextPage={Number(data?.data.usersAdvanced.totalCount) > Number(usersList.length)}
-          handleSearch={search => {
+          onSearch={search => {
             setUserFilters(prev => ({
               ...prev,
               page: 1,
@@ -98,16 +100,13 @@ const ReportRecipientsForm = () => {
               },
             }));
           }}
-          onScroll={() => {
+          onLoadMore={() => {
             setUserFilters(prev => ({
               ...prev,
               page: Number(prev.page) + 1,
             }));
           }}
         />
-      )}
-      {!!errors.email?.recipients && (
-        <Typography color={carterColors['red-700']}>{errors.email?.recipients}</Typography>
       )}
     </div>
   );

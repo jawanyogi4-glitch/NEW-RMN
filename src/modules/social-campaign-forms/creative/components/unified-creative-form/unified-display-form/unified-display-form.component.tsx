@@ -35,7 +35,7 @@ type UnifiedDisplayFormProps = {
 };
 
 const UnifiedDisplayForm = ({ channelGroups }: UnifiedDisplayFormProps) => {
-  const { errors, values, setFieldValue, validateForm } = useFormikContext<UnifiedCreativeFormInput>();
+  const { errors, values, setFieldValue, setValues } = useFormikContext<UnifiedCreativeFormInput>();
   const [activeTab, setActiveTab] = useState<DisplayTabValue>('upload-asset');
   const tabStashRef = useRef<
     Partial<Record<DisplayTabValue, { size: string[]; placementAssets: UnifiedPlacementAssetFormRow[] }>>
@@ -80,12 +80,14 @@ const UnifiedDisplayForm = ({ channelGroups }: UnifiedDisplayFormProps) => {
     const newSize = stash?.size ?? [];
     const newPlacementAssets = stash?.placementAssets ?? [];
     setActiveTab(tab);
-    setFieldValue('size', newSize);
-    setFieldValue('placementAssets', newPlacementAssets);
-    setFieldValue('displayCreativeMode', tab);
-    setFieldValue('displayTabStash', { ...tabStashRef.current });
+    void setValues({
+      ...values,
+      size: newSize,
+      placementAssets: newPlacementAssets,
+      displayCreativeMode: tab,
+      displayTabStash: { ...tabStashRef.current },
+    } as UnifiedCreativeFormInput);
     uploadAsset.setPreviewSelectionUrl('');
-    void validateForm({ ...values, size: newSize, placementAssets: newPlacementAssets, displayCreativeMode: tab });
   };
 
   return (

@@ -1,79 +1,37 @@
 .container {
-  .body_container {
-    margin: $carter-spatial-07 0;
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
 
-    .tabs_container {
-      padding: 0;
-      border-radius: 8px;
-      overflow: hidden;
+  .filters_container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carter-spatial-04;
+    padding: $carter-spatial-07;
+    padding-bottom: 0;
+
+    .search_input {
+      min-width: 320px;
+      flex: 1;
+      max-width: 420px;
     }
 
-    .tab_content {
-      .header_container {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        background-color: $white-100;
-        padding: 8px;
-        .filter_container {
-          display: flex;
-          gap: 12px;
-          flex-wrap: wrap;
-        }
-        .actions_container {
-          display: flex;
-          gap: 8px;
-        }
-      }
-      .download_header {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        text-align: center;
-      }
-
-      .status_chip_container {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .download_icon {
-        display: flex;
-        justify-content: center;
-        margin-left: auto;
-        margin-right: auto;
-      }
-    }
-
-    // Legacy support for non-tabbed view
-    .header_container {
+    .actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 8px;
-      .filter_container,
-      .actions_container {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-      }
+      gap: $carter-spatial-04;
     }
-    .download_header {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      text-align: center;
-    }
+  }
 
-    .download_icon {
-      display: flex;
-      justify-content: center;
-      margin-left: auto;
-      margin-right: auto;
-    }
+  .status_chip_container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .download_icon {
+    display: flex;
+    justify-content: center;
   }
 }

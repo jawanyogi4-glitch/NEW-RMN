@@ -1,6 +1,6 @@
 import React from 'react';
-import { carterColors, Typography } from 'shyftlabs-dsl';
-import { CloseIcon, PanelLeft } from '@/lib/icons';
+import { carterColors, Typography } from 'carter-dsl';
+import { ClipboardCheckIcon, CloseIcon } from '@/lib/icons';
 import styles from './duplicate-dialog-header.module.scss';
 
 type TDuplicateDialogHeader = {
@@ -18,7 +18,7 @@ const DuplicateDialogHeader: React.FC<TDuplicateDialogHeader> = props => {
     ActionComponent,
     title = 'Review & Update your New Campaign',
     subtitle = 'Your campaign will be duplicated. Adjust details before launch.',
-    icon = <PanelLeft color={carterColors['brand-700']} size={24} />,
+    icon = <ClipboardCheckIcon color={carterColors['brand-600']} size={24} />,
     onIconClick,
     onClose,
     iconContainerClassName,
@@ -27,19 +27,14 @@ const DuplicateDialogHeader: React.FC<TDuplicateDialogHeader> = props => {
   return (
     <div className={styles.container}>
       <div className={styles.info_container}>
-        <button
-          type="button"
-          className={iconContainerClasses}
-          onClick={onIconClick}
-          data-clickable={!!onIconClick}
-        >
+        <button type="button" className={iconContainerClasses} onClick={onIconClick} data-clickable={!!onIconClick}>
           <div className={styles.icon_wrapper}>{icon}</div>
         </button>
         <div>
-          <Typography variant="body-large-semibold" color={carterColors['text-900']}>
+          <Typography variant="heading-medium" color={carterColors['text-primary']}>
             {title}
           </Typography>
-          <Typography variant="body-regular" color={carterColors['text-600']}>
+          <Typography variant="label-default" color={carterColors['neutral-500']}>
             {subtitle}
           </Typography>
         </div>
@@ -49,7 +44,7 @@ const DuplicateDialogHeader: React.FC<TDuplicateDialogHeader> = props => {
         {ActionComponent ?? null}
         {onClose && (
           <button type="button" className={styles.close_button} onClick={onClose} aria-label="Close">
-            <CloseIcon size={20} color={carterColors['text-600']} />
+            <CloseIcon size={20} color={carterColors['text-secondary']} />
           </button>
         )}
       </div>

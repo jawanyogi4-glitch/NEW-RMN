@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Edit2, Trash2, MapPin } from 'lucide-react';
 import { Button, Typography } from 'shyftlabs-dsl';
 import { LocationData } from './geolocation-targeting-form.component';
+import { formatLocationHierarchy } from './utils';
 import styles from './location-management-panel.module.scss';
 
 interface LocationManagementPanelProps {
@@ -44,13 +45,12 @@ const LocationManagementPanel: React.FC<LocationManagementPanelProps> = ({
     setEditRadius('');
   };
 
-  const formatLocationDisplay = (location: LocationData) => {
-    const parts = [];
-    if (location.city) parts.push(location.city);
-    if (location.state) parts.push(location.state);
-    if (location.country) parts.push(location.country);
-    return parts.join(', ') || 'Unknown Location';
-  };
+  const formatLocationDisplay = (location: LocationData) =>
+    formatLocationHierarchy({
+      city: location.city,
+      state: location.state,
+      country: location.country,
+    }) || 'Unknown Location';
 
   const getAreaTypeDisplay = (location: LocationData) => {
     return location.rangeInKms ? 'Circle' : 'Territory';

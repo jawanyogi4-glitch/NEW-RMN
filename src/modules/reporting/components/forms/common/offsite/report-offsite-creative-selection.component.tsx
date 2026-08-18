@@ -1,10 +1,9 @@
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import { ReportType, UnifiedCreativeFilters, UnifiedCreativeProjection } from 'types';
-import Field from '@/components/field/field.component';
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
 import useUnifiedCreativeListForReport from '@/modules/reporting/helper/unified-creative-list.helper';
 import styles from '../../../../styles/forms/common/report-coverage-selection.module.scss';
 import ReportRadioGroup from '../report-radio-group.component';
+import ReportEntitySelect from '../report-entity-select.component';
 
 interface IReportOffsiteCreativeSelection {
   enableBorderTop?: boolean;
@@ -36,39 +35,34 @@ const ReportOffsiteCreativeSelection: React.FC<IReportOffsiteCreativeSelection> 
 
   return (
     <div className={styles.container} data-enable-border-top={enableBorderTop}>
-      <Field
+      <ReportRadioGroup
         label="Creative Coverage"
-        moreInfo="Should all creatives data be included, or only data from specific creative ?"
-      >
-        <ReportRadioGroup
-          options={[
-            {
-              label: 'All Creatives',
-              value: true,
-            },
-            {
-              label: 'Specific Creative',
-              value: false,
-            },
-          ]}
-          value={!!coverAllCreatives}
-          onValueChange={handleCoverageChange}
-        />
-      </Field>
+        tooltip="Should all creatives data be included, or only data from specific creative ?"
+        options={[
+          {
+            label: 'All Creatives',
+            value: true,
+          },
+          {
+            label: 'Specific Creative',
+            value: false,
+          },
+        ]}
+        value={!!coverAllCreatives}
+        onValueChange={handleCoverageChange}
+      />
       {!coverAllCreatives && (
-        <TabularAutocomplete
-          inputProps={{
-            placeholder: 'Search Creative',
-          }}
-          enableRowSelection
+        <ReportEntitySelect<CreativeWithId>
+          placeholder="Search Creative"
           columns={columns}
+          options={list as CreativeWithId[]}
+          selected={coverageCreativeIds}
           loading={loading}
           hasNextPage={hasNextPage}
-          options={list as CreativeWithId[]}
-          selectedOptions={coverageCreativeIds}
+          getRowLabel={row => row.name ?? String(row.id)}
           onSelectionChange={handleCreativeSelect}
-          handleSearch={handleSearch}
-          onScroll={handleScroll}
+          onSearch={handleSearch}
+          onLoadMore={handleScroll}
         />
       )}
     </div>

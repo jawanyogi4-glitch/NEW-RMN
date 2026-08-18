@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFormikContext } from 'formik';
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { Creative, CreativesQueryVariables, Maybe, ReportType, UserAdvanced, UserType } from 'types';
 import unionBy from 'lodash/unionBy';
@@ -9,11 +8,11 @@ import { CREATIVE_METRIC_OPTIONS } from '@/modules/reporting/constants/reporting
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
 import useUser from '@/contexts/user-data/user-data.hook';
 import CreativeService from '@/services/creative/creative.service';
-import Field from '@/components/field/field.component';
 import ReportMetricSelection from '../common/report-metric-selection.component';
 import styles from '../../../styles/forms/types/report-campaign-form.module.scss';
 import ReportRadioGroup from '../common/report-radio-group.component';
 import ReportParentAdvertiserSelection from '../common/report-parent-advertiser-selection.component';
+import ReportEntitySelect from '../common/report-entity-select.component';
 
 type CreativeWithId = Creative & { id: string };
 
@@ -76,12 +75,11 @@ const CreativeReportForm: React.FC<ICreativeReportForm> = props => {
         selected={CREATIVE.metrics}
         metrics={creativeMetrics}
       />
-      <Field
-        label="Report Coverage"
-        moreInfo="Should all creative data be included, or only data from specific creatives?"
-        errorMessage={errors.CREATIVE?.coverageCreativeIds as string}
-      >
+      <div className={styles.field}>
         <ReportRadioGroup
+          label="Report Coverage"
+          tooltip="Should all creative data be included, or only data from specific creatives?"
+          errorMessage={errors.CREATIVE?.coverageCreativeIds as string}
           options={[
             {
               label: 'All Creatives',
@@ -109,38 +107,34 @@ const CreativeReportForm: React.FC<ICreativeReportForm> = props => {
           }}
         />
         {!CREATIVE.coverAllCreative && (
-          <div className={styles.search_container}>
-            <TabularAutocomplete
-              inputProps={{
-                placeholder: 'Search Creative',
-              }}
-              enableRowSelection
-              columns={columns}
-              loading={isLoading || isValidating}
-              hasNextPage={Number(data?.totalCount) > Number(creativeList.length)}
-              options={creativeList as CreativeWithId[]}
-              selectedOptions={CREATIVE.coverageCreativeIds as CreativeWithId[]}
-              onSelectionChange={selected => setFieldValue('CREATIVE.coverageCreativeIds', selected)}
-              handleSearch={search => {
-                setCreativeFilters(prev => ({
-                  ...prev,
-                  page: 1,
-                  filters: {
-                    ...prev.filters,
-                    search,
-                  },
-                }));
-              }}
-              onScroll={() => {
-                setCreativeFilters(prev => ({
-                  ...prev,
-                  page: Number(prev.page) + 1,
-                }));
-              }}
-            />
-          </div>
+          <ReportEntitySelect<CreativeWithId>
+            placeholder="Search Creative"
+            columns={columns}
+            loading={isLoading || isValidating}
+            hasNextPage={Number(data?.totalCount) > Number(creativeList.length)}
+            options={creativeList as CreativeWithId[]}
+            selected={(CREATIVE.coverageCreativeIds as CreativeWithId[]) ?? []}
+            getRowLabel={row => row.name ?? String(row.id)}
+            onSelectionChange={selected => setFieldValue('CREATIVE.coverageCreativeIds', selected)}
+            onSearch={search => {
+              setCreativeFilters(prev => ({
+                ...prev,
+                page: 1,
+                filters: {
+                  ...prev.filters,
+                  search,
+                },
+              }));
+            }}
+            onLoadMore={() => {
+              setCreativeFilters(prev => ({
+                ...prev,
+                page: Number(prev.page) + 1,
+              }));
+            }}
+          />
         )}
-      </Field>
+      </div>
       {hasAccess && CREATIVE.coverAllCreative && (
         <ReportParentAdvertiserSelection enableBorderTop reportType={ReportType.Creative} isEditMode={isEditMode} />
       )}

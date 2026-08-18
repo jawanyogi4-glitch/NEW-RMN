@@ -72,12 +72,7 @@ const UnifiedAdItemChannelForm: React.FC<IUnifiedAdItemChannelForm> = props => {
       })
       .map(channel => channel.channelCode)
       .filter((code): code is string => Boolean(code));
-  }, [
-    filteredChannels,
-    lockedAdTypes,
-    isChannelCompatibleWithLockedAdTypes,
-    configuredChannelCodeSet,
-  ]);
+  }, [filteredChannels, lockedAdTypes, isChannelCompatibleWithLockedAdTypes, configuredChannelCodeSet]);
 
   const handleAllChannelsToggle = (checked: boolean) => {
     // For PMP/Preferred Deal: single selection only
@@ -133,9 +128,7 @@ const UnifiedAdItemChannelForm: React.FC<IUnifiedAdItemChannelForm> = props => {
     if (enabled && lockedAdTypes.length > 0) {
       const normalized = channelCode ? String(channelCode).toUpperCase() : '';
       if (!normalized || !configuredChannelCodeSet.has(normalized)) {
-        const channel = filteredChannels.find(
-          ch => String(ch.channelCode ?? '').toUpperCase() === normalized,
-        );
+        const channel = filteredChannels.find(ch => String(ch.channelCode ?? '').toUpperCase() === normalized);
         const channelAdTypes = channel?.adTypes
           ?.filter((type): type is string => type != null)
           .map(type => type.toUpperCase());

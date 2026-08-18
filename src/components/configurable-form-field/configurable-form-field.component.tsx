@@ -72,6 +72,8 @@ interface ConfigurableFormFieldProps {
   value: unknown;
   onChange: (value: unknown) => void;
   additionalProps?: ConfigurableFormFieldDatePickerProps;
+  /** Hides time on DATE fields. Used for DV360 channel-status campaign/ad-item edits. */
+  dateOnly?: boolean;
   errorMessage?: string;
   keywordSearchProps?: ConfigurableFormFieldKeywordProps;
 }
@@ -81,6 +83,7 @@ const ConfigurableFormField: React.FC<ConfigurableFormFieldProps> = ({
   value,
   onChange,
   additionalProps,
+  dateOnly = false,
   errorMessage,
   keywordSearchProps,
 }) => {
@@ -133,14 +136,19 @@ const ConfigurableFormField: React.FC<ConfigurableFormFieldProps> = ({
     }
 
     if (valueType === 'DATE' || additionalProps) {
-      const { withTimezone = true, pickerType = 'startDate', dateOnly = false, calendarProps } = additionalProps ?? {};
+      const {
+        withTimezone = true,
+        pickerType = 'startDate',
+        dateOnly: dateOnlyFromProps = false,
+        calendarProps,
+      } = additionalProps ?? {};
 
       return (
         <DatePicker
           value={getDatePickerDisplayValue(value, pickerType, timeZone)}
           withTimezone={withTimezone}
           pickerType={pickerType}
-          dateOnly={dateOnly}
+          dateOnly={dateOnly || dateOnlyFromProps}
           onChange={date => onChange(date)}
           disabled={disabled}
           calendarProps={calendarProps}

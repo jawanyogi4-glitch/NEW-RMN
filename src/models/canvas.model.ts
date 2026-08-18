@@ -96,7 +96,6 @@ export interface CanvasBuilderProps {
   saveWorkflowBtnClicked: boolean;
   setSaveWorkflowBtnClicked: Function;
   workflowEditMode: boolean;
-  canvasFor: string;
   flowId: string | string[] | undefined;
 }
 
@@ -118,8 +117,6 @@ export interface SourceNodeProps extends NodeProps {
   allSourceConnections: Array<object>;
   sourceTableOptions: Array<object>;
   sourceNodeData: SourceNodeIF;
-  sourcesLoading: boolean;
-  tablesLoading: boolean;
   syncDataBtnClicked: boolean;
   syncDataBtn: Function;
   sourceSyncDataFetched: boolean;
@@ -137,24 +134,7 @@ export interface FilterNodeProps extends NodeProps {
   nodeDeleted: Function;
   fetchSampleData: Function;
   syncDataBtn: Function;
-  canvasFor: string;
   addNode: Function;
-}
-export interface SourceSelectProps extends SourceNodeProps {
-  key: string;
-  handleId: string;
-  nodeId: string;
-  totalConnections: Function;
-}
-export interface AudienceCanvasAlert {
-  [key: string]: {
-    title: string;
-    message: string;
-    color: string;
-    confirmBtnPropsText: string;
-    confirmBtnPropsColor: string;
-    serviceFunction: Function;
-  };
 }
 export interface SampleData {
   columns: Array<any>;

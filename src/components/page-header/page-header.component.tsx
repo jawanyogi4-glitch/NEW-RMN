@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { carterColors, Tooltip, Typography } from 'shyftlabs-dsl';
 import Link from 'next/link';
 import { Breadcrumbs, Skeleton } from '@/lib/material-ui';
-import { truncateString } from '@/common/helpers';
 import styles from './page-header.module.scss';
 
 type PageHeaderVariant = 'default' | 'v2';
@@ -27,13 +26,13 @@ const PageHeaderLink = ({ label, url }: { label: string; url?: string }) => {
     <Tooltip title={label.length > 30 ? label : undefined}>
       {url ? (
         <Link href={url}>
-          <Typography color={carterColors['links-blue']} variant="caption-medium">
-            {truncateString(label)}
+          <Typography color={carterColors['links-blue']} variant="caption-medium" trimLength={30}>
+            {label}
           </Typography>
         </Link>
       ) : (
-        <Typography color={carterColors['text-800']} variant="caption-regular">
-          {truncateString(label)}
+        <Typography color={carterColors['text-800']} variant="caption-regular" trimLength={30}>
+          {label}
         </Typography>
       )}
     </Tooltip>

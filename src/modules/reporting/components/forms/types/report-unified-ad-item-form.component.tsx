@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useFormikContext } from 'formik';
-import { carterColors, Typography } from 'shyftlabs-dsl';
+import { carterColors, Typography } from 'carter-dsl';
 import { Maybe, ReportType, UserAdvanced } from 'types';
 import { TReportForm } from '@/modules/reporting/helper/report';
 import { UNIFIED_CAMPAIGN_METRIC_OPTIONS } from '@/modules/reporting/constants/reportingConstants';
@@ -52,7 +52,7 @@ const UnifiedAdItemReportForm: React.FC<IUnifiedAdItemReportForm> = props => {
         errorMessage={formErrors?.metrics as string}
       />
 
-      <Typography variant="body-large-semibold" color={carterColors['text-900']}>
+      <Typography variant="body-strong" color={carterColors['text-primary']}>
         Report Coverage
       </Typography>
 

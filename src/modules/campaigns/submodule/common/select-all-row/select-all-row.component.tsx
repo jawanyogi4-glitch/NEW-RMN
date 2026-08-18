@@ -1,5 +1,4 @@
-import { carterColors, Typography } from 'shyftlabs-dsl';
-import CheckBox from '@/components/checkbox/checkbox.component';
+import { carterColors, Checkbox, Typography } from 'carter-dsl';
 import styles from './select-all-row.module.scss';
 
 type TSelectAllRow = {
@@ -10,6 +9,7 @@ type TSelectAllRow = {
   found?: number;
   foundLabel?: string;
   disabled?: boolean;
+  className?: string;
   onCheckChange: (checked: boolean) => void;
 };
 
@@ -23,25 +23,23 @@ const SelectAllRow: React.FC<TSelectAllRow> = props => {
     onCheckChange = () => {},
     selected,
     found,
+    className,
   } = props;
+  const containerClassName = [styles.container, className].filter(Boolean).join(' ');
   return (
-    <div className={styles.container}>
+    <div className={containerClassName}>
       <div className={styles.checkbox_row}>
-        <CheckBox
+        <Checkbox
           checked={!!checked}
-          className={styles.checkbox_style}
-          checkboxProps={{
-            indeterminate,
-            disabled,
-            className: styles.checkbox,
-          }}
-          onChange={({ target }) => onCheckChange(target.checked)}
+          indeterminate={indeterminate}
+          disabled={disabled}
+          onCheckedChange={value => onCheckChange(Boolean(value))}
         />
-        <Typography variant="body-medium" color={carterColors['text-600']}>
+        <Typography variant="body-medium" color={carterColors['text-secondary']}>
           {label || (Number(selected) > 0 ? `${selected} Selected` : `Select All`)}
         </Typography>
       </div>
-      <Typography variant="body-medium" color={carterColors['text-600']}>
+      <Typography variant="body-medium" color={carterColors['text-secondary']}>
         {`${foundLabel} ${found || '...'}`}
       </Typography>
     </div>

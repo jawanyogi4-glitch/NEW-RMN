@@ -8,7 +8,7 @@ import DateTime from '@/components/data-grid/date-time/date-time.component';
 import SocialChannel from '@/components/social-channel/social-channel.component';
 import { LabelToolTip, RoundingTooltip } from '@/components/tooltip';
 import { DATE_FORMAT } from '@/common/constants';
-import { budgetDivideByHundred } from '@/common/social.helper';
+import { budgetDivideByHundred, getSocialCostColumnHeader, SOCIAL_COST_METRIC_KEYS } from '@/common/social.helper';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
 import { toTitleCase } from '@/common/helpers';
 import styles from '../styles/channel-status.module.scss';
@@ -170,10 +170,10 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
               options={
                 isCampaign(info.row) && data.unifiedAdItemNames
                   ? data.unifiedAdItemNames.map((item: string) => {
-                      return {
-                        label: item,
-                      };
-                    })
+                    return {
+                      label: item,
+                    };
+                  })
                   : []
               }
             />
@@ -197,7 +197,7 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
 
     columnHelper.display({
       id: 'budget',
-      header: () => <RoundingTooltip>Total Spent vs Budget</RoundingTooltip>,
+      header: () => <RoundingTooltip>Ad Spend vs Budget</RoundingTooltip>,
       size: 240,
       cell: ({ row }) => {
         const data = row.original as any;
@@ -224,19 +224,13 @@ export const getChannelStatusColumns = (config: ColumnConfig): ColumnDef<TableRo
       },
     }),
 
-    ...['totalSpend', 'mediaCost', 'platformCost', 'totalCost'].map(key =>
+    ...SOCIAL_COST_METRIC_KEYS.map(key =>
       columnHelper.accessor(key as any, {
-        header: key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+        header: getSocialCostColumnHeader(key),
         size: 140,
         cell: info => (
           <NumericHelper
-            value={budgetDivideByHundred(
-              Number(
-                key === 'totalSpend'
-                  ? (info.row.original as any).totalSpend ?? (info.row.original as any).spend ?? 0
-                  : info.getValue() ?? 0,
-              ),
-            )}
+            value={budgetDivideByHundred(Number(info.getValue() ?? 0))}
             config={{ trimTo: 2 }}
             showTooltip
           />

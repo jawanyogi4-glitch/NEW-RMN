@@ -1,20 +1,12 @@
 import { carterColors, Chip, ColumnDef, createColumnHelper, StatusChip, Tooltip, Typography } from 'shyftlabs-dsl';
-import {
-  EnumUnifiedCampaignStatus,
-  Maybe,
-  StatusType,
-  UnifiedAdItem,
-  UnifiedCampaign,
-  UnifiedCreative,
-} from 'types';
+import { EnumUnifiedCampaignStatus, Maybe, StatusType, UnifiedAdItem, UnifiedCampaign, UnifiedCreative } from 'types';
 import ROUTES from '@/common/routes';
 import { LabelToolTip, RoundingTooltip } from '@/components/tooltip';
-import ItemWithWarning from '@/components/item-with-warning/item-with-warning.component';
-import { getBudgetConsumptionWarning, isCampaignActionAllowed, numericHelper, toTitleCase } from '@/common/helpers';
+import { isCampaignActionAllowed, toTitleCase } from '@/common/helpers';
 import MoreMenu from '@/components/menu/menu.component';
 import { InfoIcon } from '@/lib/icons';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
-import { budgetDivideByHundred } from '@/common/social.helper';
+import { budgetDivideByHundred, getSocialCostColumnHeader, SOCIAL_COST_METRIC_KEYS } from '@/common/social.helper';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { DATE_FORMAT } from '@/common/constants';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
@@ -162,34 +154,38 @@ export const getSocialCampaignColumns = (options: TGetSocialCampaignColumns) => 
       enableSorting: false,
       cell: ({ getValue }) => <Typography trimLength={20}>{getValue()}</Typography>,
     }),
-    columnHelper.accessor('totalBudget', {
-      header: 'Total Budget',
-      enableSorting: true,
-      cell: ({ row }) => (
-        <ItemWithWarning
-          label={numericHelper(budgetDivideByHundred(row.original.totalBudget), {
-            append: '$',
-            trimTo: 2,
-            defaultValue: '$0',
-          })}
-          warning={getBudgetConsumptionWarning(budgetDivideByHundred(row.original.totalBudget))}
-        />
-      ),
+
+    columnHelper.display({
+      id: 'budget',
+      header: () => <RoundingTooltip>Ad Spend vs Budget</RoundingTooltip>,
+      size: 240,
+      cell: ({ row }) => {
+        const data = row.original as any;
+        const total = budgetDivideByHundred(data.totalBudget);
+        const spent = budgetDivideByHundred(data.spend ?? 0);
+        const progress = total > 0 ? (spent / total) * 100 : 0;
+        const isHighUsage = progress > 85;
+
+        return (
+          <div className={styles.budget_container}>
+            <div className={styles.budget_text_row}>
+              <NumericHelper value={spent} config={{ trimTo: 2 }} showTooltip />
+              <span> / </span>
+              <NumericHelper value={total} config={{ trimTo: 2 }} showTooltip />
+            </div>
+            <div className={styles.progress_bar_container}>
+              <div
+                className={`${styles.progress_bar_fill} ${isHighUsage ? styles.high_usage : styles.normal_usage}`}
+                style={{ width: `${Math.min(progress, 100)}%` }}
+              />
+            </div>
+          </div>
+        );
+      },
     }),
-    columnHelper.accessor('totalSpend', {
-      header: 'Total Spend',
-      enableSorting: true,
-      cell: ({ row: { original } }) => (
-        <NumericHelper
-          value={budgetDivideByHundred(Number(original.totalSpend ?? original.spend ?? 0))}
-          mode="currency"
-          showTooltip
-        />
-      ),
-    }),
-    ...(['mediaCost', 'platformCost', 'totalCost'] as const).map(key =>
+    ...SOCIAL_COST_METRIC_KEYS.map(key =>
       columnHelper.accessor(key, {
-        header: key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+        header: getSocialCostColumnHeader(key),
         enableSorting: true,
         cell: ({ getValue }) => (
           <NumericHelper value={budgetDivideByHundred(Number(getValue() ?? 0))} mode="currency" showTooltip />
@@ -339,20 +335,9 @@ export const getArchivedSocialCampaignColumns = () => {
         </div>
       ),
     }),
-    columnHelper.accessor('totalSpend', {
-      header: 'Total Spend',
-      enableSorting: true,
-      cell: ({ row: { original } }) => (
-        <NumericHelper
-          value={budgetDivideByHundred(Number(original.totalSpend ?? original.spend ?? 0))}
-          mode="currency"
-          showTooltip
-        />
-      ),
-    }),
-    ...(['mediaCost', 'platformCost', 'totalCost'] as const).map(key =>
+    ...SOCIAL_COST_METRIC_KEYS.map(key =>
       columnHelper.accessor(key, {
-        header: key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+        header: getSocialCostColumnHeader(key),
         enableSorting: true,
         cell: ({ getValue }) => (
           <NumericHelper value={budgetDivideByHundred(Number(getValue() ?? 0))} mode="currency" showTooltip />
@@ -370,15 +355,43 @@ export const getArchivedSocialCampaignColumns = () => {
       enableSorting: false,
       cell: ({ getValue }) => <Typography trimLength={20}>{getValue()}</Typography>,
     }),
-    columnHelper.accessor('totalBudget', {
-      header: 'Total Budget',
-      enableSorting: true,
-      cell: ({ getValue, row }) => (
-        <ItemWithWarning
-          label={numericHelper(budgetDivideByHundred(getValue()), { append: '$', trimTo: 2, defaultValue: '$0' })}
-          warning={getBudgetConsumptionWarning(Number(row.original) / 100)}
-        />
-      ),
+    // columnHelper.accessor('totalBudget', {
+    //   header: 'Total Budget',
+    //   enableSorting: true,
+    //   cell: ({ getValue, row }) => (
+    //     <ItemWithWarning
+    //       label={numericHelper(budgetDivideByHundred(getValue()), { append: '$', trimTo: 2, defaultValue: '$0' })}
+    //       warning={getBudgetConsumptionWarning(Number(row.original) / 100)}
+    //     />
+    //   ),
+    // }),
+    columnHelper.display({
+      id: 'budget',
+      header: () => <RoundingTooltip>Ad Spend vs Budget</RoundingTooltip>,
+      size: 240,
+      cell: ({ row }) => {
+        const data = row.original as any;
+        const total = budgetDivideByHundred(data.totalBudget);
+        const spent = budgetDivideByHundred(data.spend ?? 0);
+        const progress = total > 0 ? (spent / total) * 100 : 0;
+        const isHighUsage = progress > 85;
+
+        return (
+          <div className={styles.budget_container}>
+            <div className={styles.budget_text_row}>
+              <NumericHelper value={spent} config={{ trimTo: 2 }} showTooltip />
+              <span> / </span>
+              <NumericHelper value={total} config={{ trimTo: 2 }} showTooltip />
+            </div>
+            <div className={styles.progress_bar_container}>
+              <div
+                className={`${styles.progress_bar_fill} ${isHighUsage ? styles.high_usage : styles.normal_usage}`}
+                style={{ width: `${Math.min(progress, 100)}%` }}
+              />
+            </div>
+          </div>
+        );
+      },
     }),
     columnHelper.accessor('status', {
       header: 'Status',

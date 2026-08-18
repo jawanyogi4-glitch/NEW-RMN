@@ -108,6 +108,10 @@
     "showPublisher": true,
     "showAdvertiser": true
   },
+  "enableMockCampaignOptimisations": {
+    "showPublisher": false,
+    "showAdvertiser": false
+  },
   "mediaPlansEmbedUrl": "https://ac-frontend-961562534457.us-central1.run.app/campaigns/media-plans",
   "ummEmbedUrl": "https://umm-app.dev.shyftcommerce.com/embed",
   "ummTenantId": "CRT-3DF2-FAB0"

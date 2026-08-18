@@ -1,5 +1,10 @@
 import { carterColors, Chips, Typography } from 'shyftlabs-dsl';
-import { AdTargetingSectionData, CohortItem, YoutubeTargetingItem } from '../../helpers/ad-targeting.helper';
+import {
+  AdTargetingSectionData,
+  CohortItem,
+  KeywordTargetingSection,
+  YoutubeTargetingItem,
+} from '../../helpers/ad-targeting.helper';
 import styles from '../../styles/ad-item-drawer.module.scss';
 
 interface IAdTargetingTabProps {
@@ -29,6 +34,11 @@ const TargetingSection = ({ title, items }: { title: string; items: string[] }) 
       </div>
     </div>
   );
+};
+
+const KeywordSection = ({ section }: { section: KeywordTargetingSection | null }) => {
+  if (!section) return null;
+  return <TargetingSection title={section.title} items={section.items} />;
 };
 
 const YoutubeTargetingSection = ({ title, items }: { title: string; items: YoutubeTargetingItem[] }) => {
@@ -78,19 +88,29 @@ const AdTargetingTab = ({ targetingData }: IAdTargetingTabProps) => {
   const {
     pageCategories,
     keywords,
+    searchKeywords,
+    negativeKeywords,
     geoLocations,
     devices,
+    deviceGroups,
     platforms,
     placements,
     genders,
+    ageGroups,
     ageRanges,
     operatingSystems,
     cohorts,
+    thirdPartyAudiences,
     targetingYoutubeChannel,
     targetingYoutubeVideo,
   } = targetingData;
   const hasBottomRow =
-    devices.length > 0 || platforms.length > 0 || placements.length > 0 || genders.length > 0 || ageRanges.length > 0;
+    devices.length > 0 ||
+    deviceGroups.length > 0 ||
+    platforms.length > 0 ||
+    placements.length > 0 ||
+    genders.length > 0 ||
+    ageRanges.length > 0;
 
   return (
     <div className={styles.ad_targeting_tab_content}>
@@ -100,23 +120,26 @@ const AdTargetingTab = ({ targetingData }: IAdTargetingTabProps) => {
 
       <div className={styles.targeting_sections_wrapper}>
         <TargetingSection title="Page Category / Interest Groups" items={pageCategories} />
-        <TargetingSection title="Keywords" items={keywords} />
+        <KeywordSection section={keywords} />
+        <KeywordSection section={searchKeywords} />
+        <KeywordSection section={negativeKeywords} />
         <TargetingSection title="Geo-Locations" items={geoLocations} />
-
         {hasBottomRow && (
           <div className={styles.targeting_bottom_row}>
             <TargetingSection title="Devices" items={devices} />
+            {deviceGroups.map(group => (
+              <TargetingSection key={group.label} title={group.label} items={group.values} />
+            ))}
             <TargetingSection title="Platforms" items={platforms} />
             <TargetingSection title="Placements" items={placements} />
             <TargetingSection title="Gender" items={genders} />
-            <TargetingSection title="Age" items={ageRanges} />
+            <TargetingSection title="Age" items={ageRanges.length > 0 ? ageRanges : ageGroups} />
           </div>
         )}
-
         <TargetingSection title="Operating Systems" items={operatingSystems} />
+        <TargetingSection title="3rd Party Audience" items={thirdPartyAudiences} />
         <YoutubeTargetingSection title="YouTube Channels" items={targetingYoutubeChannel} />
         <YoutubeTargetingSection title="YouTube Videos" items={targetingYoutubeVideo} />
-
         {cohorts.length > 0 && (
           <div className={styles.targeting_card}>
             <div className={styles.targeting_card_header}>

@@ -32,6 +32,7 @@ const useFeatureFlag = () => {
     enableOffsiteWallet,
     enableUmm,
     enableMediaPlansEmbedding,
+    enableMockCampaignOptimisations,
   } = useConfigs();
   const { isPublisher } = useUser();
 
@@ -70,6 +71,7 @@ const useFeatureFlag = () => {
     enableOffsiteWallet: getFeatureFlagValue(enableOffsiteWallet, false),
     enableUmm: getFeatureFlagValue(enableUmm, false),
     enableMediaPlansEmbedding: getFeatureFlagValue(enableMediaPlansEmbedding, true),
+    enableMockCampaignOptimisations: getFeatureFlagValue(enableMockCampaignOptimisations, false),
   };
 };
 

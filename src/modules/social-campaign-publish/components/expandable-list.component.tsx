@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Typography, carterColors } from 'carter-dsl';
+import { Badge, Typography, carterColors } from 'carter-dsl';
 import styles from './expandable-list.module.scss';
 
 interface ExpandableListProps {
@@ -36,28 +36,26 @@ const ExpandableList = ({ items, formatItem, maxInitialItems = 1 }: ExpandableLi
         {visibleItems.map(formatItem).join(', ')}
       </Typography>
       {!isExpanded && (
-        <button
-          type="button"
+        <Badge
           onClick={e => {
             e.stopPropagation();
             setIsExpanded(true);
           }}
-          className={styles.more_button}
+          className={styles.badge}
         >
           + {hiddenCount} More
-        </button>
+        </Badge>
       )}
       {isExpanded && items.length > maxInitialItems && (
-        <button
-          type="button"
+        <Badge
           onClick={e => {
             e.stopPropagation();
             setIsExpanded(false);
           }}
-          className={styles.show_less_button}
+          className={styles.badge}
         >
           Show Less
-        </button>
+        </Badge>
       )}
     </span>
   );

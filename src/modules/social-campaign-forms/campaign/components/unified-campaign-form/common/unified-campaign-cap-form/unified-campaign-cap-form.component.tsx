@@ -156,9 +156,7 @@ const UnifiedCampaignCapForm = () => {
             fullWidth
             required
             moreInfo={`The dates you select will be in ${timeZone} timezone. Make sure this timezone aligns with your intended schedule`}
-            errorMessage={
-              isImmediatelyChecked ? undefined : (errors.startDate as string) || (errors.endDate as string)
-            }
+            errorMessage={isImmediatelyChecked ? undefined : (errors.startDate as string) || (errors.endDate as string)}
             footerNote="Applies to all channels unless overridden per ad item"
             RightComponent={() =>
               showImmediatelyOption() ? (

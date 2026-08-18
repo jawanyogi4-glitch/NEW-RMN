@@ -951,6 +951,7 @@ export interface IAppConfigs {
   enableAudiex?: UserRolePermission;
   enableUmm?: UserRolePermission;
   enableMediaPlansEmbedding?: UserRolePermission;
+  enableMockCampaignOptimisations?: UserRolePermission;
   loginPageConfig?: {
     primaryTitle: string;
     secondaryTitle: string;
@@ -1139,6 +1140,10 @@ export const defaultConfigs: IAppConfigs = {
   enableMediaPlansEmbedding: {
     showAdvertiser: true,
     showPublisher: true,
+  },
+  enableMockCampaignOptimisations: {
+    showAdvertiser: false,
+    showPublisher: false,
   },
   mediaPlansEmbedUrl: '',
   ummEmbedUrl: 'https://umm-app.dev.shyftcommerce.com/embed',

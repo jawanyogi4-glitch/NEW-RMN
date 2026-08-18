@@ -11,7 +11,7 @@ import DataTracker from '@/components/data-grid/data-tracker/data-tracker.compon
 import { InfoIcon } from '@/lib/icons';
 import NumericHelper from '@/components/numeric-helper/numeric-helper.component';
 import TableMoreItem from '@/components/table-more-item/table-more-item.component';
-import { budgetDivideByHundred } from '@/common/social.helper';
+import { budgetDivideByHundred, getSocialCostColumnHeader, SOCIAL_COST_METRIC_KEYS } from '@/common/social.helper';
 import { getStatusChipForSocialCampaign } from '@/modules/social-campaigns/helpers/social-campaign-columns.helper';
 
 interface TLinkedOffsiteAdItemColumns {
@@ -69,20 +69,20 @@ export const getLinkedSocialAdItemColumns = (options: TLinkedOffsiteAdItemColumn
           <div className="channel-logo-container">
             {row.original.adAccounts
               ? row.original.adAccounts.map(data => {
-                  const isInactive = filteringDSPChannelCode && data?.dspCode !== filteringDSPChannelCode;
+                const isInactive = filteringDSPChannelCode && data?.dspCode !== filteringDSPChannelCode;
 
-                  const matchingChannel = dspChannels?.find(channel => channel?.code === data?.dspCode);
-                  const logoSrc = isInactive ? matchingChannel?.inactiveLogoUrl ?? data?.logoUrl : data?.logoUrl;
+                const matchingChannel = dspChannels?.find(channel => channel?.code === data?.dspCode);
+                const logoSrc = isInactive ? matchingChannel?.inactiveLogoUrl ?? data?.logoUrl : data?.logoUrl;
 
-                  return (
-                    <img
-                      className="channel-logo channel-logo-medium"
-                      key={data?.dspCode}
-                      src={logoSrc ?? ''}
-                      alt={`${data?.dspCode} logo`}
-                    />
-                  );
-                })
+                return (
+                  <img
+                    className="channel-logo channel-logo-medium"
+                    key={data?.dspCode}
+                    src={logoSrc ?? ''}
+                    alt={`${data?.dspCode} logo`}
+                  />
+                );
+              })
               : '--'}
           </div>
         );
@@ -125,14 +125,14 @@ export const getLinkedSocialAdItemColumns = (options: TLinkedOffsiteAdItemColumn
         );
       },
     }),
-    ...(['totalSpend', 'mediaCost', 'platformCost', 'totalCost'] as const).map(key =>
+    ...SOCIAL_COST_METRIC_KEYS.map(key =>
       columnHelper.accessor(key, {
-        header: key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+        header: getSocialCostColumnHeader(key),
         enableSorting: true,
-        cell: ({ row, getValue }) => (
+        cell: ({ getValue }) => (
           <NumericHelper
             value={budgetDivideByHundred(
-              Number(key === 'totalSpend' ? row.original.totalSpend ?? row.original.spend ?? 0 : getValue() ?? 0),
+              Number(getValue() ?? 0),
             )}
             mode="currency"
             showTooltip

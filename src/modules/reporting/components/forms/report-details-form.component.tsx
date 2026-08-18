@@ -1,4 +1,4 @@
-import { CarterCheckbox, CarterDateRangePicker, CarterInput, CarterRadioGroup, CarterSelect } from 'shyftlabs-dsl';
+import { Checkbox, DatePicker, Select, TextField } from 'carter-dsl';
 import { useFormikContext } from 'formik';
 import { ReportScheduleFreq, ReportScheduleTime } from 'types';
 import DateTimeParser from '@/lib/date-time-parser';
@@ -6,12 +6,13 @@ import { isDateRangeAllowed } from '@/common/helpers';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useAccount from '@/contexts/account/account-data.hook';
 import { getTimeFrequencies, REPORTING_FREQUENCIES } from '@/common/picker-options';
-import useAlert from '@/contexts/alert/alert.hook';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
 import { BOOLEAN_ENUM, DATE_FORMAT } from '@/common/constants';
-import Field from '@/components/field/field.component';
+import CarterDateTimeRangePicker from '@/components/carter-date-time-range-picker/carter-date-time-range-picker.component';
+import { getTouchedFieldError } from '@/common/form-helper';
 import styles from '../../styles/forms/report-details-form.module.scss';
 import { TReportForm } from '../../helper/report';
+import ReportRadioGroup from './common/report-radio-group.component';
+import ReportField from './common/report-field.component';
 
 interface IReportDetailsForm {
   isEditMode: boolean;
@@ -21,140 +22,137 @@ const ReportDetailsForm: React.FC<IReportDetailsForm> = props => {
   const { isEditMode } = props;
   const { pickerMinDate, reportMaxDuration } = useConfigs();
   const { timeZone, account } = useAccount();
-  const { showAlert } = useAlert();
 
   const { touched, errors, values, setFieldValue, setValues } = useFormikContext<TReportForm>();
 
   const minimumStartDate = account?.createdAt ? DateTimeParser(account.createdAt) : DateTimeParser(pickerMinDate);
+  const nameError = getTouchedFieldError(touched, errors, 'name');
+
+  const exceedsMaxDuration = !isDateRangeAllowed({
+    startDate: values.schedule.reportPeriodStart,
+    endDate: values.schedule.reportPeriodEnd,
+    maxAllowedRange: reportMaxDuration,
+  });
 
   return (
     <div className={styles.container}>
       <div className={styles.row}>
-        <Field label="Name" required className={styles.field}>
-          <CarterInput
-            name="name"
-            type="text"
-            value={values.name}
-            error={touched.name && !!errors.name}
-            errorMessage={touched.name && errors.name ? errors.name : undefined}
-            onChange={({ target }) => setFieldValue('name', target.value)}
-            data-testid='reporting-name-input'
-          />
-        </Field>
-        <div style={{ flex: 1 }}>
+        <TextField
+          id="name"
+          name="name"
+          type="text"
+          className={styles.field}
+          placeholder="Enter a name for report"
+          label={{ label: 'Name', required: true }}
+          value={values.name}
+          onChange={({ target }) => setFieldValue('name', target.value)}
+          validationState={nameError ? 'error' : 'none'}
+          helperText={nameError}
+          data-testid="reporting-name-input"
+        />
+        <div className={styles.field}>
           {!values.schedule.allowCreateSchedule && (
-            <Field label="Report Period" required className={styles.field}>
-              <CarterDateRangePicker
-                withTimezone
+            <ReportField
+              label="Report Period"
+              required
+              errorMessage={
+                exceedsMaxDuration ? `Report can be generated for a maximum of ${reportMaxDuration} days.` : undefined
+              }
+            >
+              <CarterDateTimeRangePicker
+                showHours={false}
+                dateFormat={DATE_FORMAT.MMM_DD_YYYY}
                 timeZone={timeZone}
+                startMinimumDate={minimumStartDate}
+                startMaximumDate={values.schedule.reportPeriodEnd}
+                endMinimumDate={values.schedule.reportPeriodStart}
+                endMaximumDate={DateTimeParser.tz(timeZone)}
                 value={{
                   startDate: values.schedule.reportPeriodStart,
                   endDate: values.schedule.reportPeriodEnd,
                 }}
-                calendarProps={{
-                  startDatePicker: {
-                    views: ['year', 'day'],
-                    format: 'MM/DD/YYYY',
-                    label: 'Start Date',
-                    minDateTime: minimumStartDate,
-                    maxDateTime: values.schedule.reportPeriodEnd,
-                  },
-                  endDatePicker: {
-                    views: ['year', 'day'],
-                    format: 'MM/DD/YYYY',
-                    label: 'End Date',
-                    disablePast: false,
-                    minDateTime: values.schedule.reportPeriodStart,
-                    maxDateTime: DateTimeParser.tz(timeZone),
-                  },
-                }}
-                onChange={({ startDate, endDate }: any) => {
-                  if (!isDateRangeAllowed({ startDate, endDate, maxAllowedRange: reportMaxDuration })) {
-                    showAlert(
-                      `Report can be generated for a maximum of ${reportMaxDuration} days.`,
-                      AlertVariant.ERROR,
-                    );
-                  }
-                  setFieldValue('schedule.reportPeriodStart', DateTimeParser.tz(startDate, timeZone).startOf('day'));
-                  setFieldValue('schedule.reportPeriodEnd', DateTimeParser.tz(endDate, timeZone).endOf('day'));
+                onChange={({ startDate, endDate }) => {
+                  setValues(prev => ({
+                    ...prev,
+                    schedule: {
+                      ...prev.schedule,
+                      reportPeriodStart: startDate
+                        ? DateTimeParser.tz(startDate, timeZone).startOf('day')
+                        : prev.schedule.reportPeriodStart,
+                      reportPeriodEnd: endDate
+                        ? DateTimeParser.tz(endDate, timeZone).endOf('day')
+                        : prev.schedule.reportPeriodEnd,
+                    },
+                  }));
                 }}
               />
-            </Field>
+            </ReportField>
           )}
         </div>
       </div>
+
       {!isEditMode && (
-        <CarterCheckbox
-          checked={values.schedule.allowCreateSchedule}
-          label="Create a Schedule"
-          onChange={({ target }) => {
-            const isChecked = target.checked;
-            setValues(prev => ({
-              ...prev,
-              schedule: {
-                ...prev.schedule,
-                allowCreateSchedule: isChecked,
-                ...(isChecked && {
-                  allowNoEndDate: true,
-                  scheduleFrequency: ReportScheduleFreq.Daily,
-                  scheduleTime: ReportScheduleTime.Daily_0000,
-                }),
-              },
-            }));
-          }}
-        />
+        <div className={styles.schedule_toggle}>
+          <Checkbox
+            id="allow-create-schedule"
+            label="Create a Schedule"
+            checked={values.schedule.allowCreateSchedule}
+            onCheckedChange={isChecked => {
+              setValues(prev => ({
+                ...prev,
+                schedule: {
+                  ...prev.schedule,
+                  allowCreateSchedule: isChecked,
+                  ...(isChecked && {
+                    allowNoEndDate: true,
+                    scheduleFrequency: ReportScheduleFreq.Daily,
+                    scheduleTime: ReportScheduleTime.Daily_0000,
+                  }),
+                },
+              }));
+            }}
+          />
+        </div>
       )}
+
       {values.schedule.allowCreateSchedule && (
         <div className={styles.schedule_container}>
           <div className={styles.schedule_wrapper}>
-            <Field label="Frequency" required moreInfo="Frequency of Schedule Report Creation">
-              <CarterSelect
-                id="frequency"
-                width="100%"
-                options={REPORTING_FREQUENCIES}
+            <div className={styles.schedule_item}>
+              <Select
+                type="single"
+                readOnly
+                placeholder="Select frequency of report"
+                label={{
+                  label: 'Frequency',
+                  required: true,
+                  tooltip: 'Frequency of Schedule Report Creation',
+                }}
                 value={values.schedule.scheduleFrequency}
-                clearable={false}
-                onChange={e => {
-                  const scheduleFrequency = e.target.value as ReportScheduleFreq;
-                  if (scheduleFrequency) {
-                    const scheduleTime = getTimeFrequencies(scheduleFrequency)[0].value;
-                    setValues(prev => ({
-                      ...prev,
-                      schedule: {
-                        ...prev.schedule,
-                        scheduleFrequency,
-                        scheduleTime,
-                      },
-                    }));
-                  }
+                list={{ options: REPORTING_FREQUENCIES }}
+                onValueChange={value => {
+                  const scheduleFrequency = value as ReportScheduleFreq;
+                  if (!scheduleFrequency) return;
+                  setValues(prev => ({
+                    ...prev,
+                    schedule: {
+                      ...prev.schedule,
+                      scheduleFrequency,
+                      scheduleTime: getTimeFrequencies(scheduleFrequency)[0].value,
+                    },
+                  }));
                 }}
               />
-            </Field>
-            <Field label="When" required moreInfo="Time at which the scheduled report will be generated">
-              <CarterSelect
-                id="schedule.scheduleTime"
-                width="100%"
-                options={getTimeFrequencies(values.schedule.scheduleFrequency)}
-                value={values.schedule.scheduleTime}
-                clearable={false}
-                onChange={e => {
-                  setFieldValue('schedule.scheduleTime', e.target.value);
-                }}
-              />
-            </Field>
-          </div>
-          <div className={styles.period_end_wrapper}>
-            <Field label="Report Period" required moreInfo="End date for generating the Scheduled Report">
-              <CarterRadioGroup
-                radioFirst
+            </div>
+            <div className={styles.schedule_item}>
+              <ReportRadioGroup
+                label="Report Period"
+                required
+                tooltip="End date for generating the Scheduled Report"
                 options={[
                   { label: 'No End Date', value: BOOLEAN_ENUM.YES },
-                  {
-                    label: 'Set up End Date ',
-                    value: BOOLEAN_ENUM.NO,
-                  },
+                  { label: 'Set up End Date', value: BOOLEAN_ENUM.NO },
                 ]}
-                className={styles.radio_wrapper}
                 value={values.schedule.allowNoEndDate ? BOOLEAN_ENUM.YES : BOOLEAN_ENUM.NO}
                 onValueChange={value => {
                   const allowNoEndDate = value === BOOLEAN_ENUM.YES;
@@ -168,30 +166,44 @@ const ReportDetailsForm: React.FC<IReportDetailsForm> = props => {
                   }));
                 }}
               />
-            </Field>
+            </div>
+          </div>
 
-            {!values.schedule.allowNoEndDate && (
-              <CarterDateRangePicker
-                mode="single"
-                timeZone={timeZone}
-                className={styles.date_input}
-                calendarProps={{
-                  datePicker: {
-                    disablePast: true,
-                    format: DATE_FORMAT.MM_DD_YYYY,
-                    views: ['year', 'day'],
-                  },
+          <div className={styles.schedule_wrapper}>
+            <div className={styles.schedule_item}>
+              <Select
+                type="single"
+                readOnly
+                placeholder="Select time of report"
+                label={{
+                  label: 'When',
+                  required: true,
+                  tooltip: 'Time at which the scheduled report will be generated',
                 }}
-                onChange={({ date }) => {
-                  setFieldValue('schedule.scheduleEndDate', date.endOf('day'));
-                }}
-                value={{
-                  date: values.schedule.scheduleEndDate
-                    ? DateTimeParser(values.schedule.scheduleEndDate)
-                    : DateTimeParser(),
-                }}
+                value={values.schedule.scheduleTime}
+                list={{ options: getTimeFrequencies(values.schedule.scheduleFrequency) }}
+                onValueChange={value => setFieldValue('schedule.scheduleTime', value)}
               />
-            )}
+            </div>
+            <div className={styles.schedule_item}>
+              {!values.schedule.allowNoEndDate && (
+                <DatePicker
+                  timezone={timeZone}
+                  valueOutput="timezone"
+                  placeholder="Select end date"
+                  minimumDate={DateTimeParser.tz(timeZone).toDate()}
+                  formatDate={date => DateTimeParser.tz(date, timeZone).format(DATE_FORMAT.MMM_DD_YYYY)}
+                  value={
+                    values.schedule.scheduleEndDate ? DateTimeParser(values.schedule.scheduleEndDate).toDate() : null
+                  }
+                  onDateChange={date => {
+                    if (date) {
+                      setFieldValue('schedule.scheduleEndDate', DateTimeParser.tz(date, timeZone).endOf('day'));
+                    }
+                  }}
+                />
+              )}
+            </div>
           </div>
         </div>
       )}

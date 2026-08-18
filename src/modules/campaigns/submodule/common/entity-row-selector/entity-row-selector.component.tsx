@@ -1,7 +1,7 @@
-import { Chip, StatusChip, Typography } from 'shyftlabs-dsl';
+import { Badge, Checkbox, Typography } from 'carter-dsl';
+import { StatusChip } from 'shyftlabs-dsl';
 import { Maybe, StatusType } from 'types';
 import { ChevronRightIcon } from '@/lib/icons';
-import CheckBox from '@/components/checkbox/checkbox.component';
 import styles from './entity-row-selector.module.scss';
 
 type TEntityRowSelector = {
@@ -22,26 +22,22 @@ const EntityRowSelector: React.FC<TEntityRowSelector> = props => {
     <button className={styles.container} data-disabled={disabled} data-active={isActive} onClick={onExpandClick}>
       <div className={styles.info_container}>
         {!hideCheckbox && (
-          <CheckBox
+          <Checkbox
             checked={!!checked}
-            className={styles.checkbox_style}
-            checkboxProps={{
-              disabled,
-              className: styles.checkbox,
-              onClick: e => e.stopPropagation(),
-            }}
-            onChange={({ target }) => {
-              if (onCheckChange) {
-                onCheckChange(target.checked);
-              }
-            }}
+            disabled={disabled}
+            onCheckedChange={value => onCheckChange?.(Boolean(value))}
+            onClick={e => e.stopPropagation()}
           />
         )}
         {/* TODO: Add Fix in DSL to make trim length dynamic */}
-        <Typography trimLength={onExpandClick ? 25 : 30} variant="body-medium">
+        <Typography length={onExpandClick ? 25 : 30} variant="body-medium">
           {entity}
         </Typography>
-        {inclusionLabel ? <Chip label={inclusionLabel} /> : null}
+        {inclusionLabel ? (
+          <Badge status="information" emphasis="subtle" size="small">
+            {inclusionLabel}
+          </Badge>
+        ) : null}
       </div>
       {!!status?.status && (
         <StatusChip label={status.status} {...(status.isLive !== undefined && { isLive: !!status.isLive })} />

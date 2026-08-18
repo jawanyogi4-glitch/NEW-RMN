@@ -1,6 +1,6 @@
 import { useFormikContext } from 'formik';
 import { ChannelCode, Maybe, ReportType, UserAdvanced } from 'types';
-import { carterColors, Typography } from 'shyftlabs-dsl';
+import { carterColors, Typography } from 'carter-dsl';
 import { useEffect } from 'react';
 import { UNIFIED_CAMPAIGN_METRIC_OPTIONS } from '@/modules/reporting/constants/reportingConstants';
 import useUser from '@/contexts/user-data/user-data.hook';
@@ -59,7 +59,7 @@ const ReportChanelLevelAdItemForm: React.FC<IChannelSelectionForm> = props => {
         handleSeatChange={seats => setFieldValue('CHANNEL_LEVEL_AD_ITEM.seats', seats)}
       />
 
-      <Typography variant="body-large-semibold" color={carterColors['text-900']}>
+      <Typography variant="body-strong" color={carterColors['text-primary']}>
         Report Configuration
       </Typography>
 
@@ -71,7 +71,7 @@ const ReportChanelLevelAdItemForm: React.FC<IChannelSelectionForm> = props => {
         errorMessage={errors.CHANNEL_LEVEL_AD_ITEM?.metrics as string}
       />
 
-      <Typography variant="body-large-semibold" color={carterColors['text-900']}>
+      <Typography variant="body-strong" color={carterColors['text-primary']}>
         Report Coverage
       </Typography>
 

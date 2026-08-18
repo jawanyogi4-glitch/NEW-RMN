@@ -70,7 +70,7 @@ const IntegratedChannels = ({
   const renderSkeletonSection = (title: string) => (
     <div className={styles.dsp_container}>
       <div className={styles.dsp_header_container}>
-        <Typography variant="body-strong" color={carterColors['text-primary']}>
+        <Typography variant="heading-display" color={carterColors['text-primary']}>
           {title}
         </Typography>
         <Skeleton variant="rounded" width={140} height={16} />
@@ -88,10 +88,10 @@ const IntegratedChannels = ({
     return (
       <div className={styles.dsp_container}>
         <div className={styles.dsp_header_container}>
-          <Typography variant="body-strong" color={carterColors['text-primary']}>
+          <Typography variant="heading-display" color={carterColors['text-primary']}>
             {title}
           </Typography>
-          <Typography variant="label-default" color={carterColors['text-tertiary']}>
+          <Typography variant="body-strong" color={carterColors['text-tertiary']}>
             {isSeatsLoading
               ? `${sectionChannels.length} partners | … seats`
               : `${sectionChannels.length} partners | ${seatCount} seats`}

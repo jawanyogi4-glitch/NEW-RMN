@@ -46,7 +46,7 @@ import ROUTES from '@/common/routes';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import useUser from '@/contexts/user-data/user-data.hook';
 import useAccountFeatures from '@/contexts/account-features/account-features.hook';
-import { CampaignDestinationSection } from '@/modules/audiences/components/cohort/sections';
+import { CampaignDestinationSection } from '@/modules/creatives/submodules/template/component/campaign-destination/campaign-destination-section';
 import FormHeaderSnippet from '@/modules/campaign-forms/ad-item/component/sections/common/form-header-snippet.component';
 import {
   buildNativeTemplateAuthoringTabKeys,

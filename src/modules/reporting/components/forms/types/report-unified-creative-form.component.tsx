@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useFormikContext } from 'formik';
 import { Maybe, ReportType, UserAdvanced } from 'types';
-import { carterColors, Typography } from 'shyftlabs-dsl';
+import { carterColors, Typography } from 'carter-dsl';
 import { TReportForm } from '@/modules/reporting/helper/report';
 import { UNIFIED_CREATIVE_METRIC_OPTIONS } from '@/modules/reporting/constants/reportingConstants';
 import useUser from '@/contexts/user-data/user-data.hook';
@@ -52,7 +52,7 @@ const UnifiedCreativeReportForm: React.FC<IUnifiedCreativeReportForm> = props =>
         errorMessage={formErrors?.metrics as string}
       />
 
-      <Typography variant="body-large-semibold" color={carterColors['text-900']}>
+      <Typography variant="body-strong" color={carterColors['text-primary']}>
         Report Coverage
       </Typography>
 

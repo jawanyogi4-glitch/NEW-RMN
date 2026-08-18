@@ -7,51 +7,46 @@ import {
   UserAdvanced,
   UsersAdvancedQueryVariables,
 } from 'types';
-import {
-  Button,
-  CarterDateRangePicker,
-  CarterRadioGroup,
-  CarterSelect,
-  TabularAutocomplete,
-  Typography,
-} from 'shyftlabs-dsl';
+import { DatePicker, Drawer, Select, showSnackbar, Typography } from 'carter-dsl';
 import { useFormik } from 'formik';
 import { useMemo, useState } from 'react';
 import useSWR from 'swr';
 import unionBy from 'lodash/unionBy';
-import PageHeader from '@/components/page-header/page-header.component';
-import { CloseIcon } from '@/lib/icons';
-import { LabelToolTip } from '@/components/tooltip';
 import { getTimeFrequencies, REPORTING_FREQUENCIES } from '@/common/picker-options';
 import UsersService from '@/services/users/users.service';
 import logger from '@/common/logger';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
-import useAlert from '@/contexts/alert/alert.hook';
 import ReportService from '@/services/reports/reports.service';
-import { BOOLEAN_ENUM } from '@/common/constants';
+import { BOOLEAN_ENUM, DATE_FORMAT } from '@/common/constants';
 import useAccount from '@/contexts/account/account-data.hook';
 import DateTimeParser from '@/lib/date-time-parser';
-import Field from '@/components/field/field.component';
 import { getReportRecipientsColumns, getReportTypeLabel } from '../../helper/report-list.helper';
 import styles from '../../styles/drawers/report-schedule-drawer-edit.module.scss';
+import stackedStyles from '../../styles/drawers/stacked-drawer.module.scss';
+import ReportRadioGroup from '../forms/common/report-radio-group.component';
+import ReportEntitySelect from '../forms/common/report-entity-select.component';
 
 interface IReportScheduleDrawerEdit {
-  schedule: Schedule;
+  open: boolean;
+  schedule?: Schedule | null;
   handleClose: () => void;
   handleComplete: () => void;
 }
 
 type FormInput = Omit<ScheduleInput, 'recipientIds'> & { recipientIds: UserAdvanced[] };
 
+const FORM_ID = 'edit-report-schedule-form';
+
+/** End of day in the schedule's own naming, kept as a plain string because the API is timezone-less here. */
+const END_OF_DAY_FORMAT = 'YYYY-MM-DDT23:59:59';
+
 const ReportScheduleDrawerEdit: React.FC<IReportScheduleDrawerEdit> = props => {
-  const { schedule, handleClose, handleComplete } = props;
-  const { showAlert } = useAlert();
+  const { open, schedule, handleClose, handleComplete } = props;
   const { timeZone } = useAccount();
   const userService = useMemo(() => new UsersService(), []);
   const reportService = useMemo(() => new ReportService(), []);
 
-  const [initialValues, setInitialValues] = useState<Partial<FormInput & { hasScheduleEndDate: any }>>({
-    hasScheduleEndDate: schedule?.hasScheduleEndDate,
+  const [initialValues, setInitialValues] = useState<Partial<FormInput & { hasScheduleEndDate: boolean }>>({
+    hasScheduleEndDate: schedule?.hasScheduleEndDate ?? false,
     scheduleFrequency: schedule?.scheduleFrequency?.toUpperCase() || ReportScheduleFreq.Daily,
     scheduleEndDate: schedule?.scheduleEndDate,
     scheduleTime: schedule?.scheduleTime || ReportScheduleTime.Daily_0000,
@@ -149,7 +144,7 @@ const ReportScheduleDrawerEdit: React.FC<IReportScheduleDrawerEdit> = props => {
       try {
         const reportDataUpdated = await reportService.updateSchedule(Number(schedule?.id), payload);
         if (reportDataUpdated?.data?.updateSchedule?.id) {
-          showAlert(`Schedule updated successfully`, AlertVariant.SUCCESS);
+          showSnackbar({ message: 'Schedule updated successfully', type: 'success' });
           handleComplete();
         }
       } catch (e) {
@@ -161,151 +156,152 @@ const ReportScheduleDrawerEdit: React.FC<IReportScheduleDrawerEdit> = props => {
   const columns = getReportRecipientsColumns();
 
   return (
-    <div className={styles.container}>
-      <PageHeader title="Edit Schedule" ActionComponent={() => <CloseIcon onClick={handleClose} />} />
-      <div className={styles.info_container}>
-        <Typography variant="body-large-semibold" verticalPadding="14px">
-          Report Details
-        </Typography>
-        <div className={styles.row}>
-          <div className={styles.field}>
-            <Typography variant="body-regular">Name</Typography>
-            <Typography variant="body-bold">
-              <LabelToolTip label={schedule?.name} />
-            </Typography>
-          </div>
-          <div className={styles.field}>
-            <Typography variant="body-regular">Report Type</Typography>
-            <Typography variant="body-bold">{getReportTypeLabel(schedule?.type)}</Typography>
-          </div>
-        </div>
-      </div>
-
-      <form className={styles.form_container} onSubmit={handleSubmit}>
-        <div className={styles.fields_container}>
-          <Typography variant="body-large-semibold" verticalPadding="14px">
-            Scheduling
-          </Typography>
+    <Drawer
+      open={open}
+      drawerWidth="sm"
+      className={stackedStyles.stacked_panel}
+      onOpenChange={nextOpen => {
+        if (!nextOpen) handleClose();
+      }}
+      header={{
+        title: 'Edit Schedule',
+        description: 'Update when this report runs and who receives it',
+        onClose: handleClose,
+      }}
+      actions={[
+        { children: 'Cancel', variant: 'secondary', onClick: handleClose },
+        {
+          children: 'Update Schedule',
+          variant: 'primary',
+          type: 'submit',
+          form: FORM_ID,
+          disabled: !dirty || !isValid,
+        },
+      ]}
+    >
+      <div className={styles.container}>
+        <section className={styles.info_container}>
+          <Typography variant="heading-medium">Report Details</Typography>
           <div className={styles.row}>
-            <Field label="Frequency" required>
-              <CarterSelect
-                options={REPORTING_FREQUENCIES}
-                value={values?.scheduleFrequency as string}
-                id="frequency"
-                width="100%"
-                onChange={({ target }) => {
-                  const scheduleFrequency = target.value as ReportScheduleFreq;
-                  const scheduleTime = getTimeFrequencies(scheduleFrequency)?.[0]?.value;
-                  setValues(prev => ({
-                    ...prev,
-                    scheduleTime,
-                    scheduleFrequency,
-                  }));
-                }}
-              />
-            </Field>
+            <div className={styles.field}>
+              <Typography variant="label-default" className={styles.field_label}>
+                Name
+              </Typography>
+              <Typography variant="body-strong" length={40}>
+                {schedule?.name || '--'}
+              </Typography>
+            </div>
+            <div className={styles.field}>
+              <Typography variant="label-default" className={styles.field_label}>
+                Report Type
+              </Typography>
+              <Typography variant="body-strong" length={40}>
+                {getReportTypeLabel(schedule?.type)}
+              </Typography>
+            </div>
+          </div>
+        </section>
 
-            <Field label="When" required moreInfo="Time at which the scheduled report will be generated">
-              <CarterSelect
-                options={getTimeFrequencies(values?.scheduleFrequency as ReportScheduleFreq)}
-                id="when"
-                width="100%"
-                value={values?.scheduleTime as string}
-                onChange={({ target }) => {
-                  setFieldValue('scheduleTime', target.value);
-                }}
-              />
-            </Field>
+        <form id={FORM_ID} className={styles.form_container} onSubmit={handleSubmit} noValidate>
+          <Typography variant="heading-medium">Scheduling</Typography>
+          <div className={styles.row}>
+            <Select
+              type="single"
+              readOnly
+              placeholder="Select frequency"
+              label={{ label: 'Frequency', required: true }}
+              value={values?.scheduleFrequency as string}
+              list={{ options: REPORTING_FREQUENCIES }}
+              onValueChange={value => {
+                const scheduleFrequency = value as ReportScheduleFreq;
+                if (!scheduleFrequency) return;
+                setValues(prev => ({
+                  ...prev,
+                  scheduleFrequency,
+                  scheduleTime: getTimeFrequencies(scheduleFrequency)?.[0]?.value,
+                }));
+              }}
+            />
+            <Select
+              type="single"
+              readOnly
+              placeholder="Select time"
+              label={{
+                label: 'When',
+                required: true,
+                tooltip: 'Time at which the scheduled report will be generated',
+              }}
+              value={values?.scheduleTime as string}
+              list={{ options: getTimeFrequencies(values?.scheduleFrequency as ReportScheduleFreq) }}
+              onValueChange={value => setFieldValue('scheduleTime', value)}
+            />
           </div>
-          <div className={styles.field}>
-            <Field label="Report will run till" moreInfo="End date for generating the Scheduled Report">
-              <div className={styles.row}>
-                <CarterRadioGroup
-                  radioFirst
-                  options={[
-                    { label: 'No End Date', value: BOOLEAN_ENUM.NO },
-                    {
-                      label: 'Set up End Date ',
-                      value: BOOLEAN_ENUM.YES,
-                    },
-                  ]}
-                  value={values?.hasScheduleEndDate ? BOOLEAN_ENUM.YES : BOOLEAN_ENUM.NO}
-                  onValueChange={newValue => {
-                    setValues(prev => ({
-                      ...prev,
-                      hasScheduleEndDate: newValue === BOOLEAN_ENUM.YES,
-                      ...(newValue === BOOLEAN_ENUM.YES && {
-                        scheduleEndDate: DateTimeParser().format('YYYY-MM-DDT23:59:59'),
-                      }),
-                    }));
-                  }}
-                />
-                {values?.hasScheduleEndDate && (
-                  <CarterDateRangePicker
-                    mode="single"
-                    timeZone={timeZone}
-                    withTimezone
-                    calendarProps={{
-                      datePicker: {
-                        disablePast: true,
-                        format: 'MM/DD/YYYY',
-                        views: ['year', 'day'],
-                      },
-                    }}
-                    onChange={value => {
-                      setFieldValue('scheduleEndDate', value.date.format('YYYY-MM-DDT23:59:59'));
-                    }}
-                    value={{
-                      date: values?.scheduleEndDate ? DateTimeParser(values?.scheduleEndDate) : DateTimeParser(),
-                    }}
-                  />
-                )}
-              </div>
-            </Field>
-          </div>
-          <div className={styles.field}>
-            <Field label="Select Report Recipients">
-              <TabularAutocomplete
-                inputProps={{
-                  placeholder: 'Search Users',
-                }}
-                enableRowSelection
-                options={usersList}
-                columns={columns}
-                loading={isLoading || isValidating}
-                selectedOptions={values?.recipientIds}
-                hasNextPage={Number(usersListItem?.data.usersAdvanced.totalCount) > Number(usersList.length)}
-                handleSearch={search =>
-                  setUserFilters(prev => ({
-                    ...prev,
-                    page: 1,
-                    filters: {
-                      ...prev.filters,
-                      search,
-                    },
-                  }))
-                }
-                onScroll={() => {
-                  const currentLength = usersList.length;
-                  const totalCount = usersListItem?.data?.usersAdvanced?.totalCount;
-                  if (!isLoading && Number(totalCount) > currentLength) {
-                    setUserFilters(prev => ({
-                      ...prev,
-                      page: Number(prev.page) + 1,
-                    }));
+
+          <div className={styles.end_date_container}>
+            <ReportRadioGroup
+              label="Report will run till"
+              tooltip="End date for generating the Scheduled Report"
+              options={[
+                { label: 'No End Date', value: BOOLEAN_ENUM.NO },
+                { label: 'Set up End Date', value: BOOLEAN_ENUM.YES },
+              ]}
+              value={values?.hasScheduleEndDate ? BOOLEAN_ENUM.YES : BOOLEAN_ENUM.NO}
+              onValueChange={newValue => {
+                const hasScheduleEndDate = newValue === BOOLEAN_ENUM.YES;
+                setValues(prev => ({
+                  ...prev,
+                  hasScheduleEndDate,
+                  ...(hasScheduleEndDate && {
+                    scheduleEndDate: DateTimeParser().format(END_OF_DAY_FORMAT),
+                  }),
+                }));
+              }}
+            />
+            {values?.hasScheduleEndDate && (
+              <DatePicker
+                placeholder="Select end date"
+                minimumDate={DateTimeParser.tz(timeZone).toDate()}
+                formatDate={date => DateTimeParser(date).format(DATE_FORMAT.MMM_DD_YYYY)}
+                value={values?.scheduleEndDate ? DateTimeParser(values.scheduleEndDate).toDate() : null}
+                onDateChange={date => {
+                  if (date) {
+                    setFieldValue('scheduleEndDate', DateTimeParser(date).format(END_OF_DAY_FORMAT));
                   }
                 }}
-                onSelectionChange={selected => setFieldValue('recipientIds', selected)}
               />
-            </Field>
+            )}
           </div>
-        </div>
-        <div className={styles.actions_container}>
-          <Button label="Cancel" onClick={handleClose} variant="text-only" />
-          <Button label="Update Schedule" type="submit" disabled={!dirty || !isValid} variant="tertiary" />
-        </div>
-      </form>
-    </div>
+
+          <ReportEntitySelect<UserAdvanced>
+            label="Select Report Recipients"
+            placeholder="Search Users"
+            columns={columns}
+            options={usersList}
+            selected={values?.recipientIds ?? []}
+            loading={isLoading || isValidating}
+            hasNextPage={Number(usersListItem?.data.usersAdvanced.totalCount) > Number(usersList.length)}
+            getRowLabel={row => row.name ?? row.email ?? String(row.id)}
+            onSelectionChange={selected => setFieldValue('recipientIds', selected)}
+            onSearch={search =>
+              setUserFilters(prev => ({
+                ...prev,
+                page: 1,
+                filters: {
+                  ...prev.filters,
+                  search,
+                },
+              }))
+            }
+            onLoadMore={() =>
+              setUserFilters(prev => ({
+                ...prev,
+                page: Number(prev.page) + 1,
+              }))
+            }
+          />
+        </form>
+      </div>
+    </Drawer>
   );
 };
 

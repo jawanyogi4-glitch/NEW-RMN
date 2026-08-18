@@ -1,70 +1,70 @@
-import { useEffect, useRef, useState } from 'react';
+import { ChangeEventHandler, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
-import { DataTable, PriorityFilters, SearchInput } from 'shyftlabs-dsl';
-import { CampaignType, Schedule, SchedulesQueryVariables } from 'types';
+import {
+  SearchField,
+  Table,
+  TableFilter,
+  Typography,
+  type TableFilterValue,
+  type TablePaginationState,
+} from 'carter-dsl';
+import { CampaignType, ReportScheduleFreq, Schedule, SchedulesQueryVariables } from 'types';
 import useUser from '@/contexts/user-data/user-data.hook';
-import { AlertCircleIcon } from '@/lib/icons';
 import ReportService from '@/services/reports/reports.service';
-import { Drawer } from '@/lib/material-ui';
-import { colors } from '@/lib/material-ui/theme';
-import { AlertVariant } from '@/contexts/alert/alert.provider';
-import useAlert from '@/contexts/alert/alert.hook';
-import useDialog from '@/contexts/dialog/dialog.hook';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
-import logger from '@/common/logger';
 import styles from '../styles/schedule-report-tab.module.scss';
-import { getReportTypeFilterOptions, getScheduleReportListColumns } from '../helper/report-list.helper';
+import {
+  getReportFilterGroups,
+  getReportTypeFilterOptions,
+  getScheduleReportListColumns,
+  REPORT_TYPE_FILTER_ID,
+  showDeleteScheduleDialog,
+} from '../helper/report-list.helper';
 import ReportDetailsDrawer from './drawers/report-details-drawer.component';
 import ReportScheduleDrawerEdit from './drawers/report-schedule-drawer-edit.component';
 
-const ScheduleReportTab = (props: any) => {
-  const { scheduleFrequency, campaignType = CampaignType.Standard, activeTab } = props;
-  const { showDialog } = useDialog();
-  const { showAlert } = useAlert();
+interface IScheduleReportTab {
+  scheduleFrequency: ReportScheduleFreq;
+  campaignType?: CampaignType;
+}
+
+const INITIAL_FILTERS: SchedulesQueryVariables = {
+  page: 1,
+  pageSize: 10,
+  sort: '-createdAt',
+  filters: { type: 'all' },
+};
+
+const ScheduleReportTab: React.FC<IScheduleReportTab> = props => {
+  const { scheduleFrequency, campaignType = CampaignType.Standard } = props;
   const { permission } = useUser();
   const { enableYieldManagement } = useFeatureFlag();
-  const drawerData = useRef<Schedule>();
-  const [drawerType, setDrawerType] = useState<'edit' | 'schedule' | 'delete' | null>(null);
-  const reportService = new ReportService();
-
-  const initialFilter = {
-    page: 1,
-    pageSize: 10,
-    sort: '-createdAt',
-    filters: { type: 'all' },
-  };
-
-  // to reset filter on tab change
-  useEffect(() => {
-    setFilters(initialFilter);
-  }, [activeTab]);
-
-  const [filters, setFilters] = useState<SchedulesQueryVariables>(initialFilter);
+  const drawerData = useRef<Schedule | null>(null);
+  const [drawerType, setDrawerType] = useState<'edit' | 'schedule' | null>(null);
+  const [filters, setFilters] = useState<SchedulesQueryVariables>(INITIAL_FILTERS);
+  const reportService = useMemo(() => new ReportService(), []);
 
   const hasReportEditAccess =
     permission?.REPORT_GENERATION.fullAccess ||
     permission?.REPORT_GENERATION.campaignLevel ||
     permission?.REPORT_GENERATION.comprehensiveAccess;
 
-  const reportTypeOptions = getReportTypeFilterOptions(permission, { enableYieldManagement, campaignType });
-
   const handleDrawerClose = () => setDrawerType(null);
 
   const {
     data,
     isLoading,
-    isValidating,
     mutate: scheduleMutate,
   } = useSWR({ key: 'getSchedule', filters, scheduleFrequency, campaignType }, payload => {
-    const { filters } = payload.filters;
+    const { filters: scheduleFilters } = payload.filters;
     return reportService.getSchedules(
       {
         ...payload.filters,
         filters: {
-          ...filters,
+          ...scheduleFilters,
           scheduleFrequency: payload.scheduleFrequency,
           campaignType: payload.campaignType,
-          type: filters?.type === 'all' ? undefined : filters?.type,
+          type: scheduleFilters?.type === 'all' ? undefined : scheduleFilters?.type,
         },
       },
       { silent: true },
@@ -75,38 +75,17 @@ const ScheduleReportTab = (props: any) => {
     drawerData.current = row;
     setDrawerType('schedule');
   };
+
   const handleReportEdit = (row: Schedule) => {
     drawerData.current = row;
     setDrawerType('edit');
   };
 
   const handleScheduleDelete = (row: Schedule) => {
-    showDialog({
-      title: 'Delete Schedule?',
-      titleProps: {
-        icon: <AlertCircleIcon color={colors.red400} />,
-      },
-      message: 'This action will delete the schedule. Please confirm the action.',
-      confirmBtnProps: {
-        text: 'Yes, Delete',
-        color: 'error',
-      },
-      rejectBtnProps: {
-        text: 'Cancel',
-        color: 'inherit',
-      },
-      confirmHandler: async () => {
-        await reportService
-          .deleteSchedule(row.id)
-          .then(() => {
-            showAlert('Schedule deleted successfully', AlertVariant.SUCCESS);
-            scheduleMutate();
-          })
-          .catch((err: Error) => {
-            logger.error(err);
-          });
-      },
-      rejectHandler: () => {},
+    showDeleteScheduleDialog({
+      schedule: row,
+      reportService,
+      onSuccess: scheduleMutate,
     });
   };
 
@@ -117,76 +96,103 @@ const ScheduleReportTab = (props: any) => {
     hasReportEditAccess,
   });
 
+  const filterGroups = useMemo(
+    () =>
+      getReportFilterGroups({
+        reportTypeOptions: getReportTypeFilterOptions(permission, { enableYieldManagement, campaignType }),
+      }),
+    [permission, enableYieldManagement, campaignType],
+  );
+
+  const filterValue = useMemo<TableFilterValue>(() => {
+    const value: TableFilterValue = {};
+    const type = filters.filters?.type;
+    if (type && type !== 'all') {
+      value[REPORT_TYPE_FILTER_ID] = [type];
+    }
+    return value;
+  }, [filters.filters?.type]);
+
+  const handleSearchChange: ChangeEventHandler<HTMLInputElement> = event => {
+    const search = event.target.value.trim();
+    setFilters(prev => ({
+      ...prev,
+      page: 1,
+      filters: { ...prev.filters, search },
+    }));
+  };
+
+  const handleFilterChange = (value: TableFilterValue) => {
+    setFilters(prev => ({
+      ...prev,
+      page: 1,
+      filters: { ...prev.filters, type: value[REPORT_TYPE_FILTER_ID]?.[0] ?? 'all' },
+    }));
+  };
+
+  const handlePaginationChange = (next: TablePaginationState) => {
+    setFilters(prev => ({
+      ...prev,
+      page: next.pageNo,
+      pageSize: next.pageSize,
+      ...(next.sort?.length && {
+        sort: `${next.sort[0].desc ? '-' : '+'}${next.sort[0].id}`,
+      }),
+    }));
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.filter_container}>
-        <SearchInput
+        <SearchField
+          className={styles.search_input}
           placeholder="Search Schedule"
-          onSearch={search => {
-            setFilters(prev => ({
-              ...prev,
-              page: 1,
-              filters: {
-                ...prev.filters,
-                search,
-              },
-            }));
-          }}
+          debounceMs={1000}
+          onChange={handleSearchChange}
+          data-testid="search-report-schedules"
         />
-        <PriorityFilters
-          options={reportTypeOptions}
-          mode="single"
-          placeholder="Report Types"
-          initialValue={reportTypeOptions.find(item => item.value === filters.filters?.type)}
-          onChange={selected => {
-            setFilters(prev => ({
-              ...prev,
-              page: 1,
-              filters: {
-                ...prev.filters,
-                type: selected?.value ?? 'all',
-              },
-            }));
-          }}
+        <TableFilter
+          groups={filterGroups}
+          value={filterValue}
+          onValueChange={handleFilterChange}
+          triggerAriaLabel="Schedule filters"
         />
       </div>
-      <DataTable
-        data={(data?.data?.schedules.content as Schedule[]) ?? []}
-        loading={isLoading || isValidating}
+
+      <Table
         columns={columns}
+        loading={isLoading}
+        data={(data?.data?.schedules.content as Schedule[]) ?? []}
+        tableTitle={({ totalCount }) => <Typography>{`Items Found: ${totalCount || '--'}`}</Typography>}
+        fallback={{
+          title: 'No Schedules Yet',
+          description: 'Reports scheduled to run automatically will appear here',
+        }}
         pagination={{
           pageNo: Number(filters.page),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.data?.schedules.totalCount),
         }}
-        onPaginationChange={(page, pageSize, sort) => {
-          setFilters(prev => ({
-            ...prev,
-            page: Number(page),
-            pageSize: Number(pageSize),
-            ...(sort.length && {
-              sort: `${sort[0].desc ? '-' : '+'}${sort[0].id}`,
-            }),
-          }));
+        onPaginationChange={handlePaginationChange}
+      />
+
+      <ReportDetailsDrawer
+        stacked
+        open={drawerType === 'schedule'}
+        report={drawerData.current}
+        handleClose={handleDrawerClose}
+        handleEdit={() => setDrawerType('edit')}
+      />
+
+      <ReportScheduleDrawerEdit
+        open={drawerType === 'edit'}
+        schedule={drawerData.current}
+        handleClose={handleDrawerClose}
+        handleComplete={() => {
+          handleDrawerClose();
+          scheduleMutate();
         }}
       />
-      <Drawer open={drawerType === 'schedule'} onClose={handleDrawerClose} anchor="right">
-        <ReportDetailsDrawer
-          report={drawerData.current as Schedule}
-          handleClose={handleDrawerClose}
-          handleEdit={() => setDrawerType('edit')}
-        />
-      </Drawer>
-      <Drawer open={drawerType === 'edit'} onClose={handleDrawerClose} anchor="right">
-        <ReportScheduleDrawerEdit
-          schedule={drawerData.current as Schedule}
-          handleClose={handleDrawerClose}
-          handleComplete={() => {
-            handleDrawerClose();
-            scheduleMutate();
-          }}
-        />
-      </Drawer>
     </div>
   );
 };

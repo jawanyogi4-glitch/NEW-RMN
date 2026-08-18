@@ -65,7 +65,7 @@ export const getParentCompanyColumns = ({
       ),
     }),
     columnHelper.accessor('advertiserMappings', {
-      enableSorting: true,
+      enableSorting: false,
       header: 'Advertiser',
       cell: ({ row }) => {
         const advertisers = (row.original.advertiserMappings ?? []).filter(

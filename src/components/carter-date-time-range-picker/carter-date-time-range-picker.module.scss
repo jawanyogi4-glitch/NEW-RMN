@@ -1,0 +1,28 @@
+.container {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+.compact {
+  gap: 10px;
+  min-width: 320px;
+}
+
+.picker {
+  width: 100%;
+  min-width: 0;
+}
+
+.disabled {
+  pointer-events: none;
+  opacity: 0.6;
+}

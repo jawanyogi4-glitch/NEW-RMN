@@ -23,6 +23,7 @@ import { DATE_FORMAT } from '@/common/constants';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import AdSlotService from '@/services/inventory/graphql/adSlot/adSlot.service';
 import { showCarterDialog } from '@/redux/actions';
+import { type FilterQueryValue, type FilterUpdate } from '@/common/query-helper.hook';
 
 export const PLATFORM_FILTER_ID = 'platform';
 export const STATUS_FILTER_ID = 'status';
@@ -30,14 +31,6 @@ export const SLOT_TYPE_FILTER_ID = 'slotType';
 export const PLATFORM_QUERY_KEY = 'platformId';
 export const STATUS_QUERY_KEY = 'statusId';
 export const SLOT_TYPE_QUERY_KEY = 'slotTypeId';
-
-type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
-
-type FilterUpdate = {
-  key: string;
-  value: { label: string; value: string } | [];
-  queryStyle?: 'long' | 'short';
-};
 
 type SlotTypeConfigs = {
   adAssets?: Partial<{

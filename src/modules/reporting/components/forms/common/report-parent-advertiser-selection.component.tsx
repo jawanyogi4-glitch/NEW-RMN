@@ -1,13 +1,12 @@
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import { useFormikContext } from 'formik';
 import { IReportParentAdvertiserSelection, AdvertiserWithId, TReportForm } from '@/modules/reporting/helper/report';
-import Field from '@/components/field/field.component';
 import {
   useAdvertiserListForReportForm,
   useParentCompanyListForReportForm,
 } from '@/modules/reporting/helper/report-advertiser.helper';
 import styles from '../../../styles/forms/common/report-advertiser-selection.module.scss';
 import ReportRadioGroup from './report-radio-group.component';
+import ReportEntitySelect from './report-entity-select.component';
 
 const ReportParentAdvertiserSelection: React.FC<IReportParentAdvertiserSelection> = props => {
   const { reportType, isEditMode, enableBorderTop = false } = props;
@@ -55,104 +54,84 @@ const ReportParentAdvertiserSelection: React.FC<IReportParentAdvertiserSelection
     <div className={styles.container} data-enable-border-top={enableBorderTop}>
       {!isEditMode && (
         <>
-          <Field
-            label="Select Parent Advertiser"
-            moreInfo="To include data from all parent advertisers or just from specific parent advertisers?"
-          >
+          <div className={styles.field}>
             <ReportRadioGroup
+              label="Select Parent Advertiser"
+              tooltip="To include data from all parent advertisers or just from specific parent advertisers?"
               options={[
-                {
-                  label: 'All Parent Advertiser',
-                  value: true,
-                },
-                {
-                  label: 'Specific Parent Advertiser',
-                  value: false,
-                },
+                { label: 'All Parent Advertiser', value: true },
+                { label: 'Specific Parent Advertiser', value: false },
               ]}
               value={!!coverAllParentAdvertiser}
               onValueChange={handleParentCoverageChange}
             />
             {!coverAllParentAdvertiser && (
-              <div className={styles.search_container}>
-                <TabularAutocomplete
-                  inputProps={{
-                    placeholder: 'Search Parent Companies',
-                  }}
-                  enableRowSelection
-                  loading={parentHelper.isLoading}
-                  options={parentHelper.list}
-                  columns={parentHelper.columns}
-                  hasNextPage={parentHelper.hasNextPage}
-                  selectedOptions={coverageParentAdvertiserIds ?? []}
-                  onSelectionChange={selected =>
-                    setValues(prev => ({
-                      ...prev,
-                      [reportType]: {
-                        ...prev[reportType],
-                        coverageParentAdvertiserIds: selected,
-                        coverageAdvertiserIds: parentHelper.getAdvertisers(selected),
-                      },
-                    }))
-                  }
-                  handleSearch={parentHelper.handleSearch}
-                  onScroll={parentHelper.handleScroll}
-                />
-              </div>
+              <ReportEntitySelect
+                placeholder="Search Parent Companies"
+                data-testid="reporting-parent-company-select"
+                columns={parentHelper.columns}
+                options={parentHelper.list}
+                selected={coverageParentAdvertiserIds ?? []}
+                loading={parentHelper.isLoading}
+                hasNextPage={parentHelper.hasNextPage}
+                getRowLabel={row => row.name ?? String(row.id)}
+                onSelectionChange={selected =>
+                  setValues(prev => ({
+                    ...prev,
+                    [reportType]: {
+                      ...prev[reportType],
+                      coverageParentAdvertiserIds: selected,
+                      coverageAdvertiserIds: parentHelper.getAdvertisers(selected),
+                    },
+                  }))
+                }
+                onSearch={parentHelper.handleSearch}
+                onLoadMore={parentHelper.handleScroll}
+              />
             )}
-          </Field>
+          </div>
           <div className={styles.divider} />
         </>
       )}
 
-      <Field
-        label="Select Advertiser"
-        moreInfo="To include data from all advertisers or just from specific advertisers?"
-        errorMessage={coverAllParentAdvertiser ? errors[reportType]?.coverageAdvertiserIds : undefined}
-      >
+      <div className={styles.field}>
         <ReportRadioGroup
+          label="Select Advertiser"
+          tooltip="To include data from all advertisers or just from specific advertisers?"
+          errorMessage={coverAllParentAdvertiser ? (errors[reportType]?.coverageAdvertiserIds as string) : undefined}
           options={[
-            {
-              label: 'All Advertisers',
-              value: true,
-            },
-            {
-              label: 'Specific Advertisers',
-              value: false,
-            },
+            { label: 'All Advertisers', value: true },
+            { label: 'Specific Advertisers', value: false },
           ]}
           value={!!coverAllAdvertiser}
           onValueChange={handleAdvertiserCoverageChange}
           disabled={!coverAllParentAdvertiser}
         />
         {!coverAllAdvertiser && (
-          <div className={styles.search_container}>
-            <TabularAutocomplete
-              inputProps={{
-                placeholder: 'Search Advertisers',
-                disabled: !coverAllParentAdvertiser,
-              }}
-              enableRowSelection
-              loading={advertiserHelper.isLoading}
-              columns={advertiserHelper.columns}
-              hasNextPage={advertiserHelper.hasNextPage}
-              selectedOptions={coverageAdvertiserIds as AdvertiserWithId[]}
-              options={advertiserHelper.list}
-              onSelectionChange={selected => {
-                setValues(prev => ({
-                  ...prev,
-                  [reportType]: {
-                    ...prev[reportType],
-                    coverageAdvertiserIds: selected,
-                  },
-                }));
-              }}
-              handleSearch={advertiserHelper.handleSearch}
-              onScroll={advertiserHelper.handleScroll}
-            />
-          </div>
+          <ReportEntitySelect<AdvertiserWithId>
+            placeholder="Search Advertisers"
+            data-testid="reporting-advertiser-select"
+            columns={advertiserHelper.columns}
+            options={advertiserHelper.list}
+            selected={(coverageAdvertiserIds as AdvertiserWithId[]) ?? []}
+            loading={advertiserHelper.isLoading}
+            hasNextPage={advertiserHelper.hasNextPage}
+            disabled={!coverAllParentAdvertiser}
+            getRowLabel={row => row.name ?? String(row.id)}
+            onSelectionChange={selected => {
+              setValues(prev => ({
+                ...prev,
+                [reportType]: {
+                  ...prev[reportType],
+                  coverageAdvertiserIds: selected,
+                },
+              }));
+            }}
+            onSearch={advertiserHelper.handleSearch}
+            onLoadMore={advertiserHelper.handleScroll}
+          />
         )}
-      </Field>
+      </div>
     </div>
   );
 };

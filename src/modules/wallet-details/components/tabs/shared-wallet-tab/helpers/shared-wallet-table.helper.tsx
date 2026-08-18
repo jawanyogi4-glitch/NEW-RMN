@@ -20,11 +20,9 @@ import { PARTIAL_STATUS_OPTIONS } from '@/common/picker-options';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { CircleCheck, PauseCircleIcon, PencilIcon } from '@/lib/icons';
 import RoundingHeader from '@/modules/wallets/wallet/components/rounding-header/rounding-header.component';
-import { SelectOption } from '@/types/common';
+import { type FilterQueryValue } from '@/common/query-helper.hook';
 
 export const STATUS_FILTER_ID = 'status';
-
-type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
 
 type SharedWalletColumnHandlers = {
   handleWalletNameClick: (row: SharedWallet) => void;

@@ -5,7 +5,7 @@ import NumericHelper from '@/components/numeric-helper/numeric-helper.component'
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { RoundingTooltip } from '@/components/tooltip';
 import { DATE_FORMAT } from '@/common/constants';
-import { budgetDivideByHundred } from '@/common/social.helper';
+import { budgetDivideByHundred, getSocialCostColumnHeader, SOCIAL_COST_METRIC_KEYS } from '@/common/social.helper';
 import styles from '../styles/campaign-overview-drawer.module.scss';
 
 export const getCampaignAdItemsColumns = (
@@ -106,21 +106,9 @@ export const getCampaignAdItemsColumns = (
       },
     }),
 
-    columnHelper.accessor('totalSpend', {
-      header: 'Total Spend',
-      size: 138,
-      cell: info => (
-        <NumericHelper
-          value={budgetDivideByHundred(Number(info.row.original.totalSpend ?? info.row.original.spend ?? 0))}
-          config={{ trimTo: 2 }}
-          showTooltip
-        />
-      ),
-    }),
-
-    ...(['mediaCost', 'platformCost', 'totalCost'] as const).map(key =>
+    ...SOCIAL_COST_METRIC_KEYS.map(key =>
       columnHelper.accessor(key, {
-        header: key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+        header: getSocialCostColumnHeader(key),
         size: 138,
         cell: info => (
           <NumericHelper value={budgetDivideByHundred(Number(info.getValue() ?? 0))} config={{ trimTo: 2 }} showTooltip />

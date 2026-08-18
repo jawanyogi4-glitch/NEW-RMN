@@ -1,3 +1,3 @@
-import CohortEditContainer from '@/modules/audiences/container/cohort-edit.container';
+import CohortFormShell from '@/modules/audiences/forms/cohort-form-shell.component';
 
-export default CohortEditContainer;
+export default CohortFormShell;

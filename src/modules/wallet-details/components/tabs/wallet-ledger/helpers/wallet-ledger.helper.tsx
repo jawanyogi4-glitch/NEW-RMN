@@ -13,16 +13,13 @@ import useSWR from 'swr';
 import { DATE_FORMAT } from '@/common/constants';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import LedgerService from '@/services/ledger/ledger.service';
-import { useQueryHelper } from '@/common/query-helper.hook';
+import { useQueryHelper, type FilterQueryValue } from '@/common/query-helper.hook';
 import { toApiSort } from '@/common/data-table.helper';
 import { LEDGER_DIRECTION_OPTIONS, LEDGER_EVENT_TYPE_OPTIONS } from '@/common/picker-options';
-import { SelectOption } from '@/types/common';
 import { toTitleCase } from '@/common/helpers';
 
 export const DIRECTION_FILTER_ID = 'direction';
 export const EVENT_TYPE_FILTER_ID = 'eventType';
-
-type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
 
 const WALLET_LEDGER_LIST_QUERY_OPTIONS = [
   { key: 'pageNo', defaultValue: 1 },

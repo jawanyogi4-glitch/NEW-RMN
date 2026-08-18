@@ -24,6 +24,8 @@ type CarterDialogBase = {
   closeOnAction?: boolean;
   /** Set by showCarterDialog to remount action state per open. */
   instanceId?: number;
+  /** Applied to the carter-dsl dialog root element. */
+  className?: string;
 };
 
 export type ShowCarterDialogPayload<P extends object = Record<string, never>> = CarterDialogBase & {

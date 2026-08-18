@@ -127,7 +127,7 @@ export const useRestrictRoutesBasedOnACL = ({
     noAccessRoutes.push(ROUTES.AUDIENCE.AUDIENCE_ADD);
     noAccessRoutes.push(ROUTES.AUDIENCE.EDIT);
     noAccessRoutes.push(ROUTES.AUDIENCE.KEY_VALUES_ADD);
-    noAccessRoutes.push(ROUTES.AUDIENCE.KEY_VALUES_EDIT);
+    noAccessRoutes.push(ROUTES.AUDIENCE.KEY_VALUES_FORM);
   }
 
   // Report create/edit routes - require COMPREHENSIVE_ACCESS or FULL_ACCESS

@@ -6,10 +6,9 @@ import {
   UnifiedCampaignInput,
 } from 'types';
 import UnifiedAdItemService from '@/services/unified-ad-items/unified-ad-items.service';
-import { DateUtils } from '@/components/date-picker/helper/date-utils';
-import { budgetMultiplyByHundred } from '@/common/social.helper';
 import logger from '@/common/logger';
 import { UnifiedCampaignFormInput } from '../../campaign/helper/campaign-form.type';
+import { buildUnifiedCampaignInputFromForm } from '../../campaign/helper/campaign-form.helper';
 import {
   hasBudgetChanged,
   haveDatesChanged,
@@ -74,17 +73,8 @@ export const useCampaignEditConfirm = ({
   }, [adItemService, campaignId]);
 
   const buildCampaignPayload = useCallback(
-    (formValues: UnifiedCampaignFormInput): UnifiedCampaignInput => {
-      const { ownerName: _ownerName, userType: _userType, campaignAllottedBudget: _cab, id: _id,
-        campaignTotalBudget: _ctb, campaignWalletId: _cwId, ...rest } =
-        formValues;
-      return {
-        ...rest,
-        totalBudget: budgetMultiplyByHundred(formValues.totalBudget),
-        startDate: DateUtils.getStartDateInUTC(formValues.startDate, timeZone),
-        endDate: DateUtils.getEndDateInUTC(formValues.endDate, timeZone),
-      } as UnifiedCampaignInput;
-    },
+    (formValues: UnifiedCampaignFormInput): UnifiedCampaignInput =>
+      buildUnifiedCampaignInputFromForm(formValues, timeZone),
     [timeZone],
   );
 

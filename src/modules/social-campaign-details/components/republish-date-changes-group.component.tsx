@@ -1,8 +1,12 @@
 import React, { useCallback, useMemo } from 'react';
-import { Checkbox, DateRangePicker, Table, Typography, carterColors } from 'carter-dsl';
+import { Checkbox, DatePicker, Table, Typography, carterColors } from 'carter-dsl';
 import { UnifiedPendingChange } from 'types';
 import DateTimeParser from '@/lib/date-time-parser';
 import useAccount from '@/contexts/account/account-data.hook';
+import { DATE_FORMAT } from '@/common/constants';
+import {
+  toCarterPickerDate,
+} from '@/components/carter-date-time-range-picker/carter-date-time-range-picker.helper';
 import { formatConfirmDateField } from '@/modules/social-campaign-forms/common/unified-edit-confirm/unified-edit-confirm.helper';
 import confirmStyles from '@/modules/social-campaign-forms/common/unified-edit-confirm/unified-edit-confirm.module.scss';
 import { buildPendingDateChangesView, PendingDateAdItemRow } from '../helpers/republish-pending-changes.helper';
@@ -64,38 +68,56 @@ const RepublishDateChangesGroupBody: React.FC<RepublishDateChangesGroupBodyProps
     [allAdItemsSelected, getAdItemDisplayDates, handleAdItemToggle, handleApplyAll, selectedIds, timeZone],
   );
 
-  const campaignStartValue = view.campaignStart?.newValue ? DateTimeParser(view.campaignStart.newValue) : undefined;
-  const campaignEndValue = view.campaignEnd?.newValue ? DateTimeParser(view.campaignEnd.newValue) : undefined;
+  const hasStartChange = Boolean(view.campaignStart?.newValue);
+  const hasEndChange = Boolean(view.campaignEnd?.newValue);
+  const dateFieldLabel =
+    hasStartChange && hasEndChange ? 'Start and End Date' : hasStartChange ? 'Start Date' : 'End Date';
 
   return (
     <div className={styles.date_group_body}>
-      <Typography variant="body-strong" color={carterColors['text-primary']}>
-        Start and End Date<span className={confirmStyles.required}>*</span>
-      </Typography>
+      {(hasStartChange || hasEndChange) && (
+        <>
+          <Typography variant="body-strong" color={carterColors['text-primary']}>
+            {dateFieldLabel}
+            <span className={confirmStyles.required}>*</span>
+          </Typography>
 
-      <div className={confirmStyles.date_fields}>
-        <DateRangePicker
-          className={styles.campaign_date_range}
-          value={{
-            start: campaignStartValue?.toDate() ?? null,
-            end: campaignEndValue?.toDate() ?? null,
-          }}
-          timezone={timeZone}
-          valueOutput="timezone"
-          open={false}
-          onOpenChange={() => undefined}
-        />
-        {(view.campaignStart || view.campaignEnd) && (
-          <div className={confirmStyles.previous_row}>
-            <Typography variant="label-small" color={carterColors['text-disabled']}>
-              Previously {formatConfirmDateField(view.campaignStart?.oldValue, timeZone)}
-            </Typography>
-            <Typography variant="label-small" color={carterColors['text-disabled']}>
-              Previously {formatConfirmDateField(view.campaignEnd?.oldValue, timeZone)}
-            </Typography>
+          <div className={confirmStyles.date_fields}>
+            <div className={`${confirmStyles.campaign_date_picker} ${styles.campaign_date_fields}`}>
+              {hasStartChange && (
+                <div className={styles.campaign_date_field}>
+                  <DatePicker
+                    value={toCarterPickerDate(view.campaignStart?.newValue, timeZone)}
+                    timezone={timeZone}
+                    valueOutput="timezone"
+                    hourProps={{ showHours: true }}
+                    formatDate={date => DateTimeParser.tz(date, timeZone).format(DATE_FORMAT.MMM_DD_YYYY_HH_MM)}
+                    placeholder="Start date"
+                  />
+                  <Typography variant="label-small" color={carterColors['text-disabled']}>
+                    Previously {formatConfirmDateField(view.campaignStart?.oldValue, timeZone)}
+                  </Typography>
+                </div>
+              )}
+              {hasEndChange && (
+                <div className={styles.campaign_date_field}>
+                  <DatePicker
+                    value={toCarterPickerDate(view.campaignEnd?.newValue, timeZone, true)}
+                    timezone={timeZone}
+                    valueOutput="timezone"
+                    hourProps={{ showHours: true, includeEndOfDay: true }}
+                    formatDate={date => DateTimeParser.tz(date, timeZone).format(DATE_FORMAT.MMM_DD_YYYY_HH_MM)}
+                    placeholder="End date"
+                  />
+                  <Typography variant="label-small" color={carterColors['text-disabled']}>
+                    Previously {formatConfirmDateField(view.campaignEnd?.oldValue, timeZone)}
+                  </Typography>
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
+        </>
+      )}
 
       {view.adItems.length > 0 && (
         <>

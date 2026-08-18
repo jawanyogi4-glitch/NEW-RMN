@@ -72,8 +72,9 @@
 
   .card_body_container {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     align-self: stretch;
     width: 100%;
     overflow: hidden;
@@ -109,6 +110,7 @@
 
     .card_body_illustration {
       display: flex;
+      flex: 1;
       align-items: center;
       justify-content: center;
       width: 100%;

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useFormikContext } from 'formik';
 import { carterColors } from 'shyftlabs-dsl';
-import { EditableTypedTranslation } from 'types';
+import { ChannelCode, EditableTypedTranslation } from 'types';
 import FormCardLayout from '@/components/form-card-layout/form-card-layout.component';
 import { Banknote, BookCheck } from '@/lib/icons';
 import ConfigurableFormField from '@/components/configurable-form-field/configurable-form-field.component';
@@ -18,6 +18,7 @@ import styles from '../../styles/offsite-ad-item-edit-form.module.scss';
 import OffsiteFormAccordion from './common/offsite-form-accordion/offsite-form-accordion.component';
 import OffsiteAdItemGeoLocation from './common/offsite-ad-item-geolocation/offsite-ad-item-geolocation.component';
 import OffsiteAdItemPlacement from './common/offsite-ad-item-placement/offsite-ad-item-placement.component';
+import OffsiteAdItemKeywordTargeting from './common/offsite-ad-item-keyword-targeting/offsite-ad-item-keyword-targeting.component';
 
 interface OffsiteAdItemEditFormProps {
   translations: EditableTypedTranslation[];
@@ -26,6 +27,9 @@ interface OffsiteAdItemEditFormProps {
 
 const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translations, dspCode }) => {
   const { values, setFieldValue, errors } = useFormikContext<Record<string, unknown>>();
+  const isTiktok = dspCode === ChannelCode.Tiktok;
+  // Channel-status edit only: DV360 date fields are date-only (no time picker).
+  const dateOnly = isDv360DspChannel(dspCode);
 
   const {
     basicFields,
@@ -61,12 +65,12 @@ const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translati
     targetingFields.length > 0 || !!geolocationField || !!placementField || !!keywordsField || !!negativeKeywordsField;
   const hasOtherFields = otherFields.length > 0;
 
-  const getDateFieldAdditionalProps = (field: EditableTypedTranslation): ConfigurableFormFieldDatePickerProps | undefined => {
+  const getDateFieldAdditionalProps = (
+    field: EditableTypedTranslation,
+  ): ConfigurableFormFieldDatePickerProps | undefined => {
     if (!isOffsiteCampaignDateField(field)) return undefined;
-    const dateOnly = isDv360DspChannel(dspCode);
     return {
       withTimezone: true,
-      dateOnly,
       pickerType: field.key === 'endDate' ? 'endDate' : 'startDate',
     };
   };
@@ -94,6 +98,7 @@ const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translati
                   onChange={newValue => setFieldValue(field.key, newValue)}
                   errorMessage={errors[field.key] as string}
                   additionalProps={getDateFieldAdditionalProps(field)}
+                  dateOnly={dateOnly}
                 />
               ))}
             </div>
@@ -121,6 +126,8 @@ const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translati
                   value={values[field.key]}
                   onChange={newValue => setFieldValue(field.key, newValue)}
                   errorMessage={errors[field.key] as string}
+                  additionalProps={getDateFieldAdditionalProps(field)}
+                  dateOnly={dateOnly}
                 />
               ))}
             </div>
@@ -148,49 +155,66 @@ const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translati
                     value={values[field.key]}
                     onChange={newValue => setFieldValue(field.key, newValue)}
                     errorMessage={errors[field.key] as string}
+                    additionalProps={getDateFieldAdditionalProps(field)}
+                    dateOnly={dateOnly}
                   />
                 ))}
+
+                {((!isTiktok && keywordsField) || negativeKeywordsField) && (
+                  <div>
+                    {!isTiktok && keywordsField && (
+                      <ConfigurableFormField
+                        key={keywordsField.key}
+                        field={keywordsField}
+                        value={values[keywordsField.key]}
+                        onChange={newValue => setFieldValue(keywordsField.key, newValue)}
+                        errorMessage={errors[keywordsField.key] as string}
+                        keywordSearchProps={{
+                          list: keywordsList,
+                          isLoading: isLoadingKeywords,
+                          handleSearch: handleKeywordsSearch,
+                          handleScroll: handleKeywordsScroll,
+                          localList: keywordsLocalList,
+                          onLocalListAdd: items => setKeywordsLocalList(prev => [...prev, ...items]),
+                        }}
+                      />
+                    )}
+                    {negativeKeywordsField && (
+                      <ConfigurableFormField
+                        key={negativeKeywordsField.key}
+                        field={negativeKeywordsField}
+                        value={values[negativeKeywordsField.key]}
+                        onChange={newValue => setFieldValue(negativeKeywordsField.key, newValue)}
+                        errorMessage={errors[negativeKeywordsField.key] as string}
+                        keywordSearchProps={{
+                          list: negativeKeywordsList,
+                          isLoading: isLoadingNegativeKeywords,
+                          handleSearch: handleNegativeKeywordsSearch,
+                          handleScroll: handleNegativeKeywordsScroll,
+                          localList: negativeKeywordsLocalList,
+                          onLocalListAdd: items => setNegativeKeywordsLocalList(prev => [...prev, ...items]),
+                        }}
+                      />
+                    )}
+                  </div>
+                )}
               </div>
 
-              {(keywordsField || negativeKeywordsField) && (
-                <div className={styles.fields_grid}>
-                  {keywordsField && (
-                    <ConfigurableFormField
-                      key={keywordsField.key}
-                      field={keywordsField}
-                      value={values[keywordsField.key]}
-                      onChange={newValue => setFieldValue(keywordsField.key, newValue)}
-                      errorMessage={errors[keywordsField.key] as string}
-                      keywordSearchProps={{
-                        list: keywordsList,
-                        isLoading: isLoadingKeywords,
-                        handleSearch: handleKeywordsSearch,
-                        handleScroll: handleKeywordsScroll,
-                        localList: keywordsLocalList,
-                        onLocalListAdd: items =>
-                          setKeywordsLocalList(prev => [...prev, ...items]),
-                      }}
-                    />
-                  )}
-                  {negativeKeywordsField && (
-                    <ConfigurableFormField
-                      key={negativeKeywordsField.key}
-                      field={negativeKeywordsField}
-                      value={values[negativeKeywordsField.key]}
-                      onChange={newValue => setFieldValue(negativeKeywordsField.key, newValue)}
-                      errorMessage={errors[negativeKeywordsField.key] as string}
-                      keywordSearchProps={{
-                        list: negativeKeywordsList,
-                        isLoading: isLoadingNegativeKeywords,
-                        handleSearch: handleNegativeKeywordsSearch,
-                        handleScroll: handleNegativeKeywordsScroll,
-                        localList: negativeKeywordsLocalList,
-                        onLocalListAdd: items =>
-                          setNegativeKeywordsLocalList(prev => [...prev, ...items]),
-                      }}
-                    />
-                  )}
-                </div>
+              {isTiktok && keywordsField && (
+                <OffsiteAdItemKeywordTargeting
+                  field={keywordsField}
+                  value={values[keywordsField.key]}
+                  onChange={newValue => setFieldValue(keywordsField.key, newValue)}
+                  errorMessage={errors[keywordsField.key] as string}
+                  keywordSearchProps={{
+                    list: keywordsList,
+                    isLoading: isLoadingKeywords,
+                    handleSearch: handleKeywordsSearch,
+                    handleScroll: handleKeywordsScroll,
+                    localList: keywordsLocalList,
+                    onLocalListAdd: items => setKeywordsLocalList(prev => [...prev, ...items]),
+                  }}
+                />
               )}
 
               {geolocationField && (
@@ -233,6 +257,8 @@ const OffsiteAdItemEditForm: React.FC<OffsiteAdItemEditFormProps> = ({ translati
                   value={values[field.key]}
                   onChange={newValue => setFieldValue(field.key, newValue)}
                   errorMessage={errors[field.key] as string}
+                  additionalProps={getDateFieldAdditionalProps(field)}
+                  dateOnly={dateOnly}
                 />
               ))}
             </div>

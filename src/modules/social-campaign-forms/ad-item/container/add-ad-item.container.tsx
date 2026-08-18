@@ -19,6 +19,7 @@ import { useCampaignFormQueryHelper } from '../../campaign/helper/campaign-progr
 import CampaignDetailsProvider, { useCampaignDetails } from '../../contexts/campaign-details.provider';
 import AdItemDetailsProvider from '../../contexts/ad-item-details.provider';
 import { useMultiStepValidation } from '../helper/use-multi-step-form.hook';
+import { usePlacementChannelReconciliation } from '../helper/use-placement-channel-reconciliation.hook';
 import { PlacementWithSelected } from '../helper/placement.types';
 import { toUnifiedPlacementInput } from '../helper/unified-ad-slot-tree.helper';
 import {
@@ -175,6 +176,7 @@ const FormContainer: React.FC = () => {
       {({ ...formikProps }) => {
         const { timeZone } = useAccount();
         const validation = useMultiStepValidation(formikProps.values, campaign, timeZone);
+        usePlacementChannelReconciliation(formikProps.values, formikProps.setValues, campaign);
 
         const handleSubStepClick = async (subStepId: string) => {
           if (subStepId === 'campaign-name') {
@@ -256,6 +258,7 @@ const FormContainer: React.FC = () => {
               const canSave = canSaveWithPartialPlacements(
                 formikProps.values as FormValuesWithInventory,
                 progress as FormProgress,
+                validation.validatedForms,
               );
 
               return (
@@ -283,6 +286,7 @@ const FormContainer: React.FC = () => {
                       const validationResult = canSaveWithPartialPlacements(
                         formikProps.values as FormValuesWithInventory,
                         progress as FormProgress,
+                        validation.validatedForms,
                       );
 
                       if (!validationResult) {

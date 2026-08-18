@@ -1,10 +1,7 @@
 .segment_canvas_container {
   width: 100%;
-  height: calc(100vh - 80px);
-}
-.workflow-canvas-container {
-  width: 100%;
-  height: calc(100vh - 170px);
+  flex: 1;
+  min-height: 0;
 }
 // react flow nodes properties css
 
@@ -67,14 +64,34 @@
   border-radius: 30px;
 }
 
+// anchored next to the source handle on the node's right edge
+.react-flow__node-customSource .node-menu-container,
+.react-flow__node-customFilters .node-menu-container,
+.react-flow__node-customSQL .node-menu-container,
+.react-flow__node-customOperations .node-menu-container,
+.react-flow__node-customAggregation .node-menu-container {
+  position: absolute;
+  top: 50%;
+  right: -44px;
+  opacity: 0;
+  transform: translateY(-50%) scale(0);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.react-flow__node-customSource:hover .node-menu-container,
+.react-flow__node-customFilters:hover .node-menu-container,
+.react-flow__node-customSQL:hover .node-menu-container,
+.react-flow__node-customOperations:hover .node-menu-container,
+.react-flow__node-customAggregation:hover .node-menu-container,
+.node-menu-container:has([data-state='open']) {
+  transform: translateY(-50%) scale(1);
+  opacity: 1;
+}
+
 .react-flow__node-customSource .add-node-menu-btn,
 .react-flow__node-customFilters .add-node-menu-btn,
 .react-flow__node-customSQL .add-node-menu-btn,
 .react-flow__node-customOperations .add-node-menu-btn,
 .react-flow__node-customAggregation .add-node-menu-btn {
-  position: absolute;
-  top: 40%;
-  right: -35px;
   background-color: $blue-900;
   box-shadow: none;
   width: 32px;
@@ -83,32 +100,6 @@
   min-height: 32px;
   padding: unset;
   border-radius: 30px;
-  opacity: 0;
-  transform: translateY(-50%) scale(0);
-}
-.react-flow__node-customSource:hover .add-node-menu-btn,
-.react-flow__node-customFilters:hover .add-node-menu-btn,
-.react-flow__node-customSQL:hover .add-node-menu-btn,
-.react-flow__node-customOperations:hover .add-node-menu-btn,
-.react-flow__node-customAggregation:hover .add-node-menu-btn {
-  transform: translateY(-50%) scale(1);
-  opacity: 1;
-}
-
-.react-flow__node-customSource:has(.source-node-container.opened),
-.react-flow__node-customFilters:has(.filter-node-container.opened),
-.react-flow__node-customSQL:has(.sql-node-container.opened),
-.react-flow__node-customOperations:has(.operations-node-container.opened),
-.react-flow__node-customAggregation:has(.aggr-node-container.opened) {
-  border-color: $blue-1300;
-}
-.react-flow__node-customSource:has(.source-node-container.opened) .add-node-menu-btn,
-.react-flow__node-customFilters:has(.filter-node-container.opened) .add-node-menu-btn,
-.react-flow__node-customSQL:has(.sql-node-container.opened) .add-node-menu-btn,
-.react-flow__node-customOperations:has(.operations-node-container.opened) .add-node-menu-btn,
-.react-flow__node-customAggregation:has(.aggr-node-container.opened) .add-node-menu-btn {
-  transform: translateY(-50%) scale(1);
-  opacity: 1;
 }
 .node_menu_dropdown_wrpr {
   padding-top: 0px;
@@ -274,18 +265,9 @@
       border-radius: 4px;
     }
     .operator-text {
-      font-family: 'Roboto', sans-serif;
-      font-size: 14px;
-      text-align: center;
-      font-weight: 500;
-      margin: 12px 0;
-      padding: 8px;
-      width: fit-content;
-      margin-left: auto;
-      margin-right: auto;
-      border-radius: 4px;
-      color: black;
-      // background-color: #12297D;
+      display: flex;
+      justify-content: center;
+      margin: $carter-spatial-07 0;
     }
     .conditions-container {
       .add-filter-container {
@@ -306,17 +288,25 @@
       }
     }
     .filter-divider {
-      margin: 22px 0 !important;
-      border-width: 1px;
+      margin: 22px 0;
+      border-bottom: 1px solid var(--carter-border-default);
     }
+    .canvas-field-locked {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+    // operator label centered on the divider between two filters: --- OR ---
     .condition-aggregator {
-      .node-field-title.filter-operator {
-        font-size: 12px;
-        cursor: pointer;
-        &.disabled {
-          color: gray;
-          cursor: not-allowed;
-        }
+      display: flex;
+      align-items: center;
+      gap: $carter-spatial-04;
+      margin: 22px 0;
+
+      &::before,
+      &::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid var(--carter-border-default);
       }
     }
     .node-field-title {
@@ -334,12 +324,12 @@
 
       .filtervalue-select {
         background-color: $white-100;
-        width: 33.33%;
+        width: 50%;
       }
 
       .input-type-container {
         background-color: $white-100;
-        width: 66.67%;
+        width: 50%;
         border-radius: 4px !important;
         .css-10o2lyd-MuiStack-root {
           padding: 0px !important;

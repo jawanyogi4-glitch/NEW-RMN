@@ -1,22 +1,21 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: $carter-spatial-09;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: $carter-spatial-04;
+  }
 
   .financial_row {
-    border-bottom: 1px solid $grey-500;
-    padding-bottom: 24px;
-    margin-top: 24px;
-  }
-  .search_container {
-    margin-top: 16px;
-    display: flex;
+    border-bottom: $carter-border-width-thin solid $carter-border-default;
+    padding-bottom: $carter-spatial-09;
+    margin-top: $carter-spatial-09;
   }
 
   &[data-enable-margin-top='true'] {
-    margin-top: 24px;
+    margin-top: $carter-spatial-09;
   }
-}
-.fields_container {
-  margin-top: 16px;
 }

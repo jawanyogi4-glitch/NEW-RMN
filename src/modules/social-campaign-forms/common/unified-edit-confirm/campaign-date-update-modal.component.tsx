@@ -1,25 +1,20 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CarterCheckbox, Typography, carterColors } from 'shyftlabs-dsl';
-import { Badge } from 'carter-dsl';
-import { ChevronsUpDown, TriangleAlert } from 'lucide-react';
-import DateRangePicker from '@/components/date-picker/date-range-picker/date-range-picker.component';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Checkbox, Typography, carterColors } from 'carter-dsl';
+import CarterDateTimeRangePicker from '@/components/carter-date-time-range-picker/carter-date-time-range-picker.component';
 import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
 import useAccount from '@/contexts/account/account-data.hook';
 import { CalendarIcon } from '@/lib/icons';
 import UnifiedEditConfirmDialog from './unified-edit-confirm-dialog.component';
+import CampaignDateChangesTable from './campaign-date-changes-table.component';
 import {
   areDateRowsReadyToConfirm,
   buildDateBulkUpdatesWithTz,
   buildDateModalRows,
   formatConfirmDateField,
   formatConfirmDateRange,
-  formatConfirmDateChip,
-  getAdItemBadgeStatus,
-  getAdItemStatusLabel,
   getConfirmDatePickerDisabledState,
   getMinEndDateTime,
   getMinStartDateTime,
-  hasValidCustomDatesInRange,
   isAdItemWithinCampaignRange,
   validateConfirmCampaignDates,
 } from './unified-edit-confirm.helper';
@@ -43,22 +38,6 @@ type CampaignDateUpdateModalProps = {
   isConfirming?: boolean;
 };
 
-const DATE_CHIP_FORMAT = 'MMM D, YYYY';
-
-const DateRangeChips: React.FC<{
-  start?: string | DateTimeType | null;
-  end?: string | DateTimeType | null;
-  timeZone?: string;
-}> = ({ start, end, timeZone }) => (
-  <div className={styles.date_range_row}>
-    <span className={styles.date_chip}>{formatConfirmDateChip(start, timeZone)}</span>
-    <span className={styles.date_chip_arrow} aria-hidden>
-      →
-    </span>
-    <span className={styles.date_chip}>{formatConfirmDateChip(end, timeZone)}</span>
-  </div>
-);
-
 const CampaignDateUpdateModal: React.FC<CampaignDateUpdateModalProps> = ({
   open,
   adItems,
@@ -75,12 +54,42 @@ const CampaignDateUpdateModal: React.FC<CampaignDateUpdateModalProps> = ({
   const [startDate, setStartDate] = useState<DateTimeType | null>(initialStartDate ?? null);
   const [endDate, setEndDate] = useState<DateTimeType | null>(initialEndDate ?? null);
   const [rows, setRows] = useState<CampaignDateAdItemRow[]>([]);
-  const [applyAll, setApplyAll] = useState(false);
   const suppressConfirmUntilRef = useRef(0);
 
-  const markPickerInteraction = () => {
+  const applyAll = useMemo(() => rows.length > 0 && rows.every(row => row.selected), [rows]);
+
+  const handleApplyAll = useCallback((checked: boolean) => {
+    setRows(prev => prev.map(row => ({ ...row, selected: checked })));
+  }, []);
+
+  const handleToggleRow = useCallback((id: string, checked: boolean) => {
+    setRows(prev => prev.map(row => (row.id === id ? { ...row, selected: checked } : row)));
+  }, []);
+
+  const handleCustomDates = useCallback(
+    (id: string, customStart?: DateTimeType | string | null, customEnd?: DateTimeType | string | null) => {
+      if (!startDate || !endDate) return;
+      const nextStart = customStart ? DateTimeParser(customStart) : null;
+      const nextEnd = customEnd ? DateTimeParser(customEnd) : null;
+
+      setRows(prev =>
+        prev.map(row => {
+          if (row.id !== id) return row;
+          return {
+            ...row,
+            selected: true,
+            ...(customStart !== undefined && { customStartDate: nextStart }),
+            ...(customEnd !== undefined && { customEndDate: nextEnd }),
+          };
+        }),
+      );
+    },
+    [startDate, endDate],
+  );
+
+  const markPickerInteraction = useCallback(() => {
     suppressConfirmUntilRef.current = Date.now() + 400;
-  };
+  }, []);
 
   const isConfirmSuppressed = () => Date.now() < suppressConfirmUntilRef.current;
 
@@ -93,7 +102,6 @@ const CampaignDateUpdateModal: React.FC<CampaignDateUpdateModalProps> = ({
     } else {
       setRows([]);
     }
-    setApplyAll(false);
   }, [open, adItems, initialStartDate, initialEndDate]);
 
   useEffect(() => {
@@ -138,46 +146,7 @@ const CampaignDateUpdateModal: React.FC<CampaignDateUpdateModalProps> = ({
     return areDateRowsReadyToConfirm(rows, startDate, endDate);
   }, [rows, startDate, endDate, dateValidation.isValid]);
 
-  const hasOutOfRangeIssue = rows.some(
-    row => row.selected && row.isOutOfRange && !hasValidCustomDatesInRange(row, startDate, endDate),
-  );
-
   const dateErrorMessage = dateValidation.startDateError || dateValidation.endDateError;
-
-  const handleApplyAll = (checked: boolean) => {
-    setApplyAll(checked);
-    setRows(prev => prev.map(row => ({ ...row, selected: checked })));
-  };
-
-  const handleToggleRow = (id: string, checked: boolean) => {
-    setRows(prev => {
-      const next = prev.map(row => (row.id === id ? { ...row, selected: checked } : row));
-      setApplyAll(next.length > 0 && next.every(row => row.selected));
-      return next;
-    });
-  };
-
-  const handleCustomDates = (
-    id: string,
-    customStart?: DateTimeType | string | null,
-    customEnd?: DateTimeType | string | null,
-  ) => {
-    if (!startDate || !endDate) return;
-    const nextStart = customStart ? DateTimeParser(customStart) : null;
-    const nextEnd = customEnd ? DateTimeParser(customEnd) : null;
-
-    setRows(prev =>
-      prev.map(row => {
-        if (row.id !== id) return row;
-        return {
-          ...row,
-          selected: true,
-          ...(customStart !== undefined && { customStartDate: nextStart }),
-          ...(customEnd !== undefined && { customEndDate: nextEnd }),
-        };
-      }),
-    );
-  };
 
   const handleConfirm = () => {
     if (isConfirmSuppressed()) return;
@@ -204,41 +173,35 @@ const CampaignDateUpdateModal: React.FC<CampaignDateUpdateModalProps> = ({
       isConfirming={isConfirming}
       width="lg"
     >
-      <Typography variant="body-semibold" color={carterColors['text-900']}>
+      <Typography variant="body-medium" color={carterColors['text-secondary']}>
         Start and End Date<span className={styles.required}>*</span>
       </Typography>
 
       <div className={styles.date_fields}>
-        <DateRangePicker
+        <CarterDateTimeRangePicker
           className={styles.campaign_date_picker}
-          value={{ startDate: startDate ?? undefined, endDate: endDate ?? undefined }}
+          value={{ startDate, endDate }}
+          timeZone={timeZone}
+          disabled={datePickerDisabled}
+          startMinimumDate={isStartLocked ? undefined : minStartDateTime}
+          endMinimumDate={minEndDateTime}
+          onInteraction={markPickerInteraction}
           onChange={({ startDate: nextStart, endDate: nextEnd }) => {
-            markPickerInteraction();
             if (nextStart && !isStartLocked) setStartDate(DateTimeParser(nextStart));
             if (nextEnd && datePickerDisabled !== true) setEndDate(DateTimeParser(nextEnd));
           }}
-          withTimezone
-          disabled={datePickerDisabled}
-          calendarProps={{
-            startDatePicker: {
-              minDateTime: isStartLocked ? undefined : minStartDateTime,
-            },
-            endDatePicker: {
-              minDateTime: minEndDateTime,
-            },
-          }}
         />
         <div className={styles.previous_row}>
-          <Typography variant="caption-regular" color={carterColors['text-400']}>
+          <Typography variant="body-default" color={carterColors['text-secondary']}>
             Previously {formatConfirmDateField(previousStartDate, timeZone)}
           </Typography>
-          <Typography variant="caption-regular" color={carterColors['text-400']}>
+          <Typography variant="body-default" color={carterColors['text-secondary']}>
             Previously {formatConfirmDateField(previousEndDate, timeZone)}
           </Typography>
         </div>
         {dateErrorMessage && (
           <div className={styles.date_field_error}>
-            <Typography variant="caption-regular" color={carterColors['red-700']}>
+            <Typography variant="body-default" color={carterColors['red-700']}>
               {dateErrorMessage}
             </Typography>
           </div>
@@ -246,134 +209,32 @@ const CampaignDateUpdateModal: React.FC<CampaignDateUpdateModalProps> = ({
       </div>
 
       <div className={styles.apply_all_row}>
-        <CarterCheckbox
+        <Checkbox
           checked={applyAll}
-          onChange={({ target }) => handleApplyAll(Boolean(target.checked))}
+          onCheckedChange={checked => handleApplyAll(Boolean(checked))}
           label="Apply new dates to all ad items below"
         />
       </div>
 
       <div className={styles.section_label}>
-        <Typography variant="body-semibold" color={carterColors['text-900']}>
+        <Typography variant="heading-medium" color={carterColors['text-secondary']}>
           Select Unified ad items to apply changes
         </Typography>
       </div>
 
       <div className={styles.table_wrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th className={styles.checkbox_col}>
-                <CarterCheckbox checked={applyAll} onChange={({ target }) => handleApplyAll(Boolean(target.checked))} />
-              </th>
-              <th>
-                <span className={styles.th_label}>
-                  Unified Ad Item
-                  <ChevronsUpDown size={12} />
-                </span>
-              </th>
-              <th>
-                <span className={styles.th_label}>
-                  Status
-                  <ChevronsUpDown size={12} />
-                </span>
-              </th>
-              <th>
-                <span className={styles.th_label}>
-                  Current dates
-                  <ChevronsUpDown size={12} />
-                </span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(row => {
-              const needsDateSelection =
-                row.isOutOfRange && !hasValidCustomDatesInRange(row, startDate, endDate);
-              const showRowDatePicker =
-                Boolean(startDate && endDate) && (needsDateSelection || row.selected);
-              const statusLabel = needsDateSelection
-                ? 'Select Date'
-                : getAdItemStatusLabel(row.status, row.effectiveStatus);
-
-              return (
-                <tr key={row.id} className={needsDateSelection ? styles.out_of_range : undefined}>
-                  <td className={styles.checkbox_col}>
-                    <CarterCheckbox
-                      checked={row.selected}
-                      onChange={({ target }) => handleToggleRow(row.id, Boolean(target.checked))}
-                    />
-                  </td>
-                  <td>
-                    <Typography variant="body-regular" color={carterColors['text-900']}>
-                      {row.name}
-                    </Typography>
-                  </td>
-                  <td>
-                    <Badge
-                      status={needsDateSelection ? 'negative' : getAdItemBadgeStatus(row.status, row.effectiveStatus)}
-                      emphasis={needsDateSelection ? 'bold' : 'subtle'}
-                      size="small"
-                      showLeadingIcon={needsDateSelection}
-                      icon={needsDateSelection ? <TriangleAlert size={12} /> : undefined}
-                    >
-                      {statusLabel}
-                    </Badge>
-                  </td>
-                  <td>
-                    {showRowDatePicker && startDate && endDate ? (
-                      <DateRangePicker
-                        className={styles.row_date_picker}
-                        format={DATE_CHIP_FORMAT}
-                        calendarProps={{
-                          startDatePicker: {
-                            minDateTime: startDate,
-                            maxDateTime: endDate,
-                          },
-                          endDatePicker: {
-                            minDateTime: getMinEndDateTime(
-                              row.customStartDate ??
-                                (row.startDate ? DateTimeParser.utc(row.startDate).tz(timeZone) : startDate),
-                              timeZone,
-                            ),
-                            maxDateTime: endDate,
-                          },
-                        }}
-                        value={{
-                          startDate:
-                            row.customStartDate ??
-                            (row.startDate ? DateTimeParser.utc(row.startDate).tz(timeZone) : startDate),
-                          endDate:
-                            row.customEndDate ??
-                            (row.endDate ? DateTimeParser.utc(row.endDate).tz(timeZone) : endDate),
-                        }}
-                        onChange={({ startDate: customStart, endDate: customEnd }) => {
-                          markPickerInteraction();
-                          handleCustomDates(row.id, customStart, customEnd);
-                        }}
-                        withTimezone
-                      />
-                    ) : (
-                      <DateRangeChips
-                        start={row.customStartDate ?? row.startDate}
-                        end={row.customEndDate ?? row.endDate}
-                        timeZone={timeZone}
-                      />
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <CampaignDateChangesTable
+          rows={rows}
+          applyAll={applyAll}
+          startDate={startDate}
+          endDate={endDate}
+          timeZone={timeZone}
+          onApplyAll={handleApplyAll}
+          onRowToggle={handleToggleRow}
+          onCustomDates={handleCustomDates}
+          onPickerInteraction={markPickerInteraction}
+        />
       </div>
-
-      {hasOutOfRangeIssue && (
-        <div className={`${styles.footer_banner} ${styles.danger}`}>
-          <TriangleAlert size={16} />
-          <span>Falls outside the new campaign range — set custom dates within range</span>
-        </div>
-      )}
     </UnifiedEditConfirmDialog>
   );
 };

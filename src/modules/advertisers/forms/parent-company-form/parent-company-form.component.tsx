@@ -101,7 +101,11 @@ const ParentCompanyForm: NextPageWithLayout = () => {
     <form className={styles.container} onSubmit={handleSubmit} noValidate>
       <PageHeader
         title={pageTitle}
-        description="Add a new advertiser with its category, revenue sharing, and parent company."
+        description={
+          isEditForm
+            ? 'Configure parent company and set its custom ID'
+            : 'Add a Parent Company for a group of advertisers.'
+        }
         onBack={() => router.back()}
         breadcrumbs={[
           { label: 'Advertiser', href: ROUTES.ADVERTISERS.BASE },

@@ -1,5 +1,18 @@
 import capitalize from 'lodash/capitalize';
-import { Button, carterColors, ColumnDef, createColumnHelper, StatusChip, Tooltip, Typography } from 'shyftlabs-dsl';
+import {
+  Badge,
+  Button,
+  Chip,
+  ColumnDef,
+  createColumnHelper,
+  MoreMenu,
+  showSnackbar,
+  Tooltip,
+  Typography,
+  type MoreMenuItem,
+  type TableFilterGroup,
+  type TableFilterValue,
+} from 'carter-dsl';
 import {
   AdItem,
   AdSlot,
@@ -29,11 +42,13 @@ import {
   REPORT_TYPE_OPTIONS,
 } from '@/common/picker-options';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
-import { LabelToolTip } from '@/components/tooltip';
 import { UserPermissionType } from '@/types/users';
 import { DATE_FORMAT } from '@/common/constants';
 import { DownloadIcon } from '@/lib/icons';
-import MoreMenu from '@/components/menu/menu.component';
+import { SelectOption } from '@/types/common';
+import ReportService from '@/services/reports/reports.service';
+import logger from '@/common/logger';
+import { showCarterDialog } from '@/redux/actions';
 import styles from '../styles/report-list.module.scss';
 import {
   CAMPAIGN_METRIC_OPTIONS,
@@ -43,6 +58,9 @@ import {
   SHARE_OF_VOICE_METRIC_OPTIONS,
   UNIFIED_CAMPAIGN_METRIC_OPTIONS,
 } from '../constants/reportingConstants';
+
+export const REPORT_TYPE_FILTER_ID = 'type';
+export const REPORT_TYPE_QUERY_KEY = 'typeId';
 
 const offsiteCampaignType = [
   { label: 'All Report Types', value: 'all' },
@@ -90,6 +108,145 @@ export const getReportTypeFilterOptions = (
   return reportOptions;
 };
 
+type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
+
+type FilterUpdate = {
+  key: string;
+  value: { label: string; value: string } | [];
+  queryStyle?: 'long' | 'short';
+};
+
+export const getReportFilterGroups = ({
+  reportTypeOptions,
+}: {
+  reportTypeOptions: { label: string; value: string }[];
+}): TableFilterGroup[] => [
+  {
+    id: 'report-filters',
+    filters: [
+      {
+        id: REPORT_TYPE_FILTER_ID,
+        label: 'Report Type',
+        selectionMode: 'single' as const,
+        list: {
+          options: reportTypeOptions
+            .filter(option => option.value !== 'all')
+            .map(option => ({ label: option.label, value: option.value })),
+          search: { enabled: true, placeholder: 'Search report types' },
+        },
+      },
+    ],
+  },
+];
+
+export const getReportFilterValue = ({
+  getFilterQuery,
+}: {
+  getFilterQuery: (key: string) => FilterQueryValue;
+}): TableFilterValue => {
+  const value: TableFilterValue = {};
+
+  const type = getFilterQuery(REPORT_TYPE_FILTER_ID);
+  const typeValue = !Array.isArray(type) ? type?.value : undefined;
+  if (typeValue) {
+    value[REPORT_TYPE_FILTER_ID] = [typeValue];
+  }
+
+  return value;
+};
+
+export const getReportFilterUpdates = ({ value }: { value: TableFilterValue }): FilterUpdate[] => {
+  const selectedType = value[REPORT_TYPE_FILTER_ID]?.[0];
+
+  return [
+    {
+      key: REPORT_TYPE_QUERY_KEY,
+      value: selectedType ? { label: '', value: selectedType } : [],
+      queryStyle: 'short',
+    },
+    // Clear the legacy name param from the previous filter query format.
+    {
+      key: `${REPORT_TYPE_FILTER_ID}Name`,
+      value: [],
+      queryStyle: 'short',
+    },
+  ];
+};
+
+type ShowDeleteReportDialogArgs = {
+  reportId: string;
+  isOffsite: boolean;
+  reportService: ReportService;
+  onSuccess: () => void;
+};
+
+export const showDeleteReportDialog = ({
+  reportId,
+  isOffsite,
+  reportService,
+  onSuccess,
+}: ShowDeleteReportDialogArgs) => {
+  showCarterDialog({
+    title: `Delete ${isOffsite ? 'Unified' : 'Onsite'} Report?`,
+    variant: 'error',
+    content: 'This action will delete the report. Please confirm the action.',
+    testId: `${isOffsite ? 'offsite' : 'onsite'}-report-delete-dialog`,
+    actions: [
+      { id: 'cancel', children: 'Cancel', variant: 'secondary' },
+      {
+        id: 'confirm-delete',
+        children: 'Yes, Delete',
+        variant: 'primary',
+        color: 'negative',
+        onClick: () =>
+          reportService
+            .deleteReport(reportId)
+            .then(() => {
+              showSnackbar({ message: 'Report deleted successfully', type: 'success' });
+              onSuccess();
+            })
+            .catch((err: Error) => {
+              logger.error(err);
+            }),
+      },
+    ],
+  });
+};
+
+type ShowDeleteScheduleDialogArgs = {
+  schedule: Schedule;
+  reportService: ReportService;
+  onSuccess: () => void;
+};
+
+export const showDeleteScheduleDialog = ({ schedule, reportService, onSuccess }: ShowDeleteScheduleDialogArgs) => {
+  showCarterDialog({
+    title: 'Delete Schedule?',
+    variant: 'error',
+    content: `This action will delete the schedule for "${schedule.name}". Please confirm the action.`,
+    testId: 'report-schedule-delete-dialog',
+    actions: [
+      { id: 'cancel', children: 'Cancel', variant: 'secondary' },
+      {
+        id: 'confirm-delete',
+        children: 'Yes, Delete',
+        variant: 'primary',
+        color: 'negative',
+        onClick: () =>
+          reportService
+            .deleteSchedule(schedule.id as string)
+            .then(() => {
+              showSnackbar({ message: 'Schedule deleted successfully', type: 'success' });
+              onSuccess();
+            })
+            .catch((err: Error) => {
+              logger.error(err);
+            }),
+      },
+    ],
+  });
+};
+
 type TColumnOptions = {
   handleDownloadReport: (reportId: string) => Promise<void>;
   handleDeleteReport: (reportId: string) => void;
@@ -107,89 +264,113 @@ export const getReportListColumns = (options: TColumnOptions) => {
     columnHelper.accessor('name', {
       header: 'Name',
       enableSorting: true,
-
-      cell: ({ getValue }) => <LabelToolTip label={getValue()} trimLength={50} />,
+      size: 200,
+      cell: ({ getValue }) => (
+        <Typography variant="body-strong" length={50}>
+          {getValue() ?? '--'}
+        </Typography>
+      ),
     }),
     columnHelper.accessor('type', {
       header: 'Report Type',
       enableSorting: true,
-      cell: ({ getValue }) => getReportTypeLabel(getValue()) ?? '--',
+      size: 140,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={40}>
+          {getReportTypeLabel(getValue()) ?? '--'}
+        </Typography>
+      ),
     }),
     columnHelper.accessor('scheduleFrequency', {
       header: 'Schedule',
-
       enableSorting: false,
-      cell: ({ getValue }) => convertToTitleCase(getValue() ?? '--'),
+      size: 120,
+      cell: ({ getValue }) => <Typography variant="body-medium">{convertToTitleCase(getValue() ?? '--')}</Typography>,
     }),
     columnHelper.accessor('createdAt', {
       header: 'Created On',
       enableSorting: true,
       enableHiding: true,
+      size: 160,
       cell: ({ getValue }) => <DateTime date={getValue()} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />,
     }),
     columnHelper.accessor('ownerName', {
       header: 'Created By',
       enableSorting: true,
+      size: 160,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={30}>
+          {getValue() ?? '--'}
+        </Typography>
+      ),
     }),
     columnHelper.accessor('ownerRoleType', {
       header: 'Owner Role',
       enableSorting: false,
-      cell: ({ getValue }) => capitalize(getValue()),
+      size: 140,
+      cell: ({ getValue }) => <Typography variant="body-medium">{capitalize(getValue()) || '--'}</Typography>,
     }),
     columnHelper.display({
       id: 'Download',
-      header: () => <p className={styles.download_header}>Download</p>,
+      header: 'Export',
+      meta: { label: 'Export' },
       enableSorting: false,
+      size: 100,
       cell: ({ row }) => {
         const report = row.original;
         const backgroundJobStatus = report.backgroundJob?.status;
         if (backgroundJobStatus && backgroundJobStatus !== BackgroundJobStatusType.Completed) {
           return (
-            <Tooltip title={report.backgroundJob?.message}>
+            <Tooltip title={report.backgroundJob?.message ?? ''}>
               <div className={styles.status_chip_container}>
-                <StatusChip centerAlign label={getChronJobStatusLabel(backgroundJobStatus)} />
+                <Chip label={getChronJobStatusLabel(backgroundJobStatus)} intent="warning" size="small" />
               </div>
             </Tooltip>
           );
         }
         return (
-          <Button
-            icon={<DownloadIcon />}
-            className={styles.download_icon}
-            variant="text-only"
-            onClick={() => handleDownloadReport(row?.original.id)}
-            data-testid="reporting-download-button"
-          />
+          <div className={styles.download_icon}>
+            <Button
+              variant="tertiary"
+              size="small"
+              startIcon={<DownloadIcon />}
+              aria-label="Download report"
+              onClick={() => handleDownloadReport(row.original.id)}
+              data-testid="reporting-download-button"
+            />
+          </div>
         );
       },
     }),
     columnHelper.display({
       id: 'actions',
       header: 'Options',
+      size: 90,
       cell: ({ row }) => {
-        const options: any[] = [
+        const items: MoreMenuItem[] = [
           {
+            id: 'more-details',
             label: 'More Details',
-            onClick: () => {
-              handleReportDetails(row.original);
-            },
+            onClick: () => handleReportDetails(row.original),
           },
         ];
         if (hasReportEditAccess) {
           if (!row.original.scheduleFrequency) {
-            options.push({
+            items.push({
+              id: 'edit-report',
               label: 'Edit Report',
+              variant: 'brand',
               onClick: () => handleEditReport(row.original.id),
-              apply: () => <p style={{ color: carterColors['light-blue'] }}>Edit Report</p>,
             });
           }
-          options.push({
+          items.push({
+            id: 'delete-report',
             label: 'Delete Report',
+            variant: 'danger',
             onClick: () => handleDeleteReport(row.original.id),
-            apply: () => <p style={{ color: carterColors['red-700'] }}>Delete Report</p>,
           });
         }
-        return <MoreMenu options={options} />;
+        return <MoreMenu items={items} />;
       },
     }),
   );
@@ -210,47 +391,64 @@ export const getScheduleReportListColumns = (options: TScheduleColumnOptions) =>
   columns.push(
     columnHelper.accessor('name', {
       header: 'Report Name',
-
       enableSorting: true,
-      cell: ({ getValue }) => <LabelToolTip trimLength={300} label={getValue()} />,
+      size: 200,
+      cell: ({ getValue }) => (
+        <Typography variant="body-strong" length={60}>
+          {getValue() ?? '--'}
+        </Typography>
+      ),
     }),
     columnHelper.accessor('type', {
       header: 'Report Type',
       enableSorting: true,
-      cell: ({ getValue }) => getReportTypeLabel(getValue()) ?? '--',
+      size: 160,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={40}>
+          {getReportTypeLabel(getValue()) ?? '--'}
+        </Typography>
+      ),
     }),
     columnHelper.accessor('scheduleTime', {
       header: 'Schedule Time',
-
       enableSorting: false,
-      cell: ({ row, getValue }) =>
-        getTimeFrequencyLabel(row.original.scheduleFrequency as ReportScheduleFreq, getValue()) || '--',
+      size: 160,
+      cell: ({ row, getValue }) => (
+        <Typography variant="body-medium">
+          {getTimeFrequencyLabel(row.original.scheduleFrequency as ReportScheduleFreq, getValue()) || '--'}
+        </Typography>
+      ),
     }),
     columnHelper.display({
       id: 'options',
-
       enableSorting: false,
       header: 'Options',
+      size: 90,
       cell: ({ row }) => {
-        const options: any[] = [
+        const items: MoreMenuItem[] = [
           {
+            id: 'more-details',
             label: 'More Details',
             onClick: () => handleReportDetails(row.original),
           },
         ];
         if (hasReportEditAccess) {
-          options.push({
-            label: 'Edit Settings',
-            onClick: () => handleReportEdit(row.original),
-            apply: () => <p style={{ color: carterColors['light-blue'] }}>Edit Report</p>,
-          });
-          options.push({
-            label: 'Delete Schedule',
-            onClick: () => handleScheduleDelete(row.original),
-            apply: () => <p style={{ color: carterColors['red-700'] }}>Delete Schedule</p>,
-          });
+          items.push(
+            {
+              id: 'edit-settings',
+              label: 'Edit Settings',
+              variant: 'brand',
+              onClick: () => handleReportEdit(row.original),
+            },
+            {
+              id: 'delete-schedule',
+              label: 'Delete Schedule',
+              variant: 'danger',
+              onClick: () => handleScheduleDelete(row.original),
+            },
+          );
         }
-        return <MoreMenu options={options} />;
+        return <MoreMenu items={items} />;
       },
     }),
   );
@@ -263,15 +461,27 @@ export const getReportRecipientsColumns = () => {
   columns.push(
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <LabelToolTip label={getValue()} />,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={30}>
+          {getValue() ?? '--'}
+        </Typography>
+      ),
     }),
     columnHelper.accessor('email', {
       header: 'Email',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <Typography variant="body-medium">{getValue() ?? '--'}</Typography>,
     }),
   );
   return columns;
 };
+
+const TextCell = ({ value, length = 40 }: { value?: Maybe<string>; length?: number }) => (
+  <Typography variant="body-medium" length={length}>
+    {value ?? '--'}
+  </Typography>
+);
+
+const IdCell = ({ value }: { value?: Maybe<string> }) => <Badge size="medium">{value ?? '--'}</Badge>;
 
 const getCampaignListColumns = () => {
   const columnHelper = createColumnHelper<Campaign>();
@@ -279,21 +489,20 @@ const getCampaignListColumns = () => {
   columns.push(
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <LabelToolTip trimLength={300} label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
     columnHelper.accessor('id', {
       header: 'Campaign Id',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
     columnHelper.accessor('advertiserName', {
       header: 'Advertiser',
-      cell: ({ getValue }) => <LabelToolTip label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={30} />,
     }),
     columnHelper.accessor('startDate', {
       header: 'Start Date',
       cell: ({ getValue }) => <DateTime date={getValue()} />,
     }),
-
     columnHelper.accessor('endDate', {
       header: 'End Date',
       cell: ({ getValue }) => <DateTime date={getValue()} />,
@@ -308,15 +517,15 @@ const getAdItemListColumns = () => {
   columns.push(
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <LabelToolTip trimLength={300} label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
     columnHelper.accessor('id', {
       header: 'Ad Item Id',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
     columnHelper.accessor('type', {
       header: 'Type',
-      cell: ({ getValue }) => convertToTitleCase(getValue() ?? '--'),
+      cell: ({ getValue }) => <TextCell value={convertToTitleCase(getValue() ?? '--')} />,
     }),
     columnHelper.accessor('startDate', {
       header: 'Start Date',
@@ -336,21 +545,19 @@ const getCreativeListColumns = () => {
   columns.push(
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <LabelToolTip trimLength={300} label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
     columnHelper.accessor('id', {
       header: 'Creative ID',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
-
     columnHelper.accessor('sizeType', {
       header: 'Type',
-      cell: ({ getValue }) => convertToTitleCase(getValue() ?? '--'),
+      cell: ({ getValue }) => <TextCell value={convertToTitleCase(getValue() ?? '--')} />,
     }),
-
     columnHelper.accessor('adSize', {
       header: 'Size',
-      cell: ({ getValue }) => convertToTitleCase(getValue() ?? '--'),
+      cell: ({ getValue }) => <TextCell value={convertToTitleCase(getValue() ?? '--')} />,
     }),
   );
   return columns;
@@ -362,19 +569,19 @@ const getWalletListColumns = () => {
   columns.push(
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <LabelToolTip trimLength={300} label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
     columnHelper.accessor('id', {
-      header: 'WalletId',
-      cell: ({ getValue }) => getValue(),
+      header: 'Wallet Id',
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
     columnHelper.accessor('ownerName', {
       header: 'Created By',
-      cell: ({ getValue }) => <LabelToolTip label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={30} />,
     }),
     columnHelper.accessor('userGroupMapping', {
       header: '# of members',
-      cell: ({ getValue }) => (getValue()?.length > 0 ? getValue().length : '--'),
+      cell: ({ getValue }) => <TextCell value={getValue()?.length > 0 ? String(getValue().length) : '--'} />,
     }),
   );
   return columns;
@@ -386,19 +593,19 @@ const getInventoryColumns = () => {
   columns.push(
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <LabelToolTip trimLength={300} label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
     columnHelper.accessor('platformName', {
       header: 'Platform',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <TextCell value={getValue()} />,
     }),
     columnHelper.accessor('adSize', {
       header: 'Ad Type',
-      cell: ({ getValue }) => convertToTitleCase(getValue() ?? '--'),
+      cell: ({ getValue }) => <TextCell value={convertToTitleCase(getValue() ?? '--')} />,
     }),
     columnHelper.accessor('pageType', {
       header: 'Page Type',
-      cell: ({ getValue }) => convertToTitleCase(getValue() ?? '--'),
+      cell: ({ getValue }) => <TextCell value={convertToTitleCase(getValue() ?? '--')} />,
     }),
   );
   return columns;
@@ -410,11 +617,11 @@ const getAdvertiserColumns = () => {
   columns.push(
     columnHelper.accessor('id', {
       header: 'Advertiser Id',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <LabelToolTip trimLength={300} label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
   );
   return columns;
@@ -426,11 +633,11 @@ const getParentCompanyColumns = () => {
   columns.push(
     columnHelper.accessor('id', {
       header: 'Parent Company Id',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <LabelToolTip trimLength={300} label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
   );
   return columns;
@@ -442,11 +649,11 @@ const getSSPGroupColumns = () => {
   columns.push(
     columnHelper.accessor('sspName', {
       header: 'Type',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <TextCell value={getValue()} />,
     }),
     columnHelper.accessor('id', {
       header: 'SSP Group Id',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
   );
   return columns;
@@ -458,15 +665,15 @@ const getUnifiedCampaignListColumns = () => {
   columns.push(
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <LabelToolTip trimLength={300} label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
     columnHelper.accessor('id', {
       header: 'Campaign Id',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
     columnHelper.accessor('brandName', {
       header: 'Advertiser',
-      cell: ({ getValue }) => <LabelToolTip label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={30} />,
     }),
     columnHelper.accessor('startDate', {
       header: 'Start Date',
@@ -486,19 +693,19 @@ const getUnifiedAdItemListColumns = () => {
   columns.push(
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <LabelToolTip trimLength={300} label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
     columnHelper.accessor('id', {
       header: 'Ad Item Id',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
     columnHelper.accessor('campaignName', {
       header: 'Campaign Name',
-      cell: ({ getValue }) => <LabelToolTip label={getValue()} />,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={30} />,
     }),
     columnHelper.accessor('campaignId', {
       header: 'Campaign Id',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
   );
   return columns;
@@ -510,19 +717,19 @@ const getUnifiedCreativeListColumns = () => {
   columns.push(
     columnHelper.accessor('name', {
       header: 'Name',
-      cell: ({ getValue }) => <Typography trimLength={300}>{getValue()}</Typography>,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
     columnHelper.accessor('id', {
       header: 'Creative Id',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <IdCell value={getValue()} />,
     }),
     columnHelper.accessor('type', {
       header: 'Creative Type',
-      cell: ({ getValue }) => getValue(),
+      cell: ({ getValue }) => <TextCell value={getValue()} />,
     }),
     columnHelper.accessor('adItemName', {
       header: 'Ad Item Name',
-      cell: ({ getValue }) => <Typography trimLength={300}>{getValue()}</Typography>,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
   );
   return columns;
@@ -534,7 +741,7 @@ const getUnifiedDealListColumns = () => {
   columns.push(
     columnHelper.accessor('id', {
       header: 'Name',
-      cell: ({ getValue }) => <Typography trimLength={300}>{getValue()}</Typography>,
+      cell: ({ getValue }) => <TextCell value={getValue()} length={60} />,
     }),
   );
   return columns;

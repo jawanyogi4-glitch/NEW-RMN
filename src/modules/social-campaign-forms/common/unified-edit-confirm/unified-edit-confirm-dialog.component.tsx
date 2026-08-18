@@ -21,6 +21,7 @@ type UnifiedEditConfirmDialogProps = {
   confirmVariant?: 'primary' | 'danger';
   width?: DialogWidth;
   isConfirming?: boolean;
+  className?: string;
 };
 
 type ActionSyncProps = Pick<
@@ -88,6 +89,7 @@ const UnifiedEditConfirmDialog: React.FC<UnifiedEditConfirmDialogProps> = ({
   confirmVariant = 'primary',
   width = 'md',
   isConfirming = false,
+  className,
 }) => {
   const actions = useMemo(
     () => [
@@ -123,6 +125,7 @@ const UnifiedEditConfirmDialog: React.FC<UnifiedEditConfirmDialogProps> = ({
       blockCloseOnBackdropClick={isConfirming}
       // Remount action state each open so disabled/labels reset cleanly.
       instanceId={open ? 1 : 0}
+      className={className}
       actions={actions}
       actionSync={
         <DialogActionSync

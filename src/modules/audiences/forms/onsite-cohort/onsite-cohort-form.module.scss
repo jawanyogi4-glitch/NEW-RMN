@@ -1,0 +1,54 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+}
+
+.canvas {
+  background-color: $carter-neutral-0;
+  padding: $carter-spatial-07;
+  border-radius: $carter-border-radius-large;
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-07;
+}
+
+.canvas_group,
+.schedule_group {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-04;
+  width: 100%;
+}
+
+.schedule_group {
+  max-width: 360px;
+}
+
+.conditions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $carter-spatial-04;
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  background-color: $carter-border-default;
+}
+
+.combination_row {
+  display: flex;
+  gap: $carter-spatial-07;
+  width: 100%;
+
+  > * {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.source_options {
+  width: 100%;
+}

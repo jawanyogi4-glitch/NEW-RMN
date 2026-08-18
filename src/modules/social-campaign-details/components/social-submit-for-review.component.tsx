@@ -1,16 +1,18 @@
+import { useState } from 'react';
 import { UnifiedCampaign, MediaPlanRequestInput, UnifiedAdItemMappingInput } from 'types';
-import { Button, carterColors, SearchField, Typography } from 'carter-dsl';
+import { carterColors, SearchField, Typography } from 'carter-dsl';
+import { ClipboardCheck } from 'lucide-react';
 import { useRouter } from 'next/router';
 import NoDataPlaceholder from '@/components/no-data-placeholder/no-data-placeholder.component';
 import UnifiedMediaPlanService from '@/services/unified-media-plan/unified-media-plan.service';
 import { showAlert } from '@/redux/actions';
 import ROUTES from '@/common/routes';
 import InfiniteList from '@/components/infinite-list/infinite-list.component';
-import EntityRowSelector from '@/modules/campaigns/submodule/common/entity-row-selector/entity-row-selector.component';
-import DuplicateDialogHeader from '@/modules/campaigns/submodule/common/duplicate-dialog-header/duplicate-dialog-header.component';
-import SelectAllRow from '@/modules/campaigns/submodule/common/select-all-row/select-all-row.component';
+import { UnifiedEditConfirmDialog } from '@/modules/social-campaign-forms/common/unified-edit-confirm';
 import styles from '../styles/social-submit-for-review.module.scss';
 import useSocialSubmitForReviewHelper from '../helpers/social-submit-for-review.helper';
+import SocialSubmitForReviewSelectAllRow from './social-submit-for-review-select-all-row.component';
+import SocialSubmitForReviewEntityRow from './social-submit-for-review-entity-row.component';
 
 export type MediaPlanSubmissionMode = 'create' | 'republish';
 
@@ -24,22 +26,16 @@ interface IOffsiteSubmitForReview {
 }
 
 const SocialSubmitForReview: React.FC<IOffsiteSubmitForReview> = props => {
-  const {
-    campaign,
-    onCloseClick,
-    isOpen = true,
-    mode = 'create',
-    onRepublishNext,
-    isSubmitting = false,
-  } = props;
+  const { campaign, onCloseClick, isOpen = true, mode = 'create', onRepublishNext, isSubmitting = false } = props;
   const router = useRouter();
   const isRepublish = mode === 'republish';
+  const [isCreatingMediaPlan, setIsCreatingMediaPlan] = useState(false);
 
   const { adItem, common, creative } = useSocialSubmitForReviewHelper({
-    campaignId: campaign.id ?? '',
+    campaignId: campaign?.id ?? '',
     isModalOpen: isOpen,
     isRepublish,
-    hasUnifiedChanges: !!campaign.hasUnifiedChanges,
+    hasUnifiedChanges: !!campaign?.hasUnifiedChanges,
   });
 
   const buildUnifiedAdItemList = (): UnifiedAdItemMappingInput[] =>
@@ -49,25 +45,30 @@ const SocialSubmitForReview: React.FC<IOffsiteSubmitForReview> = props => {
     }));
 
   const generateMediaPlan = async () => {
-    const unifiedMediaPlanService = new UnifiedMediaPlanService();
-    const mediaPlanPayload: MediaPlanRequestInput = {
-      unifiedCampaignId: campaign.id,
-      unifiedAdItemList: buildUnifiedAdItemList(),
-    };
+    setIsCreatingMediaPlan(true);
+    try {
+      const unifiedMediaPlanService = new UnifiedMediaPlanService();
+      const mediaPlanPayload: MediaPlanRequestInput = {
+        unifiedCampaignId: campaign.id,
+        unifiedAdItemList: buildUnifiedAdItemList(),
+      };
 
-    const response = await unifiedMediaPlanService.createMediaPlan({
-      request: mediaPlanPayload,
-    });
+      const response = await unifiedMediaPlanService.createMediaPlan({
+        request: mediaPlanPayload,
+      });
 
-    if (response?.createMediaPlan?.mediaPlan?.id) {
-      showAlert({
-        title: 'Media Plan Created Successfully',
-        variant: 'success',
-      });
-      router.push({
-        pathname: ROUTES.SOCIAL_CAMPAIGNS.PUBLISH_CAMPAIGN,
-        query: { id: response?.createMediaPlan?.mediaPlan?.id, unifiedCampaignId: campaign.id },
-      });
+      if (response?.createMediaPlan?.mediaPlan?.id) {
+        showAlert({
+          title: 'Media Plan Created Successfully',
+          variant: 'success',
+        });
+        router.push({
+          pathname: ROUTES.SOCIAL_CAMPAIGNS.PUBLISH_CAMPAIGN,
+          query: { id: response?.createMediaPlan?.mediaPlan?.id, unifiedCampaignId: campaign.id },
+        });
+      }
+    } finally {
+      setIsCreatingMediaPlan(false);
     }
   };
 
@@ -79,28 +80,29 @@ const SocialSubmitForReview: React.FC<IOffsiteSubmitForReview> = props => {
     generateMediaPlan();
   };
 
+  const isActionLoading = isSubmitting || isCreatingMediaPlan;
+
   return (
-    <div className={styles.container}>
-      <DuplicateDialogHeader
-        title="Select the ad items and creatives for Media Plan Submission"
-        subtitle="Choose Ad Items and Creatives that will be submitted for Media Plan."
-        ActionComponent={
-          <>
-            <Button size="small" variant="tertiary" onClick={onCloseClick} disabled={isSubmitting}>
-              Cancel
-            </Button>
-            <Button
-              size="small"
-              disabled={!common.canSubmit || isSubmitting}
-              loading={isSubmitting}
-              onClick={handlePrimaryAction}
-            >
-              {isRepublish ? 'Next' : 'Submit'}
-            </Button>
-          </>
-        }
-      />
-      <SelectAllRow
+    <UnifiedEditConfirmDialog
+      open={isOpen}
+      icon={<ClipboardCheck size={20} />}
+      title="Select the ad items and creatives for Media Plan Submission"
+      description={
+        <Typography variant="label-large" color={carterColors['text-tertiary']}>
+          Choose Ad Items and Creatives that will be submitted for Media Plan.
+        </Typography>
+      }
+      variant="neutral"
+      onCancel={onCloseClick}
+      onConfirm={handlePrimaryAction}
+      confirmLabel={isRepublish ? 'Next' : 'Submit'}
+      cancelLabel="Cancel"
+      confirmDisabled={!common.canSubmit}
+      isConfirming={isActionLoading}
+      width="lg"
+      className={styles.dialog}
+    >
+      <SocialSubmitForReviewSelectAllRow
         {...common.selectAllStats}
         label="Select All Ad Item and Creatives"
         onCheckChange={common.handleCheckAll}
@@ -109,33 +111,41 @@ const SocialSubmitForReview: React.FC<IOffsiteSubmitForReview> = props => {
         <div className={styles.ad_item_section}>
           <div className={styles.top_container}>
             <div className={styles.header_container}>
-              <Typography variant="body-strong" color={carterColors['text-secondary']}>
+              <Typography variant="body-medium" color={carterColors['brand-700']}>
                 Ad Items
               </Typography>
-              <Typography variant="label-default" color={carterColors['text-tertiary']}>
+              <Typography variant="body-default" color={carterColors['brand-600']}>
                 Selected: {adItem.selectAllStats.selected}
               </Typography>
             </div>
-            <SearchField onChange={e => adItem.handleSearch(e.target.value)} placeholder="Search Ad Item" />
+            <div className={styles.search_field}>
+              <SearchField onChange={e => adItem.handleSearch(e.target.value)} placeholder="Search Ad Item" />
+            </div>
           </div>
-          <SelectAllRow {...adItem.selectAllStats} onCheckChange={adItem.handleCheckAll} />
+          <div className={styles.section_select_all_row}>
+            <SocialSubmitForReviewSelectAllRow
+              {...adItem.selectAllStats}
+              variant="section"
+              onCheckChange={adItem.handleCheckAll}
+            />
+          </div>
           <InfiniteList
             list={adItem.list}
             className={styles.list_container}
             FallbackComponent={() => <NoDataPlaceholder className={styles.empty_container} title="No Ad Item(s)" />}
             renderItem={item => (
-              <EntityRowSelector
+              <SocialSubmitForReviewEntityRow
                 entity={item?.name as string}
                 disabled={!common.isSelectable(item.status) && !common.isAlreadyInMediaPlan(item)}
                 isActive={adItem.isExpanded(item)}
                 checked={adItem.isChecked(item)}
-                inclusionLabel={
-                  common.isAlreadyInMediaPlan(item)
-                    ? 'In Media Plan'
-                    : item.isAlreadyIncludedInMediaPlan === false
-                      ? 'New'
-                      : undefined
-                }
+                // inclusionLabel={
+                //   common.isAlreadyInMediaPlan(item)
+                //     ? 'In Media Plan'
+                //     : item.isAlreadyIncludedInMediaPlan === false
+                //     ? 'New'
+                //     : undefined
+                // }
                 onExpandClick={() => adItem.handleExpand(item)}
                 onCheckChange={() => adItem.handleCheck(item)}
               />
@@ -146,16 +156,24 @@ const SocialSubmitForReview: React.FC<IOffsiteSubmitForReview> = props => {
         <div className={styles.creative_section}>
           <div className={styles.top_container}>
             <div className={styles.header_container}>
-              <Typography variant="body-strong" color={carterColors['text-secondary']}>
+              <Typography variant="body-medium" color={carterColors['brand-700']}>
                 Creatives
               </Typography>
-              <Typography variant="label-default" color={carterColors['text-tertiary']}>
+              <Typography variant="body-default" color={carterColors['brand-600']}>
                 Selected: {creative.selectAllStats.selected}
               </Typography>
             </div>
-            <SearchField onChange={e => creative.handleSearch(e.target.value)} placeholder="Search Creative" />
+            <div className={styles.search_field}>
+              <SearchField onChange={e => creative.handleSearch(e.target.value)} placeholder="Search Creative" />
+            </div>
           </div>
-          <SelectAllRow {...creative.selectAllStats} onCheckChange={creative.handleCheckAll} />
+          <div className={styles.section_select_all_row}>
+            <SocialSubmitForReviewSelectAllRow
+              {...creative.selectAllStats}
+              variant="section"
+              onCheckChange={creative.handleCheckAll}
+            />
+          </div>
           <InfiniteList
             list={creative.list}
             className={styles.list_container}
@@ -167,24 +185,24 @@ const SocialSubmitForReview: React.FC<IOffsiteSubmitForReview> = props => {
               />
             )}
             renderItem={item => (
-              <EntityRowSelector
+              <SocialSubmitForReviewEntityRow
                 entity={item?.name as string}
                 disabled={!common.isSelectable(item.status) || common.isAlreadyInMediaPlan(item)}
                 checked={creative.isChecked(item)}
-                inclusionLabel={
-                  common.isAlreadyInMediaPlan(item)
-                    ? 'In Media Plan'
-                    : item.isAlreadyIncludedInMediaPlan === false
-                      ? 'New'
-                      : undefined
-                }
+                // inclusionLabel={
+                //   common.isAlreadyInMediaPlan(item)
+                //     ? 'In Media Plan'
+                //     : item.isAlreadyIncludedInMediaPlan === false
+                //     ? 'New'
+                //     : undefined
+                // }
                 onCheckChange={() => creative.handleCheck(item)}
               />
             )}
           />
         </div>
       </div>
-    </div>
+    </UnifiedEditConfirmDialog>
   );
 };
 

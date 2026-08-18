@@ -19,21 +19,13 @@ import ROUTES from '@/common/routes';
 import DateTimeParser from '@/lib/date-time-parser';
 import { showCarterDialog } from '@/redux/actions';
 import UsersService from '@/services/users/users.service';
-import { SelectOption } from '@/types/common';
+import { type FilterQueryValue, type FilterUpdate } from '@/common/query-helper.hook';
 import styles from '../tabs/user-list/user-list.module.scss';
 
 export const STATUS_FILTER_ID = 'status';
 export const ROLES_FILTER_ID = 'roles';
 export const STATUS_QUERY_KEY = 'statusId';
 export const ROLES_QUERY_KEY = 'rolesId';
-
-type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
-
-type FilterUpdate = {
-  key: string;
-  value: { label: string; value: string } | [];
-  queryStyle?: 'long' | 'short';
-};
 
 type TGetUserListColumns = {
   hasEditPermission?: boolean;

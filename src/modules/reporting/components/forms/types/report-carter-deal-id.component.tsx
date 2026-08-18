@@ -1,6 +1,6 @@
 import { useFormikContext } from 'formik';
 import { ReportType } from 'types';
-import { carterColors, Typography } from 'shyftlabs-dsl';
+import { carterColors, Typography } from 'carter-dsl';
 import { CARTER_DEAL_METRIC_OPTIONS } from '@/modules/reporting/constants/reportingConstants';
 import { TReportForm } from '@/modules/reporting/helper/report';
 import ReportMetricSelection from '../common/report-metric-selection.component';
@@ -29,7 +29,7 @@ const ReportCarterDealId: React.FC = () => {
         errorMessage={errors.CARTER_CAMPAIGN_LEVEL?.metrics as string}
       />
 
-      <Typography variant="body-large-semibold" color={carterColors['text-900']}>
+      <Typography variant="body-strong" color={carterColors['text-primary']}>
         Report Coverage
       </Typography>
 

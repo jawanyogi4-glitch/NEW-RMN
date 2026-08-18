@@ -47,7 +47,7 @@ const PublishMediaPlanContainer: NextPageWithLayout = () => {
         {
           campaignId: router?.query?.unifiedCampaignId,
           page: 1,
-          pageSize: 100,
+          pageSize: 1000,
         },
         { silent: true },
       ),

@@ -24,6 +24,7 @@ import AdItemFormProvider from '../context/ad-item-form.provider';
 import CampaignDetailsProvider, { useCampaignDetails } from '../../contexts/campaign-details.provider';
 import SocialAdItemForm from '../components/unified-ad-item-form/ad-item-form.component';
 import { useMultiStepValidation } from '../helper/use-multi-step-form.hook';
+import { usePlacementChannelReconciliation } from '../helper/use-placement-channel-reconciliation.hook';
 import { PlacementWithSelected } from '../helper/placement.types';
 import { toUnifiedPlacementInput } from '../helper/unified-ad-slot-tree.helper';
 import { useCampaignFormQueryHelper } from '../../campaign/helper/campaign-progress.helper';
@@ -198,6 +199,7 @@ const EditAdItem: NextPageWithLayout = () => {
       {({ ...formikProps }) => {
         const { timeZone } = useAccount();
         const validation = useMultiStepValidation(formikProps.values, campaign, timeZone);
+        usePlacementChannelReconciliation(formikProps.values, formikProps.setValues, campaign);
 
         const handleSubStepClick = async (subStepId: string) => {
           const currentConfig = OffsiteStepsConfigInitialValue(router.pathname, {
@@ -287,6 +289,7 @@ const EditAdItem: NextPageWithLayout = () => {
               const canSave = canSaveWithPartialPlacements(
                 formikProps.values as FormValuesWithInventory,
                 progress as FormProgress,
+                validation.validatedForms,
               );
 
               return (
@@ -323,6 +326,7 @@ const EditAdItem: NextPageWithLayout = () => {
                       const validationResult = canSaveWithPartialPlacements(
                         formikProps.values as FormValuesWithInventory,
                         progress as FormProgress,
+                        validation.validatedForms,
                       );
 
                       if (!validationResult) {

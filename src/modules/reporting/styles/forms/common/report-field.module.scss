@@ -1,0 +1,26 @@
+// Mirrors the DSL text-field root/label metrics so wrapped controls align with
+// TextField and Select placed in the same row.
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-04;
+  min-width: 0;
+  width: 100%;
+  color: $carter-text-secondary;
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: $carter-spatial-02;
+    min-height: 24px;
+    overflow: hidden;
+  }
+
+  .required {
+    color: $carter-red-600;
+  }
+
+  .error_text {
+    color: $carter-red-600;
+  }
+}

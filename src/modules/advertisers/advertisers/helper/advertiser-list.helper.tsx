@@ -27,6 +27,7 @@ import { SelectOption } from '@/types/common';
 import AdvertiserService from '@/services/advertisers/advertisers.service';
 import { showCarterDialog } from '@/redux/actions';
 import { UserLastActiveCell } from '@/modules/users/helper/user-list.helper';
+import { type FilterQueryValue, type FilterUpdate } from '@/common/query-helper.hook';
 
 export const STATUS_FILTER_ID = 'status';
 export const TYPE_FILTER_ID = 'type';
@@ -34,14 +35,6 @@ export const PARENT_COMPANY_FILTER_ID = 'parentCompany';
 export const STATUS_QUERY_KEY = 'statusId';
 export const TYPE_QUERY_KEY = 'typeId';
 export const PARENT_COMPANY_QUERY_KEY = 'parentCompanyId';
-
-type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
-
-type FilterUpdate = {
-  key: string;
-  value: { label: string; value: string } | [];
-  queryStyle?: 'long' | 'short';
-};
 
 type TGetAdvertiserListColumns = {
   hasAdvertiserEditAccess?: boolean;

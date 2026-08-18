@@ -1,0 +1,14 @@
+.data_type {
+  .data_type_options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: $carter-spatial-09;
+
+    // Three per row, with the trailing option filling the leftover width.
+    .data_type_option {
+      flex: 1 1 calc((100% - #{$carter-spatial-09} * 2) / 3);
+      min-width: 0;
+    }
+  }
+}

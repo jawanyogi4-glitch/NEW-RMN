@@ -1,0 +1,26 @@
+.channels_grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $carter-spatial-07 $carter-spatial-09;
+
+  .channel_option {
+    flex: 1 1 calc((100% - #{$carter-spatial-09} * 2) / 3);
+    min-width: 200px;
+  }
+
+  .channel_label {
+    display: flex;
+    align-items: center;
+    gap: $carter-spatial-04;
+    min-width: 0;
+    margin-left: 6px;
+
+    .channel_logo {
+      display: block;
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+  }
+}

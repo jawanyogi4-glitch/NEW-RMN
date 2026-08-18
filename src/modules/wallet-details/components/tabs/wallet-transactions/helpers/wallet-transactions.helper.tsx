@@ -18,12 +18,11 @@ import RoundingHeader from '@/modules/wallets/wallet/components/rounding-header/
 import { DownloadIcon } from '@/lib/icons';
 import ROUTES from '@/common/routes';
 import { SelectOption } from '@/types/common';
+import { type FilterQueryValue, type FilterUpdate } from '@/common/query-helper.hook';
 import styles from '../wallet-transactions.module.scss';
 
 export const USER_FILTER_ID = 'user';
 export const ACTIVITY_TYPE_FILTER_ID = 'activityType';
-
-type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
 
 type UserOption = {
   label: string;
@@ -241,11 +240,6 @@ export const getWalletTransactionFilterValue = ({
   }
 
   return value;
-};
-
-type FilterUpdate = {
-  key: string;
-  value: { label: string; value: string } | Array<{ label: string; value: string }>;
 };
 
 export const getWalletTransactionFilterUpdates = ({

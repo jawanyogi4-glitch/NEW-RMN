@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFormikContext } from 'formik';
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { AdItem, AdItemsQueryVariables, Maybe, ReportType, UserAdvanced, UserType } from 'types';
 import unionBy from 'lodash/unionBy';
@@ -9,11 +8,11 @@ import { CAMPAIGN_METRIC_OPTIONS } from '@/modules/reporting/constants/reporting
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
 import useUser from '@/contexts/user-data/user-data.hook';
 import AdItemService from '@/services/ad-item/ad-item.service';
-import Field from '@/components/field/field.component';
 import ReportMetricSelection from '../common/report-metric-selection.component';
 import styles from '../../../styles/forms/types/report-campaign-form.module.scss';
 import ReportRadioGroup from '../common/report-radio-group.component';
 import ReportParentAdvertiserSelection from '../common/report-parent-advertiser-selection.component';
+import ReportEntitySelect from '../common/report-entity-select.component';
 
 type AdItemWithId = AdItem & { id: string };
 
@@ -75,12 +74,11 @@ const AdItemReportForm: React.FC<IAdItemReportForm> = props => {
         metrics={adItemMetrics}
         errorMessage={errors.AD_ITEM?.metrics as string}
       />
-      <Field
-        label="Report Coverage"
-        moreInfo="Should all ad item data be included, or only data from specific ad items?"
-        errorMessage={errors.AD_ITEM?.coverageAdItemIds as string}
-      >
+      <div className={styles.field}>
         <ReportRadioGroup
+          label="Report Coverage"
+          tooltip="Should all ad item data be included, or only data from specific ad items?"
+          errorMessage={errors.AD_ITEM?.coverageAdItemIds as string}
           options={[
             {
               label: 'All Ad Items',
@@ -108,38 +106,34 @@ const AdItemReportForm: React.FC<IAdItemReportForm> = props => {
           }}
         />
         {!AD_ITEM.coverAllAdItem && (
-          <div className={styles.search_container}>
-            <TabularAutocomplete
-              inputProps={{
-                placeholder: 'Search Ad Item',
-              }}
-              enableRowSelection
-              columns={columns}
-              loading={isLoading || isValidating}
-              hasNextPage={Number(data?.data?.adItems.totalCount) > Number(adItemList.length)}
-              options={adItemList as AdItemWithId[]}
-              selectedOptions={AD_ITEM.coverageAdItemIds as AdItemWithId[]}
-              onSelectionChange={selected => setFieldValue('AD_ITEM.coverageAdItemIds', selected)}
-              handleSearch={search => {
-                setAdItemFilters(prev => ({
-                  ...prev,
-                  page: 1,
-                  filters: {
-                    ...prev.filters,
-                    search,
-                  },
-                }));
-              }}
-              onScroll={() => {
-                setAdItemFilters(prev => ({
-                  ...prev,
-                  page: Number(prev.page) + 1,
-                }));
-              }}
-            />
-          </div>
+          <ReportEntitySelect<AdItemWithId>
+            placeholder="Search Ad Item"
+            columns={columns}
+            loading={isLoading || isValidating}
+            hasNextPage={Number(data?.data?.adItems.totalCount) > Number(adItemList.length)}
+            options={adItemList as AdItemWithId[]}
+            selected={(AD_ITEM.coverageAdItemIds as AdItemWithId[]) ?? []}
+            getRowLabel={row => row.name ?? String(row.id)}
+            onSelectionChange={selected => setFieldValue('AD_ITEM.coverageAdItemIds', selected)}
+            onSearch={search => {
+              setAdItemFilters(prev => ({
+                ...prev,
+                page: 1,
+                filters: {
+                  ...prev.filters,
+                  search,
+                },
+              }));
+            }}
+            onLoadMore={() => {
+              setAdItemFilters(prev => ({
+                ...prev,
+                page: Number(prev.page) + 1,
+              }));
+            }}
+          />
         )}
-      </Field>
+      </div>
       {hasAccess && AD_ITEM.coverAllAdItem && (
         <ReportParentAdvertiserSelection enableBorderTop reportType={ReportType.AdItem} isEditMode={isEditMode} />
       )}

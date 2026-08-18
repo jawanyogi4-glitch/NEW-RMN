@@ -81,7 +81,7 @@ export const useUserListForDropdown = () => {
   return {
     userList,
     isLoading: isLoading || isValidating,
-    totalCount: Number(data?.data.usersAdvanced.totalCount),
+    totalCount: Number(data?.data?.usersAdvanced?.totalCount),
     handleSearch,
     handleScroll,
     handleFilterChange,

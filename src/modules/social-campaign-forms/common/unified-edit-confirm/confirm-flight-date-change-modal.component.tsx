@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Typography, carterColors } from 'shyftlabs-dsl';
-import { Badge, Typography as CarterTypography } from 'carter-dsl';
+import { Badge, Typography, carterColors } from 'carter-dsl';
 import { CircleCheck, InfoIcon, TriangleAlert } from 'lucide-react';
-import DateRangePicker from '@/components/date-picker/date-range-picker/date-range-picker.component';
+import CarterDateTimeRangePicker from '@/components/carter-date-time-range-picker/carter-date-time-range-picker.component';
 import DateTimeParser, { DateTimeType } from '@/lib/date-time-parser';
 import useAccount from '@/contexts/account/account-data.hook';
 import { CalendarIcon } from '@/lib/icons';
@@ -33,6 +32,7 @@ type ConfirmFlightDateChangeModalProps = {
 
 const ConfirmFlightDateChangeModal: React.FC<ConfirmFlightDateChangeModalProps> = ({
   open,
+  adItemName,
   previousStartDate,
   previousEndDate,
   initialStartDate,
@@ -82,13 +82,19 @@ const ConfirmFlightDateChangeModal: React.FC<ConfirmFlightDateChangeModalProps> 
 
   const campaignRangeLabel = formatConfirmDateRange(campaignStartDate, campaignEndDate, timeZone);
   const dateErrorMessage = dateValidation.startDateError || dateValidation.endDateError;
+  const validationMessage = dateValidation.isValid
+    ? `Falls within the campaign's ${campaignRangeLabel} range.`
+    : withinCampaignRange || !orderingValid
+      ? dateErrorMessage
+      : `Date outside the campaign's ${campaignRangeLabel} range.`;
 
   return (
     <UnifiedEditConfirmDialog
       open={open}
-      icon={<CalendarIcon size={20} />}
+      icon={<CalendarIcon size={20} color={carterColors['brand-500']} />}
       title="Confirm flight date change"
-      variant="warning"
+      description={adItemName ? `${adItemName} · edited on the ad item page` : undefined}
+      variant="neutral"
       onCancel={onCancel}
       onConfirm={() => {
         if (startDate && endDate && dateValidation.isValid) {
@@ -106,50 +112,41 @@ const ConfirmFlightDateChangeModal: React.FC<ConfirmFlightDateChangeModalProps> 
           size="medium"
           showLeadingIcon
           className={styles.badge_container}
-          icon={<InfoIcon size={16} color={carterColors['brand-600']} />}
-          children={
-            <CarterTypography variant="label-large" color={carterColors['brand-600']}>
-              Updating the flight dates for this unified ad item will affect all the channel ad items.
-            </CarterTypography>
-          }
-        />
+          icon={<InfoIcon size={16} color={carterColors['orange-500']} />}
+        >
+          <Typography variant="label-large" color={carterColors['orange-500']}>
+            Updating the flight dates for this unified ad item will affect all the channel ad items.
+          </Typography>
+        </Badge>
         <div>
-          <div className={styles.section_label}>
-            <Typography variant="body-semibold" color={carterColors['text-900']}>
-              Start and End Date<span className={styles.required}>*</span>
-            </Typography>
-          </div>
+          <Typography variant="body-medium" color={carterColors['text-secondary']}>
+            Start and End Date<span className={styles.required}>*</span>
+          </Typography>
           <div className={styles.date_fields}>
-            <DateRangePicker
+            <CarterDateTimeRangePicker
               className={styles.campaign_date_picker}
-              value={{ startDate: startDate ?? undefined, endDate: endDate ?? undefined }}
+              value={{ startDate, endDate }}
+              timeZone={timeZone}
+              startMinimumDate={campaignStartBound}
+              startMaximumDate={campaignEndBound}
+              endMinimumDate={endPickerMin}
+              endMaximumDate={campaignEndBound}
               onChange={({ startDate: nextStart, endDate: nextEnd }) => {
                 if (nextStart) setStartDate(DateTimeParser(nextStart));
                 if (nextEnd) setEndDate(DateTimeParser(nextEnd));
               }}
-              withTimezone
-              calendarProps={{
-                startDatePicker: {
-                  minDateTime: campaignStartBound,
-                  maxDateTime: campaignEndBound,
-                },
-                endDatePicker: {
-                  minDateTime: endPickerMin,
-                  maxDateTime: campaignEndBound,
-                },
-              }}
             />
             <div className={styles.previous_row}>
-              <Typography variant="caption-regular" color={carterColors['text-400']}>
+              <Typography variant="body-default" color={carterColors['text-secondary']}>
                 Previously {formatConfirmDateTime(previousStartDate, timeZone)}
               </Typography>
-              <Typography variant="caption-regular" color={carterColors['text-400']}>
+              <Typography variant="body-default" color={carterColors['text-secondary']}>
                 Previously {formatConfirmDateTime(previousEndDate, timeZone)}
               </Typography>
             </div>
             {dateErrorMessage && (
               <div className={styles.date_field_error}>
-                <Typography variant="caption-regular" color={carterColors['red-700']}>
+                <Typography variant="body-default" color={carterColors['red-700']}>
                   {dateErrorMessage}
                 </Typography>
               </div>
@@ -163,13 +160,20 @@ const ConfirmFlightDateChangeModal: React.FC<ConfirmFlightDateChangeModalProps> 
           className={styles.badge_container}
           size="medium"
           showLeadingIcon
-          icon={dateValidation.isValid ? <CircleCheck size={16} /> : <TriangleAlert size={16} />}
+          icon={
+            dateValidation.isValid ? (
+              <CircleCheck size={16} color={carterColors['green-600']} />
+            ) : (
+              <TriangleAlert size={16} color={carterColors['red-700']} />
+            )
+          }
         >
-          {dateValidation.isValid
-            ? `Falls within the campaign's ${campaignRangeLabel} range.`
-            : withinCampaignRange || !orderingValid
-            ? dateErrorMessage
-            : `Date outside the campaign's ${campaignRangeLabel} range.`}
+          <Typography
+            variant="label-large"
+            color={dateValidation.isValid ? carterColors['green-600'] : carterColors['red-700']}
+          >
+            {validationMessage}
+          </Typography>
         </Badge>
       </div>
     </UnifiedEditConfirmDialog>

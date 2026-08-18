@@ -20,7 +20,7 @@ import {
   getRoleTestId,
   PERMISSIONS,
   ROLE_COLUMNS,
-  ROLE_DESCRIPTION,
+  ROLE_DESCRIPTIONS,
 } from '../../helper/user-roles-permissions.helper';
 import styles from './user-roles-permissions.module.scss';
 
@@ -126,7 +126,7 @@ const UserRolesPermissions = () => {
               User Role
             </Typography>
             <Typography as="span" variant="body-medium" color={carterColors['text-secondary']}>
-              {ROLE_DESCRIPTION}
+              Access level for each feature
             </Typography>
           </div>
           <div className={styles.rows}>
@@ -156,7 +156,7 @@ const UserRolesPermissions = () => {
                 {ROLE_COLUMNS[selectedIndex]?.label}
               </Typography>
               <Typography as="span" variant="body-medium">
-                {ROLE_DESCRIPTION}
+                {ROLE_DESCRIPTIONS[ROLE_COLUMNS[selectedIndex]?.role ?? USER_ROLE.BASIC_USER]}
               </Typography>
             </div>
           </div>
@@ -188,7 +188,7 @@ const UserRolesPermissions = () => {
                     variant="body-medium"
                     color={isSelected ? carterColors['neutral-100'] : carterColors['text-secondary']}
                   >
-                    {ROLE_DESCRIPTION}
+                    {ROLE_DESCRIPTIONS[column.role]}
                   </Typography>
                 </button>
 

@@ -7,15 +7,26 @@ import {
   MediaPlanFieldChange,
 } from 'types';
 import { useState, useRef, useEffect } from 'react';
-import { formatMediaPlanDisplayValue, numericHelper, truncateString } from '@/common/helpers';
+import {
+  formatMediaPlanDisplayString,
+  formatMediaPlanDisplayValue,
+  numericHelper,
+  truncateString,
+} from '@/common/helpers';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { DATE_FORMAT } from '@/common/constants';
 import { budgetDivideByHundred } from '@/common/social.helper';
 import NewEntityChip from '@/components/new-entity-chip';
 import { LabelToolTip } from '@/components/tooltip';
+import { formatLocationHierarchy } from '@/components/geolocation-map/utils';
 import useAccount from '@/contexts/account/account-data.hook';
 import styles from '../styles/publish-media-plan.module.scss';
 import { formatFieldChangeValue, getEntityFieldChange } from '../helpers/media-plan-field-change.helper';
+import {
+  dedupeFieldsByKey,
+  filterBidBudgetFieldsForScalarOverlap,
+  filterCampaignFieldsForScalarOverlap,
+} from '../helpers/media-plan-fields.helper';
 import FieldChangeValue from './field-change-value.component';
 import ExpandableList from './expandable-list.component';
 import { AdItemCreativesSection } from './ad-item-creatives-section.component';
@@ -147,11 +158,6 @@ const renderScalarAdItemFields = (
   return fields;
 };
 
-const AD_ITEM_SCALAR_FIELD_KEYS = new Set(['startDate', 'endDate', 'lifetimeBudget', 'lifetimeBudgetMicro']);
-
-const filterBidBudgetFieldsForScalarOverlap = <T extends { fieldKey?: string }>(fields: T[]): T[] =>
-  fields.filter(field => !field.fieldKey || !AD_ITEM_SCALAR_FIELD_KEYS.has(field.fieldKey));
-
 const getCampaignObjectiveKey = (type: string) => {
   switch (type) {
     case ChannelCode.Tiktok:
@@ -250,6 +256,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
             fields.push({
               label: `${label}:`,
               value: '-',
+              fieldKey: key,
             });
           } else {
             // Check if it's a geolocation array (check first item to be safe)
@@ -267,22 +274,22 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
             if (isGeoArray) {
               const formatGeo = (geo: any): string => {
                 if (!geo || typeof geo !== 'object') return String(geo);
-                const parts: string[] = [];
-                if (geo.city) parts.push(geo.city);
-                if (geo.region) parts.push(geo.region);
-                else if (geo.state) parts.push(geo.state);
-                if (geo.countryCode) parts.push(geo.countryCode);
-                else if (geo.country) parts.push(geo.country);
-                return parts.length > 0 ? parts.join(', ') : 'Unknown location';
+                return formatLocationHierarchy({
+                  city: geo.city,
+                  state: geo.region ?? geo.state,
+                  country: geo.countryCode ?? geo.country,
+                });
               };
               fields.push({
                 label: `${label}:`,
                 value: <ExpandableList items={value} formatItem={formatGeo} maxInitialItems={3} />,
+                fieldKey: key,
               });
             } else {
               fields.push({
                 label: `${label}:`,
                 value: <ExpandableList items={value} formatItem={formatMediaPlanDisplayValue} maxInitialItems={3} />,
+                fieldKey: key,
               });
             }
           }
@@ -414,19 +421,30 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
       const locationFieldSets = [
         ['adItem_geolocation_city', 'adItem_geolocation_state', 'adItem_geolocation_country'],
         ['adItem_city', 'adItem_state', 'adItem_country'],
-        ['city', 'state', 'country', 'zipcode', 'region', 'countryCode'],
+        ['city', 'state', 'country'],
+        ['city', 'region', 'countryCode'],
       ];
 
-      const parts: string[] = locationFieldSets
-        .flatMap(fields => fields.map(field => geo[field]).filter(Boolean))
-        .filter((_, index) => index < 4);
-
-      if (parts.length > 0) {
-        let result = parts.join(', ');
-        if (geo.rangeInKms) {
-          result += ` (within ${geo.rangeInKms} km)`;
+      for (const [cityKey, stateKey, countryKey] of locationFieldSets) {
+        const city = geo[cityKey];
+        const state = geo[stateKey];
+        const country = geo[countryKey] ?? geo.countryCode ?? geo.country;
+        if (city || state || country) {
+          let result = formatLocationHierarchy({ city, state, country });
+          if (geo.rangeInKms) {
+            result += ` (within ${geo.rangeInKms} km)`;
+          }
+          return result;
         }
-        return result;
+      }
+
+      const fallback = formatLocationHierarchy({
+        city: geo.city,
+        state: geo.state ?? geo.region,
+        country: geo.country ?? geo.countryCode,
+      });
+      if (fallback) {
+        return geo.rangeInKms ? `${fallback} (within ${geo.rangeInKms} km)` : fallback;
       }
 
       return geo.name || geo.displayName || '--';
@@ -456,12 +474,45 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
       if (value === undefined || value === null || value === '' || key === 'targetingMetadata') {
         return;
       }
+      // For Amazon DSP, fix targetingDevices array of objects
+      if (type === ChannelCode.AmazonDsp && key === 'targetingDevices' && Array.isArray(value)) {
+        const subKeys = Array.from(
+          new Set(value.flatMap((item: any) => (item && typeof item === 'object' ? Object.keys(item) : []))),
+        );
+
+        subKeys.forEach(subKey => {
+          const subValues = Array.from(
+            new Set(
+              value.map((item: any) => item?.[subKey]).filter((v: any) => v !== undefined && v !== null && v !== ''),
+            ),
+          );
+
+          if (subValues.length > 0) {
+            fields.push({
+              label: `${camelCaseToReadable(subKey)}:`,
+              value: subValues.map(formatMediaPlanDisplayValue).join(', '),
+              fieldKey: key,
+            });
+          }
+        });
+        return;
+      }
 
       const label = camelCaseToReadable(key);
       let formattedValue: React.ReactNode = value;
 
       if (valueType === 'LABELED_URL_ARRAY') {
         formattedValue = value;
+      } else if (key === 'searchKeywords') {
+        const formatSearchKeyword = (item: any): string => {
+          if (!item || typeof item !== 'object') return String(item);
+          return item.matchType ? `${item.keyword} (${formatMediaPlanDisplayString(item.matchType)})` : item.keyword;
+        };
+        formattedValue = Array.isArray(value) ? (
+          <ExpandableList items={value} formatItem={formatSearchKeyword} maxInitialItems={3} />
+        ) : (
+          formatMediaPlanDisplayValue(value)
+        );
       } else if (Array.isArray(value)) {
         const isGeolocationArray = value.some(isGeolocationObject);
         const formatter = isGeolocationArray ? formatGeolocation : formatMediaPlanDisplayValue;
@@ -501,7 +552,10 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
   const renderCampaignAccordion = (campaign: any, campaignIndex: number) => {
     const adItemData = campaign?.adItems || [];
     const totalCreatives = adItemData.reduce((sum: number, adItem: any) => sum + (adItem?.creatives?.length || 0), 0);
-    const campaignFields = getCampaignFieldsFromDsp(campaign);
+    const campaignScalarFields = renderScalarCampaignFields(campaign, timeZone);
+    const campaignFields = dedupeFieldsByKey(
+      filterCampaignFieldsForScalarOverlap(getCampaignFieldsFromDsp(campaign), campaignScalarFields),
+    );
     const campaignObjective = getCampaignObjectiveValue(campaign, type, campaignFields);
     const campaignKey = `campaign-${campaign?.id || campaignIndex}`;
     const isCampaignOpen = openCampaignAccordions.has(campaignKey);
@@ -582,7 +636,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
           }}
         >
           <div className={styles.dsp_details}>
-            {renderScalarCampaignFields(campaign, timeZone).map(field => (
+            {campaignScalarFields.map(field => (
               <FieldItem
                 key={`campaign-scalar-${field.fieldKey}`}
                 label={field.label}
@@ -615,6 +669,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
                 const adItemScalarFields = renderScalarAdItemFields(adItem as HierarchicalMediaPlanAdItem, timeZone);
                 const dspBidBudgetFields = filterBidBudgetFieldsForScalarOverlap(
                   getBidBudgetFieldsFromDsp(adItem as HierarchicalMediaPlanAdItem),
+                  adItemScalarFields,
                 );
                 const dspTargetingFields = getTargetingFieldsFromDsp(adItem as HierarchicalMediaPlanAdItem);
                 const adItemCreatives = getCreativesForAdItem(adItem as HierarchicalMediaPlanAdItem);
@@ -648,7 +703,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
                           <div className={styles.ad_item_accordion_title_dates}>
                             <DateTime
                               date={adItem?.startDate || ''}
-                              dateFormat={DATE_FORMAT.MMM_DD_YYYY}
+                              dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
                               dateStyle={{
                                 variant: 'label-small',
                                 color: carterColors['neutral-800'],
@@ -659,7 +714,7 @@ const MediaPlanDetails = ({ mediaPlan, type }: IMediaPlanDetails) => {
                             </Typography>
                             <DateTime
                               date={adItem?.endDate || ''}
-                              dateFormat={DATE_FORMAT.MMM_DD_YYYY}
+                              dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM}
                               dateStyle={{
                                 variant: 'label-small',
                                 color: carterColors['text-primary'],

@@ -164,4 +164,8 @@ export {
   WalletMinimal,
   FileJson,
   RefreshCcwIcon,
+  TypeIcon,
+  DatabaseIcon,
+  RadioTower,
+  ShieldCheckIcon,
 } from 'lucide-react';

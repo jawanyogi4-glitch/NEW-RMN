@@ -1,5 +1,5 @@
 import { FC, useMemo, useState } from 'react';
-import { Typography, carterColors } from 'shyftlabs-dsl';
+import { Typography, carterColors } from 'carter-dsl';
 import { HierarchicalMediaPlanAdItem, HierarchicalMediaPlanCreative } from 'types';
 import { LabelToolTip } from '@/components/tooltip';
 import {
@@ -14,7 +14,7 @@ type NativeDetailTab = 'lead' | 'cards';
 
 const FieldRow = ({ label, value }: { label: string; value?: React.ReactNode }) => (
   <div className={pmStyles.field_item}>
-    <Typography variant="caption-medium" color={carterColors['text-600']}>
+    <Typography variant="label-default" color={carterColors['text-tertiary']}>
       {label}
     </Typography>
     <div className={pmStyles.field_value_cell}>
@@ -22,7 +22,7 @@ const FieldRow = ({ label, value }: { label: string; value?: React.ReactNode }) 
         <LabelToolTip label={value} trimLength={72} labelClassName={pmStyles.field_value_text} />
       ) : (
         <div className={pmStyles.field_value_rich}>
-          <Typography variant="caption-semibold" color={carterColors['text-900']}>
+          <Typography variant="body-strong" color={carterColors['text-primary']}>
             {value}
           </Typography>
         </div>
@@ -64,7 +64,7 @@ export const NativeCreativeDetailSection: FC<NativeCreativeDetailSectionProps> =
   if (!hasLeadTab && !hasCardsTab) {
     return (
       <div className={styles.empty_state}>
-        <Typography variant="caption-regular" color={carterColors['text-600']}>
+        <Typography variant="label-small" color={carterColors['text-secondary']}>
           No native card details available
         </Typography>
       </div>
@@ -112,7 +112,7 @@ export const NativeCreativeDetailSection: FC<NativeCreativeDetailSectionProps> =
             </div>
           ) : (
             <div className={styles.empty_state}>
-              <Typography variant="caption-regular" color={carterColors['text-600']}>
+              <Typography variant="label-small" color={carterColors['text-secondary']}>
                 No lead form fields available
               </Typography>
             </div>

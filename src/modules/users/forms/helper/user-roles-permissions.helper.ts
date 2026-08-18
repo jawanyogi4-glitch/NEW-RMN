@@ -19,7 +19,11 @@ export type RoleColumnConfig = {
   role: USER_ROLE;
 };
 
-export const ROLE_DESCRIPTION = 'User will get permission to edit all content';
+export const ROLE_DESCRIPTIONS: Record<USER_ROLE, string> = {
+  [USER_ROLE.BASIC_USER]: 'View-only access across most features',
+  [USER_ROLE.SUPER_USER]: 'Full access to manage all content and settings',
+  [USER_ROLE.CUSTOM_USER]: 'Configure access for each permission individually',
+};
 
 export const ROLE_COLUMNS: RoleColumnConfig[] = [
   { label: 'Standard', role: USER_ROLE.BASIC_USER },

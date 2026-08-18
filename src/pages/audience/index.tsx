@@ -1,12 +1,3 @@
-import Audiences from '@/modules/audiences/container/audiences.container';
-import InternalLayout from '@/layouts/internal-layout/internal-layout';
+import Audiences from '@/modules/audiences/audiences/audiences.container';
 
-const AudienceWrapper = () => {
-  return (
-    <InternalLayout>
-      <Audiences />
-    </InternalLayout>
-  );
-};
-
-export default AudienceWrapper;
+export default Audiences;

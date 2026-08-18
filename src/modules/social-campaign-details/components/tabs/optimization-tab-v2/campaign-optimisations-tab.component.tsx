@@ -4,6 +4,7 @@ import useSWR from 'swr';
 import { Skeleton } from '@mui/material';
 import { Button, carterColors, Typography } from 'shyftlabs-dsl';
 import { ChannelCode, Mode, UnifiedCampaign } from 'types';
+import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import { closeDialog, showAlert, showDialog } from '@/redux/actions';
 import UnifiedCampaignService from '@/services/unified-campaigns/unified-campaigns.service';
 import UnifiedDashboardService from '@/services/unified-dashboard/unified-dashboard.service';
@@ -36,6 +37,11 @@ import {
   StatusFilter,
   ViewRecommendation,
 } from './helpers/campaign-optimisations.helper';
+import {
+  isMockCampaignGroup,
+  MOCK_CAMPAIGN_BUDGET_SUMMARY,
+  withMockCampaignOptimisationsIfEmpty,
+} from './helpers/campaign-optimisations.mock';
 import styles from './styles/campaign-optimisations-tab.module.scss';
 
 interface CampaignOptimisationsTabProps {
@@ -44,6 +50,7 @@ interface CampaignOptimisationsTabProps {
 }
 
 const CampaignOptimisationsTab: React.FC<CampaignOptimisationsTabProps> = ({ campaign, filteringDSPChannelCode }) => {
+  const { enableMockCampaignOptimisations } = useFeatureFlag();
   const socialCampaignService = useMemo(() => new UnifiedCampaignService(), []);
   const socialDashboardService = useMemo(() => new UnifiedDashboardService(), []);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('open');
@@ -145,8 +152,26 @@ const CampaignOptimisationsTab: React.FC<CampaignOptimisationsTabProps> = ({ cam
     return buildChannelsFromOptimisationsResponse(allOptimisationsData ?? optimisationsData, campaign);
   }, [crossPlatformChannelPerformance, campaign, allOptimisationsData, optimisationsData]);
 
-  const groups = useMemo(() => flattenOptimisationResponse(optimisationsData, campaign), [optimisationsData, campaign]);
-  const campaignGroups = useMemo(() => flattenCampaignGroups(optimisationsData), [optimisationsData]);
+  const resolvedOptimisationsData = useMemo(
+    () =>
+      enableMockCampaignOptimisations
+        ? withMockCampaignOptimisationsIfEmpty(optimisationsData, campaign)
+        : optimisationsData,
+    [enableMockCampaignOptimisations, optimisationsData, campaign],
+  );
+  const resolvedAllOptimisationsData = useMemo(
+    () =>
+      enableMockCampaignOptimisations
+        ? withMockCampaignOptimisationsIfEmpty(allOptimisationsData, campaign)
+        : allOptimisationsData,
+    [enableMockCampaignOptimisations, allOptimisationsData, campaign],
+  );
+
+  const groups = useMemo(
+    () => flattenOptimisationResponse(resolvedOptimisationsData, campaign),
+    [resolvedOptimisationsData, campaign],
+  );
+  const campaignGroups = useMemo(() => flattenCampaignGroups(resolvedOptimisationsData), [resolvedOptimisationsData]);
 
   const effectiveGroups = useMemo(
     () =>
@@ -182,10 +207,13 @@ const CampaignOptimisationsTab: React.FC<CampaignOptimisationsTabProps> = ({ cam
   );
 
   const allGroups = useMemo(
-    () => flattenOptimisationResponse(allOptimisationsData, campaign),
-    [allOptimisationsData, campaign],
+    () => flattenOptimisationResponse(resolvedAllOptimisationsData, campaign),
+    [resolvedAllOptimisationsData, campaign],
   );
-  const allCampaignGroups = useMemo(() => flattenCampaignGroups(allOptimisationsData), [allOptimisationsData]);
+  const allCampaignGroups = useMemo(
+    () => flattenCampaignGroups(resolvedAllOptimisationsData),
+    [resolvedAllOptimisationsData],
+  );
 
   const effectiveAllGroups = useMemo(
     () =>
@@ -471,7 +499,11 @@ const CampaignOptimisationsTab: React.FC<CampaignOptimisationsTabProps> = ({ cam
               dspCampaignName={group.dspCampaignName}
               campaignName={campaign?.name ?? undefined}
               visibleRecs={visibleRecs}
-              budget={buildCampaignBudgetSummary(effectiveGroups, group.id, group.id)}
+              budget={
+                isMockCampaignGroup(group.id)
+                  ? MOCK_CAMPAIGN_BUDGET_SUMMARY
+                  : buildCampaignBudgetSummary(effectiveGroups, group.id, group.id)
+              }
               expandedIds={expandedIds}
               selectedIds={selectedIds}
               applyingId={applyingId}

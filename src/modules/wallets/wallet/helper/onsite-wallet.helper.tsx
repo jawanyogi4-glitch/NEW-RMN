@@ -17,7 +17,7 @@ import { DATE_FORMAT } from '@/common/constants';
 import ROUTES from '@/common/routes';
 import { WALLET_TYPE_OPTIONS } from '@/common/picker-options';
 import { AdvertiserDropDownItem } from '@/types/advertiser';
-import { SelectOption } from '@/types/common';
+import { type FilterQueryValue, type FilterUpdate } from '@/common/query-helper.hook';
 import { Banknote, PauseCircleIcon, PencilIcon } from '@/lib/icons';
 import RoundingHeader from '../components/rounding-header/rounding-header.component';
 
@@ -25,14 +25,6 @@ export const WALLET_TYPE_FILTER_ID = 'walletType';
 export const ADVERTISER_FILTER_ID = 'advertiser';
 export const WALLET_TYPE_QUERY_KEY = 'walletTypeId';
 export const ADVERTISER_QUERY_KEY = 'advertiserId';
-
-type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
-
-type FilterUpdate = {
-  key: string;
-  value: { label: string; value: string } | [];
-  queryStyle?: 'long' | 'short';
-};
 
 type TGetOnsiteWalletColumns = {
   isPublisher?: boolean;

@@ -13,7 +13,6 @@ import {
   UnifiedPendingChange,
 } from 'types';
 import { OctagonAlertIcon } from 'lucide-react';
-import { Dialog } from '@/lib/material-ui';
 import CampaignWarningProvider from '@/contexts/campaign-warning/campaign-warning.provider';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
 import { NextPageWithLayout } from '@/types/common';
@@ -553,16 +552,16 @@ const SocialCampaignDetails: NextPageWithLayout = () => {
         handleTabChange={handleTabChange}
       />
 
-      <Dialog maxWidth="md" fullWidth open={isSubmitModalVisible} onClose={handleSubmitModalClose}>
+      {campaign && (
         <SocialSubmitForReview
-          campaign={campaign!}
+          campaign={campaign}
           onCloseClick={handleSubmitModalClose}
           isOpen={isSubmitModalVisible}
           mode={submitMode}
           onRepublishNext={handleRepublishEntityNext}
           isSubmitting={isCreatingMediaPlan}
         />
-      </Dialog>
+      )}
 
       <RepublishMediaPlanConfirmDialog
         open={republishStep === 'confirm'}

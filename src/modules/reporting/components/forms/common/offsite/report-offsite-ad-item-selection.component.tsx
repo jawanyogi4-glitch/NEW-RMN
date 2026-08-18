@@ -1,10 +1,9 @@
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import { ReportType, UnifiedAdItemCriteria, UnifiedAdItemProjection } from 'types';
-import Field from '@/components/field/field.component';
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
 import useUnifiedAdItemListForReport from '@/modules/reporting/helper/unified-ad-item-list.helper';
 import styles from '../../../../styles/forms/common/report-coverage-selection.module.scss';
 import ReportRadioGroup from '../report-radio-group.component';
+import ReportEntitySelect from '../report-entity-select.component';
 
 interface IReportOffsiteAdItemSelection {
   enableBorderTop?: boolean;
@@ -36,39 +35,34 @@ const ReportOffsiteAdItemSelection: React.FC<IReportOffsiteAdItemSelection> = pr
 
   return (
     <div className={styles.container} data-enable-border-top={enableBorderTop}>
-      <Field
+      <ReportRadioGroup
         label="Ad Item Coverage"
-        moreInfo="Should all ad item data be included, or only data from specific ad-items ?"
-      >
-        <ReportRadioGroup
-          options={[
-            {
-              label: 'All Ad Items',
-              value: true,
-            },
-            {
-              label: 'Specific Ad Item',
-              value: false,
-            },
-          ]}
-          value={!!coverAllAdItem}
-          onValueChange={handleCoverageChange}
-        />
-      </Field>
+        tooltip="Should all ad item data be included, or only data from specific ad-items ?"
+        options={[
+          {
+            label: 'All Ad Items',
+            value: true,
+          },
+          {
+            label: 'Specific Ad Item',
+            value: false,
+          },
+        ]}
+        value={!!coverAllAdItem}
+        onValueChange={handleCoverageChange}
+      />
       {!coverAllAdItem && (
-        <TabularAutocomplete
-          inputProps={{
-            placeholder: 'Search Ad Item',
-          }}
-          enableRowSelection
+        <ReportEntitySelect<AdItemWithId>
+          placeholder="Search Ad Item"
           columns={columns}
+          options={list as AdItemWithId[]}
+          selected={coverageAdItemIds}
           loading={loading}
           hasNextPage={hasNextPage}
-          options={list as AdItemWithId[]}
-          selectedOptions={coverageAdItemIds}
+          getRowLabel={row => row.name ?? String(row.id)}
           onSelectionChange={handleAdItemSelect}
-          handleSearch={handleSearch}
-          onScroll={handleScroll}
+          onSearch={handleSearch}
+          onLoadMore={handleScroll}
         />
       )}
     </div>

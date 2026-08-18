@@ -15,6 +15,7 @@ import { toTitleCase } from '@/common/helpers';
 import { getStatusChipIntent } from '@/common/status-chip.helper';
 import { CAMPAIGN_ARCHIVED_STATUS, SOCIAL_CAMPAIGN_STATUS } from '@/common/picker-options';
 import RoundingHeader from '@/modules/wallets/wallet/components/rounding-header/rounding-header.component';
+import { type FilterUpdate } from '@/common/query-helper.hook';
 import styles from '../unified-campaign-for-wallet.module.scss';
 
 export const STATUS_FILTER_ID = 'status';
@@ -273,12 +274,6 @@ export const getUnifiedCampaignFilterValue = (
   }
 
   return value;
-};
-
-type FilterUpdate = {
-  key: string;
-  value: { label: string; value: string } | Array<{ label: string; value: string }>;
-  queryStyle?: 'long' | 'short';
 };
 
 export const getUnifiedCampaignFilterUpdates = (value: TableFilterValue): FilterUpdate[] => {

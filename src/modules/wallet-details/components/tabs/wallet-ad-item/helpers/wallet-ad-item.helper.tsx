@@ -17,12 +17,10 @@ import DateTime from '@/components/data-grid/date-time/date-time.component';
 import RoundingHeader from '@/modules/wallets/wallet/components/rounding-header/rounding-header.component';
 import { RMNToolTip } from '@/components/tooltip';
 import ROUTES from '@/common/routes';
-import { SelectOption } from '@/types/common';
+import { type FilterQueryValue } from '@/common/query-helper.hook';
 import styles from '../wallet-ad-item.module.scss';
 
 export const STATUS_FILTER_ID = 'status';
-
-type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
 
 const LiveStatusIndicator = ({ isLive }: { isLive: boolean }) => (
   <RMNToolTip title={isLive ? 'Online' : 'Offline'}>

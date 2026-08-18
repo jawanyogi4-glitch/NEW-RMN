@@ -1,20 +1,19 @@
 import { useMemo, useState } from 'react';
 import { useFormikContext } from 'formik';
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import useSWR from 'swr';
-import { ReportType, YieldGroupResponse, YieldGroupsQueryVariables } from 'types';
+import { ReportType, YieldGroupResource, YieldGroupsQueryVariables } from 'types';
 import unionBy from 'lodash/unionBy';
 import { TReportForm } from '@/modules/reporting/helper/report';
 import { INVENTORY_AD_TYPE_LIST } from '@/modules/reporting/helper/create-report.helper';
 import { INVENTORY_AD_TYPE_RADIO } from '@/modules/reporting/helper/create-report.helper';
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
-import Field from '@/components/field/field.component';
 import YieldService from '@/services/yield/yield.service';
 import ReportRadioGroup from '../common/report-radio-group.component';
 import ReportCheckboxGroup from '../common/report-checkbox-group.component';
+import ReportEntitySelect from '../common/report-entity-select.component';
 import styles from '../../../styles/forms/types/report-campaign-form.module.scss';
 
-type YieldGroupWithId = YieldGroupResponse & { id: string };
+type YieldGroupWithId = YieldGroupResource & { id: string };
 
 interface IYieldGroupReportForm {}
 
@@ -33,7 +32,7 @@ const YieldGroupReportForm: React.FC<IYieldGroupReportForm> = () => {
     filters: {},
   });
 
-  const [yieldGroupList, setYieldGroupList] = useState<YieldGroupResponse[]>([]);
+  const [yieldGroupList, setYieldGroupList] = useState<YieldGroupResource[]>([]);
 
   const { data, isLoading, isValidating } = useSWR(
     { key: 'yieldGroupList', yieldGroupFilters, blockAPI: YIELD_GROUP.coverAllYieldGroup },
@@ -73,12 +72,11 @@ const YieldGroupReportForm: React.FC<IYieldGroupReportForm> = () => {
 
   return (
     <div className={styles.container} data-enable-margin-top>
-      <Field
-        label="Report Coverage"
-        moreInfo="Should all ad item data be included, or only data from specific ad items?"
-        errorMessage={errors.AD_ITEM?.coverageAdItemIds as string}
-      >
+      <div className={styles.field}>
         <ReportRadioGroup
+          label="Report Coverage"
+          tooltip="Should all ad item data be included, or only data from specific ad items?"
+          errorMessage={errors.AD_ITEM?.coverageAdItemIds as string}
           options={[
             {
               label: 'All Yield Groups',
@@ -102,57 +100,52 @@ const YieldGroupReportForm: React.FC<IYieldGroupReportForm> = () => {
             }));
           }}
         />
-        <div className={styles.fields_container}>
-          {YIELD_GROUP.coverAllYieldGroup && (
-            <Field label="Ad Type" required errorMessage={errors.INVENTORY?.coverageAdTypes as string}>
-              <ReportCheckboxGroup
-                options={INVENTORY_AD_TYPE_LIST}
-                selected={YIELD_GROUP.coverageAdTypes ?? []}
-                HeaderComponent={() => (
-                  <ReportRadioGroup
-                    options={INVENTORY_AD_TYPE_RADIO}
-                    value={YIELD_GROUP.coverageAdTypes?.length === INVENTORY_AD_TYPE_LIST.length}
-                    onValueChange={handleRadioGroupCheckChange}
-                  />
-                )}
-                onCheckboxChange={handleCheckboxGroupChange}
+        {YIELD_GROUP.coverAllYieldGroup && (
+          <ReportCheckboxGroup
+            options={INVENTORY_AD_TYPE_LIST}
+            selected={YIELD_GROUP.coverageAdTypes ?? []}
+            HeaderComponent={() => (
+              <ReportRadioGroup
+                label="Ad Type"
+                required
+                errorMessage={errors.INVENTORY?.coverageAdTypes as string}
+                options={INVENTORY_AD_TYPE_RADIO}
+                value={YIELD_GROUP.coverageAdTypes?.length === INVENTORY_AD_TYPE_LIST.length}
+                onValueChange={handleRadioGroupCheckChange}
               />
-            </Field>
-          )}
-        </div>
-        {!YIELD_GROUP.coverAllYieldGroup && (
-          <div className={styles.search_container}>
-            <TabularAutocomplete
-              inputProps={{
-                placeholder: 'Search Yield Group',
-              }}
-              enableRowSelection
-              columns={columns}
-              loading={isLoading || isValidating}
-              hasNextPage={Number(data?.totalCount) > Number(yieldGroupList.length)}
-              options={yieldGroupList as YieldGroupWithId[]}
-              selectedOptions={YIELD_GROUP.coverageYieldGroupIds as YieldGroupWithId[]}
-              onSelectionChange={selected => setFieldValue('YIELD_GROUP.coverageYieldGroupIds', selected)}
-              handleSearch={search => {
-                setYieldGroupFilters(prev => ({
-                  ...prev,
-                  page: 1,
-                  filters: {
-                    ...prev.filters,
-                    search,
-                  },
-                }));
-              }}
-              onScroll={() => {
-                setYieldGroupFilters(prev => ({
-                  ...prev,
-                  page: Number(prev.page) + 1,
-                }));
-              }}
-            />
-          </div>
+            )}
+            onCheckboxChange={handleCheckboxGroupChange}
+          />
         )}
-      </Field>
+        {!YIELD_GROUP.coverAllYieldGroup && (
+          <ReportEntitySelect<YieldGroupWithId>
+            placeholder="Search Yield Group"
+            columns={columns}
+            loading={isLoading || isValidating}
+            hasNextPage={Number(data?.totalCount) > Number(yieldGroupList.length)}
+            options={yieldGroupList as YieldGroupWithId[]}
+            selected={(YIELD_GROUP.coverageYieldGroupIds as YieldGroupWithId[]) ?? []}
+            getRowLabel={row => row.name ?? String(row.id)}
+            onSelectionChange={selected => setFieldValue('YIELD_GROUP.coverageYieldGroupIds', selected)}
+            onSearch={search => {
+              setYieldGroupFilters(prev => ({
+                ...prev,
+                page: 1,
+                filters: {
+                  ...prev.filters,
+                  search,
+                },
+              }));
+            }}
+            onLoadMore={() => {
+              setYieldGroupFilters(prev => ({
+                ...prev,
+                page: Number(prev.page) + 1,
+              }));
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 };

@@ -1,9 +1,8 @@
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import { ReportType } from 'types';
-import Field from '@/components/field/field.component';
 import useUnifiedDealListForReport from '@/modules/reporting/helper/unified-deal-list.helper';
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
 import ReportRadioGroup from '../report-radio-group.component';
+import ReportEntitySelect from '../report-entity-select.component';
 import styles from '../../../../styles/forms/common/report-coverage-selection.module.scss';
 
 interface IReportOffsiteDealSelection {
@@ -25,38 +24,35 @@ const ReportOffsiteDealSelection: React.FC<IReportOffsiteDealSelection> = props 
 
   return (
     <div className={styles.container} data-enable-border-top={enableBorderTop}>
-      <Field label="Deal Coverage" moreInfo="Should all deal data be included, or only data from specific deals ?">
-        <ReportRadioGroup
-          options={[
-            {
-              label: 'All Deal Ids',
-              value: true,
-            },
-            {
-              label: 'Specific Deal ID',
-              value: false,
-            },
-          ]}
-          value={!!coverAllDeals}
-          onValueChange={handleCoverageChange}
-        />
-      </Field>
+      <ReportRadioGroup
+        label="Deal Coverage"
+        tooltip="Should all deal data be included, or only data from specific deals ?"
+        options={[
+          {
+            label: 'All Deal Ids',
+            value: true,
+          },
+          {
+            label: 'Specific Deal ID',
+            value: false,
+          },
+        ]}
+        value={!!coverAllDeals}
+        onValueChange={handleCoverageChange}
+      />
 
       {!coverAllDeals && (
-        <TabularAutocomplete
-          inputProps={{
-            placeholder: 'Search Deal',
-          }}
-          enableRowSelection
+        <ReportEntitySelect<{ id: string }>
+          placeholder="Search Deal"
           columns={columns}
-          loading={loading}
-          labelKey="id"
-          hasNextPage={hasNextPage}
           options={list}
-          selectedOptions={coverageDealIds}
+          selected={coverageDealIds}
+          loading={loading}
+          hasNextPage={hasNextPage}
+          getRowLabel={row => String(row.id)}
           onSelectionChange={handleDealIdSelect}
-          handleSearch={handleSearch}
-          onScroll={handleScroll}
+          onSearch={handleSearch}
+          onLoadMore={handleScroll}
         />
       )}
     </div>

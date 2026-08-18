@@ -1,26 +1,38 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { ChangeEventHandler, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
-import { Button, ColumnToggle, DataTable, PriorityFilters, SearchInput } from 'shyftlabs-dsl';
+import {
+  Button,
+  dismissSnackbar,
+  SearchField,
+  showSnackbar,
+  Table,
+  TableColumnVisibility,
+  TableFilter,
+  Typography,
+  type TableFilterValue,
+  type TablePaginationState,
+  type TableRef,
+} from 'carter-dsl';
 import useSWR from 'swr';
 import { CampaignType, Report } from 'types';
 import useUser from '@/contexts/user-data/user-data.hook';
-import { CalendarIcon, AlertCircleIcon } from '@/lib/icons';
+import { CalendarIcon } from '@/lib/icons';
 import { useQueryHelper } from '@/common/query-helper.hook';
-import { createFilterManager } from '@/common/helpers/filter-helper';
-import { Drawer } from '@/lib/material-ui';
 import ReportService from '@/services/reports/reports.service';
-import useDataTableVisibilityHelper from '@/common/data-table.helper';
-import { colors } from '@/lib/material-ui/theme';
-import useDialog from '@/contexts/dialog/dialog.hook';
 import useConfigs from '@/contexts/app-configs/app-configs.hooks';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import { triggerDownloadByURL } from '@/common/helpers';
 import { getSortBy } from '@/common/data-table.helper';
-import { removeAlert, showAlert } from '@/redux/actions';
-import ClearAllFilter from '@/components/clear-all-filter/clear-all-filter.component';
 import ROUTES from '@/common/routes';
 import logger from '@/common/logger';
-import { getReportListColumns, getReportTypeFilterOptions } from '../../helper/report-list.helper';
+import {
+  getReportFilterGroups,
+  getReportFilterUpdates,
+  getReportFilterValue,
+  getReportListColumns,
+  getReportTypeFilterOptions,
+  showDeleteReportDialog,
+} from '../../helper/report-list.helper';
 import ReportScheduleDrawer from '../drawers/report-schedule-drawer.component';
 import ReportDetailsDrawer from '../drawers/report-details-drawer.component';
 import styles from '../../styles/report-list.module.scss';
@@ -30,16 +42,15 @@ interface ReportsTabProps {
 }
 
 const ReportsTab: React.FC<ReportsTabProps> = props => {
-  // CarterTabs passes additionalData as props
-  const campaignType = props.campaignType || CampaignType.Standard;
+  const campaignType = props.campaignType ?? CampaignType.Standard;
   const router = useRouter();
   const { permission } = useUser();
-  const { showDialog } = useDialog();
   const { enableYieldManagement } = useFeatureFlag();
   const { enableColumnHiding } = useConfigs();
+  const tableRef = useRef<TableRef<Report>>(null);
   const drawerDetails = useRef<Report | null>(null);
-  const { columnVisibility, handleColumnVisibilityChange } = useDataTableVisibilityHelper();
-  const { getQueriesForAPI, getRegularQuery, getFilterQuery, updateFilterQuery, updateRegularQuery } = useQueryHelper();
+  const { getQueriesForAPI, getRegularQuery, getFilterQuery, updateRegularQuery, updateMultipleFilterQueries } =
+    useQueryHelper();
   const reportService = useMemo(() => new ReportService(), []);
   const [drawerType, setDrawerType] = useState<'details' | 'schedule' | null>(null);
 
@@ -53,7 +64,7 @@ const ReportsTab: React.FC<ReportsTabProps> = props => {
     { key: 'typeId', defaultValue: 'all' },
     { key: 'sortBy', defaultValue: 'createdAt' },
     { key: 'sortType', defaultValue: '-' },
-  ]);
+  ] as const);
 
   const { data, isLoading, mutate } = useSWR(
     { key: `${prefix}-report-list`, filters, campaignType },
@@ -79,44 +90,34 @@ const ReportsTab: React.FC<ReportsTabProps> = props => {
   );
 
   const handleDownloadReport = async (id: string) => {
-    const DOWNLOAD_PROGRESS_ALERT_ID = 'download-progress-alert';
+    const progressSnackbarId = showSnackbar({ message: 'Download is in progress...', type: 'neutral' });
     try {
-      showAlert({ title: 'Download is in progress...', variant: 'info', id: DOWNLOAD_PROGRESS_ALERT_ID });
       const reportResponse = await reportService.downloadCsv(id);
       if (reportResponse.errors?.length) {
-        removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
-        showAlert({
-          title: reportResponse.errors[0].message || 'Download failed. Please try again.',
-          variant: 'danger',
+        showSnackbar({
+          message: reportResponse.errors[0].message || 'Download failed. Please try again.',
+          type: 'error',
         });
         return;
       }
       if (!reportResponse.data?.generateCsvFileUrl) {
-        removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
-        showAlert({ title: 'Your report is being prepared. Please try again soon', variant: 'danger' });
+        showSnackbar({ message: 'Your report is being prepared. Please try again soon', type: 'error' });
         return;
       }
-      const csvUrl = reportResponse.data.generateCsvFileUrl;
-      try {
-        await triggerDownloadByURL(csvUrl);
-      } catch (downloadError) {
-        removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
-        showAlert({
-          title: downloadError instanceof Error ? downloadError.message : 'Download failed. Please try again.',
-          variant: 'danger',
-        });
-        return;
-      }
-      removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
-      showAlert({
-        title: 'Downloaded Successfully',
-        variant: 'success',
+      await triggerDownloadByURL(reportResponse.data.generateCsvFileUrl);
+      showSnackbar({
+        message: 'Downloaded Successfully',
+        type: 'success',
         testId: 'reporting-download-success-message',
       });
     } catch (error) {
-      console.error('Download failed:', error);
-      removeAlert(DOWNLOAD_PROGRESS_ALERT_ID);
-      showAlert({ title: 'Download failed. Please try again.', variant: 'danger' });
+      logger.error(error);
+      showSnackbar({
+        message: error instanceof Error ? error.message : 'Download failed. Please try again.',
+        type: 'error',
+      });
+    } finally {
+      dismissSnackbar(progressSnackbarId);
     }
   };
 
@@ -126,33 +127,11 @@ const ReportsTab: React.FC<ReportsTabProps> = props => {
   };
 
   const handleDeleteReport = (reportId: string) => {
-    showDialog({
-      title: `Delete ${isOffsite ? 'Unified' : 'Onsite'} Report?`,
-      titleProps: {
-        icon: <AlertCircleIcon color={colors.red400} />,
-      },
-      message: 'This action will delete the report. Please confirm the action.',
-      confirmBtnProps: {
-        text: 'Yes, Delete',
-        color: 'error',
-      },
-      rejectBtnProps: {
-        text: 'Cancel',
-        color: 'inherit',
-      },
-      confirmHandler: async () => {
-        await reportService
-          .deleteReport(reportId)
-          .then(() => {
-            showAlert({ title: 'Report deleted successfully', variant: 'success' });
-            mutate();
-          })
-          .catch((err: Error) => {
-            logger.error(err);
-          });
-      },
-      rejectHandler: () => {},
-      testId: `${prefix}-report-delete-dialog`,
+    showDeleteReportDialog({
+      reportId,
+      isOffsite,
+      reportService,
+      onSuccess: mutate,
     });
   };
 
@@ -165,18 +144,6 @@ const ReportsTab: React.FC<ReportsTabProps> = props => {
     permission?.REPORT_GENERATION.campaignLevel ||
     permission?.REPORT_GENERATION.comprehensiveAccess;
 
-  const reportTypeOptions = getReportTypeFilterOptions(permission, { enableYieldManagement, campaignType });
-
-  const filterManager = createFilterManager(
-    getFilterQuery,
-    [{ key: 'type', mode: 'single' }],
-    filters,
-    undefined,
-    router,
-  );
-
-  const clearAllFilters = filterManager.createClearAllFilters(['tab'], {}, []);
-
   const columns = getReportListColumns({
     handleDownloadReport,
     handleReportDetails,
@@ -185,88 +152,105 @@ const ReportsTab: React.FC<ReportsTabProps> = props => {
     hasReportEditAccess,
   });
 
+  const filterGroups = useMemo(
+    () =>
+      getReportFilterGroups({
+        reportTypeOptions: getReportTypeFilterOptions(permission, { enableYieldManagement, campaignType }),
+      }),
+    [permission, enableYieldManagement, campaignType],
+  );
+
+  const filterValue = useMemo(() => getReportFilterValue({ getFilterQuery }), [getFilterQuery]);
+
+  const handleSearchChange: ChangeEventHandler<HTMLInputElement> = event => {
+    const search = event.target.value.trim();
+    if (search === (getRegularQuery('search') || '')) return;
+    updateRegularQuery({ search });
+  };
+
+  const handleFilterChange = (value: TableFilterValue) => {
+    updateMultipleFilterQueries(getReportFilterUpdates({ value }));
+  };
+
+  const handlePaginationChange = (next: TablePaginationState) => {
+    updateRegularQuery(
+      {
+        pageNo: next.pageNo,
+        pageSize: next.pageSize,
+        sortBy: next.sort?.[0]?.id ?? 'createdAt',
+        sortType: next.sort?.[0]?.desc ? '-' : '+',
+      },
+      { resetPage: false },
+    );
+  };
+
   const handleDrawerClose = () => setDrawerType(null);
 
   return (
-    <div className={styles.tab_content}>
-      <div className={styles.header_container}>
-        <div className={styles.filter_container}>
-          <SearchInput
-            key="reports-search"
-            placeholder={`Search ${isOffsite ? 'Unified' : 'Onsite'} Reports`}
-            initialValue={getRegularQuery('search')}
-            onSearch={search => updateRegularQuery({ search })}
-            data-testid={`search-${prefix}-reports`}
-          />
-          <PriorityFilters
-            key={`${prefix}-type-${router.asPath}`}
-            options={reportTypeOptions}
-            mode="single"
-            placeholder="Report Types"
-            initialValue={getFilterQuery('type')}
-            onChange={selected => updateFilterQuery('type', selected)}
-          />
-        </div>
-        <div className={styles.actions_container}>
-          <ColumnToggle
-            columns={columns}
-            enableColumnHiding={enableColumnHiding}
-            columnVisibility={columnVisibility}
-            onColumnVisibilityChange={handleColumnVisibilityChange}
-          />
-          {filterManager.hasAnySelections() && (
-            <ClearAllFilter onClearAll={clearAllFilters} className="custom-clear-all" />
-          )}
+    <div className={styles.container}>
+      <div className={styles.filters_container}>
+        <SearchField
+          className={styles.search_input}
+          placeholder="Search reports"
+          defaultValue={getRegularQuery('search')}
+          debounceMs={1000}
+          onChange={handleSearchChange}
+          data-testid={`search-${prefix}-reports`}
+        />
+        <div className={styles.actions}>
           <Button
-            label="View Schedules"
-            variant="tertiary"
+            variant="secondary"
+            size="medium"
+            startIcon={<CalendarIcon />}
             onClick={() => setDrawerType('schedule')}
-            icon={<CalendarIcon />}
-            iconPosition="left"
+            data-testid={`${prefix}-view-schedules-button`}
+          >
+            View Schedules
+          </Button>
+          {enableColumnHiding && (
+            <TableColumnVisibility tableRef={tableRef as React.RefObject<TableRef<unknown> | null>} />
+          )}
+          <TableFilter
+            groups={filterGroups}
+            value={filterValue}
+            onValueChange={handleFilterChange}
+            triggerAriaLabel="Report filters"
           />
         </div>
       </div>
-      <DataTable
+
+      <Table
+        ref={tableRef}
         columns={columns}
         loading={isLoading}
-        columnVisibility={columnVisibility}
-        // fallback={{
-        //   title: `No ${isOffsite ? 'Offsite' : 'Onsite'} Reports Yet`,
-        //   description: 'Click "+ New Report" to get started',
-        // }}
-        onColumnVisibilityChange={handleColumnVisibilityChange}
-        enableColumnHiding={enableColumnHiding}
+        data={(data?.data?.reports.content as Report[]) ?? []}
+        tableTitle={({ totalCount }) => <Typography>{`Items Found: ${totalCount || '--'}`}</Typography>}
+        fixedColumns={{ right: 2 }}
+        fallback={{
+          title: `No ${isOffsite ? 'Unified' : 'Onsite'} Reports Yet`,
+          description: 'Click "New Report" to get started',
+        }}
         pagination={{
           pageNo: Number(filters.pageNo),
           pageSize: Number(filters.pageSize),
           totalCount: Number(data?.data?.reports?.totalCount),
           sort: [{ id: filters.sortBy ?? 'createdAt', desc: filters.sortType === '-' }],
         }}
-        data={(data?.data?.reports.content as Report[]) ?? []}
-        onPaginationChange={(pageNo, pageSize, sort) => {
-          updateRegularQuery(
-            {
-              pageNo,
-              pageSize,
-              sortBy: sort?.[0].id,
-              sortType: sort?.[0].desc ? '-' : '+',
-            },
-            { resetPage: false },
-          );
-        }}
+        onPaginationChange={handlePaginationChange}
       />
 
-      <Drawer open={drawerType === 'details'} anchor="right" onClose={handleDrawerClose}>
-        <ReportDetailsDrawer
-          report={drawerDetails.current as Report}
-          handleClose={handleDrawerClose}
-          handleEdit={() => handleEditReport(drawerDetails.current?.id as string)}
-        />
-      </Drawer>
+      <ReportDetailsDrawer
+        open={drawerType === 'details'}
+        report={drawerDetails.current}
+        handleClose={handleDrawerClose}
+        handleEdit={() => handleEditReport(drawerDetails.current?.id as string)}
+      />
 
-      <Drawer open={drawerType === 'schedule'} anchor="right" onClose={handleDrawerClose}>
-        <ReportScheduleDrawer handleClose={handleDrawerClose} campaignType={campaignType} />
-      </Drawer>
+      <ReportScheduleDrawer
+        open={drawerType === 'schedule'}
+        handleClose={handleDrawerClose}
+        campaignType={campaignType}
+      />
     </div>
   );
 };

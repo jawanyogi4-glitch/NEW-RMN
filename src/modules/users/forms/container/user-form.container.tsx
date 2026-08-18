@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FormikProvider, useFormik } from 'formik';
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
-import { isEqual } from 'lodash';
 import { Button, PageHeader, showSnackbar } from 'carter-dsl';
 import { AccessLevel, PermissionManagementInput, PermissionType, UserType } from 'types';
 import InternalLayout from '@/layouts/internal-layout/internal-layout';
@@ -41,9 +40,21 @@ const ADVERTISER_CUSTOM_PERMISSION_TYPES = [
   PermissionType.OffsiteBilling,
 ] as const;
 
+const INITIAL_USER_FORM_VALUES: UserFormInput = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  timeZoneName: '',
+  userType: '',
+  selectedBrands: [] as BrandSelectionOption[],
+  roleType: '',
+  permissions: {},
+  allowAllAdvertisers: false,
+};
+
 const UserForm: NextPageWithLayout = () => {
   const { enableAPIExpose } = useFeatureFlag();
-  const [editValues, setEditValues] = useState<Partial<UserFormInput>>({});
+  const [formInitialValues, setFormInitialValues] = useState<UserFormInput>(INITIAL_USER_FORM_VALUES);
   const { user: loggedInUser, permission: currentPermissions, refetchUser } = useUser();
   const router = useRouter();
   const isSameUser = router.query?.id === loggedInUser?.id;
@@ -86,7 +97,9 @@ const UserForm: NextPageWithLayout = () => {
     }
     if (values.userType === UserType.Advertiser && values.roleType === USER_ROLE.CUSTOM_USER && permissions) {
       permissions = permissions.filter(item =>
-        ADVERTISER_CUSTOM_PERMISSION_TYPES.includes(item.permissionType as (typeof ADVERTISER_CUSTOM_PERMISSION_TYPES)[number]),
+        ADVERTISER_CUSTOM_PERMISSION_TYPES.includes(
+          item.permissionType as (typeof ADVERTISER_CUSTOM_PERMISSION_TYPES)[number],
+        ),
       );
 
       for (const permissionType of [PermissionType.OffsiteFee, PermissionType.OffsiteBilling]) {
@@ -165,24 +178,18 @@ const UserForm: NextPageWithLayout = () => {
   };
 
   const userForm = useFormik<UserFormInput>({
-    initialValues: {
-      firstName: '',
-      lastName: '',
-      email: '',
-      timeZoneName: '',
-      userType: '',
-      selectedBrands: [] as BrandSelectionOption[],
-      roleType: '',
-      permissions: {},
-      allowAllAdvertisers: false,
-    },
+    initialValues: formInitialValues,
     validationSchema: addNewUserSchema,
     enableReinitialize: true,
     onSubmit,
   });
   const usersService = new UsersService();
 
-  const { data: existingUser } = useSWR(
+  const {
+    data: existingUser,
+    isLoading,
+    isValidating,
+  } = useSWR(
     {
       key: 'getUserById',
       ...router.query,
@@ -212,7 +219,7 @@ const UserForm: NextPageWithLayout = () => {
           roleType:
             (response.roleType as unknown as USER_ROLE) === USER_ROLE.ADMIN
               ? USER_ROLE.SUPER_USER
-              : (response.roleType ?? ''),
+              : response.roleType ?? '',
           allowAllAdvertisers: response.allowAllAdvertisers || false,
           permissions: {},
           timeZoneName: response.timeZoneName ?? '',
@@ -232,34 +239,31 @@ const UserForm: NextPageWithLayout = () => {
             item.permissions[permission.permissionType] = PERMISSION_LEVELS.FULL_ACCESS_REPORT;
           } else if (permission?.permissionType === PermissionType.PublicApiAccess) {
             item.permissions[permission.permissionType] =
-              accessLevel === AccessLevel.FullAccess ? PERMISSION_LEVELS.FULL_ACCESS_PUBLIC_KEY : PERMISSION_LEVELS.NO_ACCESS;
+              accessLevel === AccessLevel.FullAccess
+                ? PERMISSION_LEVELS.FULL_ACCESS_PUBLIC_KEY
+                : PERMISSION_LEVELS.NO_ACCESS;
           } else if (permission?.permissionType) {
             item.permissions[permission.permissionType] = PERMISSION_LEVELS[accessLevel];
           }
         }
 
-        item.selectedBrands =
-          (response.advertiserAccess?.advertisersMapping ?? [])
-            .filter((advertiser): advertiser is AdvertiserMappingItem =>
-              Boolean(
-                advertiser &&
-                  typeof advertiser === 'object' &&
-                  'id' in advertiser &&
-                  'advertiserName' in advertiser,
-              ),
-            )
-            .map(advertiser => ({
-              id: advertiser.id,
-              type: BrandSelectionType.Advertiser as const,
-              item: {
-                name: advertiser.advertiserName,
-                status: true,
-              },
-            }));
+        item.selectedBrands = (response.advertiserAccess?.advertisersMapping ?? [])
+          .filter((advertiser): advertiser is AdvertiserMappingItem =>
+            Boolean(
+              advertiser && typeof advertiser === 'object' && 'id' in advertiser && 'advertiserName' in advertiser,
+            ),
+          )
+          .map(advertiser => ({
+            id: advertiser.id,
+            type: BrandSelectionType.Advertiser as const,
+            item: {
+              name: advertiser.advertiserName,
+              status: true,
+            },
+          }));
 
         item.allowAllAdvertisers = response.allowAllAdvertisers || false;
-        userForm.setValues(item);
-        setEditValues(item);
+        setFormInitialValues(item);
       },
     },
   );
@@ -289,7 +293,7 @@ const UserForm: NextPageWithLayout = () => {
     per[PermissionType.OffsiteCampaigns] = PERMISSION_LEVELS.NO_ACCESS;
     per[PermissionType.OffsiteFee] = PERMISSION_LEVELS.NO_ACCESS;
     per[PermissionType.OffsiteBilling] = PERMISSION_LEVELS.NO_ACCESS;
-    userForm.setValues(prev => ({
+    setFormInitialValues(prev => ({
       ...prev,
       userType,
       roleType: userRole,
@@ -301,7 +305,7 @@ const UserForm: NextPageWithLayout = () => {
     ? existingUser
       ? `${existingUser?.firstName} ${existingUser?.lastName}`
       : 'Edit User'
-    : 'Create New User';
+    : 'Add New User';
 
   return (
     <FormikProvider value={userForm}>
@@ -309,7 +313,12 @@ const UserForm: NextPageWithLayout = () => {
         <PageHeader
           title={pageTitle}
           sticky
-          description="Invite and configure users with the right access across your publisher and advertiser accounts."
+          loading={isLoading || isValidating}
+          description={
+            isEditForm
+              ? 'Configure user and set their access, brand permissions, and role'
+              : 'Invite a new user and set their access, brand permissions, and role'
+          }
           onBack={() => router.back()}
           breadcrumbs={[{ label: 'Users', href: ROUTES.USERS.BASE }, { label: pageTitle }]}
           actions={
@@ -323,9 +332,7 @@ const UserForm: NextPageWithLayout = () => {
                   variant="primary"
                   type="submit"
                   size="small"
-                  disabled={
-                    (isEditForm && isEqual(userForm.values, editValues)) || !userForm.isValid || !userForm.dirty
-                  }
+                  disabled={!userForm.dirty}
                 >
                   {isEditForm ? 'Update User' : 'Create User'}
                 </Button>

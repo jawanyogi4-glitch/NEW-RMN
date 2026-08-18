@@ -1,38 +1,65 @@
-.container {
-  .sections_wrapper {
+$dialog-max-height: 720px;
+$list-height: 340px;
+
+.dialog {
+  :global([class*='dialog-module_container']) {
+    max-height: min($dialog-max-height, calc(100vh - 80px));
+
+    :global([class*='dialog-module_body']) {
+      padding: 0;
+      overflow-y: auto;
+    }
+  }
+}
+
+.sections_wrapper {
+  display: flex;
+  border-top: 1px solid $carter-grey-200;
+
+  .ad_item_section,
+  .creative_section {
     display: flex;
-    border-top: 1px solid $carter-grey-200;
-    .ad_item_section,
-    .creative_section {
-      margin: 8px 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+
+    .top_container {
       display: flex;
-      flex: 1;
       flex-direction: column;
       gap: 8px;
-      .top_container {
+      padding: 12px 24px 8px;
+
+      .header_container {
         display: flex;
-        flex-direction: column;
-        gap: 8px;
-        margin: 0 16px;
-        .header_container {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          min-height: 40px;
-        }
+        align-items: center;
+        justify-content: space-between;
+        min-height: 24px;
       }
 
-      .list_container {
-        display: flex;
-        flex-direction: column;
-        height: 450px;
-        overflow-y: auto;
-        @include themeScrollbar();
+      .search_field {
+        display: none;
       }
     }
 
-    .ad_item_section {
-      border-right: 1px solid $carter-grey-200;
+    .section_select_all_row {
+      display: none;
     }
+
+    .list_container {
+      display: flex;
+      flex-direction: column;
+      height: $list-height;
+      min-height: $list-height;
+      overflow: hidden;
+    }
+  }
+
+  .ad_item_section {
+    border-right: 1px solid $carter-grey-200;
+    padding: 0px 8px 0px 24px;
+  }
+  .creative_section {
+    padding: 0px 24px 0px 8px;
   }
 }

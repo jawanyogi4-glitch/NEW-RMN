@@ -8,6 +8,9 @@ import logger from '@/common/logger';
 import ExpandableList from '../components/expandable-list.component';
 import { PlacementPreviewSection } from '../components/placement-preview-section.component';
 import styles from '../styles/publish-media-plan.module.scss';
+import { extractMediaUrlFromPlanArrayItem } from './media-plan-url.helper';
+
+export { extractMediaUrlFromPlanArrayItem } from './media-plan-url.helper';
 
 const isNewEntity = (effectiveStatus: string | null | undefined): boolean => effectiveStatus === 'ADDED';
 
@@ -76,6 +79,26 @@ const collectMediaUrlsFromCreativeDeep = (creative: HierarchicalMediaPlanCreativ
   return out;
 };
 
+const renderMediaPlanUrlArrayValue = (items: unknown[]): React.ReactNode => {
+  const urls = items
+    .map(extractMediaUrlFromPlanArrayItem)
+    .filter((url): url is string => Boolean(url));
+  if (urls.length !== items.length) return null;
+  return (
+    <div className={styles.media_url_list}>
+      {urls.map((url, index) => (
+        <React.Fragment key={`${index}-${url}`}>{formatUrlValue(url)}</React.Fragment>
+      ))}
+    </div>
+  );
+};
+
+const renderMediaPlanArrayFieldValue = (items: unknown[], maxInitialItems = 1): React.ReactNode => {
+  const urlList = renderMediaPlanUrlArrayValue(items);
+  if (urlList) return urlList;
+  return <ExpandableList items={items} formatItem={formatMediaPlanDisplayValue} maxInitialItems={maxInitialItems} />;
+};
+
 export const formatUrlValue = (value: string): React.ReactNode => {
   if (!value || typeof value !== 'string') return value;
 
@@ -94,7 +117,7 @@ export const formatUrlValue = (value: string): React.ReactNode => {
     const url = new URL(value);
     return (
       <div className={styles.row_wrapper}>
-        <a href={url.href} target="_blank" rel="noopener noreferrer" className={styles.url_wrapper}>
+        <a href={url.href} target="_blank" rel="noopener noreferrer" className={styles.url_wrapper} title={url.href}>
           {truncateString(url.href)}
         </a>
         <CopyIcon size={14} onClick={handleCopyClick} />
@@ -1177,9 +1200,7 @@ export const getCreativeFields = (
                   <PlacementPreviewSection items={subValue} showNewBadge={isNewEntity(creative?.effectiveStatus)} />
                 );
               } else {
-                displayValue = (
-                  <ExpandableList items={subValue} formatItem={formatMediaPlanDisplayValue} maxInitialItems={1} />
-                );
+                displayValue = renderMediaPlanArrayFieldValue(subValue, 1);
               }
             }
           } else if (displayValue !== '-') {
@@ -1210,9 +1231,7 @@ export const getCreativeFields = (
             } else if (key === 'imageIds') {
               formattedValue = value.map(imageId => formatUrlValue(imageId as string));
             } else {
-              formattedValue = (
-                <ExpandableList items={value} formatItem={formatMediaPlanDisplayValue} maxInitialItems={1} />
-              );
+              formattedValue = renderMediaPlanArrayFieldValue(value, 1);
             }
           }
         } else if (valueType === 'BOOLEAN' || typeof value === 'boolean') {

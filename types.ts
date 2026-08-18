@@ -2748,6 +2748,7 @@ export type Channel = {
 };
 
 export enum ChannelCode {
+  AmazonDsp = 'AMAZON_DSP',
   CarterDsp = 'CARTER_DSP',
   Dv360 = 'DV360',
   MetaAds = 'META_ADS',
@@ -3466,6 +3467,10 @@ export type DspAccountInsertInput = {
   adAccountId?: InputMaybe<Scalars['String']['input']>;
   /**  Ad account secret cannot be blank  */
   adAccountSecret?: InputMaybe<Scalars['String']['input']>;
+  /**  Amazon Ads AccountId  */
+  amazonAdsAccountId?: InputMaybe<Scalars['String']['input']>;
+  /**  Amazon Profile Id  */
+  amazonProfileId?: InputMaybe<Scalars['String']['input']>;
   /**  Set of user IDs  */
   brandIds?: InputMaybe<Array<Scalars['Long']['input']>>;
   /**  Channel code cannot be blank  */
@@ -3505,6 +3510,10 @@ export type DspAccountInsertInput = {
 export type DspAccountUpdateInput = {
   /**  Ad account secret  */
   adAccountSecret?: InputMaybe<Scalars['String']['input']>;
+  /**  Amazon Ads AccountId  */
+  amazonAdsAccountId?: InputMaybe<Scalars['String']['input']>;
+  /**  Amazon Profile Id  */
+  amazonProfileId?: InputMaybe<Scalars['String']['input']>;
   /**  Set of user IDs  */
   brandIds?: InputMaybe<Array<Scalars['Long']['input']>>;
   /**  Facebook page identifier  */
@@ -4709,6 +4718,8 @@ export type MetaCreativeUpdateInput = {
 
 export type Metadata = {
   __typename?: 'Metadata';
+  amazonAdsAccountId?: Maybe<Scalars['String']['output']>;
+  amazonProfileId?: Maybe<Scalars['String']['output']>;
   dv360AdvertiserId?: Maybe<Scalars['String']['output']>;
   facebookPageId?: Maybe<Scalars['String']['output']>;
   instagramAccountId?: Maybe<Scalars['String']['output']>;
@@ -4723,6 +4734,8 @@ export type Metadata = {
 };
 
 export type MetadataInput = {
+  amazonAdsAccountId?: InputMaybe<Scalars['String']['input']>;
+  amazonProfileId?: InputMaybe<Scalars['String']['input']>;
   dv360AdvertiserId?: InputMaybe<Scalars['String']['input']>;
   facebookPageId?: InputMaybe<Scalars['String']['input']>;
   instagramAccountId?: InputMaybe<Scalars['String']['input']>;

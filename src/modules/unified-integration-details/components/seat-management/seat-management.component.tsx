@@ -5,7 +5,7 @@ import { FormikProvider, useFormik } from 'formik';
 import { Button, Callout, Typography, carterColors, showSnackbar } from 'carter-dsl';
 import { ChannelCode, DspAccount } from 'types';
 import DSPChannelsService from '@/services/dsp-channels/dsp-channels.service';
-import { BASE_PAGINATION } from '@/common/helpers';
+import { BASE_PAGINATION, bytesToBase64 } from '@/common/helpers';
 import { getUnifiedAccountSchema, getCarterAccountSchema } from '@/common/schemas/ad-account.schema.yup';
 import { closeCarterDialog, showCarterDialog } from '@/redux/actions';
 import { CheckCheckIcon } from '@/lib/icons';
@@ -88,7 +88,22 @@ const OAUTH_CHANNELS = new Set<ChannelCode>([
   ChannelCode.MetaFacebook,
   ChannelCode.MetaInstagram,
   ChannelCode.Youtube,
+  ChannelCode.AmazonDsp,
 ]);
+
+const encodeAmazonDspState = (redirectUrl: string): string => {
+  try {
+    const url = new URL(redirectUrl);
+    const state = url.searchParams.get('state');
+    if (state) {
+      url.searchParams.set('state', bytesToBase64(new TextEncoder().encode(state)));
+    }
+    return url.toString();
+  } catch (error) {
+    console.error('Failed to base64-encode Amazon DSP OAuth state', error);
+    return redirectUrl;
+  }
+};
 
 /** Returns true when the browser is navigating away to the provider's consent screen. */
 const redirectToOauthProvider = async (service: DSPChannelsService, channelCode: string, seatId: string) => {
@@ -102,7 +117,10 @@ const redirectToOauthProvider = async (service: DSPChannelsService, channelCode:
     return false;
   }
 
-  window.location.href = auth.completeRedirectUrl;
+  window.location.href =
+    normalizedCode === ChannelCode.AmazonDsp
+      ? encodeAmazonDspState(auth.completeRedirectUrl)
+      : auth.completeRedirectUrl;
   return true;
 };
 
@@ -221,8 +239,7 @@ const SeatManagement: React.FC<SeatManagementProps> = ({ channelCode, channelNam
   const selectedDSPLogo = selectedChannel?.logoUrl || '';
   const hasNoAdAccount = !selectedChannel?.adAccountId;
   const isCarterSeat = Boolean(formik.values.isCarterAdAccount);
-  const showCarterSeatBanner =
-    channelCode !== ChannelCode.CarterDsp && (hasNoAdAccount || isCarterSeat);
+  const showCarterSeatBanner = channelCode !== ChannelCode.CarterDsp && (hasNoAdAccount || isCarterSeat);
 
   const handleActivateCarterSeat = async () => {
     try {
@@ -311,8 +328,8 @@ const SeatManagement: React.FC<SeatManagementProps> = ({ channelCode, channelNam
             <div className={styles.carter_seat_banner_content}>
               <Typography variant="body-strong">Carter Seat</Typography>
               <Typography variant="label-default" color={carterColors['text-secondary']}>
-                Simplify ad management by running campaigns through a Carter Seat when no valid social media account
-                is connected. Carter Seats act as proxy accounts for uninterrupted campaign execution.
+                Simplify ad management by running campaigns through a Carter Seat when no valid social media account is
+                connected. Carter Seats act as proxy accounts for uninterrupted campaign execution.
               </Typography>
             </div>
             <div className={styles.carter_seat_banner_actions}>
@@ -322,11 +339,7 @@ const SeatManagement: React.FC<SeatManagementProps> = ({ channelCode, channelNam
                 size="small"
                 disabled={isCarterSeat}
                 startIcon={
-                  isCarterSeat ? (
-                    <CheckCheckIcon size={16} />
-                  ) : (
-                    <Image src={ShyftLogo} alt="" height={16} width={16} />
-                  )
+                  isCarterSeat ? <CheckCheckIcon size={16} /> : <Image src={ShyftLogo} alt="" height={16} width={16} />
                 }
                 onClick={isCarterSeat ? undefined : handleCarterSeatSetup}
               >

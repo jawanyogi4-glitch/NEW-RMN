@@ -1,0 +1,7 @@
+// Panel treatment for a drawer opened from inside another drawer. The DSL
+// overlay of the second drawer paints below the first drawer's panel, so
+// elevation is the only cue that reads as "stacked". The selector is doubled
+// to outrank the DSL panel shadow independently of stylesheet order.
+.stacked_panel.stacked_panel {
+  box-shadow: $carter-elevation-mid-raised, -12px 0 32px -8px rgb(10 44 69 / 24%);
+}

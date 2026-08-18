@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFormikContext } from 'formik';
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { AdItem, AdItemsQueryVariables, Maybe, ReportType, UserAdvanced, UserType } from 'types';
 import unionBy from 'lodash/unionBy';
@@ -9,11 +8,11 @@ import { SHARE_OF_VOICE_METRIC_OPTIONS } from '@/modules/reporting/constants/rep
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
 import useUser from '@/contexts/user-data/user-data.hook';
 import AdItemService from '@/services/ad-item/ad-item.service';
-import Field from '@/components/field/field.component';
 import ReportMetricSelection from '../common/report-metric-selection.component';
 import styles from '../../../styles/forms/types/report-campaign-form.module.scss';
 import ReportRadioGroup from '../common/report-radio-group.component';
 import ReportParentAdvertiserSelection from '../common/report-parent-advertiser-selection.component';
+import ReportEntitySelect from '../common/report-entity-select.component';
 
 type AdItemWithId = AdItem & { id: string };
 
@@ -69,24 +68,25 @@ const ShareOfVoiceReportForm: React.FC<IShareOfVoiceReportForm> = props => {
 
   return (
     <div className={styles.container} data-enable-margin-top>
-      <Field required label="Grouped Report ?" moreInfo="Should the share of voice report be grouped?">
-        <ReportRadioGroup
-          options={[
-            {
-              label: 'Yes',
-              value: true,
-            },
-            {
-              label: 'No',
-              value: false,
-            },
-          ]}
-          value={SHARE_OF_VOICE.groupedShareOfVoice}
-          onValueChange={value => {
-            setFieldValue('SHARE_OF_VOICE.groupedShareOfVoice', value);
-          }}
-        />
-      </Field>
+      <ReportRadioGroup
+        required
+        label="Grouped Report ?"
+        tooltip="Should the share of voice report be grouped?"
+        options={[
+          {
+            label: 'Yes',
+            value: true,
+          },
+          {
+            label: 'No',
+            value: false,
+          },
+        ]}
+        value={SHARE_OF_VOICE.groupedShareOfVoice}
+        onValueChange={value => {
+          setFieldValue('SHARE_OF_VOICE.groupedShareOfVoice', value);
+        }}
+      />
       <ReportMetricSelection
         disableMarginTop
         fieldKey="SHARE_OF_VOICE.metrics"
@@ -94,12 +94,11 @@ const ShareOfVoiceReportForm: React.FC<IShareOfVoiceReportForm> = props => {
         metrics={adItemMetrics}
         errorMessage={errors.SHARE_OF_VOICE?.metrics as string}
       />
-      <Field
-        label="Report Coverage"
-        moreInfo="Should all ad item data be included, or only data from specific ad items?"
-        errorMessage={errors.SHARE_OF_VOICE?.coverageAdItemIds as string}
-      >
+      <div className={styles.field}>
         <ReportRadioGroup
+          label="Report Coverage"
+          tooltip="Should all ad item data be included, or only data from specific ad items?"
+          errorMessage={errors.SHARE_OF_VOICE?.coverageAdItemIds as string}
           options={[
             {
               label: 'All Ad Items',
@@ -127,38 +126,34 @@ const ShareOfVoiceReportForm: React.FC<IShareOfVoiceReportForm> = props => {
           }}
         />
         {!SHARE_OF_VOICE.coverAllAdItem && (
-          <div className={styles.search_container}>
-            <TabularAutocomplete
-              inputProps={{
-                placeholder: 'Search Ad Item',
-              }}
-              enableRowSelection
-              columns={columns}
-              loading={isLoading || isValidating}
-              hasNextPage={Number(data?.data?.adItems.totalCount) > Number(adItemList.length)}
-              options={adItemList as AdItemWithId[]}
-              selectedOptions={SHARE_OF_VOICE.coverageAdItemIds as AdItemWithId[]}
-              onSelectionChange={selected => setFieldValue('SHARE_OF_VOICE.coverageAdItemIds', selected)}
-              handleSearch={search => {
-                setAdItemFilters(prev => ({
-                  ...prev,
-                  page: 1,
-                  filters: {
-                    ...prev.filters,
-                    search,
-                  },
-                }));
-              }}
-              onScroll={() => {
-                setAdItemFilters(prev => ({
-                  ...prev,
-                  page: Number(prev.page) + 1,
-                }));
-              }}
-            />
-          </div>
+          <ReportEntitySelect<AdItemWithId>
+            placeholder="Search Ad Item"
+            columns={columns}
+            loading={isLoading || isValidating}
+            hasNextPage={Number(data?.data?.adItems.totalCount) > Number(adItemList.length)}
+            options={adItemList as AdItemWithId[]}
+            selected={(SHARE_OF_VOICE.coverageAdItemIds as AdItemWithId[]) ?? []}
+            getRowLabel={row => row.name ?? String(row.id)}
+            onSelectionChange={selected => setFieldValue('SHARE_OF_VOICE.coverageAdItemIds', selected)}
+            onSearch={search => {
+              setAdItemFilters(prev => ({
+                ...prev,
+                page: 1,
+                filters: {
+                  ...prev.filters,
+                  search,
+                },
+              }));
+            }}
+            onLoadMore={() => {
+              setAdItemFilters(prev => ({
+                ...prev,
+                page: Number(prev.page) + 1,
+              }));
+            }}
+          />
         )}
-      </Field>
+      </div>
       {hasAccess && SHARE_OF_VOICE.coverAllAdItem && (
         <ReportParentAdvertiserSelection enableBorderTop reportType={ReportType.ShareOfVoice} isEditMode={isEditMode} />
       )}

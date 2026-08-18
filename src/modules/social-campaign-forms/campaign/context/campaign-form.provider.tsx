@@ -9,6 +9,7 @@ import useUser from '@/contexts/user-data/user-data.hook';
 import { getUnifiedCampaignEditSchema, getUnifiedCampaignSchema } from '@/common/schemas/unified-campaign-schema.yup';
 import useFeatureFlag from '@/common/hooks/feature-flag.hook';
 import DateTimeParser from '@/lib/date-time-parser';
+import { DateUtils } from '@/components/date-picker/helper/date-utils';
 import useAccount from '@/contexts/account/account-data.hook';
 import UsersService from '@/services/users/users.service';
 import { UserDropDownItem } from '@/types/users';
@@ -125,7 +126,11 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
           ownerName: campaign?.ownerName as string,
           userType: campaign?.ownerType || UserType.Publisher,
           startDate: campaign?.startDate ? DateTimeParser.utc(campaign.startDate).tz(timeZone) : defaultStartDate,
-          endDate: campaign?.endDate ? DateTimeParser.utc(campaign.endDate).tz(timeZone) : defaultEndDate,
+          endDate: campaign?.endDate
+            ? !DateUtils.isEOD(campaign.endDate, timeZone)
+              ? DateTimeParser.utc(campaign.endDate).add(1, 'second').tz(timeZone)
+              : DateTimeParser.utc(campaign.endDate).tz(timeZone)
+            : defaultEndDate,
           wallet,
         }));
       }
@@ -137,22 +142,7 @@ export const UnifiedCampaignFormProvider: React.FC<IUnifiedCampaignFormProvider>
     values: UnifiedCampaignFormInput,
     formikHelpers: FormikHelpers<UnifiedCampaignFormInput>,
   ) => {
-    const {
-      wallet,
-      brandName: _brandName,
-      campaignTotalBudget: _campaignTotalBudget,
-      campaignWalletId: _campaignWalletId,
-      ...rest
-    } = values;
-
-    const updateValues = {
-      ...rest,
-      ...(values.managers?.length && {
-        managers: values.managers.map((data: any) => data.id),
-      }),
-      ...(wallet?.id && { walletId: wallet.id }),
-    };
-    onSubmit(updateValues, formikHelpers);
+    onSubmit(values, formikHelpers);
   };
 
   return (

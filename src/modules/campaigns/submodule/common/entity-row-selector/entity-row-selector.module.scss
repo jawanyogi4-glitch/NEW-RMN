@@ -12,13 +12,6 @@
     align-items: center;
     gap: 8px;
     flex: 1;
-    .checkbox_style {
-      padding: 0px;
-      .checkbox {
-        margin-left: 0px;
-        color: $carter-brand-600;
-      }
-    }
   }
 
   .expand_button {
@@ -69,11 +62,6 @@
 
   &[data-disabled='true'] {
     .info_container {
-      .checkbox_style {
-        .checkbox {
-          color: $carter-text-200;
-        }
-      }
       span {
         color: $carter-text-200;
       }

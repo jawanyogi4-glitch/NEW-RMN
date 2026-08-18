@@ -1,6 +1,6 @@
 {
   "name": "rmn-dashboard",
-  "version": "v2.299.0",
+  "version": "v2.301.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -45,7 +45,7 @@
     "auth0": "4.8.0",
     "axios": "1.7.4",
     "bignumber.js": "9.3.1",
-    "carter-dsl": "./carter-dsl-v0.0.67.tgz",
+    "carter-dsl": "./carter-dsl-v0.0.71.tgz",
     "chart.js": "4.5.0",
     "cookies-next": "5.0.2",
     "cross-env": "7.0.3",

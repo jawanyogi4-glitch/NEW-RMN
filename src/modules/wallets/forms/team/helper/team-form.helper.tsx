@@ -42,18 +42,18 @@ const mapUserGroupToFormValues = (userGroup: UserGroup): TeamFormInput => {
   const mappedUsers =
     userGroup.usersMapping?.map(
       userItem =>
-        ({
-          id: String(userItem.id),
-          name: userItem.name,
-          email: userItem.email,
-          userType: userItem.userType,
-          roleType: userItem.role as RoleType,
-          accountId: '',
-          preferredAccountId: '',
-          advertiserAccess: {
-            advertisersMapping: userItem.advertisersMapping,
-          },
-        } as UserAdvanced),
+      ({
+        id: String(userItem.id),
+        name: userItem.name,
+        email: userItem.email,
+        userType: userItem.userType,
+        roleType: userItem.role as RoleType,
+        accountId: '',
+        preferredAccountId: '',
+        advertiserAccess: {
+          advertisersMapping: userItem.advertisersMapping,
+        },
+      } as UserAdvanced),
     ) ?? [];
 
   return {
@@ -167,7 +167,7 @@ const useTeamFormUsers = () => {
 
   return {
     userOptions,
-    totalCount: data?.data.usersAdvanced.totalCount ?? 0,
+    totalCount: data?.data?.usersAdvanced?.totalCount ?? 0,
     isLoading: isLoading || isValidating,
     handleSearch,
     handleLoadMore,

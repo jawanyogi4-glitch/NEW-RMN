@@ -1,7 +1,7 @@
 import { useFormikContext } from 'formik';
 import { useEffect } from 'react';
 import { ChannelCode, Maybe, ReportType, UserAdvanced } from 'types';
-import { carterColors, Typography } from 'shyftlabs-dsl';
+import { carterColors, Typography } from 'carter-dsl';
 import useUser from '@/contexts/user-data/user-data.hook';
 import { CARTER_CAMPAIGN_METRIC_OPTIONS } from '@/modules/reporting/constants/reportingConstants';
 import { TReportForm } from '@/modules/reporting/helper/report';
@@ -51,7 +51,7 @@ const ReportCarterCampaignLevel: React.FC<IReportCarterCampaignLevel> = props =>
         handleSeatChange={seats => setFieldValue(`${reportType}.seats`, seats)}
       />
 
-      <Typography variant="body-large-semibold" color={carterColors['text-900']}>
+      <Typography variant="body-strong" color={carterColors['text-primary']}>
         Report Configuration
       </Typography>
 
@@ -63,7 +63,7 @@ const ReportCarterCampaignLevel: React.FC<IReportCarterCampaignLevel> = props =>
         errorMessage={errors.CARTER_CAMPAIGN_LEVEL?.metrics as string}
       />
 
-      <Typography variant="body-large-semibold" color={carterColors['text-900']}>
+      <Typography variant="body-strong" color={carterColors['text-primary']}>
         Report Coverage
       </Typography>
 

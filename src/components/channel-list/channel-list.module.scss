@@ -1,0 +1,68 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: $carter-spatial-02;
+  width: max-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.icon_trigger,
+.overflow_trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+
+.overflow_popover.overflow_popover {
+  background: $carter-neutral-0;
+  border-color: $carter-neutral-200;
+  border-radius: $carter-border-radius-large;
+  box-shadow: 0 4px 2px rgb(0 0 0 / 8%);
+  padding: $carter-spatial-02;
+  max-width: 240px;
+  max-height: 280px;
+}
+
+.overflow_list {
+  display: flex;
+  flex-direction: column;
+  gap: $carter-spatial-01;
+}
+
+.overflow_item {
+  display: flex;
+  align-items: center;
+  gap: $carter-spatial-03;
+  min-height: 40px;
+  padding-inline: $carter-spatial-04;
+  border-radius: $carter-border-radius-large;
+  color: $carter-text-secondary;
+  white-space: nowrap;
+}
+
+.icon {
+  object-fit: contain;
+  border-radius: 4px;
+  display: block;
+}
+
+.size_small {
+  width: 16px;
+  height: 16px;
+}
+
+.size_medium {
+  width: 24px;
+  height: 24px;
+}
+
+.size_large {
+  width: 28px;
+  height: 28px;
+}
+
+.empty {
+  color: $carter-text-tertiary;
+}

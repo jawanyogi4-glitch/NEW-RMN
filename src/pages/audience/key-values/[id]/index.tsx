@@ -1,3 +1,3 @@
-import KeyValuesForm from '@/modules/audiences/container/key-values-form.container';
+import KeyValuesForm from '@/modules/audiences/forms/key-values/key-values-form.component';
 
 export default KeyValuesForm;

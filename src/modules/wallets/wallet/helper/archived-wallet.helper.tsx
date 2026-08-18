@@ -17,7 +17,7 @@ import useDateParser from '@/common/hooks/data-parser.hook';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
 import { WALLET_KIND_OPTIONS, WALLET_TYPE_OPTIONS } from '@/common/picker-options';
 import { AdvertiserDropDownItem } from '@/types/advertiser';
-import { SelectOption } from '@/types/common';
+import { type FilterQueryValue, type FilterUpdate } from '@/common/query-helper.hook';
 
 export const WALLET_KIND_FILTER_ID = 'walletKind';
 export const WALLET_TYPE_FILTER_ID = 'walletType';
@@ -30,14 +30,6 @@ type PlatformScope = {
   onsite: boolean;
   offsite: boolean;
   both?: boolean;
-};
-
-type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
-
-type FilterUpdate = {
-  key: string;
-  value: { label: string; value: string } | [];
-  queryStyle?: 'long' | 'short';
 };
 
 type IArchiveWallet = {

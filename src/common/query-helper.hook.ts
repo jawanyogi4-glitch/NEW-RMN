@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/router';
-// import { SelectOption } from '@/types/common';
+import { SelectOption } from '@/types/common';
 
 type TUpdateQueryParamsConfigs = Partial<{
   resetPage: boolean;
@@ -23,6 +23,14 @@ type TQueryOptions = {
 
 type QueryResult<T extends ReadonlyArray<TQueryOptions>> = {
   [K in T[number]['key']]: T[number] extends { key: K; defaultValue: infer D } ? D : string | undefined;
+};
+
+export type FilterQueryValue = SelectOption<string> | SelectOption<string>[] | undefined;
+
+export type FilterUpdate = {
+  key: string;
+  value: SelectOption<string> | SelectOption<string>[] | [];
+  queryStyle?: 'long' | 'short';
 };
 
 export const useQueryHelper = () => {
@@ -102,11 +110,6 @@ export const useQueryHelper = () => {
     }
   };
 
-  interface SelectOption<T> {
-    label: string;
-    value: T;
-  }
-
   interface UpdateQueryParamsConfigs {
     resetPage: boolean;
   }
@@ -166,13 +169,7 @@ export const useQueryHelper = () => {
     });
   };
   
-  type MultiUpdate = {
-    key: string;
-    value: SelectOption<string> | SelectOption<string>[];
-    queryStyle?: 'long' | 'short';
-  };
-
-  const updateMultipleFilterQueries = (updates: MultiUpdate[], configs: Partial<UpdateQueryParamsConfigs> = {}) => {
+  const updateMultipleFilterQueries = (updates: FilterUpdate[], configs: Partial<UpdateQueryParamsConfigs> = {}) => {
     const mergedConfigs = { resetPage: true, ...configs };
     const basePath = router.asPath.split('?')[0];
     const baseQuery = {

@@ -1,3 +1,4 @@
+import { StatusType } from 'types';
 import { PrePublishCheck } from './media-plan-types';
 
 const calculateCampaignDays = (campaign: any): number => {
@@ -11,10 +12,10 @@ const calculateCampaignDays = (campaign: any): number => {
 };
 
 const validateCampaignBudgets = (campaigns: any[]): PrePublishCheck => {
-  const campaignsWithoutBudget = campaigns.filter((c) => !c.totalBudget || c.totalBudget <= 0);
+  const campaignsWithoutBudget = campaigns.filter(c => !c.totalBudget || c.totalBudget <= 0);
 
   // Check for Snapchat campaigns with insufficient budget
-  const snapchatCampaignsWithLowBudget = campaigns.filter((c) => {
+  const snapchatCampaignsWithLowBudget = campaigns.filter(c => {
     if (c.dspCode === 'SNAPCHAT' && c.totalBudget && c.totalBudget > 0) {
       const flightDays = calculateCampaignDays(c);
       const minRequiredBudget = flightDays * 5;
@@ -64,11 +65,11 @@ const adItemHasTargeting = (a: any): boolean => {
   if ((a?.gender || []).length > 0) return true;
   if ((a?.placement || []).length > 0) return true;
   const translations = (a?.dspTranslations || []) as { type?: string }[];
-  return translations.some((tr) => tr.type === 'TARGETING');
+  return translations.some(tr => tr.type === 'TARGETING');
 };
 
 const validateCampaignTargeting = (campaigns: any[]): PrePublishCheck => {
-  const campaignsWithoutTargeting = campaigns.filter((c) => {
+  const campaignsWithoutTargeting = campaigns.filter(c => {
     const adItems = c?.adItems || [];
     return !adItems.some((a: any) => adItemHasTargeting(a));
   });
@@ -100,7 +101,7 @@ const validateCampaignTargeting = (campaigns: any[]): PrePublishCheck => {
 };
 
 const validateCampaignCreatives = (campaigns: any[]): PrePublishCheck => {
-  const campaignsWithoutCreatives = campaigns.filter((c) => {
+  const campaignsWithoutCreatives = campaigns.filter(c => {
     const adItems = c?.adItems || [];
     return !adItems.some((a: any) => (a?.creatives || []).length > 0);
   });
@@ -125,6 +126,9 @@ const validateCampaignCreatives = (campaigns: any[]): PrePublishCheck => {
 const validateCampaignDates = (campaigns: any[]): PrePublishCheck => {
   const now = new Date();
   const campaignDateRangeValid = (c: any): boolean => {
+    // Completed campaigns are done running — their dates are historical, so skip date validation entirely.
+    if (![StatusType.Completed, 'accepted'].includes(c?.status as string)) return true;
+
     if (c.startDate && c.endDate) {
       const startDate = new Date(c.startDate);
       const endDate = new Date(c.endDate);
@@ -139,7 +143,7 @@ const validateCampaignDates = (campaigns: any[]): PrePublishCheck => {
     });
   };
 
-  const campaignsWithInvalidDates = campaigns.filter((c) => !campaignDateRangeValid(c));
+  const campaignsWithInvalidDates = campaigns.filter(c => !campaignDateRangeValid(c));
 
   if (campaignsWithInvalidDates.length === 0) {
     return {
@@ -162,13 +166,12 @@ const adItemHasBidBudget = (a: any): boolean => {
   if (a?.bidStrategy) return true;
   const translations = (a?.dspTranslations || []) as { type?: string; value?: unknown }[];
   return translations.some(
-    (tr) =>
-      tr.type === 'BID_AND_BUDGET' && tr.value !== undefined && tr.value !== null && tr.value !== '',
+    tr => tr.type === 'BID_AND_BUDGET' && tr.value !== undefined && tr.value !== null && tr.value !== '',
   );
 };
 
 const validateBidStrategies = (campaigns: any[]): PrePublishCheck => {
-  const campaignsWithoutBidStrategy = campaigns.filter((c) => {
+  const campaignsWithoutBidStrategy = campaigns.filter(c => {
     const adItems = c?.adItems || [];
     return !adItems.some((a: any) => adItemHasBidBudget(a));
   });

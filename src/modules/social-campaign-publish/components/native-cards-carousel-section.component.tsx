@@ -1,7 +1,8 @@
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Typography, Badge, carterColors } from 'shyftlabs-dsl';
+import { Typography, carterColors } from 'carter-dsl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { HierarchicalMediaPlanAdItem, HierarchicalMediaPlanCreative } from 'types';
+import NewEntityChip from '@/components/new-entity-chip';
 import { LabelToolTip } from '@/components/tooltip';
 import { formatMediaPlanDisplayValue } from '@/common/helpers';
 import {
@@ -25,14 +26,14 @@ const CardField = ({ label, value }: { label: string; value?: React.ReactNode })
 
   return (
     <div className={styles.card_field}>
-      <Typography variant="caption-regular" color={carterColors['text-600']}>
+      <Typography variant="label-default" color={carterColors['text-tertiary']}>
         {label}
       </Typography>
       <div className={styles.card_field_value}>
         {isStringValue ? (
           <LabelToolTip label={trimmedValue} trimLength={72} labelClassName={styles.card_field_value_text} />
         ) : (
-          <Typography variant="caption-semibold" color={carterColors['text-900']}>
+          <Typography variant="body-strong" color={carterColors['text-primary']}>
             {value ?? '—'}
           </Typography>
         )}
@@ -101,7 +102,7 @@ export const NativeCardsCarouselSection: FC<NativeCardsCarouselSectionProps> = (
   if (!cards.length) {
     return (
       <div className={styles.empty_state}>
-        <Typography variant="caption-regular" color={carterColors['text-600']}>
+        <Typography variant="label-default" color={carterColors['text-tertiary']}>
           No cards available
         </Typography>
       </div>
@@ -116,7 +117,7 @@ export const NativeCardsCarouselSection: FC<NativeCardsCarouselSectionProps> = (
     <div className={styles.cards_section}>
       <div className={styles.cards_header}>
         <span className={styles.cards_header_title}>
-          <Typography variant="caption-semibold" color={carterColors['text-900']}>
+          <Typography variant="body-strong" color={carterColors['text-primary']}>
             {`Cards — ${placementLabel}`}
           </Typography>
         </span>
@@ -154,16 +155,16 @@ export const NativeCardsCarouselSection: FC<NativeCardsCarouselSectionProps> = (
             </div>
           ) : (
             <div className={styles.placement_mini_placeholder}>
-              <Typography variant="caption-regular" color={carterColors['text-500']}>
+              <Typography variant="label-small" color={carterColors['text-tertiary']}>
                 Native Ad
               </Typography>
             </div>
           )}
-          <Typography variant="caption-semibold" color={carterColors['text-900']}>
+          <Typography variant="body-strong" color={carterColors['text-primary']}>
             {placementSlide.title?.trim() || 'Placement'}
           </Typography>
           {placementFooter && placementFooter !== '—' ? (
-            <Typography variant="caption-regular" color={carterColors['text-600']}>
+            <Typography variant="label-default" color={carterColors['text-tertiary']}>
               {placementFooter}
             </Typography>
           ) : null}
@@ -174,12 +175,12 @@ export const NativeCardsCarouselSection: FC<NativeCardsCarouselSectionProps> = (
             {cards.map((card, i) => (
               <div key={`native-card-${card.cardIndex}-${i}`} className={styles.card_panel} role="listitem">
                 <div className={styles.card_panel_header}>
-                  <Typography variant="caption-semibold" color={carterColors['text-900']}>
+                  <Typography variant="body-strong" color={carterColors['text-primary']}>
                     {card.label}
                   </Typography>
                   {showNewBadge ? (
                     <span className={styles.new_badge}>
-                      <Badge variant="info" label="New" />
+                      <NewEntityChip label="New" variant="green" size="small" />
                     </span>
                   ) : null}
                 </div>

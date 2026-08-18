@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFormikContext } from 'formik';
-import { TabularAutocomplete } from 'shyftlabs-dsl';
 import useSWR from 'swr';
 import { Campaign, CampaignsQueryVariables, Maybe, ReportType, UserAdvanced, UserType } from 'types';
 import unionBy from 'lodash/unionBy';
@@ -9,11 +8,11 @@ import { CAMPAIGN_METRIC_OPTIONS } from '@/modules/reporting/constants/reporting
 import CampaignService from '@/services/campaign/campaign.service';
 import { getCreateReportColumns } from '@/modules/reporting/helper/report-list.helper';
 import useUser from '@/contexts/user-data/user-data.hook';
-import Field from '@/components/field/field.component';
 import ReportMetricSelection from '../common/report-metric-selection.component';
 import styles from '../../../styles/forms/types/report-campaign-form.module.scss';
 import ReportRadioGroup from '../common/report-radio-group.component';
 import ReportParentAdvertiserSelection from '../common/report-parent-advertiser-selection.component';
+import ReportEntitySelect from '../common/report-entity-select.component';
 
 type CampaignWithId = Campaign & { id: string };
 
@@ -80,12 +79,11 @@ const CampaignReportForm: React.FC<ICampaignReportForm> = props => {
         metrics={campaignMetrics}
         errorMessage={errors.CAMPAIGN?.metrics as string}
       />
-      <Field
-        label="Report Coverage"
-        errorMessage={errors.CAMPAIGN?.coverageCampaignIds as string}
-        moreInfo="Should all campaign data be included, or only data from specific campaigns?"
-      >
+      <div className={styles.field}>
         <ReportRadioGroup
+          label="Report Coverage"
+          errorMessage={errors.CAMPAIGN?.coverageCampaignIds as string}
+          tooltip="Should all campaign data be included, or only data from specific campaigns?"
           options={[
             {
               label: 'All Campaigns',
@@ -113,38 +111,34 @@ const CampaignReportForm: React.FC<ICampaignReportForm> = props => {
           }}
         />
         {!CAMPAIGN.coverAllCampaign && (
-          <div className={styles.search_container}>
-            <TabularAutocomplete
-              inputProps={{
-                placeholder: 'Search Campaign',
-              }}
-              enableRowSelection
-              columns={columns}
-              loading={isLoading || isValidating}
-              hasNextPage={Number(campaignData?.totalCount) > Number(campaignList.length)}
-              options={campaignList as CampaignWithId[]}
-              selectedOptions={CAMPAIGN.coverageCampaignIds as CampaignWithId[]}
-              onSelectionChange={selected => setFieldValue('CAMPAIGN.coverageCampaignIds', selected)}
-              handleSearch={search => {
-                setCampaignFilters(prev => ({
-                  ...prev,
-                  page: 1,
-                  filters: {
-                    ...prev.filters,
-                    search,
-                  },
-                }));
-              }}
-              onScroll={() => {
-                setCampaignFilters(prev => ({
-                  ...prev,
-                  page: Number(prev.page) + 1,
-                }));
-              }}
-            />
-          </div>
+          <ReportEntitySelect<CampaignWithId>
+            placeholder="Search Campaign"
+            columns={columns}
+            loading={isLoading || isValidating}
+            hasNextPage={Number(campaignData?.totalCount) > Number(campaignList.length)}
+            options={campaignList as CampaignWithId[]}
+            selected={(CAMPAIGN.coverageCampaignIds as CampaignWithId[]) ?? []}
+            getRowLabel={row => row.name ?? String(row.id)}
+            onSelectionChange={selected => setFieldValue('CAMPAIGN.coverageCampaignIds', selected)}
+            onSearch={search => {
+              setCampaignFilters(prev => ({
+                ...prev,
+                page: 1,
+                filters: {
+                  ...prev.filters,
+                  search,
+                },
+              }));
+            }}
+            onLoadMore={() => {
+              setCampaignFilters(prev => ({
+                ...prev,
+                page: Number(prev.page) + 1,
+              }));
+            }}
+          />
         )}
-      </Field>
+      </div>
       {hasAccess && CAMPAIGN.coverAllCampaign && (
         <ReportParentAdvertiserSelection enableBorderTop isEditMode={isEditMode} reportType={ReportType.Campaign} />
       )}

@@ -14,6 +14,7 @@ export const getSegments = async (
   status: string = '',
   type: string = '',
   userId: string = '',
+  options: { silent?: boolean } = {},
 ): Promise<{ data: Segment[]; count: number } | unknown> => {
   try {
     const params: any = {
@@ -33,6 +34,7 @@ export const getSegments = async (
     if (userId) {
       const response = await httpService.get('/segments', {
         params: params,
+        silent: options.silent,
       });
       return {
         data: response.detail.data.map((segment: any) => {
@@ -69,12 +71,16 @@ export const getSegments = async (
   }
 };
 
-export const getSegmentNames = async (search: string = ''): Promise<SegmentBase | any> => {
+export const getSegmentNames = async (
+  search: string = '',
+  options: { silent?: boolean } = {},
+): Promise<SegmentBase | any> => {
   try {
     const response = await httpService.get('/segments/names', {
       params: {
         search_param: search,
       },
+      silent: options.silent,
     });
 
     const segmentNames: SegmentBase[] = response?.detail.map((segmentData: any) => ({
@@ -173,12 +179,17 @@ export const editSegment = async (
   }
 };
 
-export const getSegmentDetailsById = async (segmentId: string, userId: string = ''): Promise<any> => {
+export const getSegmentDetailsById = async (
+  segmentId: string,
+  userId: string = '',
+  options: { silent?: boolean } = {},
+): Promise<any> => {
   try {
     const response = await httpServiceRaw.get(`/segments/${segmentId}`, {
       params: {
         user_id: userId,
       },
+      silent: options.silent,
     });
 
     return response;

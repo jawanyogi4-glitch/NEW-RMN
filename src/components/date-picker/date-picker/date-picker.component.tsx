@@ -116,6 +116,9 @@ const DatePicker: React.FC<IDatePicker> = props => {
           value={dateValue}
           onChange={date => handleChangeForPicker(pickerType, date)}
           {...baseProps}
+          {...(calendarProps ?? {})}
+          views={dateOnly ? ['year', 'month', 'day'] : calendarProps?.views ?? baseProps.views}
+          format={dateOnly ? DATE_FORMAT.MMM_DD_YYYY : calendarProps?.format ?? baseProps.format}
           viewRenderers={
             dateOnly
               ? undefined
@@ -125,7 +128,6 @@ const DatePicker: React.FC<IDatePicker> = props => {
                   ),
                 }
           }
-          {...(calendarProps ?? {})}
         />
       </LocalizationProvider>
     </div>
