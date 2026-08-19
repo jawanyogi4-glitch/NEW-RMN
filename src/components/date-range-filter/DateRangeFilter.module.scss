@@ -1,0 +1,60 @@
+@import '@/styles/variables.scss';
+
+.wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.trigger_button {
+  height: 40px;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid #F2F5F7;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  outline: none;
+  box-sizing: border-box;
+  transition: all 0.2s ease-in-out;
+
+  &.active {
+    background: #EAEFFC;
+  }
+
+  &:hover {
+    border-color: #E2E8F0;
+  }
+
+  .calendar_icon,
+  .chevron_icon {
+    flex-shrink: 0;
+  }
+
+  .label {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 18px;
+    color: #1A2C8F;
+    white-space: nowrap;
+  }
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 1000;
+  background-color: $white-100;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 320px;
+}

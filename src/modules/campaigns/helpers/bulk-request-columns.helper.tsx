@@ -77,6 +77,7 @@ export const getBulkRequestColumns = (options: TGetBulkRequestColumns) => {
       cell: ({ getValue }) => <Typography trimLength={20}>{getValue()}</Typography>,
     }),
     columnHelper.display({
+      id: 'options',
       header: 'Options',
       enableSorting: false,
       cell: ({ row: { original: row } }) => {

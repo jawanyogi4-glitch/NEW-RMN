@@ -20,9 +20,10 @@
   }
 
   .cards_container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
   }
 
   .info_container {
@@ -30,13 +31,35 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
-    .legends_container {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
     @include mobile {
       justify-content: center;
+    }
+  }
+
+  .bottom_legends_container {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: -4px;
+    padding-left: 8px;
+
+    .legend_item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      .dot_icon {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #1A2C8F;
+      }
+
+      .dashed_icon {
+        width: 18px;
+        height: 0px;
+        border-top: 2px dashed #8E9BAE;
+      }
     }
   }
 }

@@ -16,11 +16,12 @@ enum PerformanceTitle {
 const PerformanceChartLines = [
   {
     dataKey: 'cv',
-    color: carterColors['light-blue'],
+    color: '#1A2C8F',
   },
   {
     dataKey: 'pv',
-    color: carterColors['orange-700'],
+    color: '#8E9BAE',
+    strokeDasharray: '4 4',
   },
 ];
 
