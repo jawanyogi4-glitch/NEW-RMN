@@ -1,13 +1,16 @@
 import {
+  Badge,
   carterColors,
   Chip,
   ColumnDef,
   createColumnHelper,
+  HyperLink,
+  NumericDisplay,
   Typography,
 } from "carter-dsl";
 import { AdItem, AdItemType, Campaign, GoalType, StatusType } from "types";
 import ROUTES from "@/common/routes";
-import { LabelToolTip, RoundingTooltip } from "@/components/tooltip";
+import { RoundingTooltip } from "@/components/tooltip";
 import {
   formatNumberWithSuffix,
   getBudgetConsumptionWarning,
@@ -17,7 +20,6 @@ import {
 } from "@/common/helpers";
 import DataTracker from "@/components/data-grid/data-tracker/data-tracker.component";
 import ItemWithWarning from "@/components/item-with-warning/item-with-warning.component";
-import NumericHelper from "@/components/numeric-helper/numeric-helper.component";
 import DateTime from "@/components/data-grid/date-time/date-time.component";
 import {
   AD_ITEM_SIZE,
@@ -54,42 +56,39 @@ export const getCampaignColumns = (options: TGetCampaignColumns) => {
   columns.push(
     columnHelper.accessor("name", {
       header: "Name",
-
       enableSorting: true,
       cell: ({ getValue, row }) => (
-        <LabelToolTip
-          url={`${ROUTES.CAMPAIGN.BASE}/${row.original.id}`}
-          label={getValue()}
-          trimLength={20}
-          testId="campaign-name-cell"
-        />
+        <HyperLink
+          href={`${ROUTES.CAMPAIGN.BASE}/${row.original.id}`}
+          variant="body-medium"
+          length={20}
+        >
+          {getValue()}
+        </HyperLink>
       ),
     }),
     columnHelper.accessor("id", {
       enableSorting: true,
       header: "Campaign ID",
-      cell: ({ getValue }) => (
-        <Chip label={getValue()} intent="neutral" size="small" />
-      ),
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor("advertiserName", {
       header: "Advertiser",
       enableSorting: false,
-
-      cell: ({ getValue }) => <Typography length={20}>{getValue()}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={20}>
+          {getValue()}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("advertiserId", {
       header: "Advertiser ID",
-
       enableSorting: true,
-      cell: ({ getValue }) => (
-        <Chip label={getValue()} intent="neutral" size="small" />
-      ),
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor("status", {
       header: "Status",
       enableSorting: true,
-
       cell: ({ getValue, row }) => (
         <Chip
           label={toTitleCase(getValue() ?? "")}
@@ -101,7 +100,6 @@ export const getCampaignColumns = (options: TGetCampaignColumns) => {
     columnHelper.display({
       header: "Time Elapsed",
       enableSorting: false,
-
       cell: ({ row }) => {
         const { completed, difference, diffType } = getCompletedRemainingDays({
           startDate: row.original.startDate,
@@ -118,7 +116,6 @@ export const getCampaignColumns = (options: TGetCampaignColumns) => {
     }),
     columnHelper.display({
       header: "Ad Spend / Total Budget",
-
       enableSorting: false,
       cell: ({ row }) => (
         <DataTracker
@@ -138,32 +135,48 @@ export const getCampaignColumns = (options: TGetCampaignColumns) => {
     columnHelper.accessor("owner", {
       header: "Owner",
       enableSorting: false,
-
-      cell: ({ getValue }) => <Typography length={20}>{getValue()}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={20}>
+          {getValue()}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("ownerRoleType", {
       header: "Owner Role",
-
       enableSorting: false,
       cell: ({ getValue }) => (
-        <Typography>{toTitleCase(getValue())}</Typography>
+        <Typography variant="body-medium">{toTitleCase(getValue())}</Typography>
       ),
     }),
     columnHelper.accessor("totalBudget", {
-      header: () => <RoundingTooltip>Total Budget</RoundingTooltip>,
+      header: "Total Budget",
       enableSorting: true,
       cell: ({ getValue, row }) => (
         <ItemWithWarning
-          label={<NumericHelper value={getValue()} showTooltip />}
+          label={
+            <NumericDisplay
+              value={getValue()}
+              fallback="--"
+              trimTo={2}
+              showTooltip
+              variant="body-medium"
+            />
+          }
           warning={getBudgetConsumptionWarning(row.original)}
         />
       ),
     }),
     columnHelper.accessor("budgetSpent", {
-      header: () => <RoundingTooltip>Ad Spend</RoundingTooltip>,
+      header: "Ad Spend",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} showTooltip fallback="--" />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.accessor("startDate", {
@@ -191,66 +204,98 @@ export const getCampaignColumns = (options: TGetCampaignColumns) => {
       header: "Impressions",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} mode="none" showTooltip />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          mode="none"
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.accessor("totalCurrentClicks", {
       header: "Clicks",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} mode="none" showTooltip />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          mode="none"
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.accessor("ctr", {
-      header: () => <RoundingTooltip>CTR</RoundingTooltip>,
+      header: "CTR",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} mode="percentage" showTooltip />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          mode="percentage"
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
   );
   if (!isAdvertiser) {
     columns.push(
       columnHelper.accessor("cpm", {
-        header: () => <RoundingTooltip>Avg CPM</RoundingTooltip>,
+        header: "Avg CPM",
         enableSorting: true,
         cell: ({ getValue }) => (
-          <NumericHelper value={getValue()} showTooltip fallback="--" />
+          <NumericDisplay
+            value={getValue()}
+            fallback="--"
+            trimTo={2}
+            showTooltip
+            variant="body-medium"
+          />
         ),
       }),
     );
   }
   columns.push(
     columnHelper.accessor("cpc", {
-      header: () => <RoundingTooltip>Avg CPC</RoundingTooltip>,
+      header: "Avg CPC",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} showTooltip fallback="--" />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
   );
   columns.push(
     columnHelper.accessor("revenue", {
-      header: () => <RoundingTooltip>Revenue</RoundingTooltip>,
+      header: "Revenue",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper
+        <NumericDisplay
           value={getValue()}
-          showTooltip
           fallback="--"
-          mode="currency"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
         />
       ),
     }),
     columnHelper.accessor("roas", {
-      header: () => <RoundingTooltip>ROAS</RoundingTooltip>,
+      header: "ROAS",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper
+        <NumericDisplay
           value={getValue()}
-          showTooltip
-          mode="none"
           fallback="--"
+          mode="none"
+          showTooltip
+          variant="body-medium"
         />
       ),
     }),
@@ -259,84 +304,54 @@ export const getCampaignColumns = (options: TGetCampaignColumns) => {
       header: "Options",
       enableSorting: false,
       cell: ({ row: { original: row } }) => {
-        const isNotActionable = [StatusType.Pending].includes(
-          row.status as StatusType,
-        );
-        if (isNotActionable || !hasEditPermission) {
-          return <MoreMenu options={[]} />;
-        }
         const options: any[] = [];
-
+        if (
+          hasEditPermission &&
+          ![StatusType.Completed, StatusType.Inactive].includes(
+            row.status as StatusType,
+          )
+        ) {
+          options.push({
+            label: "Edit Campaign",
+            onClick: () => onEditClick(row),
+          });
+        }
         if (isCampaignActionAllowed(row, isAdvertiser)) {
-          if (
-            ![StatusType.Inactive, StatusType.Completed].includes(
-              row.status as StatusType,
-            )
-          ) {
-            options.push({
-              label: "Edit Campaign",
-              apply: (label: string) => (
-                <Typography
-                  color={carterColors["text-link"]}
-                  data-testid="campaign-edit-option"
-                >
-                  {label}
-                </Typography>
-              ),
-              onClick: () => onEditClick(row),
-            });
-          }
-
           options.push({
             label: "Duplicate Campaign",
-            apply: (label: string) => <Typography>{label}</Typography>,
             onClick: () => onDuplicateClick(row),
           });
+        }
 
-          if (
-            [StatusType.Active, StatusType.Paused].includes(
-              row.status as StatusType,
-            )
-          ) {
-            options.push({
-              label:
-                row.status === StatusType.Active
-                  ? "Pause Campaign"
-                  : "Resume Campaign",
-              onClick: () => onStatusClick(row),
-              apply: (label: string) => (
-                <Typography
-                  data-testid={
-                    row.status === StatusType.Active
-                      ? "campaign-pause-option"
-                      : "campaign-resume-option"
-                  }
-                  color={
-                    row.status === StatusType.Active
-                      ? carterColors["yellow-700"]
-                      : carterColors["green-700"]
-                  }
-                >
-                  {label}
-                </Typography>
-              ),
-            });
-          }
+        if (
+          hasEditPermission &&
+          ![StatusType.Completed, StatusType.Inactive].includes(
+            row.status as StatusType,
+          )
+        ) {
+          options.push(
+            row.status === StatusType.Paused
+              ? {
+                  label: "Resume Campaign",
+                  onClick: () => onStatusClick(row),
+                }
+              : {
+                  label: "Pause Campaign",
+                  onClick: () => onStatusClick(row),
+                },
+          );
+        }
 
-          if (row.status !== StatusType.Inactive) {
-            options.push({
-              label: "Disable Campaign",
-              apply: (label: string) => (
-                <Typography
-                  color={carterColors["red-700"]}
-                  data-testid="campaign-disable-option"
-                >
-                  {label}
-                </Typography>
-              ),
-              onClick: () => onSuspendClick(row),
-            });
-          }
+        if (
+          hasEditPermission &&
+          ![StatusType.Completed, StatusType.Inactive].includes(
+            row.status as StatusType,
+          )
+        ) {
+          options.push({
+            label: "Suspend Campaign",
+            onClick: () => onSuspendClick(row),
+          });
         }
         return <MoreMenu options={options} />;
       },
@@ -374,49 +389,51 @@ export const getAdItemColumns = (options: TGetAdItemColumns) => {
       header: "Name",
       enableSorting: true,
       cell: ({ row }) => (
-        <LabelToolTip
-          label={row.original.name as string}
-          trimLength={20}
-          url={`${ROUTES.AD_ITEM.BASE}/${row.original.id}`}
-        />
+        <HyperLink
+          href={`${ROUTES.AD_ITEM.BASE}/${row.original.id}`}
+          variant="body-medium"
+          length={20}
+        >
+          {row.original.name as string}
+        </HyperLink>
       ),
     }),
     columnHelper.accessor("id", {
       header: "Ad Item ID",
       enableSorting: true,
-      cell: ({ getValue }) => (
-        <Chip label={getValue()} intent="neutral" size="small" />
-      ),
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor("campaignName", {
       header: "Campaign Name",
       enableSorting: false,
       cell: ({ row }) => (
-        <LabelToolTip
-          label={row.original.campaignName as string}
-          trimLength={20}
-          url={`${ROUTES.CAMPAIGN.BASE}/${row.original.campaignId}`}
-        />
+        <HyperLink
+          href={`${ROUTES.CAMPAIGN.BASE}/${row.original.campaignId}`}
+          variant="body-medium"
+          length={20}
+        >
+          {row.original.campaignName as string}
+        </HyperLink>
       ),
     }),
     columnHelper.accessor("campaignId", {
       header: "Campaign ID",
       enableSorting: true,
-      cell: ({ getValue }) => (
-        <Chip label={getValue()} intent="neutral" size="small" />
-      ),
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor("advertiserName", {
       header: "Advertiser",
       enableSorting: false,
-      cell: ({ getValue }) => <Typography length={20}>{getValue()}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={20}>
+          {getValue()}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("advertiserId", {
       header: "Advertiser ID",
       enableSorting: true,
-      cell: ({ getValue }) => (
-        <Chip label={getValue()} intent="neutral" size="small" />
-      ),
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor("status", {
       header: "Status",
@@ -467,27 +484,33 @@ export const getAdItemColumns = (options: TGetAdItemColumns) => {
     columnHelper.accessor("ownerName", {
       header: "Owner",
       enableSorting: false,
-      cell: ({ getValue }) => <Typography length={20}>{getValue()}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={20}>
+          {getValue()}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("ownerRoleType", {
       header: "Owner Role",
       enableSorting: false,
       cell: ({ getValue }) => (
-        <Typography>{toTitleCase(getValue())}</Typography>
+        <Typography variant="body-medium">{toTitleCase(getValue())}</Typography>
       ),
     }),
     columnHelper.accessor("type", {
       header: "Ad Item Type",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <Typography>{toTitleCase(getValue())}</Typography>
+        <Typography variant="body-medium">{toTitleCase(getValue())}</Typography>
       ),
     }),
     columnHelper.accessor("walletName", {
       header: "Wallet Name",
       enableSorting: false,
       cell: ({ getValue }) => (
-        <Typography length={30}>{getValue() ?? "--"}</Typography>
+        <Typography variant="body-medium" length={30}>
+          {getValue() ?? "--"}
+        </Typography>
       ),
     }),
   );
@@ -498,7 +521,9 @@ export const getAdItemColumns = (options: TGetAdItemColumns) => {
         header: "Shared Wallet Name",
         enableSorting: false,
         cell: ({ getValue }) => (
-          <Typography length={30}>{getValue() ?? "--"}</Typography>
+          <Typography variant="body-medium" length={30}>
+            {getValue() ?? "--"}
+          </Typography>
         ),
       }),
     );
@@ -509,21 +534,35 @@ export const getAdItemColumns = (options: TGetAdItemColumns) => {
       header: "Bidding Strategy",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <Typography>{GOAL_OPTIONS[getValue() as GoalType].label}</Typography>
+        <Typography variant="body-medium">
+          {GOAL_OPTIONS[getValue() as GoalType].label}
+        </Typography>
       ),
     }),
     columnHelper.accessor("maxBidAmount", {
-      header: () => <RoundingTooltip>Max Bid Amount</RoundingTooltip>,
+      header: "Max Bid Amount",
       enableSorting: false,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} showTooltip fallback="--" />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.accessor("goalTarget", {
-      header: () => <RoundingTooltip>Goal Target</RoundingTooltip>,
+      header: "Goal Target",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} showTooltip fallback="--" />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.accessor("adSize", {
@@ -546,24 +585,40 @@ export const getAdItemColumns = (options: TGetAdItemColumns) => {
       enableSorting: true,
       header: "Priority",
       cell: ({ getValue }) => (
-        <Typography>{AD_PRIORITY[Math.max(0, getValue() - 1)]}</Typography>
+        <Typography variant="body-medium">
+          {AD_PRIORITY[Math.max(0, getValue() - 1)]}
+        </Typography>
       ),
     }),
     columnHelper.accessor("totalBudget", {
-      header: () => <RoundingTooltip>Total Budget</RoundingTooltip>,
+      header: "Total Budget",
       enableSorting: true,
       cell: ({ getValue, row }) => (
         <ItemWithWarning
-          label={<NumericHelper value={getValue()} showTooltip />}
+          label={
+            <NumericDisplay
+              value={getValue()}
+              fallback="--"
+              trimTo={2}
+              showTooltip
+              variant="body-medium"
+            />
+          }
           warning={getBudgetConsumptionWarning(row.original)}
         />
       ),
     }),
     columnHelper.accessor("adSpent", {
-      header: () => <RoundingTooltip>Ad Spend</RoundingTooltip>,
+      header: "Ad Spend",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} showTooltip fallback="--" />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.accessor("startDate", {
@@ -591,21 +646,39 @@ export const getAdItemColumns = (options: TGetAdItemColumns) => {
       header: "Impressions",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} mode="none" showTooltip />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          mode="none"
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.accessor("clicks", {
       header: "Clicks",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} mode="none" showTooltip />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          mode="none"
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.accessor("ctr", {
-      header: () => <RoundingTooltip>CTR</RoundingTooltip>,
+      header: "CTR",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} mode="percentage" showTooltip />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          mode="percentage"
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
   );
@@ -613,41 +686,55 @@ export const getAdItemColumns = (options: TGetAdItemColumns) => {
   if (!isAdvertiser) {
     columns.push(
       columnHelper.accessor("cpm", {
-        header: () => <RoundingTooltip>Avg CPM</RoundingTooltip>,
+        header: "Avg CPM",
         cell: ({ getValue }) => (
-          <NumericHelper value={getValue()} showTooltip fallback="--" />
+          <NumericDisplay
+            value={getValue()}
+            fallback="--"
+            trimTo={2}
+            showTooltip
+            variant="body-medium"
+          />
         ),
       }),
     );
   }
   columns.push(
     columnHelper.accessor("cpc", {
-      header: () => <RoundingTooltip>Avg CPC</RoundingTooltip>,
+      header: "Avg CPC",
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} showTooltip fallback="--" />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
   );
   columns.push(
     columnHelper.accessor("adRevenue", {
-      header: () => <RoundingTooltip>Revenue</RoundingTooltip>,
+      header: "Revenue",
       cell: ({ getValue }) => (
-        <NumericHelper
+        <NumericDisplay
           value={getValue()}
-          showTooltip
           fallback="--"
-          mode="currency"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
         />
       ),
     }),
     columnHelper.accessor("roas", {
-      header: () => <RoundingTooltip>ROAS</RoundingTooltip>,
+      header: "ROAS",
       cell: ({ getValue }) => (
-        <NumericHelper
+        <NumericDisplay
           value={getValue()}
-          showTooltip
-          mode="none"
           fallback="--"
+          mode="none"
+          showTooltip
+          variant="body-medium"
         />
       ),
     }),
@@ -688,29 +775,31 @@ export const getArchivedCampaignColumns = (
     columnHelper.accessor("name", {
       header: "Name",
       cell: ({ getValue, row }) => (
-        <LabelToolTip
-          url={`${ROUTES.CAMPAIGN.BASE}/${row.original.id}`}
-          label={getValue()}
-          trimLength={20}
-        />
+        <HyperLink
+          href={`${ROUTES.CAMPAIGN.BASE}/${row.original.id}`}
+          variant="body-medium"
+          length={20}
+        >
+          {getValue()}
+        </HyperLink>
       ),
     }),
     columnHelper.accessor("id", {
       header: "Campaign ID",
-      cell: ({ getValue }) => (
-        <Chip label={getValue()} intent="neutral" size="small" />
-      ),
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor("advertiserName", {
       header: "Advertiser",
       enableSorting: false,
-      cell: ({ getValue }) => <Typography length={20}>{getValue()}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={20}>
+          {getValue()}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("advertiserId", {
       header: "Advertiser ID",
-      cell: ({ getValue }) => (
-        <Chip label={getValue()} intent="neutral" size="small" />
-      ),
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor("status", {
       header: "Status",
@@ -725,19 +814,29 @@ export const getArchivedCampaignColumns = (
     columnHelper.accessor("owner", {
       header: "Owner",
       enableSorting: false,
-      cell: ({ getValue }) => <Typography length={20}>{getValue()}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={20}>
+          {getValue()}
+        </Typography>
+      ),
     }),
     columnHelper.accessor("ownerRoleType", {
       header: "Owner Role",
       enableSorting: false,
       cell: ({ getValue }) => (
-        <Typography>{toTitleCase(getValue())}</Typography>
+        <Typography variant="body-medium">{toTitleCase(getValue())}</Typography>
       ),
     }),
     columnHelper.accessor("budgetSpent", {
-      header: () => <RoundingTooltip>Ad Spend</RoundingTooltip>,
+      header: "Ad Spend",
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} showTooltip fallback="--" />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.accessor("startDate", {
@@ -760,37 +859,51 @@ export const getArchivedCampaignColumns = (
       ),
     }),
     columnHelper.accessor("revenue", {
-      header: () => <RoundingTooltip>Revenue</RoundingTooltip>,
+      header: "Revenue",
       cell: ({ getValue }) => (
-        <NumericHelper
+        <NumericDisplay
           value={getValue()}
-          showTooltip
           fallback="--"
-          mode="currency"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
         />
       ),
     }),
     columnHelper.accessor("roas", {
-      header: () => <RoundingTooltip>ROAS</RoundingTooltip>,
+      header: "ROAS",
       cell: ({ getValue }) => (
-        <NumericHelper
+        <NumericDisplay
           value={getValue()}
-          showTooltip
-          mode="none"
           fallback="--"
+          mode="none"
+          showTooltip
+          variant="body-medium"
         />
       ),
     }),
     columnHelper.accessor("cpm", {
-      header: () => <RoundingTooltip>CPM</RoundingTooltip>,
+      header: "CPM",
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} showTooltip fallback="--" />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.accessor("cpc", {
-      header: () => <RoundingTooltip>CPC</RoundingTooltip>,
+      header: "CPC",
       cell: ({ getValue }) => (
-        <NumericHelper value={getValue()} showTooltip fallback="--" />
+        <NumericDisplay
+          value={getValue()}
+          fallback="--"
+          trimTo={2}
+          showTooltip
+          variant="body-medium"
+        />
       ),
     }),
     columnHelper.display({

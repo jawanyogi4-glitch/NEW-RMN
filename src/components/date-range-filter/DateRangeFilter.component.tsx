@@ -125,11 +125,11 @@ const DateRangeFilter = ({ onDateChange, withoutUTCConversion = false, initialVa
         }`}
       >
         <svg
-          width="12"
-          height="14"
+          width="16"
+          height="16"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#1A2C8F"
+          stroke="currentColor"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -142,11 +142,11 @@ const DateRangeFilter = ({ onDateChange, withoutUTCConversion = false, initialVa
         </svg>
         <span className={styles.label}>{label}</span>
         <svg
-          width="8"
-          height="5"
+          width="10"
+          height="6"
           viewBox="0 0 12 8"
           fill="none"
-          stroke="#1A2C8F"
+          stroke="currentColor"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"

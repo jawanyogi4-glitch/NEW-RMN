@@ -7,54 +7,59 @@
 
 .trigger_button {
   height: 40px;
-  padding: 8px 16px;
-  background: transparent;
-  border: 1px solid #F2F5F7;
-  border-radius: 6px;
+  padding: 0 var(--carter-spatial-07, 12px);
+  background: var(--carter-neutral-0, #ffffff);
+  border: var(--carter-border-width-thin, 1px) solid var(--carter-neutral-200, #e4eaed);
+  border-radius: var(--carter-border-radius-large, 8px);
+  box-shadow: var(--carter-elevation-low-raised, 0px 2px 16px 0px rgba(25, 40, 57, 0.09));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--carter-spatial-03, 6px);
   cursor: pointer;
   outline: none;
   box-sizing: border-box;
   transition: all 0.2s ease-in-out;
+  white-space: nowrap;
 
   &.active {
-    background: #EAEFFC;
+    background: var(--carter-brand-50, #eaeffc);
+    border-color: var(--carter-brand-300, #8fa4f5);
   }
 
-  &:hover {
-    border-color: #E2E8F0;
+  &:hover:not(.active) {
+    border-color: var(--carter-neutral-300, #c9d3da);
+    box-shadow: var(--carter-elevation-mid-raised, 0px 8px 24px 0px rgba(25, 40, 57, 0.12));
   }
 
   .calendar_icon,
   .chevron_icon {
     flex-shrink: 0;
+    color: var(--carter-brand-600, #1a2c8f);
   }
 
   .label {
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 12px;
-    line-height: 18px;
-    color: #1A2C8F;
+    font-family: var(--carter-font-family-sans, 'Inter', sans-serif);
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--carter-text-secondary, #1a2c8f);
     white-space: nowrap;
   }
 }
 
 .popover {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 6px);
   right: 0;
   z-index: 1000;
-  background-color: $white-100;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.12);
-  border-radius: 8px;
-  padding: 16px;
+  background-color: var(--carter-neutral-0, #ffffff);
+  border: var(--carter-border-width-thin, 1px) solid var(--carter-neutral-200, #e4eaed);
+  box-shadow: var(--carter-elevation-mid-raised, 0px 8px 24px 0px rgba(25, 40, 57, 0.12));
+  border-radius: var(--carter-border-radius-large, 8px);
+  padding: var(--carter-spatial-07, 12px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--carter-spatial-04, 8px);
   min-width: 320px;
 }

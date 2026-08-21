@@ -1,4 +1,5 @@
-import { Tooltip, Typography } from 'shyftlabs-dsl';
+import { Tooltip } from 'shyftlabs-dsl';
+import { Typography } from 'carter-dsl';
 import { AlertTriangleIcon } from '@/lib/icons';
 import styles from './data-tracker.module.scss';
 
@@ -22,7 +23,7 @@ const DataTracker = <Type,>(props: IDataTracker<Type>) => {
   return (
     <div className={styles.container}>
       <div className={styles.progress_info}>
-        <Typography>{`${valueFormatter(startValue, 'start')} / ${valueFormatter(
+        <Typography variant="body-medium">{`${valueFormatter(startValue, 'start')} / ${valueFormatter(
           endValue,
           'end',
         )} ${postText}`}</Typography>

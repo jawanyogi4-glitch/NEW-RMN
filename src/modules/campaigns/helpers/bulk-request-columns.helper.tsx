@@ -1,6 +1,12 @@
-import { carterColors, Chip, ColumnDef, createColumnHelper, StatusChip, Typography } from 'shyftlabs-dsl';
+import {
+  Badge,
+  Chip,
+  ColumnDef,
+  createColumnHelper,
+  HyperLink,
+  Typography,
+} from 'carter-dsl';
 import { BulkRequest, BulkRequestCampaign, BulkRequestCampaignUpdate, BulkRequestError } from 'types';
-import { LabelToolTip } from '@/components/tooltip';
 import MoreMenu from '@/components/menu/menu.component';
 import { convertToTitleCase, toTitleCase } from '@/common/helpers';
 import DateTime from '@/components/data-grid/date-time/date-time.component';
@@ -10,6 +16,8 @@ import {
   BulkRequestModeEnum,
   ModuleTypes,
 } from '@/modules/bulk-request-details/helpers/bulk-request.helper';
+import ROUTES from '@/common/routes';
+import { getStatusChipIntent } from '@/common/status-chip.helper';
 import styles from '../styles/bulk-campaign-import.module.scss';
 
 type TGetBulkRequestColumns = {
@@ -20,7 +28,9 @@ const dateTimeComponent = (date: string | Date | undefined) => (
   <DateTime date={date} dateFormat={DATE_FORMAT.MMM_DD_YYYY_HH_MM} />
 );
 
-const typographyComponent = (value: string) => <Typography>{value ?? '--'}</Typography>;
+const typographyComponent = (value: string) => (
+  <Typography variant="body-medium">{value ?? '--'}</Typography>
+);
 
 export const getBulkRequestColumns = (options: TGetBulkRequestColumns) => {
   const { onViewClick } = options;
@@ -31,20 +41,26 @@ export const getBulkRequestColumns = (options: TGetBulkRequestColumns) => {
       header: 'File Name',
       enableSorting: true,
       cell: ({ row: { original: row } }) => (
-        <LabelToolTip
-          buttonProps={{
-            style: { color: carterColors['links-blue'] },
-          }}
-          label={row.fileName ?? '--'}
-          trimLength={20}
-          onClick={() => onViewClick(row)}
-        />
+        <HyperLink
+          href="#"
+          variant="body-medium"
+          length={20}
+          onClick={(e) => { e.preventDefault(); onViewClick(row); }}
+        >
+          {row.fileName ?? '--'}
+        </HyperLink>
       ),
     }),
     columnHelper.accessor('status', {
       header: 'Status',
       enableSorting: true,
-      cell: ({ getValue }) => <StatusChip label={toTitleCase(getValue())} variant={getValue().toLowerCase()} />,
+      cell: ({ getValue }) => (
+        <Chip
+          label={toTitleCase(getValue())}
+          intent={getStatusChipIntent(getValue())}
+          size="small"
+        />
+      ),
     }),
     columnHelper.accessor('errorCount', {
       header: 'Error',
@@ -69,12 +85,16 @@ export const getBulkRequestColumns = (options: TGetBulkRequestColumns) => {
     columnHelper.accessor('ownerId', {
       header: 'Owner ID',
       enableSorting: true,
-      cell: ({ getValue }) => <Chip label={getValue()} disabled />,
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor('ownerName', {
       header: 'Owner',
       enableSorting: false,
-      cell: ({ getValue }) => <Typography trimLength={20}>{getValue()}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={20}>
+          {getValue()}
+        </Typography>
+      ),
     }),
     columnHelper.display({
       id: 'options',
@@ -85,7 +105,9 @@ export const getBulkRequestColumns = (options: TGetBulkRequestColumns) => {
 
         options.push({
           label: 'View File',
-          apply: (label: string) => <Typography>{label}</Typography>,
+          apply: (label: string) => (
+            <Typography variant="body-medium">{label}</Typography>
+          ),
           onClick: () => onViewClick(row),
         });
 
@@ -107,7 +129,7 @@ export const getBulkRequestErrorsListColumns = () => {
       minSize: 500,
       cell: ({ getValue }) => (
         <div className={styles.no_wrap_text}>
-          <Typography>{getValue() || '--'}</Typography>
+          <Typography variant="body-medium">{getValue() || '--'}</Typography>
         </div>
       ),
     }),
@@ -116,7 +138,7 @@ export const getBulkRequestErrorsListColumns = () => {
       enableSorting: true,
       cell: ({ getValue }) => (
         <div className={styles.sheet_chip} data-variant={getValue()}>
-          <Typography variant="body-medium" color={carterColors['text-800']}>
+          <Typography variant="body-medium">
             {toTitleCase(getValue()) ?? '--'}
           </Typography>
         </div>
@@ -126,20 +148,21 @@ export const getBulkRequestErrorsListColumns = () => {
     columnHelper.accessor('rowNumber', {
       header: 'Row',
       enableSorting: true,
-
       cell: ({ getValue }) => typographyComponent(getValue()),
     }),
     columnHelper.accessor('columnNumber', {
       header: 'Columns',
       enableSorting: true,
-
       cell: ({ getValue }) => typographyComponent(getValue()),
     }),
     columnHelper.accessor('columnName', {
       header: 'Column Name',
       enableSorting: true,
-
-      cell: ({ getValue }) => <Typography trimLength={20}>{getValue()}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={20}>
+          {getValue()}
+        </Typography>
+      ),
     }),
   );
 
@@ -152,12 +175,16 @@ const getBulkRequestCampaignsListColumns = () => {
   columns.push(
     columnHelper.accessor('campaignId', {
       header: 'Campaign ID',
-      cell: ({ getValue }) => <Chip label={getValue()} disabled />,
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor('campaignName', {
       header: 'Campaign Name',
       enableSorting: true,
-      cell: ({ getValue }) => <LabelToolTip label={getValue() as string} trimLength={50} />,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={50}>
+          {getValue() as string}
+        </Typography>
+      ),
     }),
   );
   return columns;
@@ -169,12 +196,16 @@ const getBulkRequestAdItemListColumns = () => {
   columns.push(
     columnHelper.accessor('adItemId', {
       header: 'Ad Item ID',
-      cell: ({ getValue }) => <Chip label={getValue()} disabled />,
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor('adItemName', {
       header: 'Ad Item Name',
       enableSorting: true,
-      cell: ({ getValue }) => <LabelToolTip label={getValue()} trimLength={50} />,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={50}>
+          {getValue()}
+        </Typography>
+      ),
     }),
     // TODO: Add later when BE adds support for this
     // ...getBulkRequestCampaignsListColumns(),
@@ -188,12 +219,16 @@ const getBulkRequestCreativeListColumns = () => {
   columns.push(
     columnHelper.accessor('creativeId', {
       header: 'Creative ID',
-      cell: ({ getValue }) => <Chip label={getValue()} disabled />,
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor('creativeName', {
       header: 'Creative Name',
       enableSorting: true,
-      cell: ({ getValue }) => <LabelToolTip label={getValue()} trimLength={50} />,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={50}>
+          {getValue()}
+        </Typography>
+      ),
     }),
     // ...getBulkRequestAdItemListColumns(),
   );
@@ -221,14 +256,17 @@ export const getBulkRequestDetailsListColumns = (module: ModuleTypes) => {
     ...specificColumns,
     columnHelper.accessor('jobId', {
       header: 'Job ID',
-      cell: ({ getValue }) => <Chip label={getValue()} disabled />,
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor('advertiserId', {
       header: 'Advertiser ID',
-      cell: ({ getValue }) => <Chip label={getValue()} disabled />,
+      cell: ({ getValue }) => <Badge size="medium">{getValue()}</Badge>,
     }),
     columnHelper.accessor('advertiserName', {
       header: 'Advertiser Name',
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium">{getValue()}</Typography>
+      ),
     }),
     columnHelper.accessor('updatedAt', {
       header: 'Updated On',
@@ -238,7 +276,11 @@ export const getBulkRequestDetailsListColumns = (module: ModuleTypes) => {
     columnHelper.accessor('operationType', {
       header: 'Operation Type',
       enableSorting: true,
-      cell: ({ getValue }) => convertToTitleCase(getValue() ?? '--'),
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium">
+          {convertToTitleCase(getValue() ?? '--')}
+        </Typography>
+      ),
     }),
   );
 
@@ -253,11 +295,15 @@ const getBulkRequestCampaignUpdateModuleColumns = (module: ModuleTypes) => {
       columns.push(
         columnHelper.accessor('campaignId', {
           header: 'C. ID',
-          cell: ({ getValue }) => <Chip label={getValue() ?? '--'} disabled />,
+          cell: ({ getValue }) => <Badge size="medium">{getValue() ?? '--'}</Badge>,
         }),
         columnHelper.accessor('campaignName', {
           header: 'Campaign Name',
-          cell: ({ getValue }) => <LabelToolTip label={getValue() ?? '--'} trimLength={50} />,
+          cell: ({ getValue }) => (
+            <Typography variant="body-medium" length={50}>
+              {getValue() ?? '--'}
+            </Typography>
+          ),
         }),
       );
       break;
@@ -265,15 +311,23 @@ const getBulkRequestCampaignUpdateModuleColumns = (module: ModuleTypes) => {
       columns.push(
         columnHelper.accessor('adItemId', {
           header: 'Ad. ID',
-          cell: ({ getValue }) => <Chip label={getValue() ?? '--'} disabled />,
+          cell: ({ getValue }) => <Badge size="medium">{getValue() ?? '--'}</Badge>,
         }),
         columnHelper.accessor('adItemName', {
           header: 'Ad Item Name',
-          cell: ({ getValue }) => <LabelToolTip label={getValue() ?? '--'} trimLength={50} />,
+          cell: ({ getValue }) => (
+            <Typography variant="body-medium" length={50}>
+              {getValue() ?? '--'}
+            </Typography>
+          ),
         }),
         columnHelper.accessor('campaignName', {
           header: 'Campaign Name',
-          cell: ({ getValue }) => <LabelToolTip label={getValue() ?? '--'} trimLength={30} />,
+          cell: ({ getValue }) => (
+            <Typography variant="body-medium" length={30}>
+              {getValue() ?? '--'}
+            </Typography>
+          ),
         }),
       );
       break;
@@ -281,15 +335,23 @@ const getBulkRequestCampaignUpdateModuleColumns = (module: ModuleTypes) => {
       columns.push(
         columnHelper.accessor('creativeId', {
           header: 'Creative ID',
-          cell: ({ getValue }) => <Chip label={getValue() ?? '--'} disabled />,
+          cell: ({ getValue }) => <Badge size="medium">{getValue() ?? '--'}</Badge>,
         }),
         columnHelper.accessor('creativeName', {
           header: 'Creative Name',
-          cell: ({ getValue }) => <LabelToolTip label={getValue() ?? '--'} trimLength={50} />,
+          cell: ({ getValue }) => (
+            <Typography variant="body-medium" length={50}>
+              {getValue() ?? '--'}
+            </Typography>
+          ),
         }),
         columnHelper.accessor('adItemName', {
           header: 'Ad Item Name',
-          cell: ({ getValue }) => <LabelToolTip label={getValue() ?? '--'} trimLength={30} />,
+          cell: ({ getValue }) => (
+            <Typography variant="body-medium" length={30}>
+              {getValue() ?? '--'}
+            </Typography>
+          ),
         }),
       );
       break;
@@ -315,17 +377,29 @@ export const getBulkRequestCampaignUpdateListColumns = (module: ModuleTypes, bul
     columnHelper.accessor('columnName', {
       header: 'Column Name',
       enableSorting: true,
-      cell: ({ getValue }) => <Typography trimLength={25}>{getValue() ?? '--'}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={25}>
+          {getValue() ?? '--'}
+        </Typography>
+      ),
     }),
     columnHelper.accessor('newValue', {
       header: 'New Value',
       enableSorting: true,
-      cell: ({ getValue }) => <Typography trimLength={40}>{getValue() ?? '--'}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={40}>
+          {getValue() ?? '--'}
+        </Typography>
+      ),
     }),
     columnHelper.accessor('oldValue', {
       header: 'Original Value',
       enableSorting: true,
-      cell: ({ getValue }) => <Typography trimLength={40}>{getValue() ?? '--'}</Typography>,
+      cell: ({ getValue }) => (
+        <Typography variant="body-medium" length={40}>
+          {getValue() ?? '--'}
+        </Typography>
+      ),
     }),
   ];
 };
